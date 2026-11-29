@@ -366,11 +366,16 @@ private struct RoutineStep: View {
             OnboardingTitle(title: "Your routine")
 
             VStack(alignment: .leading, spacing: Spacing.l) {
+                // Asks for time, never a word count: the server splits each session (backend auto mode).
                 VStack(alignment: .leading, spacing: Spacing.s - 2) {
-                    PlanSectionTitle(text: "New words / day")
-                    WordsPerDayStepper(value: store.draft.wordsPerDay) { store.adjustWordsPerDay(by: $0) }
+                    PlanSectionTitle(text: "How long do you want each session to be?")
+                        .fixedSize(horizontal: false, vertical: true)
+                    SessionMinutesPicker(selected: store.draft.sessionMinutes) { store.selectSessionMinutes($0) }
+                    Text("Syll splits the time between reviews and new words.")
+                        .font(Typography.micro)
+                        .foregroundStyle(Color.mutedInk)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                ReviewsPerSessionPicker(preferences: $store.draft)
                 DailySpeakingToggle(preferences: $store.draft)
                 LearningDaysPicker(
                     selected: store.draft.learningDays,
@@ -407,7 +412,13 @@ private struct ReadyScreen: View {
                     .multilineTextAlignment(.center)
                     .padding(.top, Spacing.l)
 
-                Text("Your first lesson has \(store.draft.wordsPerDay) new words.")
+                Group {
+                    if let minutes = store.draft.sessionMinutes {
+                        Text("Your first lesson takes about \(minutes) minutes.")
+                    } else {
+                        Text("Your first lesson has \(store.draft.wordsPerDay) new words.")
+                    }
+                }
                     .font(Typography.secondary)
                     .foregroundStyle(Color.bodyInk)
                     .multilineTextAlignment(.center)
@@ -449,7 +460,7 @@ private struct ReadyScreen: View {
                 }
                 CardDivider()
             }
-            row("Each day") { Text("\(store.draft.wordsPerDay) new words") }
+            row("Each session") { SessionSizeText(preferences: store.draft) }
             CardDivider()
             row("Learning days") { LearningDaysSummary.text(store.draft.learningDays) }
             CardDivider()

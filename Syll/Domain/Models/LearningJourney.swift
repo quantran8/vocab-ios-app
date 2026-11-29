@@ -16,6 +16,8 @@ struct LearningJourney: Decodable, Equatable {
         let completed: Bool?
         let completedSessions: Int?
         let newWords: Int?
+        /// Meanings learned for the first time that day; nil for days ahead or from an older backend.
+        var newMeanings: Int? = nil
 
         var id: String { date }
         var isFuture: Bool { completed == nil }
@@ -25,6 +27,8 @@ struct LearningJourney: Decodable, Equatable {
         let startDate: String
         let endDateExclusive: String
         let newWords: Int
+        /// Meanings learned for the first time this week (≥ `newWords`); nil from an older backend.
+        var newMeanings: Int? = nil
         let completedSessions: Int
         let activeDays: Int
         /// Study days the learner aims for each week (the app sets it to the days they chose); nil when unset.
@@ -73,6 +77,8 @@ struct LearningJourney: Decodable, Equatable {
         let wordsAtStart: Int?
         let wordsAtEnd: Int?
         let newWords: Int?
+        /// Meanings learned for the first time in the period; nil from an older backend.
+        var newMeanings: Int? = nil
         let activeDays: Int?
         let completedSessions: Int?
         let reviewedMeanings: Int?

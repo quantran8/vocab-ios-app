@@ -164,8 +164,9 @@ struct HomeView: View {
                         VStack(alignment: .leading, spacing: Spacing.xs) {
                             Text("You’ve learned your \(max) free words")
                                 .font(Typography.screenTitle.weight(.heavy))
+                            // The free limit holds back new words only: reviews and new meanings of known words go on.
                             // "Premium" in the paywall's signature gradient.
-                            Text("Your learned words will still be reviewed. Upgrade to \(Text(verbatim: "Premium").foregroundStyle(PremiumGradient.accent)) to keep learning new words.")
+                            Text("You still review and learn new meanings of words you know. Upgrade to \(Text(verbatim: "Premium").foregroundStyle(PremiumGradient.accent)) to learn new words.")
                                 .font(Typography.secondary)
                                 .foregroundStyle(Color.bodyInk)
                         }
@@ -174,6 +175,13 @@ struct HomeView: View {
                 } else if let counts = sessionCounts(status) {
                     counts
                         .font(Typography.screenTitle.weight(.heavy).monospacedDigit())
+                        .padding(.top, Spacing.xxs)
+                }
+
+                if status.scope != .exhaustedNoCustom, let minutes = status.estimatedMinutes {
+                    Text("About \(minutes) min")
+                        .font(Typography.secondary.monospacedDigit())
+                        .foregroundStyle(Color.mutedInk)
                         .padding(.top, Spacing.xxs)
                 }
 
@@ -415,8 +423,9 @@ struct HomeView: View {
             }
         } else if let max = status.freeWordsUsedUp {
             VStack(spacing: Spacing.s) {
-                if due > 0 {
-                    PrimaryButton(title: "Review \(status.sessionReviews) words", shimmers: true, kind: .practice) { startReviewOnly() }
+                // Daily, not review-only: it still brings new meanings of known words, which the free limit never holds back.
+                if due > 0 || status.estimatedMinutes != nil {
+                    PrimaryButton(title: "Start", shimmers: true, kind: .practice) { start(.daily) }
                 } else {
                     PrimaryButton(title: "Practise", shimmers: true, kind: .practice, action: onOpenRandomPractice)
                 }
@@ -463,8 +472,13 @@ struct DailyLessonStatus: Equatable {
     let sessionReviews: Int
     let scope: Scope
     let reason: Reason?
+    /// The next Daily's estimated length (`sessionSize.estimatedMinutes`), in both modes: the chosen length can
+    /// overstate a session that runs out of content. Nil when 0 or from an older backend.
+    let estimatedMinutes: Int?
 
     init(home: LearnHome?, goal: Int) {
+        let minutes = home?.sessionSize?.estimatedMinutes ?? 0
+        estimatedMinutes = minutes > 0 ? minutes : nil
         let load = home?.reviewLoad
         newWords = load?.effectiveNewPerSession ?? goal
         backlog = load?.backlog ?? home?.dueCount ?? 0

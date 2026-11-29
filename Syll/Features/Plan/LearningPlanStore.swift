@@ -122,11 +122,18 @@ final class LearningPlanStore {
 
     /// The account already has a plan (new device, or returning after sign-out). The server owns the
     /// scope and daily goal; learning days and reminders stay on this device.
-    func adopt(_ scope: LearningScope, wordsPerDay: Int, reviewsPerSession: Int?, dailySpeaking: Bool = false) {
+    func adopt(_ scope: LearningScope, settings: UserSettings) {
         var next = current
         next.collectionID = scope.collectionId
         next.topicIDs = Set(scope.topicIds)
-        next.wordsPerDay = min(wordsPerDay, LearningPreferences.wordsPerDayRange.upperBound)
+        next.sessionMinutes = settings.sessionMinutes
+        // Auto mode has no goal on the server: keep this device's last fixed goal for switching back.
+        if let goal = settings.dailyNewWordGoal {
+            next.wordsPerDay = min(goal, LearningPreferences.wordsPerDayRange.upperBound)
+        }
+        next.expandKnownWords = settings.expandKnownWords ?? true
+        let reviewsPerSession = settings.reviewsPerSession
+        let dailySpeaking = settings.dailySpeaking ?? false
         next.reviewsPerSession = reviewsPerSession
         next.dailySpeaking = dailySpeaking
         storage.preferences = next

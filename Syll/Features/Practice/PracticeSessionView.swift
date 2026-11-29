@@ -402,23 +402,18 @@ private struct ReviewFinishedView: View {
                             .multilineTextAlignment(.center)
                             .padding(.top, Spacing.m + Spacing.xxs)
                     }
-                    Text("Next: \(cards.count) new words")
-                        .font(Typography.wordClass.weight(.bold))
-                        .foregroundStyle(Color.ink)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, Spacing.l)
-
-                    // One card, one row per word, hairlines between.
-                    VStack(spacing: 0) {
-                        ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
-                            if index > 0 {
-                                CardDivider()
-                            }
-                            row(card)
-                        }
+                    // New words, then further meanings of known words (plan order): one card each, its title
+                    // carrying the count, so no row needs a label (docs/DESIGN_SYSTEM.md 6.1, 6.4).
+                    let newWords = cards.filter { !$0.isExpansion }
+                    let expansions = cards.filter(\.isExpansion)
+                    if !newWords.isEmpty {
+                        group(Text("\(newWords.count) new words"), cards: newWords)
+                            .padding(.top, Spacing.l)
                     }
-                    .cardSurface()
-                    .padding(.top, Spacing.s)
+                    if !expansions.isEmpty {
+                        group(Text("\(expansions.count) new meanings of words you know"), cards: expansions)
+                            .padding(.top, newWords.isEmpty ? Spacing.l : Spacing.l - Spacing.xxs)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -428,22 +423,41 @@ private struct ReviewFinishedView: View {
         }
         .safeAreaInset(edge: .bottom) {
             PracticeActionBar {
-                PrimaryButton(title: "Learn new words") {
+                PrimaryButton(title: "Keep learning") {
                     motion.perform(MotionTokens.transition) { store.continueToPractice() }
                 }
             }
         }
     }
 
+    private func group(_ title: Text, cards: [LearnCard]) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            title
+                .font(Typography.wordClass.weight(.bold))
+                .foregroundStyle(Color.ink)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
+                    if index > 0 {
+                        CardDivider()
+                    }
+                    row(card)
+                }
+            }
+            .cardSurface()
+        }
+    }
+
+    /// A new word stresses the word; a new meaning stresses the meaning, since the word is already known.
     private func row(_ card: LearnCard) -> some View {
         CardRow {
             Text(verbatim: card.word)
-                .font(Typography.emphasis)
-                .foregroundStyle(Color.ink)
+                .font(card.isExpansion ? Typography.secondary.weight(.semibold) : Typography.emphasis)
+                .foregroundStyle(card.isExpansion ? Color.ink600 : Color.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(verbatim: card.meaning)
-                .font(Typography.secondary)
-                .foregroundStyle(Color.mutedInk)
+                .font(card.isExpansion ? Typography.secondary.weight(.bold) : Typography.secondary)
+                .foregroundStyle(card.isExpansion ? Color.ink : Color.mutedInk)
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -657,10 +671,10 @@ private struct LearnCardStep: View {
                         PrimaryButton(title: "Continue") {
                             motion.perform(MotionTokens.transition) { store.declineKnownCheck() }
                         }
-                        SecondaryButton(title: "I know this word", kind: .plain) {
+                        SecondaryButton(title: card.isExpansion ? "I know this meaning" : "I know this word", kind: .plain) {
                             motion.perform(MotionTokens.transition) { store.markKnown() }
                         }
-                        .accessibilityHint(Text("Skips learning this word"))
+                        .accessibilityHint(card.isExpansion ? Text("Skips learning this meaning") : Text("Skips learning this word"))
                     }
                 } else {
                     PrimaryButton(title: "Continue") {

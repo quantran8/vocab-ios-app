@@ -31,7 +31,13 @@ struct UserSettings: Decodable, Equatable {
     let explanationLocale: String
     let uiLocale: String
     let timeZone: String
-    let dailyNewWordGoal: Int
+    /// New words per Daily in fixed mode; nil in auto mode (`sessionMinutes` set) — exactly one of the two is set.
+    var dailyNewWordGoal: Int? = nil
+    /// Auto mode: the session length the server splits between reviews and new words. Nil in fixed mode or
+    /// from an older backend.
+    var sessionMinutes: Int? = nil
+    /// Daily adds further meanings of well-known words. Nil from an older backend (the server's default is on).
+    var expandKnownWords: Bool? = nil
     /// Sessions per checkpoint challenge (a Journey segment). Nil from a backend that predates it.
     var weeklySessionGoal: Int? = nil
     /// Opt-in: fewer new words while the review backlog is large. Nil from an older backend.
@@ -76,7 +82,9 @@ struct SettingsUpdate: Encodable, Equatable {
     var explanationLocale: String?
     var uiLocale: String?
     var timeZone: String?
+    /// Sending one of `dailyNewWordGoal` / `sessionMinutes` picks its mode; both in one request is a 400.
     var dailyNewWordGoal: Int?
+    var sessionMinutes: Int? = nil
     /// The number of learning days a week; the backend sizes each Journey segment by it.
     var weeklySessionGoal: Int?
     var autoBalanceNewWords: Bool?
@@ -85,6 +93,20 @@ struct SettingsUpdate: Encodable, Equatable {
     /// `.some(nil)` is sent as `null`: back to following the new-word goal.
     var reviewsPerSession: Int?? = nil
     var dailySpeaking: Bool? = nil
+    var expandKnownWords: Bool? = nil
+}
+
+extension SettingsUpdate {
+    /// The session size as the learner chose it: auto mode sends only the minutes, fixed mode only the goal.
+    static func sessionSize(_ preferences: LearningPreferences) -> SettingsUpdate {
+        var update = SettingsUpdate(weeklySessionGoal: preferences.weeklySessionGoal)
+        if let minutes = preferences.sessionMinutes {
+            update.sessionMinutes = minutes
+        } else {
+            update.dailyNewWordGoal = preferences.wordsPerDay
+        }
+        return update
+    }
 }
 
 struct ReviewPause: Decodable, Equatable {
@@ -178,11 +200,25 @@ struct LearnHome: Decodable, Equatable {
     var reviewLoad: ReviewLoad? = nil
     /// Nil unless the free tier limits new words.
     var freeAllowance: FreeAllowance? = nil
+    /// The next Daily's estimated length. Nil from an older backend.
+    var sessionSize: SessionSize? = nil
 
     var checkpointProgress: Double {
         guard checkpointSessionsRequired > 0 else { return 0 }
         return min(Double(checkpointSessionsDone) / Double(checkpointSessionsRequired), 1)
     }
+}
+
+struct SessionSize: Decodable, Equatable {
+    enum Mode: String, LenientEnum {
+        case auto, fixed
+        static let fallback = Mode.fixed
+    }
+
+    let mode: Mode
+    var sessionMinutes: Int? = nil
+    /// The next Daily's estimated length; 0 when there is nothing to learn.
+    let estimatedMinutes: Int
 }
 
 /// Decodes an unknown raw value to `fallback`, so a new server value never fails a whole response.

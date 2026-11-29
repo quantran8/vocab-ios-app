@@ -278,6 +278,11 @@ struct WordDetailSheet: View {
     @State private var focusedID: String?
     @State private var playingMeaningID: String?
     @State private var reportTarget: ContentReportTarget?
+    /// Meanings picked with "Learn this meaning" while the sheet is open. The word detail doesn't say which
+    /// meanings are already queued, so this lasts only as long as the sheet.
+    @State private var queuedIDs: Set<String> = []
+    @State private var queueingID: String?
+    @State private var queueError: String?
 
     var body: some View {
         ScrollView {
@@ -391,7 +396,7 @@ struct WordDetailSheet: View {
                         .foregroundStyle(Color.ink)
                         .multilineTextAlignment(.leading)
                     Spacer(minLength: Spacing.xs)
-                    MeaningStatusPill(item: item)
+                    MeaningStatusPill(item: item, isQueued: queuedIDs.contains(item.meaningId))
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.ink400)
@@ -465,11 +470,26 @@ struct WordDetailSheet: View {
                 Text("Learned \(learnedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: AppLanguage.active.locale)))")
                     .font(Typography.micro)
                     .foregroundStyle(Color.mutedInk)
+            } else if queuedIDs.contains(item.meaningId) {
+                Text("You’ll learn this meaning in your next session.")
+                    .font(Typography.secondary)
+                    .foregroundStyle(Color.mutedInk)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("This meaning hasn’t been learned yet. No progress is available.")
                     .font(Typography.secondary)
                     .foregroundStyle(Color.mutedInk)
                     .fixedSize(horizontal: false, vertical: true)
+                // Only for a word the learner knows: an unknown word starts through "Add word" as a new word.
+                if wordIsKnown {
+                    SecondaryButton(title: "Learn this meaning", systemImage: "plus") { queue(item.meaningId) }
+                        .disabled(queueingID != nil)
+                    if let queueError {
+                        Text(verbatim: queueError)
+                            .font(Typography.micro)
+                            .foregroundStyle(Color.errorInk)
+                    }
+                }
             }
         }
     }
@@ -486,6 +506,25 @@ struct WordDetailSheet: View {
 
     private func toggle(_ id: String, isExpanded: Bool) {
         if isExpanded { expandedIDs.remove(id) } else { expandedIDs.insert(id); focusedID = id }
+    }
+
+    private var wordIsKnown: Bool {
+        guard case .loaded(let detail) = load else { return false }
+        return detail.meanings.contains { $0.learnedAt != nil }
+    }
+
+    private func queue(_ meaningID: String) {
+        queueingID = meaningID
+        queueError = nil
+        Task {
+            do {
+                try await learner.learnMeaning(meaningID)
+                motion.perform(MotionTokens.snap) { _ = queuedIDs.insert(meaningID) }
+            } catch {
+                queueError = error.asAPIError.userMessage
+            }
+            queueingID = nil
+        }
     }
 
     private func loadDetail() async {
@@ -536,7 +575,8 @@ struct WordDetailSheet: View {
 
     private func speakingLabel(_ status: SpeakingStatus) -> LocalizedStringKey {
         switch status {
-        case .fluent: "Fluent"
+        // "Said fluently", as on My Words: speaking only, never the word as a whole.
+        case .fluent: "Said fluently"
         case .practicing: "Practicing"
         case .notTried, .unknown: "Not tried yet"
         }
@@ -581,9 +621,13 @@ private struct MemoryStrengthRow: View {
 /// definition). Sits on the meaning's row so it shows on a closed card too; plain text, not a button.
 struct MeaningStatusPill: View {
     let item: WordDetail.Meaning
+    /// Picked with "Learn this meaning": taught in the next Daily.
+    var isQueued = false
 
     var body: some View {
-        if item.learnedAt == nil {
+        if item.learnedAt == nil, isQueued {
+            StatusPill("Next session", tone: .accent, systemImage: "clock")
+        } else if item.learnedAt == nil {
             StatusPill("Not learned")
         } else if item.needsPractice == true {
             StatusPill("Needs practice", tone: .error)

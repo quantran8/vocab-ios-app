@@ -359,33 +359,38 @@ const reportFlag = () => `<span class="w-11 h-11 -mr-3 -mt-2.5 shrink-0 grid pla
 
 /* Word intro (always the known-check step): part of speech is an italic line under the word; the card shows
    the meaning and example, the English definition is behind "Xem chi tiết"; "Nghĩa khác" sits outside the card. */
-function wordIntro() {
-  return `${status()}${practiceHeader(38)}
+/* expansion: a new meaning of a word the learner already knows (plan `newItemKind: "expansion"`). Same card as a new
+   word: the meaning leads; only the text button differs. "Nghĩa khác" already shows which meanings are learned. */
+function wordIntro(expansion = false) {
+  const W = expansion
+    ? { w: 'get', pos: 'động từ', ipa: '/ɡet/', m: 'trở nên', ex: `It’s <mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">getting</mark> dark outside.`, tr: 'Bên ngoài trời đang tối dần.', others: 4 }
+    : { w: 'resilient', pos: 'tính từ', ipa: '/rɪˈzɪliənt/', m: 'kiên cường, mau phục hồi', ex: `Children are often more <mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">resilient</mark> than adults.`, tr: 'Trẻ em thường kiên cường hơn người lớn.', others: 2 };
+  return `${status()}${practiceHeader(expansion ? 72 : 38)}
   <div class="flex-1 overflow-hidden px-6">
     <div class="text-center pt-5">
-      <div class="text-[44px] font-extrabold tracking-[-1.6px] leading-none">resilient</div>
-      <div class="mt-2.5 text-[15px] italic text-ink-500">tính từ</div>
-      <div class="mt-3 flex items-center justify-center gap-3 text-[17px] text-ink-600">/rɪˈzɪliənt/
+      <div class="text-[44px] font-extrabold tracking-[-1.6px] leading-none">${W.w}</div>
+      <div class="mt-2.5 text-[15px] italic text-ink-500">${W.pos}</div>
+      <div class="mt-3 flex items-center justify-center gap-3 text-[17px] text-ink-600">${W.ipa}
         ${soundInline('l')}</div>
     </div>
     <div class="mt-7 card">
       <div class="p-5 pb-4">
-        <div class="text-[26px] font-extrabold tracking-tight leading-tight">kiên cường, mau phục hồi</div>
+        <div class="text-[26px] font-extrabold tracking-tight leading-tight">${W.m}</div>
       </div>
       <div class="mx-5 pt-4 pb-4 border-t-[1.5px] border-ink-100">
-        <p class="text-[16px] leading-snug text-ink-700">Children are often more <mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">resilient</mark> than adults.</p>
-        <p class="mt-2 text-[14px] text-ink-500 flex gap-1.5">${ic('translate', 'w-4 h-4 mt-0.5')}Trẻ em thường kiên cường hơn người lớn.</p>
+        <p class="text-[16px] leading-snug text-ink-700">${W.ex}</p>
+        <p class="mt-2 text-[14px] text-ink-500 flex gap-1.5">${ic('translate', 'w-4 h-4 mt-0.5')}${W.tr}</p>
       </div>
       ${true ? `<div class="mx-5 border-t-[1.5px] border-ink-100 h-12 flex items-center justify-between text-[15px] font-semibold text-ink-500">
         <span class="flex items-center gap-1.5">Xem chi tiết${ic('down', 'w-4 h-4')}</span>${reportFlag().replace('-mt-2.5', '')}</div>`
       : `<div class="mx-5 border-t-[1.5px] border-ink-100 h-12 flex items-center justify-between text-[15px] font-semibold text-ink-500">
         Xem chi tiết${ic('down', 'w-4 h-4')}</div>`}
     </div>
-    <button class="mt-2 w-full h-11 flex items-center gap-2 text-[15px] font-semibold text-blue-600">${ic('book', 'w-5 h-5')}Nghĩa khác<span class="pill bg-blue-50 text-blue-700">2</span><span class="ml-auto">${ic('chev', 'w-4 h-4')}</span></button>
+    <button class="mt-2 w-full h-11 flex items-center gap-2 text-[15px] font-semibold text-blue-600">${ic('book', 'w-5 h-5')}Nghĩa khác<span class="pill bg-blue-50 text-blue-700">${W.others}</span><span class="ml-auto">${ic('chev', 'w-4 h-4')}</span></button>
   </div>
   <div class="px-6 pt-3 pb-10 space-y-3">
     <button class="btn btn-ink">Tiếp tục</button>
-    <button class="btn text-ink-950">Tôi biết từ này</button>
+    <button class="btn text-ink-950">${expansion ? 'Tôi biết nghĩa này' : 'Tôi biết từ này'}</button>
   </div>`;
 }
 
@@ -510,16 +515,22 @@ function reviewPreview() {
 
 /* The topic line names the topics of the next cards (plan `sourceTopics`), not the Focus; with 3+ topics it is left out. */
 function reviewFinished(manyTopics = false) {
-  const next = [['symptom', 'triệu chứng'], ['recover', 'hồi phục'], ['immune', 'miễn dịch'], ['fatigue', 'mệt mỏi'], ['doctor', 'bác sĩ']];
+  /* [lemma, meaning, expansion] — new words first, then expansions (plan order). */
+  const next = [['symptom', 'triệu chứng'], ['recover', 'hồi phục'], ['immune', 'miễn dịch'], ['fatigue', 'mệt mỏi'], ['get', 'trở nên', true], ['run', 'điều hành', true]];
+  /* A new word stresses the word; a new meaning stresses the meaning and names what is already known. */
+  const line = ([w, m, x]) => x
+    ? `<div class="row"><span class="font-semibold text-ink-600 flex-1">${w}</span><span class="font-bold text-[15px] text-ink-950">${m}</span></div>`
+    : `<div class="row"><span class="font-bold flex-1">${w}</span><span class="text-ink-500 text-[15px]">${m}</span></div>`;
   return `${status()}
   <div class="flex-1 overflow-hidden px-6 pt-8">
     <div class="text-center"><div class="text-[30px] font-extrabold tracking-[-1px]">Đã ôn xong</div>
       <img src="${SYLLIE}" alt="" class="w-[130px] mx-auto mt-4">
       ${manyTopics ? '' : '<p class="mt-5 text-[15px] text-ink-500">Giờ đến từ mới của Health và Daily conversation</p>'}</div>
-    <div class="mt-6 font-bold text-[17px]">Tiếp theo: 5 từ mới</div>
-    <div class="mt-3 card">${next.map(([w, m]) => `<div class="row"><span class="font-bold flex-1">${w}</span><span class="text-ink-500 text-[15px]">${m}</span></div>`).join('')}</div>
+    ${[['từ mới', next.filter(n => !n[2])], ['nghĩa mới của từ đã biết', next.filter(n => n[2])]].filter(([, ws]) => ws.length).map(([label, ws], i) => `
+    <div class="${i ? 'mt-5' : 'mt-6'} font-bold text-[17px]">${ws.length} ${label}</div>
+    <div class="mt-2.5 card">${ws.map(line).join('')}</div>`).join('')}
   </div>
-  <div class="px-6 pt-3 pb-10"><button class="btn btn-ink">Học từ mới</button></div>`;
+  <div class="px-6 pt-3 pb-10"><button class="btn btn-ink">Học tiếp</button></div>`;
 }
 
 /* ---------- celebration (beat 1 of the end of a session) ---------- */
@@ -551,7 +562,7 @@ function celebrate({ variant = 'v1', kind = 'learn', perfect = false } = {}) {
   const v = VARIANTS[variant], c = v.copy, collection = kind === 'collection';
   const canvas = `<canvas class="cel-rive" width="780" height="1688" data-variant="${v.rive}" data-kind="${collection ? 'collection' : 'session'}" data-perfect="${perfect && !collection}"></canvas>`;
   const title = collection ? 'Bạn đã học hết Everyday' : perfect ? 'Buổi học hoàn hảo' : kind === 'review' ? 'Đã ôn xong' : 'Làm tốt lắm';
-  const sub = collection ? 'Cả 600 từ đã ở trong Từ của tôi.' : kind === 'review' ? 'Bạn đã ôn 9 từ.' : 'Bạn đã học 4 từ mới và ôn 9 từ.';
+  const sub = collection ? 'Cả 600 từ đã ở trong Từ của tôi.' : kind === 'review' ? 'Bạn đã ôn 9 từ.' : 'Bạn đã học 3 từ mới, 1 nghĩa mới và ôn 9 từ.';
   const bar = collection ? pop(c + 300, `<div class="mx-auto w-[260px] h-2.5 rounded-full overflow-hidden bg-ink-100"><div class="h-full rounded-full" style="background:${MARK.everyday};width:100%"></div></div>`, 'mt-6') : '';
   // The empty stage keeps the copy under Syllie, who is drawn by the canvas.
   return `${canvas}${status()}
@@ -611,7 +622,7 @@ function results(collectionDone = false) {
   return `${status()}
   <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display pt-6">Tổng kết</h1>
-    <div class="mt-6 flex gap-3">${tile('Ôn tập', '7/9', 'nhớ chắc')}${tile('Từ mới', '2/4', 'nắm ngay')}${tile('Nói', '2/3', 'nói đúng')}</div>
+    <div class="mt-6 flex gap-3">${tile('Ôn tập', '7/9', 'nhớ chắc')}${tile('Học mới', '2/4', 'nắm ngay')}${tile('Nói', '2/3', 'nói đúng')}</div>
     <div class="mt-3 h-11 flex items-center justify-center gap-1 text-[15px] font-semibold text-blue-600">Xem chi tiết buổi học${ic('chev', 'w-4 h-4')}</div>
     <div class="mt-1 card p-4">
       <div class="flex items-center gap-2"><span class="text-sun-500">${ic('zap', 'w-6 h-6', true)}</span><span class="text-[24px] font-extrabold tracking-tight flex-1">+45 LP</span><span class="text-[13px] text-ink-500">Tổng 1.285 LP</span></div>
@@ -647,11 +658,14 @@ function resultDetail(focusSpeaking = false) {
         ${group('mid', 'Chưa chắc (1)', 'Đúng nhưng chưa hoàn toàn tự nhớ · Gặp lại tối nay', true, [['diagnose', 'chẩn đoán', 'Dùng gợi ý', 'khi viết · học Thứ Ba']])}
         ${group('strong', 'Nhớ chắc (7)', 'Tự nhớ ra, không cần trợ giúp · Gặp lại sau 11 ngày', false)}
       </div>`;
+  /* An expansion item (`newItemKind: "expansion"`) keeps its group; its row stresses the meaning (DESIGN_SYSTEM 6.4). */
+  const xp = w => `<span class="text-ink-600">${w}</span>`;
+  const xpSub = m => `<b class="font-semibold text-ink-950">${m}</b> · nghĩa mới`;
   const newWords = (open) => `
-      <div class="eyebrow">Từ mới</div>${segBar(2, 1, 1)}
+      <div class="flex items-baseline justify-between"><span class="eyebrow">Học mới</span><span class="text-[13px] text-ink-500 tabular-nums">3 từ mới · 1 nghĩa mới</span></div>${segBar(2, 1, 1)}
       <div class="mt-3 card overflow-hidden">
         ${group('weak', 'Xem đáp án (1)', 'Xem đáp án hoặc hết lượt thử · Gặp lại tối nay', open, [['immune', 'miễn dịch', 'Xem đáp án', 'khi viết']])}
-        ${group('mid', 'Cần thử lại (1)', 'Đúng sau gợi ý hoặc thử lại · Gặp lại tối nay', false)}
+        ${group('mid', 'Cần thử lại (1)', 'Đúng sau gợi ý hoặc thử lại · Gặp lại tối nay', open && !focusSpeaking, [[xp('get'), xpSub('trở nên'), 'Dùng gợi ý', 'khi viết']])}
         ${focusSpeaking ? group('strong', 'Nắm ngay (2)', 'Đúng ngay, không gợi ý · Gặp lại ngày mai', false) : ''}
       </div>`;
   const body = focusSpeaking ? `${newWords(false)}<div class="mt-7"></div>${speakingBlock()}` : `${review}<div class="mt-7"></div>${newWords(true)}`;
@@ -810,13 +824,15 @@ function home(done = false, free = false) {
       <div class="eyebrow">Bài học hôm nay</div>
       <div class="mt-3 flex items-start gap-3"><span class="ico bg-grape-50 text-grape-600">${ic('crown', 'w-5 h-5')}</span>
         <div class="flex-1 min-w-0"><div class="text-[21px] font-extrabold tracking-tight leading-tight">Bạn đã học hết 150 từ miễn phí</div>
-          <p class="mt-1.5 text-[15px] text-ink-600 leading-snug">Các từ đã học vẫn được ôn tập. Nâng cấp ${pwMark('Premium')} để tiếp tục học từ mới.</p></div></div>
-      <button class="btn btn-blue mt-5">Ôn 10 từ</button>
+          <p class="mt-1.5 text-[15px] text-ink-600 leading-snug">Bạn vẫn ôn và học thêm nghĩa mới của các từ đã biết. Nâng cấp ${pwMark('Premium')} để học từ mới.</p></div></div>
+      <div class="mt-4 text-[15px] font-semibold text-ink-700 tabular-nums">10 từ ôn · 2 nghĩa mới · khoảng 7 phút</div>
+      <button class="btn btn-blue mt-3">Bắt đầu</button>
       <button class="btn btn-premium mt-3">${ic('crown', 'w-4 h-4')}Dùng Premium</button>
     </div>` : `<div class="mt-7 card">
       <div class="p-5">
         <div class="eyebrow">Bài học hôm nay</div>
-        <div class="mt-1 text-[21px] font-extrabold tracking-tight">10 từ ôn · 8 từ mới</div>
+        <div class="mt-1 text-[21px] font-extrabold tracking-tight">10 từ ôn · 5 từ mới</div>
+        <div class="mt-1 text-[15px] text-ink-500 tabular-nums">Khoảng 10 phút · thêm 2 nghĩa mới</div>
         <button class="btn btn-blue mt-5">Bắt đầu</button>
       </div>
       <div class="flex items-center gap-3 px-5 py-4 border-t-[1.5px] border-ink-100"><span class="ico bg-green-50 text-green-700">${ic('rotate')}</span>
@@ -929,8 +945,9 @@ function myWords(noWeak = false) {
 /* Word detail. IPA and audio belong to a Meaning: when every meaning sounds the same the hero carries them,
    otherwise (heteronyms like lead /liːd/ · /led/) each meaning card does, already in its collapsed row. */
 const wdHl = w => `<mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">${w}</mark>`;
-function wdMeaning({ n, m, learned, open, ipa, def, ex, tr, date, edited = false, v2 = true, needs = false }) {
-  const pill = v2 && needs ? `<span class="pill bg-coral-50 text-coral-800">Cần luyện lại</span>` : learned ? `<span class="pill bg-green-50 text-green-800">${ic('check', 'w-3 h-3')}Đã học</span>` : '<span class="pill bg-ink-100 text-ink-600">Chưa học</span>';
+/* queued: the learner tapped "Học nghĩa này" (in their roadmap, taught as an expansion in the next Daily). */
+function wdMeaning({ n, m, learned, open, ipa, def, ex, tr, date, edited = false, v2 = true, needs = false, queued = false, learnable = false }) {
+  const pill = v2 && needs ? `<span class="pill bg-coral-50 text-coral-800">Cần luyện lại</span>` : learned ? `<span class="pill bg-green-50 text-green-800">${ic('check', 'w-3 h-3')}Đã học</span>` : queued ? `<span class="pill bg-blue-50 text-blue-700">${ic('clock', 'w-3 h-3')}Buổi tới</span>` : '<span class="pill bg-ink-100 text-ink-600">Chưa học</span>';
   /* Its own line under the meaning, indented past the number: the pill and chevron stay on the meaning's line. */
   const sound = ipa ? `<div class="-mt-2 pb-3 pl-11 pr-4 flex items-center gap-2.5 text-[17px] text-ink-600">${ipa}${soundInline('m')}</div>` : '';
   return `<div class="mt-3 card"><div class="flex items-center gap-3 px-4 h-14"><span class="text-ink-400 font-bold w-4">${n}</span>
@@ -939,11 +956,12 @@ function wdMeaning({ n, m, learned, open, ipa, def, ex, tr, date, edited = false
       <div><div class="eyebrow mb-1.5">Ví dụ</div><p class="text-[15px] leading-snug">${ex}</p>
         <p class="mt-1.5 text-[13px] text-ink-500 flex gap-1.5">${ic('translate', 'w-4 h-4 mt-px')}${tr}</p></div>
       ${v2 && !edited ? `<div class="-mt-1 h-11 -mb-2 flex items-center gap-1.5 text-[14px] font-semibold text-ink-500">${ic('flag', 'w-4 h-4')}Báo lỗi nội dung</div>` : ''}
+      ${learnable && !learned && !queued ? `<button class="btn btn-line btn-sm w-full">${ic('plus', 'w-4 h-4')}Học nghĩa này</button>` : ''}
       ${v2 && learned ? '<div class="border-t-[1.5px] border-ink-100"></div>' : ''}
       ${learned ? `<div><div class="eyebrow mb-2">Trí nhớ</div><p class="text-[15px]">87% khả năng còn nhớ lúc này</p>
         <div class="mt-1.5 h-1 rounded-full bg-ink-100"><div class="h-1 w-[87%] rounded-full bg-blue-600"></div></div>
         <p class="mt-1 text-[13px] text-ink-500">Ôn tiếp 28 thg 11</p>${v2 ? '' : '<span class="mt-2 pill bg-coral-50 text-coral-800">Cần luyện lại</span>'}</div>
-      <div><div class="eyebrow mb-2">Phát âm</div><div class="rounded-xl bg-green-50 text-green-800 px-3 py-2"><div class="text-[13px] font-bold flex items-center gap-1">Thành thạo${ic('check', 'w-3 h-3')}</div><div class="text-[12px] opacity-90">Điểm gần nhất 88 · cao nhất 93</div></div></div>
+      <div><div class="eyebrow mb-2">Phát âm</div><div class="rounded-xl bg-green-50 text-green-800 px-3 py-2"><div class="text-[13px] font-bold flex items-center gap-1">Nói thành thạo${ic('check', 'w-3 h-3')}</div><div class="text-[12px] opacity-90">Điểm gần nhất 88 · cao nhất 93</div></div></div>
       <div class="text-[13px] text-ink-500">Đã học ${date}</div>` : ''}
       ${edited || v2 ? '' : `<div class="h-8 flex items-center gap-1.5 text-[14px] font-semibold text-ink-500">${ic('flag', 'w-4 h-4')}Báo lỗi nội dung</div>`}</div>` : ''}</div>`;
 }
@@ -959,6 +977,13 @@ function wordDetail() {
   return wdSheet(wdHero('resilient', '/rɪˈzɪliənt/'), 2, 3, `<div class="mt-3 eyebrow">tính từ</div>
       ${wdMeaning({ n: 1, m: 'kiên cường', learned: true, open: true, needs: true, def: 'able to recover quickly from difficult conditions', ex: `Children are often more ${wdHl('resilient')} than adults.`, tr: 'Trẻ em thường kiên cường hơn người lớn.', date: '02/11' })}
       ${wdMeaning({ n: 2, m: 'bền, đàn hồi (vật liệu)', learned: true })}${wdMeaning({ n: 3, m: 'lạc quan, không nản', learned: false })}`);
+}
+/* A known word with more to learn: an unlearned meaning offers "Học nghĩa này"; one already picked shows "Buổi tới". */
+function wordDetailExpand() {
+  return wdSheet(wdHero('get', '/ɡet/'), 2, 4, `<div class="mt-3 eyebrow">động từ</div>
+      ${wdMeaning({ n: 1, m: 'nhận được', learned: true })}${wdMeaning({ n: 2, m: 'trở nên', learned: true })}
+      ${wdMeaning({ n: 3, m: 'đến, tới (một nơi)', learned: false, open: true, learnable: true, def: 'to arrive at a place', ex: `What time did you ${wdHl('get')} home?`, tr: 'Mấy giờ bạn về đến nhà?' })}
+      ${wdMeaning({ n: 4, m: 'hiểu (ý ai đó)', learned: false, queued: true })}`);
 }
 function wordDetailHeteronym() {
   return wdSheet(wdHero('lead'), 2, 3, `<div class="mt-3 eyebrow">động từ</div>
@@ -1076,12 +1101,11 @@ function profile(plan = 'free') {
       <div class="flex flex-wrap gap-2"><span class="chip">${ic('bubble', 'w-4 h-4')}Daily conversation</span><span class="chip">${ic('cart', 'w-4 h-4')}Shopping</span><span class="chip">${ic('plane', 'w-4 h-4')}Travel</span><span class="chip bg-ink-100 border-ink-100">+3 nữa</span></div></div>
     <div class="mt-8">${sectionTitle('Lịch học của bạn', '<span class="link">Sửa</span>')}
       <div class="card">
-        <div class="row"><span class="flex-1">Từ mới / ngày</span><span class="font-bold">10 từ</span></div>
-        <div class="row"><span class="flex-1">Từ ôn / buổi</span><span class="font-bold">20 từ</span></div>
+        <div class="row"><span class="flex-1">Mỗi buổi học</span><span class="font-bold">Khoảng 10 phút</span></div>
         <div class="row"><span class="flex-1">Ngày học</span><span class="font-bold">Mỗi ngày</span></div>
         <div class="row"><span class="flex-1">Nhắc nhở</span><span class="font-bold">20:00</span></div>
         <div class="row"><span class="flex-1 flex items-center gap-1.5">Luyện nói${ic('info', 'w-4 h-4 text-ink-500')}</span><span class="switch"></span></div>
-        <div class="row"><span class="flex-1 flex items-center gap-1.5">Tự cân bằng ôn và từ mới${ic('info', 'w-4 h-4 text-ink-500')}</span><span class="switch on"></span></div>
+        <div class="row"><span class="flex-1 flex items-center gap-1.5">Học thêm nghĩa mới${ic('info', 'w-4 h-4 text-ink-500')}</span><span class="switch on"></span></div>
       </div></div>
     <div class="mt-8">${sectionTitle('Ôn tập')}
       <div class="card">
@@ -1091,14 +1115,24 @@ function profile(plan = 'free') {
   </div>${tabbar('Hồ sơ')}`;
 }
 
-function editRoutine() {
+/* Three big options for the session length (auto mode), shared by onboarding and the routine sheet. */
+const minuteOptions = (on = 10) => `<div class="grid grid-cols-3 gap-2.5">${[[5, 'Nhẹ nhàng'], [10, 'Vừa sức'], [15, 'Chăm chỉ']].map(([m, t]) => `<div class="rounded-[16px] border-2 ${m === on ? 'border-blue-500 bg-blue-50' : 'border-ink-200'} py-3 text-center">
+    <div class="text-[26px] font-extrabold tracking-tight tabular-nums ${m === on ? 'text-blue-700' : ''}">${m}<span class="text-[15px] font-bold"> phút</span></div>
+    <div class="text-[13px] font-semibold ${m === on ? 'text-blue-700' : 'text-ink-500'}">${t}</div></div>`).join('')}</div>`;
+/* mode: 'auto' (session length, server splits it) or 'fixed' (new words per session, kept exactly). */
+function editRoutine(mode = 'auto') {
   const stepper = n => `<div class="card p-3 flex items-center gap-4"><span class="w-12 h-12 rounded-full bg-ink-100 grid place-items-center">${ic('minus')}</span><div class="flex-1 text-center"><span class="text-[30px] font-extrabold tracking-tight">${n}</span> <span class="text-ink-500 font-semibold">từ</span></div><span class="w-12 h-12 rounded-full bg-ink-100 grid place-items-center">${ic('plus')}</span></div>`;
+  const auto = mode === 'auto';
   return sheetOver(blankUnder, `
     <div class="flex items-center justify-end px-5 pt-3"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
     <div class="flex-1 overflow-hidden px-5">
       <h2 class="h-sheet mt-2">Lịch học của bạn</h2>
-      <div class="mt-7"><div class="font-bold mb-2.5">Từ mới / ngày</div>${stepper(10)}</div>
-      <div class="mt-6"><div class="flex justify-between items-baseline mb-2.5"><span class="font-bold">Từ ôn / buổi</span><span class="link text-[14px]">Theo số từ mới</span></div>${stepper(20)}</div>
+      <div class="mt-6"><div class="font-bold mb-2.5">Mỗi buổi học</div>
+        <div class="seg"><span class="${auto ? 'on' : ''}">Theo thời gian</span><span class="${auto ? '' : 'on'}">Theo số từ</span></div>
+        <div class="mt-3">${auto ? minuteOptions(10) : stepper(10)}</div>
+        <div class="mt-2 text-[13px] text-ink-500 leading-snug">${auto ? 'Syll tự chia thời gian cho từ ôn và từ mới.' : 'Đúng 10 từ mới mỗi buổi, khoảng 14 phút.'}</div></div>
+      ${auto ? '' : `<div class="mt-6"><div class="flex justify-between items-baseline mb-2.5"><span class="font-bold">Từ ôn / buổi</span><span class="link text-[14px]">Theo số từ mới</span></div>${stepper(20)}</div>`}
+
       <div class="mt-6"><div class="flex justify-between items-baseline mb-2.5"><span class="font-bold">Ngày học</span><span class="text-[14px] text-ink-500 font-semibold">Mỗi ngày</span></div>
         <div class="flex gap-1.5">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(d => `<span class="day on">${d}</span>`).join('')}</div></div>
       <div class="mt-6 card">
@@ -1593,8 +1627,8 @@ function obRoutine() {
   return `${status()}${obHeader(4)}
   <div class="flex-1 overflow-hidden px-5">
     ${obTitle('Lịch học của bạn')}
-    <div class="mt-7"><div class="font-bold mb-2.5">Từ mới / ngày</div>${stepper(10)}</div>
-    <div class="mt-6"><div class="font-bold mb-2.5">Từ ôn / buổi</div>${stepper(10)}<div class="mt-2 text-[13px] text-ink-500">Theo số từ mới, ít nhất 5.</div></div>
+    <div class="mt-7"><div class="font-bold mb-2.5">Mỗi buổi bạn muốn học khoảng bao lâu?</div>${minuteOptions(10)}
+      <div class="mt-2 text-[13px] text-ink-500 leading-snug">Syll tự chia thời gian cho từ ôn và từ mới.</div></div>
     <div class="mt-6 card"><div class="row"><span class="flex-1 flex items-center gap-1.5 font-bold">Luyện nói${ic('info', 'w-4 h-4 text-ink-500')}</span><span class="switch"></span></div></div>
     <div class="mt-6"><div class="flex justify-between items-baseline mb-2.5"><span class="font-bold">Ngày học</span><span class="link text-[14px]">Mỗi ngày</span></div>
       <div class="flex gap-1.5">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d, i) => `<span class="day ${i < 5 ? 'on' : ''}">${d}</span>`).join('')}</div></div>
@@ -1611,11 +1645,11 @@ function obReady() {
   <div class="flex-1 overflow-hidden px-5">
     <div class="text-center pt-10"><img src="${SYLLIE}" alt="" class="w-28 mx-auto">
       <h1 class="mt-6 h-display">Kế hoạch đã sẵn sàng</h1>
-      <p class="mt-2 text-[15px] text-ink-600">Bài đầu tiên có 10 từ mới.</p></div>
+      <p class="mt-2 text-[15px] text-ink-600">Bài đầu tiên khoảng 10 phút.</p></div>
     <div class="mt-8 card">
       <div class="row"><span class="flex-1 text-ink-600">Trình độ</span><span class="font-bold">B1</span></div>
       <div class="row"><span class="flex-1 text-ink-600">Bộ từ</span><span class="flex items-center gap-2 font-bold"><i class="w-2.5 h-2.5 rounded-full" style="background:${MARK.everyday}"></i>Everyday · 3 chủ đề</span></div>
-      ${r('Mỗi ngày', '10 từ mới')}${r('Ngày học', 'T2 – T6')}${r('Nhắc học', '20:00')}
+      ${r('Mỗi buổi', 'Khoảng 10 phút')}${r('Ngày học', 'T2 – T6')}${r('Nhắc học', '20:00')}
     </div>
     <p class="mt-3 text-[13px] text-ink-500 text-center">Đổi lại được trong Hồ sơ.</p>
   </div>${obAction('Học bài đầu tiên', true, 'btn-blue')}`;
@@ -1704,9 +1738,9 @@ function journeyWordsSheet(topic = null, collapsed = []) {
    Every block keeps its shape whatever the period: the bars bucket time, the word card shows three rows, and
    activity is three highlight rows (art + one sentence). Nothing draws one mark per day or per week. */
 const JOURNEY = {
-  'Tháng': { span: 'tháng này', spanIn: 'trong tháng này', total: '128',
+  'Tháng': { span: 'tháng này', spanIn: 'trong tháng này', total: '128', extraMeanings: '13',
     days: ['13 ngày học', '3/4 tuần đạt mục tiêu'], peak: ['Ngày chăm nhất: 5 buổi', '18 thg 11'], rev: ['Ôn lại 86 từ', 'trong 26 buổi học'] },
-  'Tất cả': { span: 'từ khi bắt đầu', spanIn: 'từ khi bắt đầu', total: '2.418',
+  'Tất cả': { span: 'từ khi bắt đầu', spanIn: 'từ khi bắt đầu', total: '2.418', extraMeanings: '1.306',
     days: ['512 ngày học', '96/141 tuần đạt mục tiêu'], peak: ['Ngày chăm nhất: 9 buổi', '14 thg 7, 2025'], rev: ['Ôn lại 3.860 từ', 'trong 1.204 buổi học'] },
 };
 JOURNEY['Tuần · ít'] = { seg: 'Tuần', span: 'tuần này', spanIn: 'trong tuần này', total: '3', words: ['harbor', 'ferry', 'dock'],
@@ -1757,7 +1791,7 @@ function vocabCard(d) {
       <span class="h-4 text-[11px] text-ink-500 whitespace-nowrap">${label}</span></div>`;
   return `<div class="card p-4">
     <div class="text-[34px] font-extrabold tracking-tight tabular-nums leading-none">${d.vocab} <span class="text-[20px]">từ</span></div>
-    <div class="mt-1.5 text-[15px] text-ink-500 tabular-nums">${d.total === '0' ? `Chưa có từ mới ${d.span}` : `<b class="text-ink-950">+${d.total}</b> từ mới ${d.span}`}</div>
+    <div class="mt-1.5 text-[15px] text-ink-500 tabular-nums">${d.total === '0' ? `Chưa có từ mới ${d.span}` : `<b class="text-ink-950">+${d.total}</b> từ mới ${d.span}`}${d.extraMeanings ? ` · <b class="text-ink-950">+${d.extraMeanings}</b> nghĩa mới` : ''}</div>
     <div class="mt-4 flex items-end gap-${d.bars.length > 8 ? '1' : '2'}">${d.bars.map(bar).join('')}</div></div>`;
 }
 function journeyDetail(period = 'Tháng') {
@@ -1874,20 +1908,24 @@ document.getElementById('flows').innerHTML = [
     ]),
     go('Tiếp tục'),
     frame('0b.6', 'Lịch học', obRoutine(), [
-      'Cùng thành phần và nhãn với Lịch học của bạn ở Hồ sơ (stepper "Từ mới / ngày", ô ngày, Toggle + giờ của iOS). Không ghi ước lượng thời gian: không có dữ liệu đứng sau.',
+      '<b>Hỏi thời lượng, không hỏi số từ</b> (backend chế độ Tự động, FRONTEND_FLOW §3): "Mỗi buổi bạn muốn học khoảng bao lâu?" với ba ô lớn 5 / 10 / 15 phút (mặc định 10), mỗi ô một nhãn cảm giác (Nhẹ nhàng / Vừa sức / Chăm chỉ) để người mới chọn được mà không cần biết bao nhiêu từ là vừa. Ô chọn: viền 2pt Blue 500, nền Blue 50. Lưu bằng <code>PUT /me/settings {sessionMinutes}</code>. Bỏ stepper "Từ mới / ngày" và "Từ ôn / buổi": server tự chia thời lượng. Không hỏi toggle nghĩa mở rộng (mặc định bật).',
+      'Cùng thành phần với Lịch học của bạn ở Hồ sơ (ô thời lượng, ô ngày, Toggle + giờ của iOS).',
       '"Luyện nói" (Toggle iOS, mặc định tắt) bật bài đọc to trong Daily. Không có dòng phụ: ⓘ cạnh nhãn mở popover "Đọc to từ trong các bài học. Đúng hay sai đều không ảnh hưởng tiến độ học của bạn.", như ⓘ của Bài học hôm nay.',
       'Nút "Tạo kế hoạch học" thay "Create my flow". Lỗi lưu hiện dưới nội dung, nút giữ nguyên để thử lại.',
     ]),
     go('Tạo kế hoạch học'),
     frame('0b.7', 'Sẵn sàng', obReady(), [
       'Syllie thay ô "sparkles". Tóm tắt là các dòng nhãn trái / giá trị đậm phải trong một card (thay các pill rời).',
+      'Dòng "Mỗi buổi: Khoảng 10 phút" thay "Mỗi ngày: 10 từ mới" (số từ cũ là mỗi buổi chứ không phải mỗi ngày, và không còn do người học đặt). Dòng phụ "Bài đầu tiên khoảng 10 phút."',
       'Nút Blue "Học bài đầu tiên" mở thẳng buổi học đầu tiên (đổi hành vi: hiện app chỉ về Trang chủ). Một dòng nhỏ cho biết đổi lại ở Hồ sơ.',
     ]),
   ]),
   flow('flow-daily', 'Luồng 1 · Bài học hôm nay', 'Trang chủ → ôn từ đã học → bài ôn → đã ôn xong → từ mới → kết quả. Trong buổi học lấy cảm hứng Duolingo ở nguyên tắc (nút và thẻ đáp án có cạnh dày, phản hồi rõ màu), mọi chi tiết khác là của Syll.', [
     frame('1.1', 'Trang chủ', home(), [
       'Tạm bỏ card Thử thách.',
-      'Card Bài học hôm nay chỉ nói buổi học kế tiếp có gì: "10 từ ôn · 8 từ mới" và nút "Bắt đầu". Bỏ thanh tiến độ và "Còn khoảng 6 phút": không có dữ liệu nào đứng sau (các buổi daily nối tiếp nhau, backend không ước lượng thời gian).',
+      'Card Bài học hôm nay chỉ nói buổi học kế tiếp có gì: "10 từ ôn · 5 từ mới" và nút "Bắt đầu". Bỏ thanh tiến độ.',
+      'Dòng phụ 15pt Ink 500 "Khoảng 10 phút · thêm 2 nghĩa mới". Thời lượng lấy <code>learn-home.sessionSize.estimatedMinutes</code> ở <b>cả hai chế độ</b> (không dùng <code>sessionMinutes</code> đã chọn: khi hết nội dung, buổi ngắn hơn và con số phải nói thật); 0 thì bỏ phần thời lượng. "Khoảng", không bao giờ "≈" hay đồng hồ: app không đếm giờ, không cắt buổi. Nghĩa mới (mở rộng) chỉ là phần phụ của dòng này, không vào tiêu đề: tiêu đề giữ đơn vị "từ" (Word), và ba nhóm số trên một dòng 21pt sẽ tràn. Chưa có số mở rộng (xem ghi chú backend) thì dòng chỉ còn thời lượng.',
+      '<b>Cần backend</b>: <code>learn-home.sessionSize</code> trả thêm số nghĩa mở rộng dự kiến (server đã tính trong <code>estimateMinutes</code> nhưng không trả ra). Thiếu số này, Trang chủ nói "5 từ mới" rồi buổi học có thêm 2 nghĩa mới không báo trước.',
       'Bỏ card "Ôn thêm" đứng riêng (không đọc được mục đích). Thay bằng một dòng trong chính card Bài học hôm nay, nói rõ lý do và việc sẽ xảy ra: "Còn 24 từ khác chờ ôn" / "Ôn riêng 10 từ, không có từ mới". 24 = số từ đến hạn trừ phần bài học đã lấy (backlog − dueCap); 10 = dueCap.',
       'Dòng này chỉ hiện khi số từ chờ ôn vượt ngưỡng (> 10, <code>ReviewLoad.statusThreshold</code>). Chạm: bắt đầu buổi chỉ ôn (<code>reviewOnly</code>).',
       'Thêm khối "Đang học": tiến độ Collection và các Topic đang học, mọi thanh tiến độ dùng màu dấu của Collection (Everyday = xanh trời).',
@@ -1901,7 +1939,7 @@ document.getElementById('flows').innerHTML = [
       'Bỏ dòng ngày tháng và "Đã xong 7/20"; tab bar giữ bản iOS (tint màu Blue).',
       'Khối "Hành trình của bạn" ở cuối, sau Đang học: chỉ là lịch sử. Lối vào là link "Xem chi tiết" bên phải tiêu đề, cùng mẫu với "Đổi" của Đang học; cả card cũng bấm được và mở 7.1. Card không có dấu ›: link ở tiêu đề đã là hành động.',
       'Thẻ tuần (postcard) là phần chính của khối, mỗi tuần một thẻ. Số ô tem = số ngày học người học đã chọn (<code>weeklySessionGoal</code>), không phải 7 ngày, nên ngày nghỉ theo kế hoạch không bao giờ trông như bị bỏ lỡ và thẻ không giống streak. Mỗi <b>ngày</b> có học (<code>week.activeDays</code>) đóng một tem Blue 500, tem ghi thứ của ngày đó (dữ liệu tích cực, không phải lịch); ô chưa có tem viền đứt Ink 200. Đếm ngày chứ không đếm buổi: Daily tách hai buổi không được tính đôi.',
-      'Hai số chính cùng cỡ, cùng kiểu nhãn: "+24 Từ mới tuần này" (số từ, không phải nghĩa, học lần đầu trong tuần) ở trên, kèm một dòng các từ vừa học gần nhất: tối đa 3 lemma (Semibold Ink 800, nối bằng dấu phẩy) rồi "và 21 từ khác" (Ink 500), tối đa 2 dòng; chỉ để đọc, không bấm. Dùng chữ thay vì chip để từ dài không làm vỡ dòng. Tuần chưa có từ mới: "0" và không có dòng này. <b>Cần backend</b> trả <code>week.recentWords</code> (tối đa 3 lemma, mới nhất trước) trong cùng response; "2/3 Ngày học tuần này" ở dưới, với các tem ngay bên dưới nó trong cùng một khối (không kẻ chia), vì tem chính là 2/3 đó. Ngày của tuần ở góc phải dòng này. Không có sparkline: một đường cộng dồn không trục chỉ lặp lại con số, và đầu tuần chỉ là một chấm. Biểu đồ nằm ở 7.1, có trục và kỳ so sánh.',
+      'Hai số chính cùng cỡ, cùng kiểu nhãn: "+24 Từ mới tuần này" (số từ, không phải nghĩa, học lần đầu trong tuần) ở trên, kèm một dòng các từ vừa học gần nhất: tối đa 3 lemma (Semibold Ink 800, nối bằng dấu phẩy) rồi "và 21 từ khác" (Ink 500), tối đa 2 dòng; chỉ để đọc, không bấm. Dùng chữ thay vì chip để từ dài không làm vỡ dòng. Tuần chưa có từ mới: "0" và không có dòng này. Dữ liệu: <code>week.recentWords</code> (tối đa 3 <code>{wordId, lemma}</code>, mới nhất trước), "21 từ khác" = <code>week.newWords</code> − số từ đã nêu; "2/3 Ngày học tuần này" ở dưới, với các tem ngay bên dưới nó trong cùng một khối (không kẻ chia), vì tem chính là 2/3 đó. Ngày của tuần ở góc phải dòng này. Không có sparkline: một đường cộng dồn không trục chỉ lặp lại con số, và đầu tuần chỉ là một chấm. Biểu đồ nằm ở 7.1, có trục và kỳ so sánh.',
       'Đủ mục tiêu: dấu bưu điện tròn Green "ĐÃ ĐẠT" nghiêng đè góc thẻ. Vượt mục tiêu: tem thêm màu Green, số thật (4/3), không thêm áp lực. Tem nghiêng nhẹ xen kẽ cho cảm giác đóng tay; Reduce Motion: tem hiện thẳng, không hiệu ứng đóng dấu. Thẻ chỉ đọc là "2 trên 3 ngày học tuần này, đã học Thứ Hai, Thứ Tư".',
       'Chưa học bao giờ: card chỉ có "Hành trình bắt đầu từ một từ" / "Hoàn thành buổi học đầu tiên để bắt đầu." kèm ›, vẫn mở trang Hành trình (7.2). Đang tải: khung xám. Lỗi: một dòng "Chưa tải được hành trình · Thử lại", không hiện số 0 giả, không chặn Bài học hôm nay. Có dữ liệu cũ mà tải lại lỗi: giữ card, thêm "Chưa cập nhật".',
     ], 1320),
@@ -1931,10 +1969,11 @@ document.getElementById('flows').innerHTML = [
     frame('1.8', 'Đã ôn xong', reviewFinished(), [
       'Syllie ngay dưới tiêu đề; danh sách từ mới sắp học nằm trong một card.',
       'Dòng "Giờ đến từ mới của …" nêu chủ đề Focus mà từ mới được lấy từ đó, chỉ khi Focus có 1–2 chủ đề (step từ mới không mang <code>sourceTopic</code>, nên không nêu được chủ đề của từng từ).',
-      'Một nút "Học từ mới".',
+      'Danh sách: từ mới trước, rồi nghĩa mở rộng (đúng thứ tự trong plan). Hai card riêng, mỗi card có tiêu đề kèm số đếm (17pt Bold, ngoài card, phía trên): "4 từ mới" rồi "2 nghĩa mới của từ đã biết", cách nhau 20pt. Không có tiêu đề gộp và không gắn pill từng dòng: pill màu trên mỗi dòng nổi hơn cả từ và nghĩa, còn tiêu đề card đã nói đủ. Dòng nghĩa mở rộng đổi chỗ nhấn, vẫn một dòng: nghĩa mới đậm Ink 950 bên phải, từ Semibold Ink 600 (người học đã quen từ, cái mới là nghĩa); dòng từ mới thì từ đậm, nghĩa Ink 500. Không nêu nghĩa đã biết: tiêu đề card đã nói đây là từ đã biết, còn nêu thêm nghĩa cũ ("nhận được +3") chỉ làm dòng rối. Loại nào không có thì bỏ cả card lẫn tiêu đề của nó (hết từ mới trong scope: chỉ còn card nghĩa mới).',
+      'Một nút "Học tiếp" (thay "Học từ mới", vì phần sau có thể chỉ có nghĩa mới).',
     ]),
     frame('1.8a', 'Đã ôn xong · từ nhiều chủ đề', reviewFinished(true), [
-      'Từ sắp học thuộc 3 chủ đề trở lên: bỏ dòng chủ đề, danh sách "Tiếp theo: 5 từ mới" đã đủ nói điều sắp tới.',
+      'Từ sắp học thuộc 3 chủ đề trở lên: bỏ dòng chủ đề, tiêu đề card "4 từ mới" đã đủ nói điều sắp tới.',
       'Không bao giờ liệt kê cả danh sách Focus.',
     ]),
     go('Học từ mới'),
@@ -1945,6 +1984,14 @@ document.getElementById('flows').innerHTML = [
       'Định nghĩa tiếng Anh ẩn sau hàng "Xem chi tiết ⌄" ở đáy card (ink-500); chạm thì card mở rộng tại chỗ, hiện khối Định nghĩa (có eyebrow), hàng đổi thành "Thu gọn ⌃". Không đổi tiến độ buổi học.',
       'Link "Nghĩa khác" (Blue, kèm số nghĩa) nằm ngoài card, vì card là nghĩa đang học còn nghĩa khác không thuộc bài học. Chỉ hiện khi từ có nghĩa khác; tải lỗi thì ẩn link.',
       '"Tôi biết từ này" là nút chữ ink, không nền, không viền, không cạnh dày, dưới "Tiếp tục".',
+    ]),
+    go('Thẻ của nghĩa mở rộng'),
+    frame('1.10b', 'Giới thiệu nghĩa mở rộng', wordIntro(true), [
+      'Item <code>newItemKind: "expansion"</code>: nghĩa chưa học của một từ người học đã biết (<code>get</code>: đã biết "nhận được", giờ học "trở nên"). Cùng màn, cùng luồng với từ mới (known check, 4 bài, recall), chỉ khác nội dung card.',
+      'Card giống hệt thẻ từ mới: <b>nghĩa đang học luôn đứng đầu card</b> vì là thông tin chính. Không có dòng "Bạn đã biết": không cần để học nghĩa này, và "Nghĩa khác (4)" đã có đủ, chạm vào là thấy nghĩa nào đã học (pill "Đã học").',
+      'Không pill, không màu riêng, không nhãn "Từ mới" trên thẻ từ mới. Khác biệt duy nhất trên màn là nút chữ "Tôi biết nghĩa này"; ngữ cảnh đã có từ màn trước (card "2 nghĩa mới của từ đã biết" ở 1.8).',
+      'Nút chữ đổi thành "Tôi biết nghĩa này" (vẫn gửi <code>knownLearnSteps</code> như từ mới). "Nghĩa khác" giữ nguyên.',
+      'Plan cũ không có <code>newItemKind</code>: coi là từ mới.',
     ]),
     go('Chạm Nghĩa khác'),
     frame('1.10a', 'Nghĩa khác (sheet)', otherMeaningsSheet(), [
@@ -1965,14 +2012,14 @@ document.getElementById('flows').innerHTML = [
       'Kết thúc buổi học chia hai nhịp: <b>ăn mừng trước, số liệu sau</b> (Tổng kết 1.12b giữ nguyên).',
       'Syllie ăn mừng việc <b>hoàn thành buổi học</b>, không phụ thuộc vào từ hay đúng sai: một animation chung cho buổi có từ mới, buổi chỉ ôn, Luyện tập ngẫu nhiên và Từ còn yếu. Trả lời sai vài từ không đổi gì ở màn này.',
       'Mỗi lần chọn ngẫu nhiên một trong năm biến thể (V1–V5, section "Syllie ăn mừng"), không lặp lại biến thể của lần trước. Đây là V1 Phồng bay.',
-      'Dòng phụ chỉ nêu số lượng, từ mới và từ ôn ngang nhau: "Bạn đã học 4 từ mới và ôn 9 từ." / buổi chỉ ôn "Bạn đã ôn 9 từ." (tiêu đề "Đã ôn xong"). Không có câu nào về nhớ chắc hay sai.',
+      'Dòng phụ chỉ nêu số lượng, từ mới và từ ôn ngang nhau: "Bạn đã học 3 từ mới, 1 nghĩa mới và ôn 9 từ." (số từ mới = <code>newWords.total − newWords.expansions</code>; không có mở rộng thì bỏ "1 nghĩa mới") / buổi chỉ ôn "Bạn đã ôn 9 từ." (tiêu đề "Đã ôn xong"). Không có câu nào về nhớ chắc hay sai.',
       'Tiêu đề, dòng phụ, LP và nút hiện khi Syllie đáp (sự kiện Rive <code>land</code>). Chạm vào màn trước lúc đó thì tua nhanh tới tư thế cuối.',
       'Giọng văn bình tĩnh ("Làm tốt lắm", không "!"): phần ăn mừng nằm ở chuyển động, âm thanh và rung.',
     ]),
     go('Chạm Tiếp tục'),
     frame('1.12b', 'Tổng kết', results(), [
       'Số liệu chuyển sang màn thứ hai, tiêu đề "Tổng kết"; Syllie và chip "Hoàn thành buổi học" bỏ khỏi đây vì 1.12 đã nói điều đó.',
-      'Tile Ôn tập (nhớ chắc) và Từ mới (nắm ngay); tile trống thì ẩn. Có ghi âm được chấm (Daily bật nói, Ngẫu nhiên, Luyện nói) thì thêm tile Nói: số "nói đúng" trên số từ đã ghi âm. Từ còn yếu có tile Còn phải luyện; không còn tile Kỹ năng.',
+      'Tile Ôn tập (nhớ chắc) và <b>Học mới</b> (nắm ngay); tile trống thì ẩn. Tile đổi tên từ "Từ mới" vì số của nó đếm cả nghĩa mở rộng (<code>newWords.total</code>), mà "từ" trong app luôn là Word; tách từ mới / nghĩa mới nằm ở dòng phụ 1.12 và đầu khối trong sheet, không chia tile (ba tile đã kín hàng). Có ghi âm được chấm (Daily bật nói, Ngẫu nhiên, Luyện nói) thì thêm tile Nói: số "nói đúng" trên số từ đã ghi âm. Từ còn yếu có tile Còn phải luyện; không còn tile Kỹ năng.',
       'Tile chỉ có tiêu đề, số và chú thích, <b>không có link riêng</b>: mọi tile mở cùng một sheet, nên link lặp ở từng tile khiến mỗi tile trông như mở một nội dung khác.',
       'Một hàng "Xem chi tiết buổi học ›" (link Blue 600, 15 Semibold, căn giữa, cao 44) dưới hàng tile mở sheet từ đầu. Chạm vào tile vẫn mở sheet đó, cuộn tới khối của tile.',
       'Card LP có chip chia theo nguồn.',
@@ -1981,6 +2028,7 @@ document.getElementById('flows').innerHTML = [
     frame('1.13', 'Chi tiết buổi học (sheet)', resultDetail(), [
       'Mỗi khối có thanh tỷ lệ 3 mức (Blue 600 / Blue 300 / sọc) và các nhóm có ô màu tương ứng.',
       'Nhóm mạnh (Nhớ chắc, Nắm ngay) thu gọn sẵn; mỗi từ có nguyên nhân (Blue 700) và kỹ năng/ngày học.',
+      'Khối "Học mới": bên phải eyebrow "3 từ mới · 1 nghĩa mới" (13pt Ink 500). Nghĩa mở rộng nằm trong cùng nhóm với từ mới theo kết quả (server chia nhóm, client không chia lại), dòng của nó đổi chỗ nhấn như 1.8: từ Ink 600, dòng phụ "<b>trở nên</b> · nghĩa mới" (nghĩa Semibold Ink 950, item <code>newItemKind</code>). Sheet không có tiêu đề nhóm theo loại nên cần chữ "nghĩa mới"; không nêu nghĩa đã biết.',
       'Khối Nói ở cuối sheet, xem 1.13a.',
     ]),
     go('Chạm tile Nói (sheet cuộn tới khối Nói)'),
@@ -2081,7 +2129,7 @@ document.getElementById('flows').innerHTML = [
     ], 1130),
     go('Chạm một từ'),
     frame('2.2', 'Chi tiết từ (sheet)', wordDetail(), [
-      'Mỗi nghĩa là card mở/đóng, mở được nhiều card cùng lúc (mở sẵn nghĩa đang xem hoặc nghĩa đã học đầu tiên; loa ở đầu trang theo card vừa mở gần nhất): Định nghĩa, Ví dụ, Trí nhớ, Phát âm đều có nhãn riêng; ví dụ (từ được tô nền) kèm bản dịch. Trạng thái "Cần luyện lại" là pill ở hàng đầu nghĩa (xem dưới). Phát âm là một ô màu theo trạng thái (Chưa thử / Đang luyện / Thành thạo), có điểm khi chấm bằng Azure; vắng khi nghĩa không có phát âm. Không còn lưới kỹ năng.',
+      'Mỗi nghĩa là card mở/đóng, mở được nhiều card cùng lúc (mở sẵn nghĩa đang xem hoặc nghĩa đã học đầu tiên; loa ở đầu trang theo card vừa mở gần nhất): Định nghĩa, Ví dụ, Trí nhớ, Phát âm đều có nhãn riêng; ví dụ (từ được tô nền) kèm bản dịch. Trạng thái "Cần luyện lại" là pill ở hàng đầu nghĩa (xem dưới). Phát âm là một ô màu theo trạng thái (Chưa thử / Đang luyện / Nói thành thạo, cùng chữ với card thống kê của Từ của tôi), có điểm khi chấm bằng Azure; vắng khi nghĩa không có phát âm. Không còn lưới kỹ năng.',
       'IPA và audio thuộc từng nghĩa. Mọi nghĩa đọc giống nhau thì IPA + loa nằm dưới từ (một lần), card không lặp lại.',
       'Link "Báo lỗi nội dung" (cờ 16pt + chữ 14pt Semibold Ink 500, vùng chạm 44pt) dời lên ngay sau Ví dụ: nằm dưới đúng thứ nó báo (định nghĩa, ví dụ, bản dịch), thấy ngay khi mở card, không phải cuộn qua Trí nhớ và Phát âm.',
       'Một đường chia 1.5pt Ink 100 tách card mở làm hai phần: nội dung của từ (Định nghĩa, Ví dụ, Báo lỗi) và tiến độ của bạn (Trí nhớ, Phát âm, Đã học). Nghĩa chưa học không có phần dưới, nên không có đường chia.',
@@ -2097,6 +2145,14 @@ document.getElementById('flows').innerHTML = [
       'Bỏ mục "Phát âm" trong card mở: IPA đã ở dòng đầu card.',
       'Một nghĩa thiếu IPA thì dòng đó chỉ có loa (đọc bằng giọng máy). Mỗi nghĩa hiện một cách đọc, theo accent của người học (MVP: en-US).',
     ], 1010),
+    go('Từ đã biết, còn nghĩa chưa học'),
+    frame('2.2b', 'Chi tiết từ · học thêm nghĩa', wordDetailExpand(), [
+      'Card mở của nghĩa chưa học có nút viền nhỏ "+ Học nghĩa này" (cao 36, cả chiều ngang card), sau Ví dụ và Báo lỗi. Chạm: <code>POST /custom-words {meaningId}</code>; Daily dạy nghĩa đó ở buổi sau như nghĩa mở rộng, trước mọi mở rộng khác, kể cả khi đã tắt "Học thêm nghĩa mới", và không tốn lượt miễn phí.',
+      'Sau khi chạm: pill của nghĩa đổi từ "Chưa học" sang "Buổi tới" (đồng hồ, Blue 50 / Blue 700), nút biến mất, không có toast. Gọi lại an toàn (<code>added: false</code> vẫn là thành công).',
+      'Chỉ hiện ở từ đã biết (có ít nhất một nghĩa đã học). Từ chưa học thì nghĩa đầu tiên là từ mới, đi qua "Thêm từ" (Luồng 3) như cũ.',
+      'Đếm "Đã học 2 / 4" giữ nguyên là số nghĩa trên trang. Mẫu số thành thạo của Hành trình (<code>meaningsTotal</code>) có thể nhỏ hơn vì bỏ nghĩa hiếm chưa học; hai chỗ không đặt cạnh nhau.',
+    ], 1010),
+    
     go('Từ 2.1: Luyện tập ngẫu nhiên'),
     frame('2.3', 'Luyện tập ngẫu nhiên', randomPractice(), [
       'Thanh điều hướng iOS chỉ có nút quay lại; một tiêu đề lớn trong nội dung.',
@@ -2172,9 +2228,22 @@ document.getElementById('flows').innerHTML = [
       'Tiêu đề lớn; Tier, LP và tiến độ lên Tier kế gộp vào một card.',
       'Toggle giữ bản iOS; dòng dữ liệu bỏ icon.',
       'Nút cài đặt là nút của thanh điều hướng iOS (vòng kính trên iOS 26), không phải nút tròn Ink 100.',
+      'Lịch học: dòng "Mỗi buổi học · Khoảng 10 phút" (Tự động) hoặc "Mỗi buổi học · 10 từ mới" (Tự chọn) thay "Từ mới / ngày" (sai đơn vị: số đó là mỗi buổi). "Từ ôn / buổi" chỉ hiện ở Tự chọn. Toggle mới "Học thêm nghĩa mới" (<code>expandKnownWords</code>, mặc định bật, lưu ngay), ⓘ mở popover "Mỗi buổi thêm tối đa 3 nghĩa khác của những từ bạn đã nhớ chắc."',
+      '"Tự cân bằng ôn và từ mới", nút giảm từ mới tạm thời và màn Review Load Choice chỉ có ở Tự chọn: ở Tự động server đã cân bằng theo thời lượng (override trả 409). Đây là Hồ sơ của người học Tự động nên không có dòng đó.',
     ], 1260),
     go('Lịch học · Sửa'),
-    frame('4.2', 'Sửa lịch học (sheet)', editRoutine(), ['Toggle và DatePicker (dạng compact) giữ nguyên bản iOS.', 'Stepper số từ và ô chọn ngày là thành phần riêng của Syll (iOS không có bản tương đương phù hợp).']),
+    frame('4.2', 'Sửa lịch học · theo thời gian', editRoutine('auto'), [
+      'Toggle, segmented control và DatePicker (dạng compact) giữ nguyên bản iOS. Ô thời lượng, stepper số từ và ô chọn ngày là thành phần riêng của Syll.',
+      '<b>Hai chế độ là một segmented "Theo thời gian / Theo số từ"</b>, không phải một hàng "Tự động · 3 · 5 · 10 · 15 · 20" như FRONTEND_FLOW gợi ý: một hàng trộn chế độ với con số khiến "Tự động" trông như một con số, và phải hiện thêm hàng thời lượng mới đủ nghĩa. Segmented nói rõ hai cách nghĩ, và mỗi chế độ chỉ có đúng điều khiển của nó.',
+      'Theo thời gian: ba ô 5 / 10 / 15 phút (như onboarding), dòng phụ "Syll tự chia thời gian cho từ ôn và từ mới." Không có "Từ ôn / buổi": <code>reviewsPerSession</code> đã lưu vẫn là trần phía server nhưng không mở ra ở chế độ này.',
+      'Lưu gửi đúng một trường của chế độ đang chọn (<code>sessionMinutes</code> hoặc <code>dailyNewWordGoal</code>), không bao giờ cả hai (400). Chuyển sang Theo thời gian sẽ hủy lần giảm từ mới tạm thời đang chạy: nếu có, dòng phụ nói "Lần giảm từ mới tạm thời sẽ bị hủy."',
+      'Toggle "Học thêm nghĩa mới" không nằm trong sheet: như "Luyện nói", nó là dòng Toggle trên card Lịch học ở Hồ sơ (4.1), bật/tắt là lưu ngay.',
+    ], 1000),
+    frame('4.2a', 'Sửa lịch học · theo số từ', editRoutine('fixed'), [
+      'Theo số từ: stepper "từ mới mỗi buổi" (1–30). Dòng phụ nói rõ điều được giữ và ước tính thời lượng: "Đúng 10 từ mới mỗi buổi, khoảng 14 phút" (<code>estimatedMinutes</code>; chỉ ước tính sau khi lưu, trước đó bỏ phần thời lượng).',
+      '"Từ ôn / buổi" chỉ có ở chế độ này.',
+      'Người học cũ ở lại chế độ này với đúng số đã chọn; app không tự chuyển sang Theo thời gian.',
+    ], 1000),
     go('Từ 4.1: ⚙'),
     frame('4.3', 'Cài đặt', settings(), [
       'Thanh điều hướng và Toggle giữ bản iOS.',
@@ -2187,7 +2256,7 @@ document.getElementById('flows').innerHTML = [
   flow('flow-ranking', 'Luồng 5 · Xếp hạng', 'Một màn chính; báo cáo người chơi chuyển từ nhấn giữ sang nút ⋯ (chưa vẽ).', [
     frame('5.1', 'Xếp hạng tuần', ranking(), ['Segmented control gốc của iOS.', 'Top 1 số hạng màu Sun; dòng của bạn nền Blue 50.', 'Chưa có báo cáo người chơi: dòng không có nút ⋯.']),
   ]),
-  flow('flow-premium', 'Luồng 6 · Premium & gói miễn phí', 'Gói miễn phí: một Collection (bộ lưu đầu tiên), tối đa 3 chủ đề, 150 từ mới, chấm phát âm trên máy (đúng/sai), một quảng cáo sau mỗi 3 buổi học. Premium bán qua App Store (tháng, năm); server quyết định ai là Premium. Paywall hai bước: so sánh, rồi chọn gói. <b>Màu nhận diện Premium: Grape</b> (ramp riêng, 50…950, Grape 500 = #7C4FF0), chỉ dùng cho Premium; Sun 400 là điểm lấp lánh (vương miện, nút Premium); gradient chữ ký Grape 500 → Coral 400.', [
+  flow('flow-premium', 'Luồng 6 · Premium & gói miễn phí', 'Gói miễn phí: một Collection (bộ lưu đầu tiên), tối đa 3 chủ đề, 150 từ mới (đếm theo từ; nghĩa mới của từ đã biết không tính), chấm phát âm trên máy (đúng/sai), một quảng cáo sau mỗi 3 buổi học. Premium bán qua App Store (tháng, năm); server quyết định ai là Premium. Paywall hai bước: so sánh, rồi chọn gói. <b>Màu nhận diện Premium: Grape</b> (ramp riêng, 50…950, Grape 500 = #7C4FF0), chỉ dùng cho Premium; Sun 400 là điểm lấp lánh (vương miện, nút Premium); gradient chữ ký Grape 500 → Coral 400.', [
     frame('6.1', 'Paywall · so sánh', paywallCompare('words'), [
       '<b>Màn duy nhất trong app được nhiều màu.</b> Vẫn là màn của Syll (chữ SF, card 2pt); màu đến từ bộ nhận diện Premium: khối Grape, điểm nhấn Sun, gradient Grape → Coral. Không serif, không Syllie.',
       'Nền: trắng, phía trên là dải chuyển màu chéo Grape 100 → Grape 50 → Coral 100 ở độ đậm đầy đủ, mờ dần về trắng trước bảng. Giống ở 6.2.',
@@ -2207,8 +2276,8 @@ document.getElementById('flows').innerHTML = [
     frame('6.3', 'Trang chủ · hết từ miễn phí', homeFreeLimit(), [
       'Như "đã học hết Collection" (1.1a), nhưng icon là vương miện Grape 600 nền Grape 50, "Bạn đã học hết 150 từ miễn phí", một dòng hướng dẫn.',
       'Chữ "Premium" trong dòng mô tả dùng cùng kiểu với paywall (gradient + lấp lánh).',
-      'Nút Blue "Ôn N từ" (không có từ đến hạn thì "Luyện tập"), nút Premium "Dùng Premium" mở 6.1: màu đặc Sun 400, nhãn một màu Sun 900 (chữ và icon; không gradient trên nút), cạnh dày Sun 600, icon vương miện, không có hiệu ứng lấp lánh. Cùng nút ghim đáy của paywall; không nút nào khác màu Sun. Không gradient. Kiểu nút này chỉ dùng cho Premium (lối vào và nút mua). Không có ⓘ và không có dòng "Ôn thêm".',
-      'Còn ít từ miễn phí: card vẫn như 1.1, ⓘ có thêm dòng "Còn n/150 từ mới miễn phí".',
+      'Hết lượt miễn phí chỉ chặn <b>từ mới</b>: Daily vẫn có ôn tập và nghĩa mở rộng (nghĩa của từ đã biết không tốn lượt). Dòng mô tả nói điều đó, và một dòng "10 từ ôn · 2 nghĩa mới · khoảng 7 phút" như card thường. Nút Blue "Bắt đầu" (không có từ đến hạn và không có nghĩa mới thì "Luyện tập"), nút Premium "Dùng Premium" mở 6.1: màu đặc Sun 400, nhãn một màu Sun 900 (chữ và icon; không gradient trên nút), cạnh dày Sun 600, icon vương miện, không có hiệu ứng lấp lánh. Cùng nút ghim đáy của paywall; không nút nào khác màu Sun. Không gradient. Kiểu nút này chỉ dùng cho Premium (lối vào và nút mua). Không có ⓘ và không có dòng "Ôn thêm".',
+      'Còn ít từ miễn phí: card vẫn như 1.1, ⓘ có thêm dòng "Còn n/150 từ mới miễn phí". Lượt đếm theo từ (<code>newWordsUsed</code> = số Word), nên người học cũ có thể thấy số đã dùng giảm khi lên bản này.',
     ]),
     frame('6.4', 'Chủ đề · gói miễn phí', obTopicsFree(), [
       'Nhãn đếm theo giới hạn: "Everyday · 3/3 chủ đề miễn phí". Không có "Chọn tất cả", chỉ "Bỏ chọn tất cả" khi đã chọn.',
@@ -2253,18 +2322,20 @@ document.getElementById('flows').innerHTML = [
     frame('7.1', 'Hành trình học tập', journeyDetail('Tháng'), [
       'Trang con của Trang chủ, nút quay lại của iOS, tiêu đề lớn trong nội dung. Không có nút luyện tập: màn này không bắt đầu gì.',
       'Segmented Tuần / Tháng / Tất cả (mặc định Tháng) ngay dưới tiêu đề, ngoài mọi card: bộ lọc của cả trang. Mỗi tiêu đề phần ghi rõ kỳ. Thẻ tem tuần chỉ có ở Trang chủ.',
+      '<b>Nghĩa mới</b>: dòng của kỳ thêm " · <b>+13</b> nghĩa mới" = <code>newMeanings − newWords</code> (nghĩa học trong kỳ mà không phải nghĩa đầu tiên của một từ, tức đúng các nghĩa mở rộng). Bằng 0 thì bỏ phần này. Không hiện <code>newMeanings</code> thô: "141 nghĩa" cạnh "128 từ" khiến người học phải tự trừ.',
       '<b>Vốn từ</b>: thay đường cộng dồn (luôn đi lên, ai cũng thấy cùng một hình) bằng cột số từ mới theo từng khoảng. Số chính là tổng vốn từ "2.418 từ" (34pt ExtraBold): con số mang cảm giác thành tựu nhất trang, trước đây chỉ là "Hiện tại" nhỏ ở góc. Dưới: "<b>+128</b> từ mới tháng này". Bỏ dòng Đầu kỳ / Hiện tại.',
       'Cột: Tháng → một cột mỗi tuần (nhãn là ngày đầu tuần, khớp nhóm tuần ở sheet 7.3), Tuần → mỗi ngày, Tất cả → mỗi tháng tới 24 tháng, rồi mỗi quý, rồi mỗi năm: số cột luôn có trần (≤ 24). Cột Blue 300, khoảng đang diễn ra Blue 500; chỉ cột cao nhất có số. Khoảng không học: gạch 4pt Ink 200 (có diễn ra, không có từ). Ngày chưa tới: chỉ có nhãn. Không trục, không lưới. Chạm một cột: số từ của khoảng đó (tooltip), và VoiceOver đọc từng cột.',
       'Card "Từ mới tháng này" hiện chính các từ, mới nhất trước, dạng ô từ (viền 2pt Ink 200, cạnh dày 4pt như ô từ trong bài luyện), chỉ có từ, không nghĩa. Tối đa 11 ô (thường 3 hàng; từ dài thì có thể thêm một hàng): card cao cố định dù kỳ có 10 hay 1.000 từ. Chạm một ô mở Chi tiết từ (2.2).',
       'Card hiện tối đa 11 ô từ mới nhất. Kỳ có nhiều từ hơn: ô cuối là "+117" (phẳng, nền Ink 100, không cạnh dày: không phải một từ) để thấy ngay còn bao nhiêu từ chưa hiện, và dòng cuối "Xem tất cả 128 từ ›" (Blue 600) mở sheet 7.3. Số trên link là tổng của kỳ, khớp với "+128" ở tiêu đề phần, nên không còn chuyện card hiện 11 từ mà link nói một số khác không rõ từ đâu.',
       'Mọi từ đã nằm trên card (≤ 11): không có ô "+N", link là "Xem nghĩa ›": ô chỉ có từ, nghĩa nằm trong sheet. Không có từ: một dòng chữ, không ô, không link.',
       'Bỏ hẳn thanh ghép, màu chủ đề, nhóm "khác": không còn gì vụn theo số chủ đề. Khác Từ của tôi: Từ của tôi là trạng thái hiện tại của mọi từ (ôn, tìm, tiến độ); đây chỉ là lịch sử của một khoảng thời gian, chỉ đọc.',
-      '<b>Cần backend</b>: <code>period.recentLemmas</code> (đủ cho 3 hàng, ~30 từ mới nhất) hoặc app gọi trang đầu của <code>/words</code>.',
+      'Dữ liệu: trang đầu của <code>GET /me/learning-journey/words?period=…&amp;limit=11</code> (không gửi <code>topicId</code>). <code>total</code> = <code>period.newWords</code>, nên ô "+N" = <code>total</code> − số ô đang hiện và số trên link khớp tiêu đề phần.',
       '<b>Hoạt động</b>: ba điểm nhấn trong một card, mỗi dòng một hình 48×44 (tem, cúp, thẻ trên vòng lặp; chỉ trang trí, VoiceOver bỏ qua) và một câu: dòng chính 17pt Bold, dòng phụ 14pt Ink 500. Câu chứ không phải "số + nhãn": đọc như việc người học đã làm, không như dashboard. Số nằm trong câu trên một dòng rộng, nên 4–5 chữ số không tràn.',
       '<b>Scale</b>: mọi khối giữ nguyên hình dạng ở Tuần / Tháng / Tất cả, chỉ đổi giá trị (xem 7.6). Không vẽ gì theo từng ngày hay từng tuần: dòng thời gian là việc của biểu đồ, vốn đã gom theo ngày / tháng / quý.',
-      '<b>Ngày học</b>: "13 ngày học", phụ: tuần đạt mục tiêu ngày/tuần (Tuần: "4/5 ngày mục tiêu"; chưa đặt mục tiêu: không có dòng phụ). <b>Ngày chăm nhất</b>: "Ngày chăm nhất: 5 buổi", phụ là ngày (hòa thì ngày gần nhất). Chỉ hiện khi ngày đó thật sự nổi bật: số buổi của nó lớn hơn số buổi thường gặp nhất (mode) của các ngày học trong kỳ. Người học đều đặn 1 buổi mỗi ngày, hay ngày nào cũng 2 buổi, thì không có dòng này: kỷ lục bằng ngày thường thì không phải kỷ lục. <b>Ôn lại</b>: số từ khác nhau đã ôn, phụ "trong 26 buổi học" (tổng số buổi thành ngữ cảnh, không thành chỉ số riêng). Một buổi = một lần tới Tổng kết; chuỗi Daily là 1.',
+      '<b>Ngày học</b>: "13 ngày học", phụ: tuần đạt mục tiêu ngày/tuần (Tuần: "4/5 ngày mục tiêu"; chưa có tuần nào để chấm: không có dòng phụ, không bao giờ "0/0"). <b>Ngày chăm nhất</b>: "Ngày chăm nhất: 5 buổi", phụ là ngày (hòa thì ngày gần nhất). Chỉ hiện khi ngày đó thật sự nổi bật: số buổi của nó lớn hơn số buổi thường gặp nhất (mode) của các ngày học trong kỳ. Người học đều đặn 1 buổi mỗi ngày, hay ngày nào cũng 2 buổi, thì không có dòng này: kỷ lục bằng ngày thường thì không phải kỷ lục. <b>Ôn lại</b>: số từ khác nhau đã ôn, phụ "trong 26 buổi học" (tổng số buổi thành ngữ cảnh, không thành chỉ số riêng). Một buổi = một lần tới Tổng kết; chuỗi Daily là 1.',
       '"Theo dõi từ …" ngay dưới segmented: nói về cả trang. Bỏ dòng giải thích cách đếm buổi.',
-      '<b>Cần backend</b>: buổi đếm theo lượt tới Tổng kết; <code>peakDay {date, sessions}</code>; <code>weeksGoalReached</code> / <code>weeksInPeriod</code>; <code>reviewedWords</code> (từ khác nhau).',
+      'Dữ liệu (<code>period</code> của <code>GET /me/learning-journey</code>, mọi field có thể null): <b>Ngày học</b> = <code>activeDays</code>; dòng phụ Tháng / Tất cả = <code>goalWeeks.reached</code>/<code>goalWeeks.total</code>, ẩn khi <code>goalWeeks</code> null hoặc <code>total</code> = 0 (tuần đầu kỳ chưa hết và chưa đạt: tuần chưa hết chưa tính là trượt); dòng phụ Tuần = <code>week.activeDays</code>/<code>week.weeklySessionGoal</code>, bỏ qua <code>goalWeeks</code>. <b>Ngày chăm nhất</b> = <code>peakDay {date, sessions}</code>, chỉ hiện khi <code>peakDay.sessions &gt; typicalDaySessions</code>. <b>Ôn lại</b> = <code>reviewedWords</code> (số Word, không phải <code>reviewedMeanings</code>), phụ "trong <code>studySessions</code> buổi học"; không dùng <code>completedSessions</code> (đếm chuỗi Daily thành hai buổi).',
+      '<code>goalWeeks</code> chấm mọi tuần cũ theo mục tiêu <em>hiện tại</em> (backend không lưu mục tiêu cũ): đổi mục tiêu từ 3 lên 5 ngày thì số tuần đạt của quá khứ có thể giảm. Chấp nhận được vì chỉ là dòng phụ; không thêm giải thích trên màn.',
     ], 1400),
     go('Chạm "Xem tất cả 128 từ"'),
     frame('7.3', 'Mọi từ mới trong kỳ', journeyWordsSheet(), [
@@ -2272,7 +2343,7 @@ document.getElementById('flows').innerHTML = [
       'Hàng chip lọc cuộn ngang: "Tất cả 128" trước, rồi các chủ đề của kỳ, nhiều từ trước. Bao nhiêu chủ đề cũng chỉ là một hàng. Chip chủ đề: icon chủ đề (<code>iosIcon</code>) tô màu chủ đề (<code>topics.color</code> đậm thêm 25% để màu sáng như Sun đọc được trên nền trắng), tên Ink 950, số từ Ink 500; nền trắng, viền chip thường. Màu chỉ nằm ở icon, không tô cả chip: một hàng toàn chip màu sẽ thành dải cầu vồng. Chip chọn (một tại một thời điểm) dùng kiểu chọn chung của app (<code>.chip.on</code>: viền 2pt Blue 500, nền Blue 50, chữ Blue 700), giống nhau cho mọi chủ đề và cho "Tất cả"; icon giữ màu chủ đề. "Tất cả" không có icon. Chủ đề chưa có màu và "Từ của bạn": icon Ink 600.',
       'Kiểu bảng từ (glossary): cột từ cố định 96pt (16pt Semibold, từ dài xuống dòng trong cột), bên phải các nghĩa đã học trong kỳ thành một đoạn chữ 15pt Ink 600, tối đa 2 dòng rồi "…", nối bằng " · " (Ink 300; dấu phẩy giữ cho từ đồng nghĩa trong một nghĩa). Một hay năm nghĩa thì dòng vẫn cao một hoặc hai dòng chữ. Chạm dòng mở Chi tiết từ (2.2); VoiceOver đọc đủ, không cắt. Các từ, nhóm theo thời gian, mới nhất trước: Tuần → theo ngày, Tháng → theo tuần, Tất cả → theo tháng. Tải thêm khi cuộn gần cuối.',
       'Mỗi nhóm thời gian là một card riêng (viền card thường, dòng chia 1.5pt Ink 100), cách nhau 24pt, nên ranh giới giữa các khoảng ngày là khoảng trắng và viền card chứ không phải một đường mảnh như dòng từ. Nhãn nằm ngoài card, phía trên: ô lịch 28pt Ink 100, khoảng ngày 17pt Bold Ink 950 (khác hẳn chữ của từ: 16pt Semibold trong card), "+31 từ" Semibold Ink 500 bên phải. Nhãn dính trên đầu khi cuộn (nền trắng).',
-      '<b>Cần backend</b>: <code>GET /me/learning-journey/words</code> cho phép bỏ <code>topicId</code> (mọi chủ đề). <code>learnedOn</code> đã có, đủ để nhóm.',
+      'Dữ liệu: chip lấy từ <code>period.newWordsByTopic</code> (đã sắp nhiều từ trước, nhóm <code>topicId: null</code> luôn cuối, app tự đặt nhãn "Từ của bạn"); tổng các <code>count</code> = <code>period.newWords</code>. Danh sách: <code>GET /me/learning-journey/words?period=…&amp;limit=20&amp;offset=…</code>; "Tất cả" không gửi <code>topicId</code>, chip chủ đề gửi uuid, "Từ của bạn" gửi <code>topicId=none</code>. Nhóm theo <code>learnedOn</code>; trang sau nối vào nhóm đang dở.',
     ]),
     go('Chạm nhãn "24 – 30 thg 11"'),
     frame('7.4', 'Đóng một nhóm', journeyWordsSheet(null, ['w4']), [

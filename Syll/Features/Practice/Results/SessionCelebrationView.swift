@@ -150,18 +150,23 @@ struct SessionCelebration {
             title = "You’ve learned every word in \(finishedScopeName)"
         } else if counts.perfect {
             title = "Perfect session"
-        } else if counts.newWords == 0, counts.reviewed > 0 {
+        } else if counts.newWords + counts.newMeanings == 0, counts.reviewed > 0 {
             title = "Review complete"
         } else {
             title = "Nice work"
         }
 
         // Only counts, new and reviewed words alike: nothing about right or wrong.
-        line = switch (counts.newWords, counts.reviewed) {
-        case (0, 0): nil
-        case (0, let reviewed): Text("You reviewed \(reviewed) words.")
-        case (let new, 0): Text("You learned \(new) new words.")
-        case (let new, let reviewed): Text("You learned \(new) new words and reviewed \(reviewed) words.")
+        line = switch (counts.newWords, counts.newMeanings, counts.reviewed) {
+        case (0, 0, 0): nil
+        case (0, 0, let reviewed): Text("You reviewed \(reviewed) words.")
+        case (let new, 0, 0): Text("You learned \(new) new words.")
+        case (let new, 0, let reviewed): Text("You learned \(new) new words and reviewed \(reviewed) words.")
+        case (0, let meanings, 0): Text("You learned \(meanings) new meanings.")
+        case (0, let meanings, let reviewed): Text("You learned \(meanings) new meanings and reviewed \(reviewed) words.")
+        case (let new, let meanings, 0): Text("You learned \(new) new words and \(meanings) new meanings.")
+        case (let new, let meanings, let reviewed):
+            Text("You learned \(new) new words, \(meanings) new meanings and reviewed \(reviewed) words.")
         }
     }
 }
@@ -169,6 +174,8 @@ struct SessionCelebration {
 /// The counts on the celebration and whether the session had no wrong answer, read from the server's groups.
 struct CelebrationCounts: Equatable {
     var newWords = 0
+    /// Further meanings of known words, counted apart from `newWords`.
+    var newMeanings = 0
     var reviewed = 0
     var perfect = false
 
@@ -177,7 +184,9 @@ struct CelebrationCounts: Equatable {
             reviewed += ReviewGroup.allCases.reduce(0) { $0 + review.groups.count($1) }
         }
         if let new = summary.newWords {
-            newWords += NewWordGroup.allCases.reduce(0) { $0 + new.groups.count($1) }
+            let items = NewWordGroup.allCases.flatMap { new.groups[$0] }
+            newMeanings = items.filter(\.isExpansion).count
+            newWords += items.count - newMeanings
         }
         if let practice = summary.practice {
             let meanings = PracticeGroup.allCases.flatMap { practice.groups[$0] }.map(\.meaningId)
@@ -193,7 +202,7 @@ struct CelebrationCounts: Equatable {
         let weaker = (summary.review.map { $0.groups.count(.shaky) + $0.groups.count(.relearn) } ?? 0)
             + (summary.newWords.map { $0.groups.count(.retried) + $0.groups.count(.revealed) } ?? 0)
             + (summary.practice.map { $0.groups.count(.helped) + $0.groups.count(.missed) } ?? 0)
-        perfect = weaker == 0 && newWords + reviewed > 0
+        perfect = weaker == 0 && newWords + newMeanings + reviewed > 0
     }
 }
 

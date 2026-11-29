@@ -48,12 +48,16 @@ struct ResultItem: Decodable, Equatable {
     var score: Double? = nil
     /// Speaking items: the score's band, as on the scored read-aloud (nil when scored on the device).
     var band: PronunciationBand? = nil
+    /// New-word items: a new word or a further meaning of a known one. Nil from an older backend: a new word.
+    var newItemKind: NewItemKind? = nil
+
+    var isExpansion: Bool { newItemKind == .expansion }
 }
 
 // In an extension, so the memberwise initializer stays.
 extension ResultItem {
     private enum CodingKeys: String, CodingKey {
-        case meaningId, wordId, lemma, gloss, nextReviewAt, learnedAt, cause, struggledAt, skill, status, score, band
+        case meaningId, wordId, lemma, gloss, nextReviewAt, learnedAt, cause, struggledAt, skill, status, score, band, newItemKind
     }
 
     init(from decoder: Decoder) throws {
@@ -70,7 +74,8 @@ extension ResultItem {
             skill: try c.decodeIfPresent(ResultSkill.self, forKey: .skill),
             status: try c.decodeIfPresent(SpeakingStatus.self, forKey: .status),
             score: try c.decodeIfPresent(Double.self, forKey: .score),
-            band: try c.decodeIfPresent(PronunciationBand.self, forKey: .band)
+            band: try c.decodeIfPresent(PronunciationBand.self, forKey: .band),
+            newItemKind: try c.decodeIfPresent(NewItemKind.self, forKey: .newItemKind)
         )
     }
 }
@@ -127,7 +132,12 @@ struct ReviewSummary: Decodable, Equatable {
 
 struct NewWordSummary: Decodable, Equatable {
     var total: Int? = nil
+    /// Of `total`, the further meanings of known words; nil from an older backend (none).
+    var expansions: Int? = nil
     var groups = ResultGroups<NewWordGroup>()
+
+    /// `total` counts both kinds; "words" in the app are always Words.
+    var newWordCount: Int? { total.map { max(0, $0 - (expansions ?? 0)) } }
 }
 
 struct PracticeSummary: Decodable, Equatable {

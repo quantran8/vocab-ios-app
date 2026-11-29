@@ -68,8 +68,16 @@ struct SessionResultDetailSheet: View {
     private func blockView(_ block: ResultSheetBlock) -> some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             VStack(alignment: .leading, spacing: Spacing.xs + 2) {
-                Eyebrow(text: block.title.text)
-                    .accessibilityAddTraits(.isHeader)
+                HStack(alignment: .firstTextBaseline) {
+                    Eyebrow(text: block.title.text)
+                        .accessibilityAddTraits(.isHeader)
+                    if let split = block.learnedSplit {
+                        Spacer(minLength: Spacing.s)
+                        Text("\(split.words) new words · \(split.meanings) new meanings")
+                            .font(Typography.caption.monospacedDigit())
+                            .foregroundStyle(Color.mutedInk)
+                    }
+                }
 
                 // The block's proportions; each group header below carries its part's swatch, so the names are the key.
                 if let bar = block.bar {
@@ -208,8 +216,13 @@ struct SessionResultDetailSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: item.lemma)
                     .font(Typography.body.weight(.semibold))
-                    .foregroundStyle(Color.ink)
-                if !item.gloss.isEmpty {
+                    .foregroundStyle(item.isExpansion ? Color.bodyInk : Color.ink)
+                if item.isExpansion {
+                    // The word is already known, so the meaning carries the stress (docs/DESIGN_SYSTEM.md 6.4).
+                    Text("\(Text(verbatim: item.gloss).fontWeight(.semibold).foregroundStyle(Color.ink)) · new meaning")
+                        .font(Typography.micro)
+                        .foregroundStyle(Color.mutedInk)
+                } else if !item.gloss.isEmpty {
                     Text(verbatim: item.gloss)
                         .font(Typography.micro)
                         .foregroundStyle(Color.mutedInk)
@@ -324,7 +337,7 @@ extension ResultSheetBlock.Title {
     var text: LocalizedStringKey {
         switch self {
         case .review: "Review"
-        case .newWords: "New words"
+        case .newWords: "New learning"
         case .answers: "Answers"
         case .speaking: "Speaking"
         }

@@ -350,6 +350,157 @@ struct ReviewsPerSessionPicker: View {
     }
 }
 
+/// "About 10 min" in auto mode, "10 new words" in fixed mode.
+struct SessionSizeText: View {
+    let preferences: LearningPreferences
+
+    var body: some View {
+        if let minutes = preferences.sessionMinutes {
+            Text("About \(minutes) min")
+        } else {
+            Text("\(preferences.wordsPerDay) new words")
+        }
+    }
+}
+
+/// Auto mode's three session lengths as big boxes, each with a feeling, so a newcomer can pick without
+/// knowing how many words suit them.
+struct SessionMinutesPicker: View {
+    let selected: Int?
+    let onSelect: (Int) -> Void
+    @Environment(\.motion) private var motion
+
+    var body: some View {
+        HStack(spacing: Spacing.s - 2) {
+            ForEach(LearningPreferences.sessionMinuteChoices, id: \.self) { minutes in
+                option(minutes)
+            }
+        }
+    }
+
+    private func option(_ minutes: Int) -> some View {
+        let isSelected = minutes == selected
+        let shape = RoundedRectangle(cornerRadius: Radii.chip, style: .continuous)
+        return Button { onSelect(minutes) } label: {
+            VStack(spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(verbatim: "\(minutes)")
+                        .font(Typography.stat.monospacedDigit())
+                        .tracking(Typography.tightTracking)
+                    Text("min")
+                        .font(Typography.secondary.weight(.bold))
+                }
+                .foregroundStyle(isSelected ? Color.selectedInk : Color.ink)
+                Text(Self.feeling(minutes))
+                    .font(Typography.micro.weight(.semibold))
+                    .foregroundStyle(isSelected ? Color.selectedInk : Color.mutedInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Spacing.s)
+            .background(isSelected ? Color.selectedSurface : Color.surface, in: shape)
+            .overlay(shape.strokeBorder(isSelected ? Color.interactive : Color.stroke, lineWidth: Borders.card))
+            .contentShape(shape)
+            .animation(motion.animation(MotionTokens.press), value: isSelected)
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("About \(minutes) minutes, \(Text(Self.feeling(minutes)))"))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    static func feeling(_ minutes: Int) -> LocalizedStringKey {
+        switch minutes {
+        case ...5: "Gentle"
+        case ...10: "Steady"
+        default: "Intensive"
+        }
+    }
+}
+
+/// The session size: by time (the server splits it) or by a fixed number of new words, kept exactly.
+/// Reviews per session belong to fixed mode only; in auto mode time decides.
+struct SessionSizeEditor: View {
+    @Binding var preferences: LearningPreferences
+    @Environment(AppSettingsStore.self) private var settings
+
+    private enum Mode: Hashable { case time, words }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.l) {
+            VStack(alignment: .leading, spacing: Spacing.s - 2) {
+                PlanSectionTitle(text: "Each session")
+                SegmentedControl(options: [(Mode.time, "By time"), (Mode.words, "By words")], selection: mode)
+                    .padding(.bottom, Spacing.xxs)
+                if preferences.isAutoSize {
+                    SessionMinutesPicker(selected: preferences.sessionMinutes) { minutes in
+                        preferences.sessionMinutes = minutes
+                        settings.feedback.selectionChanged()
+                    }
+                    caption("Syll splits the time between reviews and new words.")
+                } else {
+                    WordsPerDayStepper(
+                        value: preferences.wordsPerDay,
+                        label: "New words per session",
+                        decreaseLabel: "Decrease new words per session",
+                        increaseLabel: "Increase new words per session"
+                    ) { amount in
+                        let before = preferences.wordsPerDay
+                        preferences.adjustWordsPerDay(by: amount)
+                        if preferences.wordsPerDay != before { settings.feedback.selectionChanged() }
+                    }
+                    caption("Exactly \(preferences.wordsPerDay) new words each session.")
+                }
+            }
+            if !preferences.isAutoSize {
+                ReviewsPerSessionPicker(preferences: $preferences)
+            }
+        }
+    }
+
+    private var mode: Binding<Mode> {
+        Binding {
+            preferences.isAutoSize ? .time : .words
+        } set: { mode in
+            preferences.sessionMinutes = mode == .time ? (preferences.sessionMinutes ?? LearningPreferences.defaultSessionMinutes) : nil
+            settings.feedback.selectionChanged()
+        }
+    }
+
+    private func caption(_ text: LocalizedStringKey) -> some View {
+        Text(text)
+            .font(Typography.micro)
+            .foregroundStyle(Color.mutedInk)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// "Learn more meanings": Daily adds up to three further meanings of words the learner knows well.
+/// Applies in both session modes.
+struct ExpandKnownWordsToggle: View {
+    @Binding var preferences: LearningPreferences
+    @Environment(AppSettingsStore.self) private var settings
+
+    var body: some View {
+        Toggle(isOn: $preferences.expandKnownWords) {
+            VStack(alignment: .leading, spacing: 2) {
+                PlanSectionTitle(text: "Learn more meanings")
+                Text("Each session adds up to 3 more meanings of words you know well.")
+                    .font(Typography.micro)
+                    .foregroundStyle(Color.mutedInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .tint(Color.interactive)
+        .padding(.horizontal, Spacing.m)
+        .padding(.vertical, Spacing.s)
+        .frame(minHeight: Spacing.rowMinHeight)
+        .cardSurface()
+        .onChange(of: preferences.expandKnownWords) { settings.feedback.selectionChanged() }
+    }
+}
+
 /// "Speaking practice": read-aloud tasks in Daily. Its ⓘ says that speaking never changes a word's progress
 /// (backend "Daily speaking"), so turning it on is only about pronunciation.
 struct DailySpeakingToggle: View {

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Sheet editing only the routine (daily goal, reviews per session, learning days, reminder); topics are untouched.
-/// Speaking practice is a switch on the Profile card instead.
+/// Sheet editing only the routine (session size, learning days, reminder); topics are untouched.
+/// Speaking practice and "Learn more meanings" are switches on the Profile card instead.
 /// Dismissing discards the draft.
 struct EditRoutineView: View {
     let onSave: (LearningPreferences) -> Void
@@ -26,14 +26,7 @@ struct EditRoutineView: View {
                     .padding(.bottom, Spacing.l + Spacing.xxs)
 
                 VStack(alignment: .leading, spacing: Spacing.l) {
-                    VStack(alignment: .leading, spacing: Spacing.s - 2) {
-                        PlanSectionTitle(text: "New words / day")
-                        WordsPerDayStepper(value: draft.wordsPerDay) { amount in
-                            draft.adjustWordsPerDay(by: amount)
-                            settings.feedback.selectionChanged()
-                        }
-                    }
-                    ReviewsPerSessionPicker(preferences: $draft)
+                    SessionSizeEditor(preferences: $draft)
                     LearningDaysPicker(
                         selected: draft.learningDays,
                         onToggleDay: { day in

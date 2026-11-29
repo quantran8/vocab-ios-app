@@ -144,7 +144,8 @@ extension ResultTile {
     var title: LocalizedStringKey {
         switch kind {
         case .review: "Review"
-        case .newWords: "New words"
+        // Counts new words and new meanings alike, so not "New words" ("words" are always Words).
+        case .newWords: "New learning"
         case .practice: "Practice"
         case .weakRemaining: "Still to practise"
         case .speaking: "Speaking"

@@ -197,10 +197,13 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle("Your routine") { editLink("Edit routine", action: onEditRoutine) }
             card {
-                dataRow("New words / day", value: Text("\(preferences.wordsPerDay) words"))
+                dataRow("Each session", value: preferences.sessionMinutes.map { Text("About \($0) min") } ?? Text("\(preferences.wordsPerDay) new words"))
                 CardDivider()
-                dataRow("Reviews / session", value: Text("\(preferences.effectiveReviewsPerSession) words"))
-                CardDivider()
+                // Auto mode sizes reviews by time, so the number only applies to a fixed goal.
+                if !preferences.isAutoSize {
+                    dataRow("Reviews / session", value: Text("\(preferences.effectiveReviewsPerSession) words"))
+                    CardDivider()
+                }
                 dataRow("Learning days", value: Text(verbatim: daysSummary(preferences)))
                 CardDivider()
                 dataRow("Reminder", value: preferences.reminderEnabled
@@ -214,13 +217,23 @@ struct ProfileView: View {
                     try await learner.setDailySpeaking(enabled)
                 }
                 CardDivider()
-                toggleRow(label: "Balance reviews and new words",
-                          info: "Fewer new words while many words wait for review",
-                          infoLabel: "About balancing reviews and new words",
-                          isOn: learner.home?.reviewLoad?.autoBalance ?? learner.profile?.settings.autoBalanceNewWords ?? false) { enabled in
-                    try await learner.setAutoBalance(enabled)
+                toggleRow(label: "Learn more meanings",
+                          info: "Each session adds up to 3 more meanings of words you know well.",
+                          infoLabel: "About learning more meanings",
+                          isOn: preferences.expandKnownWords) { enabled in
+                    try await learner.setExpandKnownWords(enabled)
                 }
-                if let override = learner.home?.reviewLoad?.override {
+                // Balancing and a temporary lower goal are fixed-mode only: auto mode balances by time.
+                if !preferences.isAutoSize {
+                    CardDivider()
+                    toggleRow(label: "Balance reviews and new words",
+                              info: "Fewer new words while many words wait for review",
+                              infoLabel: "About balancing reviews and new words",
+                              isOn: learner.home?.reviewLoad?.autoBalance ?? learner.profile?.settings.autoBalanceNewWords ?? false) { enabled in
+                        try await learner.setAutoBalance(enabled)
+                    }
+                }
+                if !preferences.isAutoSize, let override = learner.home?.reviewLoad?.override {
                     CardDivider()
                     overrideRow(override)
                 }

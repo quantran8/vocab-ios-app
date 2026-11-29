@@ -50,7 +50,17 @@ enum PracticeFilter: Encodable, Equatable, Hashable {
 struct NewWordsIssue: Decodable, Equatable {
     let requested: Int
     let issued: Int
+    /// Further meanings of known words, on top of `issued`; nil from an older backend.
+    var expansions: Int? = nil
     let withheldReason: NewWordReason?
+}
+
+/// A new item is either a word the learner doesn't know yet, or a further meaning of one they know.
+enum NewItemKind: String, LenientEnum, Equatable {
+    case newWord = "new_word"
+    case expansion
+    /// Plans and results from before expansions existed are new words.
+    static let fallback = NewItemKind.newWord
 }
 
 struct SourceTopic: Decodable, Equatable {
@@ -147,6 +157,10 @@ struct LearnCard: Decodable, Equatable {
     /// Open the word's other meanings; absent from plans made before the backend sent them.
     var wordId: String? = nil
     var meaningId: String? = nil
+    /// Nil from an older backend: a new word.
+    var newItemKind: NewItemKind? = nil
+
+    var isExpansion: Bool { newItemKind == .expansion }
 }
 
 enum TaskPhase: Equatable {

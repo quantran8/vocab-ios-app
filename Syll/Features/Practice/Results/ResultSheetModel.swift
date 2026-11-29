@@ -16,6 +16,14 @@ struct ResultSheetBlock: Equatable, Identifiable {
     /// Speaking: how many recordings were said right, out of those scored.
     var spoken: SpokenTally? = nil
 
+    /// New words vs further meanings of known words in a learning block; nil when there are no new meanings.
+    var learnedSplit: (words: Int, meanings: Int)? {
+        guard title == .newWords else { return nil }
+        let items = groups.flatMap(\.items)
+        let meanings = items.filter(\.isExpansion).count
+        return meanings > 0 ? (items.count - meanings, meanings) : nil
+    }
+
     struct SpokenTally: Equatable {
         let passed: Int
         let total: Int

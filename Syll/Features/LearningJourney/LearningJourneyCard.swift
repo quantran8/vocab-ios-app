@@ -331,8 +331,13 @@ struct WrapLayout: Layout {
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
-        let width = rows.map { row in row.map(\.size.width).reduce(0, +) + spacing * CGFloat(max(row.count - 1, 0)) }.max() ?? 0
-        let height = rows.map { row in row.map(\.size.height).max() ?? 0 }.reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
+        let rowWidths: [CGFloat] = rows.map { row in
+            let tiles: CGFloat = row.map(\.size.width).reduce(0, +)
+            return tiles + spacing * CGFloat(max(row.count - 1, 0))
+        }
+        let rowHeights: [CGFloat] = rows.map { row in row.map(\.size.height).max() ?? 0 }
+        let width: CGFloat = rowWidths.max() ?? 0
+        let height: CGFloat = rowHeights.reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
         return CGSize(width: width, height: height)
     }
 

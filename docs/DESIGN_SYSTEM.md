@@ -295,8 +295,8 @@ Icon loa có 3 vạch sóng. Gợn sóng quanh nút chỉ dành cho ghi âm, vì
 1. Đang chuẩn bị (Syllie bay).
 2. **Ôn từ bạn đã học:** thẻ từ kèm tên Topic, Syllie đứng giữa lời mở đầu và danh sách. Hai nút: Tiếp tục (Ink), Đóng (viền).
 3. Các bài ôn.
-4. **Đã ôn xong:** Syllie, dòng "Giờ đến từ mới của …" (chỉ khi Focus có 1–2 chủ đề; Focus dài hơn thì bỏ dòng, không bao giờ liệt kê cả danh sách), danh sách từ mới sắp học trong một card, nút "Học từ mới".
-5. Giới thiệu từ mới và các bài tập.
+4. **Đã ôn xong:** Syllie, dòng "Giờ đến từ mới của …" (chỉ khi Focus có 1–2 chủ đề; Focus dài hơn thì bỏ dòng, không bao giờ liệt kê cả danh sách), danh sách học mới sắp tới: card "4 từ mới" rồi card "2 nghĩa mới của từ đã biết" (tiêu đề 17pt Bold kèm số đếm, ngoài card; không pill từng dòng; loại nào không có thì bỏ cả card), nút "Học tiếp".
+5. Giới thiệu từ mới / nghĩa mở rộng và các bài tập.
 6. Đang lưu tiến độ.
 7. Kết quả.
 
@@ -332,6 +332,10 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 - Buổi học thật: cờ báo lỗi ở mép phải hàng đáy card, cùng hàng với "Xem chi tiết" (chữ và chevron dồn trái, cờ một vùng chạm 44pt riêng). Luôn thấy, không phải mở chi tiết; không đặt cạnh nghĩa (quá nổi) và không lơ lửng ở góc màn. Thẻ không có định nghĩa: hàng đáy chỉ có cờ.
 - Link "Nghĩa khác (N)" nằm **ngoài** card, ngay dưới: card là nghĩa đang học, còn nghĩa khác chỉ để tham khảo, không thuộc bài học. Chỉ hiện khi từ có nghĩa khác.
 - Hai nút: "Tiếp tục" (Ink) và "Tôi biết từ này" (nút chữ ink, không nền, không viền). Buổi học hằng ngày luôn có bước kiểm tra đã biết, nên đây là màn giới thiệu từ duy nhất.
+- **Nghĩa mở rộng** (`newItemKind: "expansion"`, nghĩa chưa học của từ đã biết): cùng màn, cùng card với từ mới, nghĩa đang học luôn đứng đầu card. Không hiện nghĩa đã biết ("Nghĩa khác" đã cho xem nghĩa nào đã học). Khác biệt duy nhất là nút chữ "Tôi biết nghĩa này". Không pill, không màu riêng.
+- **Không có nhãn "thành thạo" cho từ** (đã cân nhắc và bỏ): nhãn khẳng định quá mức (vài tuần nhớ chắc chưa phải thành thạo) và cần giải thích mới hiểu. `masteredWords` / `mastered` của backend không hiện ở đâu. "Thành thạo" chỉ dùng cho phát âm, luôn kèm chữ "Nói".
+- **Từ mới và nghĩa mới** (mọi nơi liệt kê cả hai): nhận diện bằng chỗ nhấn và ngữ cảnh, không bằng nhãn, màu hay nghĩa đã biết. Từ mới nhấn vào *từ* (từ đậm, nghĩa Ink 500). Nghĩa mới nhấn vào *nghĩa* (nghĩa đậm Ink 950, từ Semibold Ink 600). Ngữ cảnh: tiêu đề nhóm ("2 nghĩa mới của từ đã biết"); nơi không có nhóm theo loại thì thêm chữ "· nghĩa mới" sau nghĩa.
+- **Từ ngữ:** "từ" luôn là Word, "nghĩa" luôn là Meaning. Một con số đếm cả hai thì dùng nhãn trung tính ("Học mới"), không gọi là "từ mới".
 
 ### 6.5 Các dạng bài tập
 
@@ -357,7 +361,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 ### 6.6 Kết quả
 
 - **Đầu màn:** Syllie, chip sun-100 "Hoàn thành buổi học", tiêu đề "Làm tốt lắm".
-- **Tile cho từng phần có số liệu:** Ôn tập "7/9 · nhớ chắc", Từ mới "2/4 · nắm ngay". Tile trống thì ẩn. Có ghi âm được chấm thì thêm tile Nói "2/3 · nói đúng". Mỗi tile chỉ có số và chú thích, không có link riêng. Dưới hàng tile là **một** link "Xem chi tiết buổi học ›" (căn giữa) mở sheet; chạm tile cũng mở sheet đó, cuộn tới khối của tile. Các nhóm yếu hơn chỉ xuất hiện trong sheet chi tiết, không lặp lại trên tile.
+- **Tile cho từng phần có số liệu:** Ôn tập "7/9 · nhớ chắc", Học mới "2/4 · nắm ngay" (đếm cả nghĩa mở rộng nên không gọi "Từ mới"; tách "3 từ mới · 1 nghĩa mới" ở dòng phụ màn ăn mừng và đầu khối trong sheet). Tile trống thì ẩn. Có ghi âm được chấm thì thêm tile Nói "2/3 · nói đúng". Mỗi tile chỉ có số và chú thích, không có link riêng. Dưới hàng tile là **một** link "Xem chi tiết buổi học ›" (căn giữa) mở sheet; chạm tile cũng mở sheet đó, cuộn tới khối của tile. Các nhóm yếu hơn chỉ xuất hiện trong sheet chi tiết, không lặp lại trên tile.
 - **Card LP:** "+45 LP", tổng LP, các chip chia theo nguồn.
 - **Nút:** "Xong" (Ink); với Random hoặc Weak thêm "Luyện tiếp".
 - **Buổi học dùng hết từ mới của Collection:** card hoàn thành dưới card LP (icon cúp sun-50, "Bạn đã học hết mọi từ trong …"). Nút của nó thay "Xong": "Chọn bộ từ khác" (Ink) và "Để sau" (viền).
@@ -366,6 +370,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - Mỗi nhóm có ô màu tương ứng, dòng giải thích và lịch gặp lại.
   - Mỗi từ có nguyên nhân (blue-700) và chi tiết kỹ năng hoặc ngày học.
   - Nhóm mạnh thu gọn sẵn.
+  - Khối Học mới: "3 từ mới · 1 nghĩa mới" bên phải eyebrow; nghĩa mở rộng nằm trong nhóm theo kết quả như từ mới; dòng của nó theo quy tắc "Từ mới và nghĩa mới" (6.4): từ Ink 600, dòng phụ "**trở nên** · nghĩa mới".
   - Khối Nói: thanh hai mức (nói đúng / chưa đạt), nhóm Chưa đạt và Nói đúng (đều mở sẵn); mỗi từ có "Điểm N" (blue-700) và tên band như màn chấm điểm. Backend cũ không gửi nhóm: thay bằng dòng "Nói đúng: 2/3 từ". Đã nói thành thạo / Cần luyện lại là nhóm không ô màu, thu gọn sẵn. Dòng cuối: "Phần nói không ảnh hưởng tiến độ học của từ."
 
 ### 6.7 Quy tắc nội dung trong bài học
@@ -391,12 +396,14 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - Mỗi màn một câu hỏi, một hành động chính; nút vô hiệu tới khi đã chọn.
   - Bốn bước giữa có header chung: nút quay lại tròn và thanh 4 đoạn blue-500, không có chữ "Bước n/4".
   - Lựa chọn một (ngôn ngữ, trình độ, bộ từ) là các dòng trong một card với dấu tick tròn; chủ đề là chip có icon.
-  - Lịch học: dưới "Từ ôn / buổi" là card Toggle "Luyện nói" (mặc định tắt). ⓘ cạnh nhãn mở popover "Đọc to từ trong các bài học. Đúng hay sai đều không ảnh hưởng tiến độ học của bạn." Câu này luôn phải có: luyện nói chỉ để tập phát âm. Ở Hồ sơ, "Luyện nói" là dòng Toggle (cùng ⓘ) ngay trong card "Lịch học của bạn", trên "Tự cân bằng ôn và từ mới": bật/tắt là lưu ngay, không mở sheet Lịch học, và sheet không có mục này.
+  - Lịch học hỏi **thời lượng**, không hỏi số từ: "Mỗi buổi bạn muốn học khoảng bao lâu?" với ba ô lớn 5 / 10 / 15 phút (nhãn Nhẹ nhàng / Vừa sức / Chăm chỉ; chọn: viền 2pt Blue 500, nền Blue 50), dòng phụ "Syll tự chia thời gian cho từ ôn và từ mới." Không hỏi toggle nghĩa mở rộng.
+  - Lịch học: dưới ô thời lượng là card Toggle "Luyện nói" (mặc định tắt). ⓘ cạnh nhãn mở popover "Đọc to từ trong các bài học. Đúng hay sai đều không ảnh hưởng tiến độ học của bạn." Câu này luôn phải có: luyện nói chỉ để tập phát âm. Ở Hồ sơ, "Luyện nói" là dòng Toggle (cùng ⓘ) ngay trong card "Lịch học của bạn", trên "Học thêm nghĩa mới": bật/tắt là lưu ngay, không mở sheet Lịch học, và sheet không có mục này.
   - Trình độ: card "Chưa chắc? Làm bài kiểm tra" đứng đầu, rồi 6 trình độ, mỗi dòng có tên tiếng Việt và một ví dụ làm được gì. Bài kiểm tra là vùng luyện tập (thẻ đáp án có cạnh dày, "Bỏ qua" + "Tiếp").
   - Sẵn sàng: Syllie, tóm tắt là các dòng nhãn / giá trị trong một card, nút Blue "Học bài đầu tiên".
 - **Trang chủ:**
   - Lời chào tách hai dòng: "Chào buổi sáng" (17pt Semibold, ink-500) và tên (26pt Heavy, ink-950) trên một dòng. Tên dài tự thu nhỏ tới 80% rồi cắt "…". Syllie rộng khoảng 88pt bên phải, không có bóng.
-  - Card "Bài học hôm nay" chỉ nói buổi học kế tiếp có gì ("10 từ ôn · 8 từ mới") và nút Blue "Bắt đầu". Phần nào bằng 0 thì bỏ, không ghi "0 từ ôn": chỉ "8 từ mới" hoặc "10 từ ôn"; cả hai bằng 0 thì ẩn dòng. Không có thanh tiến độ hay ước lượng thời gian: không có dữ liệu đứng sau.
+  - Card "Bài học hôm nay" chỉ nói buổi học kế tiếp có gì ("10 từ ôn · 5 từ mới") và nút Blue "Bắt đầu". Phần nào bằng 0 thì bỏ, không ghi "0 từ ôn": chỉ "5 từ mới" hoặc "10 từ ôn"; cả hai bằng 0 thì ẩn dòng. Không có thanh tiến độ.
+  - Dòng phụ 15pt Ink 500 "Khoảng 10 phút · thêm 2 nghĩa mới": thời lượng từ `sessionSize.estimatedMinutes` ở cả hai chế độ (0 thì bỏ), luôn là "Khoảng", không đồng hồ; nghĩa mở rộng chỉ ở dòng phụ, không vào tiêu đề.
   - Thử thách tạm ẩn.
   - Khi số từ chờ ôn vượt ngưỡng, card Bài học hôm nay có thêm một dòng dưới đường kẻ: "Còn N từ khác chờ ôn" / "Ôn riêng 10 từ, không có từ mới" (N = số từ đến hạn trừ phần bài học đã lấy). Chạm để bắt đầu buổi chỉ ôn. Không đặt thành card riêng tên "Ôn thêm": tách khỏi bài học thì không đọc được mục đích.
   - **Đã học hết Collection:** card Bài học hôm nay nói thẳng trạng thái (icon cúp nền sun-50, "Bạn đã học hết …", một dòng hướng dẫn), nút Blue "Ôn N từ" (không có từ đến hạn thì "Luyện tập") và nút viền "Chọn bộ từ khác". Không hiện "Ôn thêm". Khối Đang học: dòng dưới thanh tiến độ đổi thành pill "Hoàn thành" kèm tổng số từ. Chỉ hết các Topic đang chọn thì nút viền là "Chọn thêm chủ đề".
@@ -412,16 +419,19 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - Hàng đầu mỗi nghĩa có đúng một pill trạng thái: Chưa học (ink) · Đã học (green, ✓) · Cần luyện lại (coral, trả lời sai lần gần nhất, định nghĩa của Từ yếu). Pill thấy được cả khi card đóng; chỉ là chữ, không bấm được, không có dòng giải thích (không chen vào nội dung từ). Không đặt "Cần luyện lại" trong khối Trí nhớ: nó đo thứ khác độ nhớ.
   - IPA và audio thuộc từng nghĩa. Mọi nghĩa đọc giống nhau thì IPA và loa nằm dưới từ, một lần.
   - Các nghĩa đọc khác nhau (lead /liːd/, /led/) thì dưới từ không có IPA hay loa. Mỗi card có IPA và loa tròn blue-50 ngay dưới nghĩa, hiện cả khi thu gọn. Loa là nút riêng, chạm vào không mở/đóng card.
+  - Nghĩa chưa học của một từ đã biết: card mở có nút viền nhỏ "+ Học nghĩa này" (cả chiều ngang card). Chạm thì pill thành "Buổi tới" (đồng hồ, Blue 50 / Blue 700), nút biến mất, không toast.
   - Mỗi nghĩa đang mở có link "Báo lỗi nội dung" (ink muted, icon cờ) ngay sau Ví dụ, trên đường chia, tức là ngay dưới thứ nó báo; nghĩa đang hiện bản người học tự sửa thì không có. Card đóng không có cờ.
 - **Hành trình học tập** (trang con từ Trang chủ, chỉ là lịch sử, không bắt đầu gì): tiêu đề lớn, ngay dưới là segmented Tuần / Tháng / Tất cả (mặc định Tháng) nằm ngoài mọi card vì nó lọc cả trang, rồi dòng "Theo dõi từ …" (13pt Ink 500); tiêu đề mỗi phần ghi kỳ đang chọn. Mọi khối giữ cùng hình dạng ở cả ba kỳ, chỉ đổi giá trị; không vẽ gì theo từng ngày hay từng tuần ngoài số cột có trần (xem 3.11).
-  - **Vốn từ của bạn:** số chính là tổng vốn từ ("2.418 từ", 34pt ExtraBold), dưới là "**+128** từ mới tháng này". Cột số từ mới theo khoảng: Tuần → mỗi ngày, Tháng → mỗi tuần, Tất cả → mỗi tháng tới 24 tháng, rồi mỗi quý, rồi mỗi năm. Cột Blue 300, khoảng đang diễn ra Blue 500, chỉ cột cao nhất có số; khoảng không học là gạch 4pt Ink 200, ngày chưa tới chỉ có nhãn; không trục, không lưới. Không dùng đường cộng dồn (luôn đi lên, không nói gì riêng).
+  - **Vốn từ của bạn:** số chính là tổng vốn từ ("2.418 từ", 34pt ExtraBold), dưới là "**+128** từ mới tháng này · **+13** nghĩa mới" (nghĩa mới = `newMeanings − newWords`, 0 thì bỏ). Cột số từ mới theo khoảng: Tuần → mỗi ngày, Tháng → mỗi tuần, Tất cả → mỗi tháng tới 24 tháng, rồi mỗi quý, rồi mỗi năm. Cột Blue 300, khoảng đang diễn ra Blue 500, chỉ cột cao nhất có số; khoảng không học là gạch 4pt Ink 200, ngày chưa tới chỉ có nhãn; không trục, không lưới. Không dùng đường cộng dồn (luôn đi lên, không nói gì riêng).
   - **Từ mới [kỳ]** ("+N" bên phải tiêu đề): tối đa 11 ô từ mới nhất (thường 3 hàng) (ô từ viền 2pt Ink 200, cạnh dày 4pt, chỉ có từ); còn nữa thì ô phẳng "+N" (Ink 100) cuối hàng và link "Xem tất cả N từ ›"; đủ trên card thì link "Xem nghĩa ›". Chạm ô mở Chi tiết từ. Không có thanh ghép, màu hay dòng theo chủ đề trên trang.
-  - **Sheet mọi từ của kỳ** (detent lớn): hàng chip lọc cuộn ngang ("Tất cả N", rồi chủ đề nhiều từ trước; icon chủ đề tô `topics.color` đậm thêm 25% là chỗ duy nhất có màu chủ đề; chip chọn là `.chip.on` chung). Bảng từ (cột từ 96pt, nghĩa đã học trong kỳ nối " · ", tối đa 2 dòng) nhóm theo thời gian (Tuần → ngày, Tháng → tuần, Tất cả → tháng): mỗi nhóm một card, nhãn ngoài card phía trên (ô lịch 28pt, khoảng ngày 17pt Bold, "+N từ"), dính khi cuộn. Mặc định mọi nhóm mở; chạm nhãn để đóng/mở một nhóm, không lưu.
+  - **Sheet mọi từ của kỳ** (detent lớn): hàng chip lọc cuộn ngang ("Tất cả N", rồi chủ đề nhiều từ trước; icon chủ đề tô `topics.color` đậm thêm 25% là chỗ duy nhất có màu chủ đề; chip chọn là `.chip.on` chung). Bảng từ (cột từ 96pt, nghĩa đã học trong kỳ nối " · ", tối đa 2 dòng; không có tiến độ nghĩa: đó là trạng thái hiện tại của từ, xem ở Chi tiết từ) nhóm theo thời gian (Tuần → ngày, Tháng → tuần, Tất cả → tháng): mỗi nhóm một card, nhãn ngoài card phía trên (ô lịch 28pt, khoảng ngày 17pt Bold, "+N từ"), dính khi cuộn. Mặc định mọi nhóm mở; chạm nhãn để đóng/mở một nhóm, không lưu.
   - **Hoạt động [kỳ]:** một card ba điểm nhấn, mỗi dòng một hình 48×44 (tem, cúp, thẻ trên vòng lặp) và một câu (17pt Bold + 14pt Ink 500): "13 ngày học · 3/4 tuần đạt mục tiêu", "Ngày chăm nhất: 5 buổi · 18 thg 11" (chỉ khi ngày đó vượt số buổi thường gặp nhất của kỳ), "Ôn lại 86 từ · trong 26 buổi học" (từ khác nhau; một buổi = một lần tới Tổng kết, chuỗi Daily là 1). Dòng không có gì để nói thì ẩn; không còn dòng nào thì một câu nhẹ.
   - **Trống:** người học mới → một card giải thích thay cả trang; kỳ trống khi đã có lịch sử → vốn từ vẫn hiện, cột là gạch, Từ mới và Hoạt động mỗi phần một dòng nhẹ, không số 0 to, không nút học.
 - **Báo lỗi nội dung** (sheet vừa nội dung): tiêu đề "Báo lỗi nội dung", từ hoặc câu hỏi bên dưới, "Bạn thấy vấn đề gì?" là một card các lý do với dấu tick tròn (chọn một, không chọn sẵn), ô "Chi tiết bổ sung (không bắt buộc)" (bắt buộc với Vấn đề khác, tối đa 500 ký tự), nút Ink "Gửi báo cáo"; không có nút "Hủy" (✕ ở đầu sheet là lối ra, mờ khi đang gửi). Gửi xong: đóng sheet, toast "Đã gửi báo cáo. Cảm ơn bạn!", bài học giữ nguyên. Lỗi hiện dưới ô, giữ nháp. "Đáp án của tôi đáng lẽ được chấp nhận" chỉ có sau khi đáp án bị chấm sai.
 - **Luyện tập ngẫu nhiên:** các nguồn từ nằm thẳng trên màn (không sheet), một card với dấu tick tròn, mặc định Tất cả từ đã học. Chọn một Collection thì Topic mở ra ngay dưới dòng đó, trong cùng card, kèm nhãn "Chủ đề · 2/6".
 - **Hồ sơ:** Tier, LP và tiến độ lên Tier kế gộp trong một card dưới tên.
+  - Lịch học: "Mỗi buổi học · Khoảng 10 phút" (Theo thời gian) hoặc "· 10 từ mới" (Theo số từ); "Từ ôn / buổi" và "Tự cân bằng ôn và từ mới" chỉ ở Theo số từ. Toggle "Học thêm nghĩa mới" (lưu ngay, ⓘ) ở cả hai.
+  - Sheet Sửa lịch học: segmented "Theo thời gian / Theo số từ" (không trộn "Tự động" vào hàng số). Theo thời gian: ba ô 5 / 10 / 15 phút. Theo số từ: stepper từ mới mỗi buổi, rồi "Từ ôn / buổi". Không có toggle "Học thêm nghĩa mới" trong sheet: như "Luyện nói", nó chỉ là dòng Toggle trên card Hồ sơ, lưu ngay.
 - **Cài đặt:** nhóm thành card; chỉ giữ dòng phụ có nghĩa; bỏ dòng không chọn được.
 - **Xếp hạng:**
   - Segmented control của iOS.
@@ -442,6 +452,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - Bước 2 (chọn gói): key visual thu nhỏ, tiêu đề "Chọn gói Premium" (Premium tô gradient), "Học không giới hạn. Hủy bất cứ lúc nào." Hai card gói (Hằng năm chọn sẵn, đứng trên): gói đang chọn nền Grape 50, viền 2pt Grape 500, tick Grape; gói kia trắng viền 2pt Ink 200, vòng tròn trống. Giá/tháng to; gói năm thêm "12 tháng · tổng" và 12 tháng gói tháng gạch ngang. Dùng thử là pill Grape 100 chữ Grape 800 (không Green). Mức tiết kiệm thật là pill Coral 500 chữ trắng vắt trên mép card gói năm. Giá, tiền tệ và thời gian dùng thử luôn lấy từ App Store. Điều khoản gia hạn, khôi phục, "Có mã?", Điều khoản, Chính sách nằm trong nội dung.
   - Không bịa nội dung marketing: không "Phổ biến nhất", không khuyến mãi giả, không đếm ngược. Pill chỉ hiện khi có mức tiết kiệm thật.
   - Paywall tự đóng khi server xác nhận Premium. Lỗi hiện dưới nội dung, không dùng alert.
+  - Lượt miễn phí đếm theo **từ**; nghĩa mới của từ đã biết không tốn lượt. Hết lượt: card Bài học hôm nay vẫn có ôn và nghĩa mới ("10 từ ôn · 2 nghĩa mới · khoảng 7 phút", nút Blue "Bắt đầu"), chỉ từ mới bị khóa.
   - Giới hạn hiện ở nơi người học gặp nó, không chặn trước: chạm chủ đề vượt giới hạn mở paywall; nhãn chủ đề đếm "3/3 chủ đề miễn phí" và không có "Chọn tất cả".
   - **Chip bị khóa** (`TopicChip.isLocked`): khi đã đủ giới hạn, chip chưa chọn mờ 40% như control bị vô hiệu nhưng vẫn chạm được, chạm mở paywall với giới hạn đó đứng đầu. Dùng cho chủ đề (đủ 3 chủ đề) và bộ từ vựng: gói miễn phí giữ bộ lưu đầu tiên, sheet Trọng tâm khóa các bộ khác (Onboarding không khóa). Bảng so sánh gộp hai giới hạn này thành một dòng "Mọi bộ từ vựng và chủ đề" (Miễn phí: 1 bộ, 3 chủ đề); chạm chip bị khóa nào cũng đưa dòng này lên đầu nhóm ✕. Hết từ miễn phí: card Bài học hôm nay như khi học hết Collection, nhưng icon là vương miện Grape 600 nền Grape 50, chữ "Premium" trong câu tô gradient; nút Blue ôn tập và nút Premium "Dùng Premium".
   - Bản ghi chấm trên máy giữ kết quả đúng/sai, thêm link Grape "Nhận điểm phát âm với Premium" dưới micro. Luyện nói vẫn không ảnh hưởng tiến độ.

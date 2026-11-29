@@ -124,11 +124,17 @@ struct LearningJourneyView: View {
                     .minimumScaleFactor(0.6)
             }
             let added = data.newWords ?? 0
+            // Meanings learned in the period that weren't a word's first: exactly the new meanings of known words.
+            let extraMeanings = max(0, (data.newMeanings ?? added) - added)
+            let words = added > 0 ? JourneyCopy.newWordsLine(period, count: added) : Text(JourneyCopy.noNewWords(period))
             Group {
-                if added > 0 {
-                    JourneyCopy.newWordsLine(period, count: added)
+                if extraMeanings > 0, added > 0 {
+                    words + Text(verbatim: " · ") + Text("+\(extraMeanings) new meanings")
+                } else if extraMeanings > 0 {
+                    // "No new words this month yet." would read oddly before a count.
+                    Text("+\(extraMeanings) new meanings")
                 } else {
-                    Text(JourneyCopy.noNewWords(period))
+                    words
                 }
             }
             .font(Typography.secondary.monospacedDigit())

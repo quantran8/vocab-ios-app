@@ -54,12 +54,7 @@ final class LearnerStore {
             await syncDeviceSettings(profile.settings, weeklySessionGoal: localWeeklyGoal)
             if let scope = profile.scope, profile.hasFinishedOnboarding {
                 TopicCatalog.update(with: try await api.catalog())
-                plan.adopt(
-                    scope,
-                    wordsPerDay: profile.settings.dailyNewWordGoal,
-                    reviewsPerSession: profile.settings.reviewsPerSession,
-                    dailySpeaking: profile.settings.dailySpeaking ?? false
-                )
+                plan.adopt(scope, settings: profile.settings)
             } else {
                 plan.resetOnboarding()
             }
@@ -178,13 +173,16 @@ final class LearnerStore {
     /// Scope and goal go to the server first, so a failed save leaves the local plan unchanged.
     func savePlan(_ preferences: LearningPreferences) async throws {
         try await api.updateScope(LearningScope(collectionId: preferences.collectionID, topicIds: Array(preferences.topicIDs)))
-        var update = SettingsUpdate(dailyNewWordGoal: preferences.wordsPerDay, weeklySessionGoal: preferences.weeklySessionGoal)
+        var update = SettingsUpdate.sessionSize(preferences)
         // Sent only when changed, so a backend without the field never sees it.
         if preferences.reviewsPerSession != profile?.settings.reviewsPerSession {
             update.reviewsPerSession = .some(preferences.reviewsPerSession)
         }
         if preferences.dailySpeaking != (profile?.settings.dailySpeaking ?? false) {
             update.dailySpeaking = preferences.dailySpeaking
+        }
+        if preferences.expandKnownWords != (profile?.settings.expandKnownWords ?? true) {
+            update.expandKnownWords = preferences.expandKnownWords
         }
         try await api.updateSettings(update)
         plan.save(preferences)
@@ -241,6 +239,23 @@ final class LearnerStore {
         preferences.dailySpeaking = enabled
         plan.save(preferences)
         await reloadProfile()
+    }
+
+    /// "Learn this meaning": the next Daily teaches it as a new meaning, first in line and free of the free-plan
+    /// allowance. Safe to repeat (the server answers `added: false`).
+    func learnMeaning(_ meaningID: String) async throws {
+        _ = try await api.addCustomWord(.meaning(meaningID))
+        await refreshHome()
+    }
+
+    func setExpandKnownWords(_ enabled: Bool) async throws {
+        try await api.updateSettings(SettingsUpdate(expandKnownWords: enabled))
+        var preferences = plan.current
+        preferences.expandKnownWords = enabled
+        plan.save(preferences)
+        async let profile: Void = reloadProfile()
+        async let home: Void = refreshHome()
+        _ = await (profile, home)
     }
 
     func setAutoBalance(_ enabled: Bool) async throws {

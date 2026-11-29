@@ -9,11 +9,19 @@ struct LearningPreferences: Codable, Equatable {
     /// Floor for the unset value, which follows `wordsPerDay` (backend `followMin`).
     static let reviewsPerSessionFollowMin = 5
     static let allWeekdays: Set<Int> = Set(1...7)
+    /// Auto mode's lengths (backend `sessionMinutes`).
+    static let sessionMinuteChoices = [5, 10, 15]
+    static let defaultSessionMinutes = 10
 
     /// One collection at a time; `topicIDs` always belong to it.
     var collectionID: String
     var topicIDs: Set<String>
+    /// New words per session in fixed mode. Kept while in auto mode so switching back restores it.
     var wordsPerDay: Int
+    /// Auto mode's session length; nil means fixed mode (`wordsPerDay` new words, kept exactly).
+    var sessionMinutes: Int?
+    /// Daily adds up to three further meanings of words the learner knows well (backend `expandKnownWords`).
+    var expandKnownWords: Bool = true
     /// Nil follows `wordsPerDay` (see `effectiveReviewsPerSession`).
     var reviewsPerSession: Int?
     /// Read-aloud tasks in Daily (backend `dailySpeaking`, off by default). Practice only: never moves progress.
@@ -24,13 +32,15 @@ struct LearningPreferences: Codable, Equatable {
     var reminderMinute: Int
 
     private enum CodingKeys: String, CodingKey {
-        case collectionID, topicIDs, wordsPerDay, reviewsPerSession, dailySpeaking, learningDays, reminderEnabled, reminderHour, reminderMinute
+        case collectionID, topicIDs, wordsPerDay, sessionMinutes, expandKnownWords, reviewsPerSession, dailySpeaking, learningDays, reminderEnabled, reminderHour, reminderMinute
     }
 
     static let `default` = LearningPreferences(
         collectionID: "everyday",
         topicIDs: ["everyday-english", "travel"],
         wordsPerDay: 5,
+        sessionMinutes: defaultSessionMinutes,
+        expandKnownWords: true,
         reviewsPerSession: nil,
         dailySpeaking: false,
         learningDays: [2, 3, 4, 5, 6],
@@ -46,6 +56,7 @@ struct LearningPreferences: Codable, Equatable {
     }
 
     var isEveryDay: Bool { learningDays == Self.allWeekdays }
+    var isAutoSize: Bool { sessionMinutes != nil }
     /// Sessions per Journey segment: one per learning day.
     var weeklySessionGoal: Int { learningDays.count }
 
@@ -138,6 +149,9 @@ extension LearningPreferences {
             self.topicIDs = topicIDs.intersection(collection?.topicIDs ?? [])
         }
         wordsPerDay = min(try container.decode(Int.self, forKey: .wordsPerDay), Self.wordsPerDayRange.upperBound)
+        // A plan saved before auto mode existed was a fixed goal.
+        sessionMinutes = try container.decodeIfPresent(Int.self, forKey: .sessionMinutes)
+        expandKnownWords = try container.decodeIfPresent(Bool.self, forKey: .expandKnownWords) ?? true
         reviewsPerSession = try container.decodeIfPresent(Int.self, forKey: .reviewsPerSession)
         dailySpeaking = try container.decodeIfPresent(Bool.self, forKey: .dailySpeaking) ?? false
         learningDays = try container.decode(Set<Int>.self, forKey: .learningDays)

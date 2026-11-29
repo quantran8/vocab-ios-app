@@ -49,6 +49,7 @@ Màn hình đang yêu cầu người học trả lời, hoặc đang mở đầu
    - Xác nhận dùng ConfirmSheet: `.sheet` vừa chiều cao nội dung, thay `.alert`. Kiểu phá hủy có icon nền coral-50, nút viền "Hủy" và nút Coral cạnh nhau; kiểu rời buổi học có Syllie.
    - Không dùng swipe action hay context menu: thay bằng nút ⋯ (vùng chạm 44pt) mở sheet hành động.
    - Hộp xác nhận luôn có cả nút hủy và nút xác nhận.
+   - Sheet nhập liệu hay sheet thông tin đã có ✕ (`SheetCloseButton`) thì không thêm nút "Hủy" ở đáy: hai lối ra cho cùng một việc là thừa. Nút "Hủy" chỉ có trong ConfirmSheet, nơi không có ✕.
 3. **Chữ chỉ khi có nghĩa.**
    - Mỗi dòng chữ phải cho người học biết thêm điều gì đó.
    - Không có chữ trang trí, không lặp thông tin đã có trên màn hình (một con số không xuất hiện lại ở tiêu đề và trên nút).
@@ -61,6 +62,11 @@ Màn hình đang yêu cầu người học trả lời, hoặc đang mở đầu
    - Text dài một dòng thì tự thu nhỏ tới 80% rồi cắt "…" ở cuối, không được làm vỡ bố cục.
 9. **Luôn có phương án giảm chuyển động** khi người dùng bật Reduce Motion.
 10. **Chỉ có giao diện sáng.**
+11. **Thiết kế cho dữ liệu thật, không chỉ cho mẫu đẹp.** Mọi màn hiển thị dữ liệu phải có phương án cho cả ba trường hợp, và bản thiết kế (frame trong `app-redesign-v1.html` hoặc ghi chú) phải nói rõ từng trường hợp:
+    - **Không có dữ liệu:** kỳ trống, người học mới, danh sách rỗng. Một dòng chữ nhẹ nói điều gì đang thiếu, không hiện số 0 to, không vẽ phần tử rỗng, không trách móc.
+    - **Ít dữ liệu:** một vài mục, số 1. Phần nào không có gì để nói thì ẩn (không hiện "0 buổi", không hiện kỷ lục khi mọi ngày như nhau); lối vào chi tiết vẫn phải còn.
+    - **Dữ liệu cực lớn:** hàng chục nhóm hay chủ đề, hàng nghìn mục, số 4–5 chữ số, lịch sử nhiều năm, nhãn dài ở mọi ngôn ngữ. Khối giữ nguyên hình dạng: phần xem trước có giới hạn trên trang, phần đầy đủ nằm trong sheet; không vẽ một phần tử cho mỗi ngày, mỗi tuần hay mỗi chủ đề.
+    - Khi có bộ lọc kỳ (Tuần / Tháng / Tất cả), kiểm tra từng kỳ: mọi khối phải giữ cùng cấu trúc, chỉ đổi giá trị.
 
 ---
 
@@ -237,7 +243,7 @@ Mặt nút Ink dùng ink-800 trên cạnh ink-950 (đổi từ ink-700 ngày 14/
 - **Trang con (push):** thanh điều hướng của iOS chỉ có nút quay lại; iOS 26 vẽ nút này thành vòng tròn kính, dưới iOS 26 giữ mũi tên của hệ thống. Nút ✕ và nút quay lại tự vẽ (màn không có thanh điều hướng) thì dưới iOS 26 là vòng tròn ink-100 36pt. Không đặt tiêu đề trên thanh. Tiêu đề lớn nằm trong nội dung, mỗi màn một tiêu đề.
 - **Sheet:** grabber của hệ thống, nút đóng ✕ ở góc phải (bước trong sheet có thêm ‹ ở góc trái), vẽ như nút trên thanh điều hướng: vòng tròn kính trên iOS 26, icon ink trơn trước đó (`SystemBarButtonLabel`, giống nút bánh răng ở Hồ sơ). Một luồng nhiều bước (ví dụ Thêm từ) nằm trong **một sheet**, chuyển bước bên trong sheet. Không chồng nhiều sheet lên nhau, trừ sheet Báo lỗi nội dung mở từ Chi tiết từ: nó mở chồng lên để sheet cha giữ nguyên nghĩa đang mở.
 - **Tab bar:** tab bar của iOS, bốn mục Trang chủ, Từ của tôi, Xếp hạng, Hồ sơ. Tint blue-500.
-- **Buổi học:** nút ✕ trơn (icon ink-400, không vòng tròn, vùng chạm 44pt; `FlowHeader`) và thanh tiến độ cao 10pt màu blue-500, không có vệt sáng. Ô ✕ rộng 24pt (vùng chạm 44pt tràn ra hai bên), bên phải thanh là ô 24pt đối xứng: trống, hoặc cờ báo lỗi nội dung (icon `flag` ink-400, vùng chạm 44pt) trong buổi học thật. Thanh luôn nằm giữa màn hình.
+- **Buổi học:** nút ✕ trơn (icon ink-400, không vòng tròn, vùng chạm 44pt; `FlowHeader`) và thanh tiến độ cao 10pt màu blue-500, không có vệt sáng. Ô ✕ rộng 24pt (vùng chạm 44pt tràn ra hai bên), bên phải thanh là ô 24pt đối xứng, luôn trống. Thanh luôn nằm giữa màn hình. Cờ báo lỗi nội dung không bao giờ nằm ở header: ở cuối thanh tiến độ nó đọc như vạch đích (xem 6.2 và 6.4).
 
 ### 5.4 Điều khiển
 
@@ -299,7 +305,7 @@ Icon loa có 3 vạch sóng. Gợn sóng quanh nút chỉ dành cho ghi âm, vì
 | Từ trên xuống | Nội dung                                                                                                                                               |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Header        | ✕ và thanh tiến độ                                                                                                                                     |
-| Câu hỏi       | Căn trái, Screen Title                                                                                                                                 |
+| Câu hỏi       | Căn trái, Screen Title. Buổi học thật: cờ báo lỗi (`ContentReportButton`, icon `flag` ink-400, vùng chạm 44pt) ở cuối dòng đầu của câu hỏi; câu dài xuống dòng trong phần còn lại, cờ ở lại dòng đầu. Bài không có dòng câu hỏi: cờ ở góc phải trên vùng nội dung. Đang ghi âm/gửi bản ghi: cờ ink-200, không chạm được. Không có trong Practice Lab, Thử thách, kiểm tra trình độ. |
 | Đề            | **Hoặc** chữ căn giữa, **hoặc** một nút loa giữa bài tập (5.6), cùng nút với micro của Đọc to. Không có dạng vừa chữ vừa loa. Câu nghe không hiện chữ. |
 | Nội dung      | Thẻ đáp án, câu có chỗ trống, chữ cái…                                                                                                                 |
 | Panel đáy     | Syllie bên trái, hành động bên phải                                                                                                                    |
@@ -323,6 +329,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 - Từ lớn ở giữa; ngay dưới là loại từ (chữ nghiêng 15, ink-500: loại từ thuộc về từ, không phải tiêu đề của nghĩa), rồi IPA kèm nút loa tròn blue-50.
 - **Một card duy nhất, gọn, không eyebrow:** Nghĩa (thông tin chính, 26 Heavy), đường kẻ, câu ví dụ kèm bản dịch. Trong câu ví dụ, từ đang học được tô nền blue-100.
 - Định nghĩa tiếng Anh ẩn sau hàng "Xem chi tiết ⌄" (ink-500) ở đáy card; chạm thì card mở rộng tại chỗ, hiện khối Định nghĩa (có eyebrow), hàng đổi thành "Thu gọn ⌃". Chỉ là trình bày, không đổi tiến độ buổi học.
+- Buổi học thật: cờ báo lỗi ở mép phải hàng đáy card, cùng hàng với "Xem chi tiết" (chữ và chevron dồn trái, cờ một vùng chạm 44pt riêng). Luôn thấy, không phải mở chi tiết; không đặt cạnh nghĩa (quá nổi) và không lơ lửng ở góc màn. Thẻ không có định nghĩa: hàng đáy chỉ có cờ.
 - Link "Nghĩa khác (N)" nằm **ngoài** card, ngay dưới: card là nghĩa đang học, còn nghĩa khác chỉ để tham khảo, không thuộc bài học. Chỉ hiện khi từ có nghĩa khác.
 - Hai nút: "Tiếp tục" (Ink) và "Tôi biết từ này" (nút chữ ink, không nền, không viền). Buổi học hằng ngày luôn có bước kiểm tra đã biết, nên đây là màn giới thiệu từ duy nhất.
 
@@ -401,12 +408,18 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - Không đặt nút cạnh tiêu đề trong một dòng: tiêu đề bị ép xuống dòng ở ngôn ngữ dài và các dòng nhấp nhô.
   - Danh sách từ: từ đậm, IPA ở dòng dưới (chỉ khi mọi nghĩa của từ, kể cả nghĩa chưa học, đọc giống nhau), chấm xanh lá cho số nghĩa đã học.
   - **Từ bạn đã thêm** (sheet): mỗi từ một dòng, các nghĩa đã thêm nối bằng "; ". Chạm dòng mở Chi tiết từ; nút ⋯ với từ một nghĩa mở thẳng Menu gốc của iOS (Sửa, Khôi phục bản gốc, Xóa); với từ nhiều nghĩa mở sheet hành động: một card, mỗi nghĩa là một dòng (pill "Đã sửa" nếu đã sửa) với nút ⋯ là Menu đó. Xóa hỏi bằng ConfirmSheet: "Xóa nghĩa này?" khi từ còn nghĩa khác, "Xóa từ này?" khi là nghĩa cuối.
-- **Chi tiết từ:** mỗi nghĩa là một card mở/đóng, mở được nhiều card cùng lúc (loa dưới từ theo card vừa mở gần nhất), có nhãn Định nghĩa, Ví dụ (kèm bản dịch), Kỹ năng (lưới 2×2 có màu trạng thái) và ngày học.
+- **Chi tiết từ:** mỗi nghĩa là một card mở/đóng, mở được nhiều card cùng lúc (loa dưới từ theo card vừa mở gần nhất). Card mở có hai phần, chia bằng `CardDivider`: nội dung của từ (Định nghĩa, Ví dụ kèm bản dịch, link báo lỗi) rồi tiến độ của bạn (Trí nhớ, Phát âm, ngày học).
+  - Hàng đầu mỗi nghĩa có đúng một pill trạng thái: Chưa học (ink) · Đã học (green, ✓) · Cần luyện lại (coral, trả lời sai lần gần nhất, định nghĩa của Từ yếu). Pill thấy được cả khi card đóng; chỉ là chữ, không bấm được, không có dòng giải thích (không chen vào nội dung từ). Không đặt "Cần luyện lại" trong khối Trí nhớ: nó đo thứ khác độ nhớ.
   - IPA và audio thuộc từng nghĩa. Mọi nghĩa đọc giống nhau thì IPA và loa nằm dưới từ, một lần.
   - Các nghĩa đọc khác nhau (lead /liːd/, /led/) thì dưới từ không có IPA hay loa. Mỗi card có IPA và loa tròn blue-50 ngay dưới nghĩa, hiện cả khi thu gọn. Loa là nút riêng, chạm vào không mở/đóng card.
-  - Mỗi nghĩa đang mở có link "Báo lỗi nội dung" (ink muted, icon cờ) ở cuối; nghĩa đang hiện bản người học tự sửa thì không có.
-- **Hành trình học tập** (trang con từ Trang chủ): tiêu đề lớn; card "Vốn từ của bạn" có segmented Tuần / Tháng / Tất cả (mặc định Tháng), "+128" và dòng "Từ mới trong tháng này", biểu đồ đường blue-500 cộng dồn theo ngày thật (không làm mượt, không điểm tương lai), "Đầu kỳ" và "Hiện tại". Rồi "Từ mới tháng này" (tổng bên phải): dòng thời gian theo ngày học, mỗi ngày một chấm Blue 500 trên đường Ink 100 với tiêu đề ngày và số từ, các từ là thẻ từ (viền 2pt, cạnh dày) có nghĩa nhỏ bên dưới (nhiều nghĩa nối bằng "; "), chạm mở Chi tiết từ; 10 từ rồi "Xem thêm N từ". Cuối cùng "Hoạt động": một hàng ba ô Ngày đã học, Buổi đã hoàn thành, Lượt ôn nghĩa, kèm dòng giải thích cách đếm buổi. Không có lịch và không lặp thẻ tem của Trang chủ.
-- **Báo lỗi nội dung** (sheet vừa nội dung): tiêu đề "Báo lỗi nội dung", từ hoặc câu hỏi bên dưới, "Bạn thấy vấn đề gì?" là một card các lý do với dấu tick tròn (chọn một, không chọn sẵn), ô "Chi tiết bổ sung (không bắt buộc)" (bắt buộc với Vấn đề khác, tối đa 500 ký tự), nút Ink "Gửi báo cáo" và "Hủy". Gửi xong: đóng sheet, toast "Đã gửi báo cáo. Cảm ơn bạn!", bài học giữ nguyên. Lỗi hiện dưới ô, giữ nháp. "Đáp án của tôi đáng lẽ được chấp nhận" chỉ có sau khi đáp án bị chấm sai.
+  - Mỗi nghĩa đang mở có link "Báo lỗi nội dung" (ink muted, icon cờ) ngay sau Ví dụ, trên đường chia, tức là ngay dưới thứ nó báo; nghĩa đang hiện bản người học tự sửa thì không có. Card đóng không có cờ.
+- **Hành trình học tập** (trang con từ Trang chủ, chỉ là lịch sử, không bắt đầu gì): tiêu đề lớn, ngay dưới là segmented Tuần / Tháng / Tất cả (mặc định Tháng) nằm ngoài mọi card vì nó lọc cả trang, rồi dòng "Theo dõi từ …" (13pt Ink 500); tiêu đề mỗi phần ghi kỳ đang chọn. Mọi khối giữ cùng hình dạng ở cả ba kỳ, chỉ đổi giá trị; không vẽ gì theo từng ngày hay từng tuần ngoài số cột có trần (xem 3.11).
+  - **Vốn từ của bạn:** số chính là tổng vốn từ ("2.418 từ", 34pt ExtraBold), dưới là "**+128** từ mới tháng này". Cột số từ mới theo khoảng: Tuần → mỗi ngày, Tháng → mỗi tuần, Tất cả → mỗi tháng tới 24 tháng, rồi mỗi quý, rồi mỗi năm. Cột Blue 300, khoảng đang diễn ra Blue 500, chỉ cột cao nhất có số; khoảng không học là gạch 4pt Ink 200, ngày chưa tới chỉ có nhãn; không trục, không lưới. Không dùng đường cộng dồn (luôn đi lên, không nói gì riêng).
+  - **Từ mới [kỳ]** ("+N" bên phải tiêu đề): tối đa 11 ô từ mới nhất (thường 3 hàng) (ô từ viền 2pt Ink 200, cạnh dày 4pt, chỉ có từ); còn nữa thì ô phẳng "+N" (Ink 100) cuối hàng và link "Xem tất cả N từ ›"; đủ trên card thì link "Xem nghĩa ›". Chạm ô mở Chi tiết từ. Không có thanh ghép, màu hay dòng theo chủ đề trên trang.
+  - **Sheet mọi từ của kỳ** (detent lớn): hàng chip lọc cuộn ngang ("Tất cả N", rồi chủ đề nhiều từ trước; icon chủ đề tô `topics.color` đậm thêm 25% là chỗ duy nhất có màu chủ đề; chip chọn là `.chip.on` chung). Bảng từ (cột từ 96pt, nghĩa đã học trong kỳ nối " · ", tối đa 2 dòng) nhóm theo thời gian (Tuần → ngày, Tháng → tuần, Tất cả → tháng): mỗi nhóm một card, nhãn ngoài card phía trên (ô lịch 28pt, khoảng ngày 17pt Bold, "+N từ"), dính khi cuộn. Mặc định mọi nhóm mở; chạm nhãn để đóng/mở một nhóm, không lưu.
+  - **Hoạt động [kỳ]:** một card ba điểm nhấn, mỗi dòng một hình 48×44 (tem, cúp, thẻ trên vòng lặp) và một câu (17pt Bold + 14pt Ink 500): "13 ngày học · 3/4 tuần đạt mục tiêu", "Ngày chăm nhất: 5 buổi · 18 thg 11" (chỉ khi ngày đó vượt số buổi thường gặp nhất của kỳ), "Ôn lại 86 từ · trong 26 buổi học" (từ khác nhau; một buổi = một lần tới Tổng kết, chuỗi Daily là 1). Dòng không có gì để nói thì ẩn; không còn dòng nào thì một câu nhẹ.
+  - **Trống:** người học mới → một card giải thích thay cả trang; kỳ trống khi đã có lịch sử → vốn từ vẫn hiện, cột là gạch, Từ mới và Hoạt động mỗi phần một dòng nhẹ, không số 0 to, không nút học.
+- **Báo lỗi nội dung** (sheet vừa nội dung): tiêu đề "Báo lỗi nội dung", từ hoặc câu hỏi bên dưới, "Bạn thấy vấn đề gì?" là một card các lý do với dấu tick tròn (chọn một, không chọn sẵn), ô "Chi tiết bổ sung (không bắt buộc)" (bắt buộc với Vấn đề khác, tối đa 500 ký tự), nút Ink "Gửi báo cáo"; không có nút "Hủy" (✕ ở đầu sheet là lối ra, mờ khi đang gửi). Gửi xong: đóng sheet, toast "Đã gửi báo cáo. Cảm ơn bạn!", bài học giữ nguyên. Lỗi hiện dưới ô, giữ nháp. "Đáp án của tôi đáng lẽ được chấp nhận" chỉ có sau khi đáp án bị chấm sai.
 - **Luyện tập ngẫu nhiên:** các nguồn từ nằm thẳng trên màn (không sheet), một card với dấu tick tròn, mặc định Tất cả từ đã học. Chọn một Collection thì Topic mở ra ngay dưới dòng đó, trong cùng card, kèm nhãn "Chủ đề · 2/6".
 - **Hồ sơ:** Tier, LP và tiến độ lên Tier kế gộp trong một card dưới tên.
 - **Cài đặt:** nhóm thành card; chỉ giữ dòng phụ có nghĩa; bỏ dòng không chọn được.
@@ -476,6 +489,7 @@ Mọi chuyển động đi qua `MotionCoordinator`. Khi bật Reduce Motion: chu
 - [ ] Ổn với tên dài, nhãn tiếng Việt dài và cỡ chữ lớn?
 - [ ] Không có dấu "." xanh cuối tiêu đề?
 - [ ] Có phương án Reduce Motion? Vùng chạm từ 44pt?
+- [ ] Đã xem với không có dữ liệu, ít dữ liệu và dữ liệu cực lớn (xem 3.11), ở mọi kỳ của bộ lọc?
 
 **Vùng luyện tập**
 

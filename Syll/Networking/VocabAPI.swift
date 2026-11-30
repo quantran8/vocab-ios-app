@@ -220,6 +220,16 @@ struct SessionSize: Decodable, Equatable {
     var sessionMinutes: Int? = nil
     /// The next Daily's estimated length; 0 when there is nothing to learn.
     let estimatedMinutes: Int
+    /// What the next Daily holds, as the planner would pick it. Nil from an older backend.
+    var content: SessionContent? = nil
+}
+
+struct SessionContent: Decodable, Equatable {
+    let reviews: Int
+    /// New Words, auto mode's unused expansion slots included.
+    let newWords: Int
+    /// New meanings of words the learner already knows.
+    let expansions: Int
 }
 
 /// Decodes an unknown raw value to `fallback`, so a new server value never fails a whole response.

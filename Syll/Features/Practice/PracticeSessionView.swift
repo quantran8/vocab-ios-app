@@ -656,7 +656,10 @@ private struct LearnCardStep: View {
                     style: .card
                 )
                 if !otherMeanings.isEmpty {
-                    OtherMeaningsLink(count: otherMeanings.count) { isShowingOtherMeanings = true }
+                    OtherMeaningsLink(
+                        count: otherMeanings.count,
+                        learned: otherMeanings.filter { $0.learnedAt != nil }.count
+                    ) { isShowingOtherMeanings = true }
                         .transition(.opacity)
                 }
             }
@@ -711,8 +714,12 @@ private struct LearnCardStep: View {
     }
 }
 
+/// "Other meanings" with its count. When some of them are learned (always so on an expansion card), the count pill
+/// becomes "✓ Learned 1/4", the sheet's Learned pill: it says the word is already known, so this meaning is the new
+/// one, even when no "Review finished" screen came before (docs/app-redesign-v1.html, 1.10b).
 private struct OtherMeaningsLink: View {
     let count: Int
+    let learned: Int
     let action: () -> Void
 
     var body: some View {
@@ -721,7 +728,11 @@ private struct OtherMeaningsLink: View {
                 Image(systemName: "book")
                     .accessibilityHidden(true)
                 Text("Other meanings")
-                StatusPill(Text(count, format: .number), tone: .accent)
+                if learned > 0 {
+                    StatusPill(Text("Learned \(learned)/\(count)"), tone: .success, systemImage: "checkmark")
+                } else {
+                    StatusPill(Text(count, format: .number), tone: .accent)
+                }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
@@ -733,7 +744,7 @@ private struct OtherMeaningsLink: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleButtonStyle())
-        .accessibilityLabel(Text("Other meanings, \(count)"))
+        .accessibilityLabel(learned > 0 ? Text("Other meanings, learned \(learned) of \(count)") : Text("Other meanings, \(count)"))
         .accessibilityHint(Text("For reference only. Not part of this lesson."))
         .padding(.top, Spacing.xs)
     }

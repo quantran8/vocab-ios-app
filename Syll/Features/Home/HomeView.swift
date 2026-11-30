@@ -82,12 +82,13 @@ struct HomeView: View {
 
     /// What the next session holds, naming only the parts it has ("8 new", not "0 to review · 8 new").
     private func sessionCounts(_ status: DailyLessonStatus) -> Text? {
-        switch (status.sessionReviews > 0, status.newWords > 0) {
-        case (true, true): Text("\(status.sessionReviews) to review · \(status.newWords) new")
-        case (true, false): Text("\(status.sessionReviews) to review")
-        case (false, true): Text("\(status.newWords) new")
-        case (false, false): nil
-        }
+        let parts = [
+            status.sessionReviews > 0 ? Text("\(status.sessionReviews) to review") : nil,
+            status.sessionNewWords > 0 ? Text("\(status.sessionNewWords) new") : nil,
+            status.sessionExpansions > 0 ? Text("\(status.sessionExpansions) new meanings") : nil,
+        ].compactMap(\.self)
+        guard let first = parts.first else { return nil }
+        return parts.dropFirst().reduce(first) { $0 + Text(verbatim: " · ") + $1 }
     }
 
     // MARK: Header
@@ -466,7 +467,12 @@ struct DailyLessonStatus: Equatable {
         case freeLimit(remaining: Int, max: Int)
     }
 
+    /// The new-word budget the reason lines explain; the card's own count is `sessionNewWords`.
     let newWords: Int
+    /// New words the next Daily teaches: auto mode adds expansion slots no known word fills.
+    let sessionNewWords: Int
+    /// New meanings of known words the next Daily teaches.
+    let sessionExpansions: Int
     let backlog: Int
     /// Reviews the next daily session holds: the backlog up to the planner's cap.
     let sessionReviews: Int
@@ -481,6 +487,9 @@ struct DailyLessonStatus: Equatable {
         estimatedMinutes = minutes > 0 ? minutes : nil
         let load = home?.reviewLoad
         newWords = load?.effectiveNewPerSession ?? goal
+        let content = home?.sessionSize?.content
+        sessionNewWords = content?.newWords ?? newWords
+        sessionExpansions = content?.expansions ?? 0
         backlog = load?.backlog ?? home?.dueCount ?? 0
         let due = home?.dueCount ?? backlog
         sessionReviews = load.map { min(due, $0.dueCap) } ?? due

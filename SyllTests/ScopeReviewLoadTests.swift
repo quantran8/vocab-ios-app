@@ -83,6 +83,16 @@ final class ScopeReviewLoadTests: XCTestCase {
         XCTAssertNil(status.reason)
     }
 
+    func testCardCountsTheSessionContentWithItsNewMeanings() throws {
+        let json = #"{"mode":"fixed","sessionMinutes":null,"estimatedMinutes":4,"content":{"reviews":0,"newWords":2,"expansions":2}}"#
+        var learnHome = home(load: load(effective: 2))
+        learnHome.sessionSize = try APIClient.decoder.decode(SessionSize.self, from: Data(json.utf8))
+        let status = DailyLessonStatus(home: learnHome, goal: 5)
+        XCTAssertEqual(status.sessionNewWords, 2)
+        XCTAssertEqual(status.sessionExpansions, 2)
+        XCTAssertEqual(DailyLessonStatus(home: home(load: load(effective: 3)), goal: 5).sessionExpansions, 0, "An older backend sends no content")
+    }
+
     func testExhaustedScopeWithAndWithoutOwnWords() {
         let exhausted = { (custom: Int) in ScopeState(status: .exhausted, remainingNewMeanings: 0, pendingCustomMeanings: custom, sessionsLeftEstimate: nil, topics: []) }
         XCTAssertEqual(DailyLessonStatus(home: home(scope: exhausted(0)), goal: 5).scope, .exhaustedNoCustom)

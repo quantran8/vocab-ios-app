@@ -103,7 +103,8 @@ enum PremiumPlanText {
     }
 }
 
-/// 6.6b "Your plan": a sheet sized to its content. An info card (plan, renewal or end date, App Store price), one line about
+/// 6.6b "Your plan": a sheet sized to its content. An info card (plan, renewal or end date, App Store price), the
+/// pronunciation scoring minutes left (when the server counts them), one line about
 /// cancelling in the App Store, the links "Restore purchases" and "Redeem a code" (while the server allows it), and the
 /// outline "Manage subscription" pinned at the bottom (the App Store's manage sheet). A redeemed plan shows "Expires"
 /// instead of "Renews", and has no price and no manage button.
@@ -139,6 +140,11 @@ struct PremiumPlanSheet: View {
                 }
                 .cardSurface()
                 .padding(.top, Spacing.l - 4)
+
+                if let allowance = learner.profile?.speechAllowance {
+                    SpeechAllowanceCard(allowance: allowance)
+                        .padding(.top, Spacing.s)
+                }
 
                 if isAppStore {
                     Text("Your plan is managed in the App Store. Cancel at least 24 hours before it renews to avoid being charged for the next period.")
@@ -180,7 +186,10 @@ struct PremiumPlanSheet: View {
         }
         .task {
             purchases.clearNotice()
+            // `speechAllowance` is only as fresh as the last `/me`.
+            async let profile: Void = learner.reloadProfile()
             await purchases.loadOffers()
+            await profile
         }
         .sheet(isPresented: $isRedeeming) {
             RedeemCodeSheet()
@@ -214,5 +223,50 @@ struct PremiumPlanSheet: View {
         case .month: return Text("\(offer.displayPrice) / month")
         case .other: return Text(verbatim: offer.displayPrice)
         }
+    }
+}
+
+/// Server scoring minutes left in the current window, on "Your plan" (6.6b). Used up: takes are checked on the device.
+struct SpeechAllowanceCard: View {
+    let allowance: SpeechAllowance
+    var now: Date = .now
+
+    var body: some View {
+        let resetsAt = PremiumPlanText.date(allowance.resetsAt)
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack(spacing: Spacing.s) {
+                Text("Pronunciation scoring")
+                    .foregroundStyle(Color.bodyInk)
+                Spacer(minLength: Spacing.s)
+                Text("\(allowance.remainingMinutes) of \(allowance.limitMinutes) min left")
+                    .fontWeight(.semibold)
+                    .multilineTextAlignment(.trailing)
+            }
+            .font(Typography.body)
+            .foregroundStyle(Color.ink)
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.ink100)
+                    Capsule().fill(Color.grape500).frame(width: proxy.size.width * allowance.remainingFraction)
+                }
+            }
+            .frame(height: 8)
+            .accessibilityHidden(true)
+            Group {
+                if allowance.isUsedUp(at: now) {
+                    Text("Takes are checked on your device until \(resetsAt).")
+                } else {
+                    Text("Resets \(resetsAt)")
+                }
+            }
+            .font(Typography.micro)
+            .foregroundStyle(Color.mutedInk)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, Spacing.m)
+        .padding(.vertical, Spacing.s + 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .cardSurface()
     }
 }

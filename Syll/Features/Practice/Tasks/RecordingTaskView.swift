@@ -118,6 +118,12 @@ struct RecordingTaskView: View {
             // A free take is right or wrong only; Premium scores it. Speaking never changes progress either way.
             if store.isFreeSpeaking {
                 TextLink(title: "Get a pronunciation score with Premium", color: .grape600, systemImage: "crown") { paywallReason = .speaking }
+            } else if let resetsAt = store.speechQuotaResetsAt {
+                if resetsAt == .distantFuture {
+                    statusText("Pronunciation scoring is used up for now. This take was checked on your device.")
+                } else {
+                    statusText("Pronunciation scoring is used up until \(PremiumPlanText.date(resetsAt)). This take was checked on your device.")
+                }
             }
         case .uploadFailed:
             statusText("Couldn’t check your recording.")

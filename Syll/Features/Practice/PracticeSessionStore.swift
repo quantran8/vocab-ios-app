@@ -98,10 +98,12 @@ final class PracticeSessionStore {
     /// A daily chain's first commit (the review), kept for the results screen once the new words are saved.
     private(set) var pendingReviewSummary: ReviewSummary?
     /// Backend (Azure) by default. `.onDevice` is opt-in and falls back to the backend when the task has no reference text or recognition can't run.
-    /// `.onDeviceOnly` is the free tier. Re-read from `scoringForSession` whenever a session starts.
+    /// `.onDeviceOnly` is the free tier, `.quotaUsedUp` Premium out of scoring minutes. Re-read from `scoringForSession` whenever a session starts.
     var recordingScoring: RecordingScoring
     /// Set by the app: who scores recordings in the next session (the learner's plan can change between sessions).
     var scoringForSession: (@MainActor () -> RecordingScoring)?
+    /// The server ran out of this learner's scoring minutes; nil `details` when the body had none.
+    var onSpeechQuotaUsedUp: (@MainActor (SpeechAllowance?) -> Void)?
     /// A session was saved and its results are on screen (not the Lab). The ads count these.
     var onSessionFinished: (@MainActor () -> Void)?
 
@@ -462,11 +464,17 @@ final class PracticeSessionStore {
         }
     }
 
-    /// The free tier outside the Lab: a take is checked on the device or not at all.
-    private var mustScoreOnDevice: Bool { recordingScoring == .onDeviceOnly && !isSandbox }
+    /// The free tier, or Premium out of scoring minutes, outside the Lab: a take is checked on the device or not at all.
+    private var mustScoreOnDevice: Bool { recordingScoring.neverUploads && !isSandbox }
 
     /// A free learner's take: checked on the device, with no pronunciation score. Drives the Premium hint.
     var isFreeSpeaking: Bool { recordingScoring == .onDeviceOnly && !isSandbox }
+
+    /// When a Premium learner's scoring minutes come back, while they are used up (`.distantFuture` if unknown).
+    var speechQuotaResetsAt: Date? {
+        guard !isSandbox, case .quotaUsedUp(let resetsAt) = recordingScoring else { return nil }
+        return resetsAt ?? .distantFuture
+    }
 
     func retryUpload() async {
         await upload()
@@ -551,20 +559,28 @@ final class PracticeSessionStore {
                 stage = .failed(.sessionLost(String(localized: "This session is no longer available. Start a new one to keep going.", bundle: .appLanguage)))
             } else if failure.code == "PREMIUM_REQUIRED" {
                 // Premium lapsed mid-session: score this and later takes on the device instead.
-                recordingScoring = .onDeviceOnly
-                // A task whose earlier take has a receipt keeps it: its events can't mix receipts and transcripts.
-                if latestReceiptID == nil, transcriptTarget != nil, await transcriber.requestAccess(),
-                   let transcriptTarget, currentAttempt?.task.id == taskID {
-                    canTranscribe = true
-                    await assessOnDevice(against: transcriptTarget)
-                } else {
-                    recording = .blocked(reason: UnavailableReason.onDeviceUnavailable)
-                }
+                await fallBackToDevice(.onDeviceOnly, taskID: taskID)
+            } else if failure.code == "SPEECH_QUOTA_EXCEEDED" {
+                let allowance = SpeechAllowance(failure)
+                onSpeechQuotaUsedUp?(allowance)
+                await fallBackToDevice(.quotaUsedUp(resetsAt: allowance?.resetsAt), taskID: taskID)
             } else if failure.isRetryable || failure.code == "PAYLOAD_TOO_LARGE" {
                 recording = .uploadFailed
             } else {
                 recording = .blocked(reason: UnavailableReason.assessmentFailed)
             }
+        }
+    }
+
+    private func fallBackToDevice(_ scoring: RecordingScoring, taskID: String) async {
+        recordingScoring = scoring
+        // A task whose earlier take has a receipt keeps it: its events can't mix receipts and transcripts.
+        if latestReceiptID == nil, transcriptTarget != nil, await transcriber.requestAccess(),
+           let transcriptTarget, currentAttempt?.task.id == taskID {
+            canTranscribe = true
+            await assessOnDevice(against: transcriptTarget)
+        } else {
+            recording = .blocked(reason: UnavailableReason.onDeviceUnavailable)
         }
     }
 

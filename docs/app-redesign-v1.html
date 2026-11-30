@@ -1511,15 +1511,35 @@ function recordingFree() {
   });
 }
 
+/* Premium out of scoring minutes: checked on the device like 6.5, but no Premium hint; one line says until when. */
+function recordingQuota() {
+  return taskScreen({
+    question: 'Đọc to từ này.',
+    prompt: recordingPrompt('appreciate'),
+    content: `<div class="mt-8 flex flex-col items-center">
+      ${soundCenter('mic', 'off')}
+      <p class="mt-5 max-w-[300px] text-center text-[15px] text-ink-600">Bạn đã dùng hết thời lượng chấm phát âm đến 1 thg 12, 2026. Lượt đọc này được kiểm tra trên máy.</p></div>`,
+    panelHtml: `<div class="bg-green-50 rounded-t-[24px] px-6 pt-5 pb-10">
+      <div class="flex items-center gap-2.5 text-[19px] font-extrabold text-green-800"><span class="w-7 h-7 rounded-full bg-green-500 text-white grid place-items-center">${ic('check', 'w-4 h-4')}</span>Chính xác!</div>
+      <div class="mt-4 flex items-end gap-3">${syllieSm}<div class="flex-1"><button class="btn btn-green">Tiếp tục</button></div></div></div>`,
+  });
+}
+
 /* "Gói của bạn" sheet (from the one-line row on Profile): the plan's details and every Premium action. */
-function planSheet() {
+function planSheet(usedUp = false) {
   const info = (k, v) => `<div class="row"><span class="flex-1 text-ink-600">${k}</span><span class="font-semibold">${v}</span></div>`;
+  const [left, pct, line] = usedUp
+    ? ['Còn 0/60 phút', 0, 'Đến 1 thg 12, 2026, các lượt đọc được kiểm tra trên máy.']
+    : ['Còn 46/60 phút', 77, 'Đặt lại 1 thg 12, 2026'];
+  const speech = `<div class="mt-3 card px-4 py-3"><div class="flex items-center"><span class="flex-1 text-ink-600">Chấm phát âm</span><span class="font-semibold">${left}</span></div>
+        <div class="mt-2">${bar(pct, 'bg-grape-500')}</div><p class="mt-2 text-[13px] text-ink-500">${line}</p></div>`;
   return sheetOver(profile('premium'), `<div class="flex justify-end px-5 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
     <div class="flex-1 px-5"><h2 class="h-sheet">Gói của bạn</h2>
       <div class="mt-5 card">${info('Gói', 'Syll Premium · Hằng năm')}${info('Gia hạn', '23 thg 11, 2027')}${info('Giá', '999.000 ₫ / năm')}</div>
+      ${speech}
       <p class="mt-3 text-[13px] text-ink-500 leading-snug">Gói được quản lý trong App Store. Hủy ít nhất 24 giờ trước ngày gia hạn để không bị tính phí kỳ sau.</p>
       <div class="mt-5 flex justify-center gap-6 text-[15px] font-semibold text-blue-600"><span>Khôi phục giao dịch</span><span>Nhập mã</span></div></div>
-    <div class="px-5 pb-10"><button class="btn btn-line">Quản lý gói đăng ký</button></div>`, 380);
+    <div class="px-5 pb-10"><button class="btn btn-line">Quản lý gói đăng ký</button></div>`, 480);
 }
 
 /* Redeem a Syll code (not an App Store offer code). Shown only while the server allows it. */
@@ -2293,6 +2313,12 @@ document.getElementById('flows').innerHTML = [
       'Chấm trên máy: chỉ đúng/sai, không có vòng điểm (giữ kết quả T7). Dưới micro là link Grape 600 có vương miện "Nhận điểm phát âm với Premium" mở 6.1.',
       'Máy không nhận dạng được giọng nói: dòng trạng thái "Thiết bị này chưa kiểm tra được giọng nói…", chỉ còn "Tiếp tục". Luyện nói vẫn không ảnh hưởng tiến độ.',
     ]),
+    go('Premium hết thời lượng chấm phát âm'),
+    frame('6.5a', 'Đọc to · hết thời lượng chấm', recordingQuota(), [
+      'Premium có thời lượng chấm phát âm trên server (theo tháng, hoặc theo năm với gói năm; <code>speechAllowance</code> trong <code>GET /me</code>). Hết thì không chặn: chấm trên máy như 6.5, chỉ đúng/sai, không vòng điểm.',
+      'Không có link Premium (người học đã là Premium). Dưới micro là dòng trạng thái Ink 600 "Bạn đã dùng hết thời lượng chấm phát âm đến &lt;ngày reset&gt;. Lượt đọc này được kiểm tra trên máy."; server không gửi ngày thì bỏ phần ngày.',
+      'Hết giữa buổi (server trả <code>429 SPEECH_QUOTA_EXCEEDED</code>) thì lượt đó và các lượt sau chấm trên máy; buổi sau chấm trên máy ngay tới ngày reset.',
+    ]),
     frame('6.6', 'Hồ sơ · gói miễn phí', profile('free'), [
       'Khối tài khoản chỉ có tên và "Sửa" (không có pill gói). Ngay dưới nó luôn là khối về gói, mỗi thông tin chỉ hiện một lần.',
       'Chưa Premium thì luôn có card "Nâng cấp Premium" ngay dưới khối tài khoản, trên mọi phần khác, nền là wash của paywall (Grape 100 → Grape 50 → Coral 100, chéo), viền 2pt Grape 200, huy hiệu tròn Grape 500 có vương miện Sun 400 trước tiêu đề Ink, một dòng quyền lợi Ink 700, số từ miễn phí đã dùng với thanh Grape 500 trên rãnh trắng, nút Premium Sun "Nâng cấp Premium" mở 6.1. Không dùng khối Grape đặc (quá gắt cho Hồ sơ): nền mềm để nút vàng là điểm nổi nhất, và chạm vào thì paywall mở ra cùng dải màu.',
@@ -2306,6 +2332,10 @@ document.getElementById('flows').innerHTML = [
     frame('6.6b', 'Gói của bạn (sheet)', planSheet(), [
       'Sheet vừa nội dung: tiêu đề "Gói của bạn", card thông tin (gói, ngày gia hạn hoặc hết hạn, giá từ App Store), một dòng về việc hủy trong App Store.',
       'Thao tác: nút viền "Quản lý gói đăng ký" ghim đáy (mở sheet quản lý của App Store), hai link "Khôi phục giao dịch" và "Nhập mã" (khi server bật). Premium do mã đổi: ghi "Hết hạn" thay cho "Gia hạn", không có giá và nút quản lý.',
+      'Card "Chấm phát âm" ngay dưới card thông tin: số phút còn lại trên tổng ("Còn 46/60 phút", làm tròn lên nên còn vài giây vẫn là 1 phút), thanh Grape 500 trên rãnh Ink 100 theo phần còn lại, dòng "Đặt lại &lt;ngày&gt;" (gói tháng: ngày 1 tháng sau; gói năm: ngày gia hạn). Chỉ hiện khi server đếm phút (<code>speechAllowance</code> khác null). Mở sheet thì đọc lại <code>GET /me</code>, vì số này chỉ mới bằng lần đọc <code>/me</code> gần nhất.',
+    ]),
+    frame('6.6c', 'Gói của bạn · hết thời lượng chấm', planSheet(true), [
+      'Hết phút: "Còn 0/60 phút", thanh rỗng, dòng phụ nói lượt đọc được kiểm tra trên máy đến ngày đặt lại (như 6.5a). Không màu cảnh báo, không nút mua thêm.',
     ]),
     go('"Có mã?" ở 6.2 hoặc "Nhập mã" ở 6.6b'),
     frame('6.7', 'Nhập mã (sheet)', redeemSheet(), ['Sheet vừa nội dung: tiêu đề, một dòng, ô "Mã" (chữ in hoa, không tự sửa), nút "Đổi mã". Lỗi (sai, hết hạn, hết lượt, đã dùng) hiện ngay dưới ô.']),

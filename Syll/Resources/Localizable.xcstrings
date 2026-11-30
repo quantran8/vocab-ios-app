@@ -3807,6 +3807,70 @@
         }
       }
     },
+    "%lld of %lld min left" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متبقٍ %1$lld من %2$lld دقيقة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %1$lld de %2$lld min"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld में से %1$lld मिनट बचे"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisa %1$lld dari %2$lld menit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残り %1$lld / %2$lld 分"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld분 중 %1$lld분 남음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restam %1$lld de %2$lld min"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เหลือ %1$lld จาก %2$lld นาที"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Còn %1$lld/%2$lld phút"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩餘 %1$lld / %2$lld 分鐘"
+          }
+        }
+      }
+    },
     "%lld of %lld sessions" : {
       "comment" : "Progress towards the next checkpoint challenge. The first argument is the sessions done. The second argument is the sessions required.",
       "extractionState" : "stale",
@@ -45030,6 +45094,198 @@
         }
       }
     },
+    "Pronunciation scoring" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقييم النطق"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntuación de pronunciación"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उच्चारण स्कोरिंग"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penilaian pengucapan"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "発音スコア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "발음 채점"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pontuação de pronúncia"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การให้คะแนนการออกเสียง"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chấm phát âm"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "發音評分"
+          }
+        }
+      }
+    },
+    "Pronunciation scoring is used up for now. This take was checked on your device." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نفدت دقائق تقييم النطق حاليًا. تم التحقق من هذه المحاولة على جهازك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por ahora no te quedan minutos de puntuación de pronunciación. Esta grabación se comprobó en tu dispositivo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उच्चारण स्कोरिंग अभी के लिए खत्म हो गई है। यह रिकॉर्डिंग आपके डिवाइस पर जाँची गई।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penilaian pengucapan sudah habis untuk saat ini. Rekaman ini diperiksa di perangkatmu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "発音スコアの利用分は現在使い切りました。この録音は端末上でチェックしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 발음 채점 시간을 모두 사용했어요. 이번 녹음은 기기에서 확인했어요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por enquanto, seus minutos de pontuação de pronúncia acabaram. Esta gravação foi verificada no seu aparelho."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตอนนี้ใช้เวลาการให้คะแนนการออกเสียงหมดแล้ว การอ่านครั้งนี้ตรวจบนอุปกรณ์ของคุณ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn đã dùng hết thời lượng chấm phát âm. Lượt đọc này được kiểm tra trên máy."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前發音評分時數已用完。這次錄音已在你的裝置上檢查。"
+          }
+        }
+      }
+    },
+    "Pronunciation scoring is used up until %@. This take was checked on your device." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نفدت دقائق تقييم النطق حتى %@. تم التحقق من هذه المحاولة على جهازك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No te quedan minutos de puntuación de pronunciación hasta el %@. Esta grabación se comprobó en tu dispositivo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उच्चारण स्कोरिंग %@ तक खत्म हो गई है। यह रिकॉर्डिंग आपके डिवाइस पर जाँची गई।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penilaian pengucapan habis sampai %@. Rekaman ini diperiksa di perangkatmu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "発音スコアの利用分は%@まで使い切りました。この録音は端末上でチェックしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@까지 발음 채점 시간을 모두 사용했어요. 이번 녹음은 기기에서 확인했어요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus minutos de pontuação de pronúncia acabaram até %@. Esta gravação foi verificada no seu aparelho."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้เวลาการให้คะแนนการออกเสียงหมดแล้วจนถึง %@ การอ่านครั้งนี้ตรวจบนอุปกรณ์ของคุณ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn đã dùng hết thời lượng chấm phát âm đến %@. Lượt đọc này được kiểm tra trên máy."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "發音評分時數已用完，%@ 恢復。這次錄音已在你的裝置上檢查。"
+          }
+        }
+      }
+    },
     "Purchasing" : {
       "comment" : "Topic name for vocabulary used in business contexts related to purchasing.",
       "isCommentAutoGenerated" : true,
@@ -57413,6 +57669,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "點一個單字，再點它的意思，順序不拘。配錯只會重置連擊。"
+          }
+        }
+      }
+    },
+    "Takes are checked on your device until %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتم التحقق من تسجيلاتك على جهازك حتى %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta el %@, tus grabaciones se comprueban en tu dispositivo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक आपकी रिकॉर्डिंग आपके डिवाइस पर जाँची जाएँगी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sampai %@, rekamanmu diperiksa di perangkatmu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@までは録音を端末上でチェックします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@까지는 녹음을 기기에서 확인해요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até %@, suas gravações são verificadas no seu aparelho."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จนถึง %@ การอ่านของคุณจะตรวจบนอุปกรณ์"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đến %@, các lượt đọc được kiểm tra trên máy."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 前，錄音會在你的裝置上檢查。"
           }
         }
       }

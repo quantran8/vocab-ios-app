@@ -181,10 +181,11 @@ Cách chấm (`RecordingScoring`) theo gói, đọc lại mỗi khi bắt đầu
 |---|---|---|---|
 | `backend` | Premium, hoặc không có giới hạn free | Upload audio (WAV, tối đa 20 s) lên `recording-assess`, nhận receipt có `accuracyScore`, `band`, `syllables`; đạt khi ≥ 80 | Event `assessed` với receipt cuối |
 | `onDeviceOnly` | Gói free | Speech-to-text trên máy, so với `acceptedResponses`. Chỉ đúng/sai, không điểm; không bao giờ upload. Dưới lượt đọc có gợi ý Premium | Event `transcribed` |
+| `quotaUsedUp(resetsAt:)` | Premium hết phút chấm (`speechAllowance` của `/me` về 0, hoặc `429 SPEECH_QUOTA_EXCEEDED`) | Như `onDeviceOnly` nhưng không có gợi ý Premium; dưới lượt đọc báo hết phút chấm đến `resetsAt` | Event `transcribed` |
 | `onDevice` | Practice Lab | Như trên, rơi về backend khi không nhận dạng được | |
 | Không ghi âm được | Không có quyền mic, lỗi thiết bị, không có nhận dạng trên máy (free) | Trạng thái blocked | Event `unavailable` kèm lý do; không bị tính là sai |
 
-`403 PREMIUM_REQUIRED` giữa session thì chuyển sang chấm trên máy.
+`403 PREMIUM_REQUIRED` giữa session thì chuyển sang chấm trên máy. `429 SPEECH_QUOTA_EXCEEDED` cũng vậy (`quotaUsedUp`), và `LearnerStore.markSpeechQuotaUsedUp` ghi lại để session sau chấm trên máy ngay, không gọi server nữa cho tới `resetsAt`. Người học xem số phút còn lại trong sheet "Your plan" (`SpeechAllowanceCard`), sheet đọc lại `/me` khi mở.
 
 **Đọc to có điểm (T7b):** lượt đọc được backend chấm hiện **vòng điểm** (`PronunciationScoreRing`) và tên band thay chỗ nút mic, **tô màu từng âm tiết** của từ (`PronunciationColoring`), và chi tiết âm tiết trong panel (`PronunciationDetail`, không có với từ một âm tiết). Thiếu `band` thì client suy ra từ điểm (`PronunciationBand.fallback`). Khi đang upload, từ được quét sáng và trạng thái là "Scoring…".
 

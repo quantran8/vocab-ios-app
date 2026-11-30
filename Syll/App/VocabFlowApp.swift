@@ -39,7 +39,8 @@ struct VocabFlowApp: App {
         let learner = LearnerStore(api: api, plan: plan)
         let practice = PracticeSessionStore(api: api, audio: AudioClipPlayer(), recorder: VoiceRecorder(), haptics: haptics, sounds: sounds)
         // Free learners are scored on the device; read per session, since the plan can change in between.
-        practice.scoringForSession = { [learner] in learner.recordingScoring }
+        practice.scoringForSession = { [learner] in learner.recordingScoring() }
+        practice.onSpeechQuotaUsedUp = { [learner] in learner.markSpeechQuotaUsedUp($0) }
         let purchases = PurchaseStore(client: LiveStoreKit(), api: api, learner: learner)
         // Renewals, Ask to Buy and unfinished transactions arrive here from launch on.
         purchases.listen()

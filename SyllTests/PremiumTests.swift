@@ -138,6 +138,54 @@ final class PremiumTests: XCTestCase {
         XCTAssertEqual(store.attempts["t-recording"]?.events.map(\.action), [.transcribed("clarify")])
     }
 
+    func testUsedUpSpeechQuotaFallsBackToTheDevice() async {
+        let store = makeStore(scoring: .backend)
+        var reported: SpeechAllowance?
+        store.onSpeechQuotaUsedUp = { reported = $0 }
+        transcriber.candidates = ["clarify"]
+        api.assessResult = .failure(.server(status: 429, code: "SPEECH_QUOTA_EXCEEDED", message: "", retryable: false, requestID: nil, details: [
+            "usedSeconds": "3601", "limitSeconds": "3600", "remainingSeconds": "0", "resetsAt": "2026-12-01T00:00:00.000Z",
+        ]))
+        await store.start(.daily)
+        await store.startRecording()
+        await store.stopRecording()
+        let resetsAt = Date(timeIntervalSince1970: 1_796_083_200)
+        XCTAssertEqual(store.recordingScoring, .quotaUsedUp(resetsAt: resetsAt))
+        XCTAssertEqual(reported?.resetsAt, resetsAt)
+        XCTAssertEqual(store.speechQuotaResetsAt, resetsAt)
+        XCTAssertFalse(store.isFreeSpeaking)
+        store.acceptRecording()
+        XCTAssertEqual(store.attempts["t-recording"]?.events.map(\.action), [.transcribed("clarify")])
+    }
+
+    func testUsedUpSpeechQuotaNeverUploads() async {
+        let store = makeStore(scoring: .quotaUsedUp(resetsAt: nil))
+        transcriber.hasAccess = false
+        api.assessResult = .success(RecordingAssessment(assessmentReceiptId: "r1", validity: "valid", passed: true, accuracyScore: 90))
+        await store.start(.daily)
+        await store.startRecording()
+        XCTAssertEqual(store.recording, .blocked(reason: PracticeSessionStore.UnavailableReason.onDeviceUnavailable))
+        XCTAssertEqual(store.speechQuotaResetsAt, .distantFuture)
+    }
+
+    func testSpeechAllowanceDecidesPremiumScoring() {
+        let resetsAt = Date(timeIntervalSince1970: 2_000)
+        let left = SpeechAllowance(usedSeconds: 10, limitSeconds: 60, remainingSeconds: 50, resetsAt: resetsAt)
+        XCTAssertFalse(left.isUsedUp(at: Date(timeIntervalSince1970: 1_000)))
+        XCTAssertTrue(left.usedUp().isUsedUp(at: Date(timeIntervalSince1970: 1_000)))
+        XCTAssertFalse(left.usedUp().isUsedUp(at: resetsAt), "A new window starts at resetsAt, before /me is read again")
+    }
+
+    func testSpeechAllowanceMinutesRoundRemainingUp() {
+        let resetsAt = Date(timeIntervalSince1970: 2_000)
+        let few = SpeechAllowance(usedSeconds: 3_595, limitSeconds: 3_600, remainingSeconds: 5, resetsAt: resetsAt)
+        XCTAssertEqual(few.remainingMinutes, 1)
+        XCTAssertEqual(few.limitMinutes, 60)
+        let over = SpeechAllowance(usedSeconds: 3_700, limitSeconds: 3_600, remainingSeconds: -100, resetsAt: resetsAt)
+        XCTAssertEqual(over.remainingMinutes, 0)
+        XCTAssertEqual(over.remainingFraction, 0)
+    }
+
     // MARK: Purchases
 
     private func signedInLearner() async -> LearnerStore {

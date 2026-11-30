@@ -290,8 +290,17 @@ final class LearnerStore {
     /// The collection a limited learner is kept on: the backend answers `FREE_COLLECTION_LOCKED` to any other.
     /// Nil when nothing limits the learner. Onboarding doesn't ask: the first save picks freely.
     func lockedCollectionID(saved: String) -> String? { freeLimits == nil ? nil : saved }
-    /// Free learners are scored on the device; Premium by the backend.
-    var recordingScoring: RecordingScoring { freeLimits == nil ? .backend : .onDeviceOnly }
+    /// Free learners are scored on the device; Premium by the backend until its scoring minutes run out.
+    func recordingScoring(at now: Date = .now) -> RecordingScoring {
+        if freeLimits != nil { return .onDeviceOnly }
+        guard let allowance = profile?.speechAllowance, allowance.isUsedUp(at: now) else { return .backend }
+        return .quotaUsedUp(resetsAt: allowance.resetsAt)
+    }
+
+    /// A `429 SPEECH_QUOTA_EXCEEDED` mid-session: the next session starts on the device without asking again.
+    func markSpeechQuotaUsedUp(_ allowance: SpeechAllowance?) {
+        profile?.speechAllowance = allowance ?? profile?.speechAllowance?.usedUp()
+    }
     /// The `appAccountToken` StoreKit purchases carry, so App Store notifications find this account.
     var accountToken: UUID? { profile.flatMap { UUID(uuidString: $0.id) } }
 

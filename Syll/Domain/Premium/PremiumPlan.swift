@@ -40,6 +40,45 @@ struct AppFeatures: Decodable, Equatable {
     var adEverySessions: Int? = nil
 }
 
+/// `GET /me` `speechAllowance` (FRONTEND_FLOW §16.2): seconds of server scoring left in the current window.
+/// Nil for free learners and from an older backend. Only as fresh as the last `/me`.
+struct SpeechAllowance: Decodable, Equatable {
+    let usedSeconds: Int
+    let limitSeconds: Int
+    let remainingSeconds: Int
+    let resetsAt: Date
+
+    func isUsedUp(at now: Date) -> Bool { remainingSeconds <= 0 && now < resetsAt }
+
+    /// Rounded up, so a few seconds left never read as 0.
+    var remainingMinutes: Int { (max(remainingSeconds, 0) + 59) / 60 }
+    var limitMinutes: Int { limitSeconds / 60 }
+    var remainingFraction: Double { limitSeconds > 0 ? min(max(Double(remainingSeconds) / Double(limitSeconds), 0), 1) : 0 }
+
+    /// Read from a `429 SPEECH_QUOTA_EXCEEDED` body, whose `details` has the same shape.
+    init?(_ error: APIError) {
+        guard let used = error.detail("usedSeconds").flatMap(Int.init), let limit = error.detail("limitSeconds").flatMap(Int.init),
+              let remaining = error.detail("remainingSeconds").flatMap(Int.init),
+              let resetsAt = error.detail("resetsAt").flatMap(Self.parseDate) else { return nil }
+        self.init(usedSeconds: used, limitSeconds: limit, remainingSeconds: remaining, resetsAt: resetsAt)
+    }
+
+    init(usedSeconds: Int, limitSeconds: Int, remainingSeconds: Int, resetsAt: Date) {
+        self.usedSeconds = usedSeconds
+        self.limitSeconds = limitSeconds
+        self.remainingSeconds = remainingSeconds
+        self.resetsAt = resetsAt
+    }
+
+    private static func parseDate(_ text: String) -> Date? {
+        (try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(text)) ?? (try? Date.ISO8601FormatStyle().parse(text))
+    }
+
+    func usedUp() -> SpeechAllowance {
+        SpeechAllowance(usedSeconds: max(usedSeconds, limitSeconds), limitSeconds: limitSeconds, remainingSeconds: 0, resetsAt: resetsAt)
+    }
+}
+
 /// `GET /me/learn-home` `freeAllowance`: present only while the free tier limits new words.
 struct FreeAllowance: Decodable, Equatable {
     let used: Int

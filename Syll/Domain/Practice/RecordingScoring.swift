@@ -10,6 +10,17 @@ enum RecordingScoring: Equatable {
     /// The free tier (backend FRONTEND_FLOW §16): like `onDevice`, but never uploads, since the backend answers
     /// `403 PREMIUM_REQUIRED`. Without recognition the take can't be checked and the task commits as `unavailable`.
     case onDeviceOnly
+    /// Premium whose scoring minutes are used up (`429 SPEECH_QUOTA_EXCEEDED`): scored like `onDeviceOnly`,
+    /// without the Premium hint. Nil when the server didn't say when the minutes come back.
+    case quotaUsedUp(resetsAt: Date?)
+
+    /// Never uploads: a take is checked on the device or not at all.
+    var neverUploads: Bool {
+        switch self {
+        case .onDeviceOnly, .quotaUsedUp: true
+        case .backend, .onDevice: false
+        }
+    }
 }
 
 /// Instant feedback only: the backend re-checks the committed transcript the same way.

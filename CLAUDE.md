@@ -4,17 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-VocabFlow is a SwiftUI iOS app (iOS 17+, Swift 5 mode, dependencies via SPM: `lottie-ios` for the end-of-session confetti, `rive-ios` (`RiveRuntime`) for the Syllie mascot in `Resources/Animations/syllie.riv`) for learning English vocabulary with Vietnamese meanings. Learning sessions, accounts and progress come from the backend (sibling repo `vocab-backend`, contract in its `docs/FRONTEND_FLOW.md`). Practice Lab content is bundled JSON.
+Syll (code name VocabFlow) is a SwiftUI iOS app (iOS 17+, Swift 5 mode, dependencies via SPM: `lottie-ios` for the end-of-session confetti, `rive-ios` (`RiveRuntime`) for the Syllie mascot in `Resources/Animations/syllie.riv`) for learning English vocabulary with Vietnamese meanings. Learning sessions, accounts and progress come from the backend (sibling repo `vocab-backend`, contract in its `docs/FRONTEND_FLOW.md`). Practice Lab content is bundled JSON.
 
 ## Commands
 
 ```sh
 # Build
-xcodebuild -project VocabFlow.xcodeproj -scheme VocabFlow \
+xcodebuild -project Syll.xcodeproj -scheme VocabFlow \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
 
 # All tests (XCTest)
-xcodebuild -project VocabFlow.xcodeproj -scheme VocabFlow \
+xcodebuild -project Syll.xcodeproj -scheme VocabFlow \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
 
 # One test class / one test method
@@ -22,12 +22,12 @@ xcodebuild ... test -only-testing:VocabFlowTests/SessionReducerTests
 xcodebuild ... test -only-testing:VocabFlowTests/SessionReducerTests/testStartBeginsLearnAndLearnFlowsToBuild
 ```
 
-The project uses Xcode file-system synchronized groups (`objectVersion = 77`): new files under `VocabFlow/` or `VocabFlowTests/` are picked up automatically — do not edit `project.pbxproj` to add them.
+Sources live in `Syll/` and tests in `SyllTests/`; the scheme is still `VocabFlow` and the test target `VocabFlowTests`. The project uses Xcode file-system synchronized groups (`objectVersion = 77`): new files under `Syll/` or `SyllTests/` are picked up automatically — do not edit `project.pbxproj` to add them.
 
 ## Architecture
 
 ### Composition and routing
-- `App/VocabFlowApp.swift` builds every store once and injects them with `.environment(...)`. Stores are `@Observable @MainActor` classes; views read them via `@Environment(StoreType.self)`. Previews must inject the same set of stores (see the `#Preview` in `AppRootView.swift`) using test doubles (`NoOpFeedback`, `SilentSpeech`, `InMemoryPreferencesStore`, `NoReminders`, `OfflineVocabAPI`, `SilentAudioClips`, `NoVoiceRecorder`, `defaults: nil`).
+- `App/VocabFlowApp.swift` builds every store once and injects them with `.environment(...)`. Stores are `@Observable @MainActor` classes; views read them via `@Environment(StoreType.self)`. Previews must inject the same set of stores (see the `#Preview` in `AppRootView.swift`) using test doubles (`NoOpFeedback`, `SilentSpeech`, `InMemoryPreferencesStore`, `NoReminders`, `OfflineVocabAPI`, `SilentAudioClips`, `NoVoiceRecorder`, `NoStoreKit`, `NoInterstitialAds`, `defaults: nil`).
 - There is no `NavigationStack`. `App/AppRootView.swift` derives a single `RouteID` from store state (onboarding → Practice Lab sandbox → session phase) and swaps whole screens with `.id(route)` + a transition. Changing a screen means changing store state, not pushing views.
 
 ### Backend session (the live flow)
@@ -45,7 +45,7 @@ Contract: `vocab-backend/docs/FRONTEND_FLOW.md` §13. Every new field is optiona
 - **Daily auto-continue:** `PracticeSessionStore` plans the next daily after an all-review plan only when `newWords.withheldReason == nil`. Any reason (scope exhausted, override, review only…) would get the same answer again, so the session ends instead. Don't loosen this; it is what stops a plan loop.
 - **Extra plan data:** `SessionPlan` decodes `steps` twice. Once as `[PlanStep]`, and once for the extras (`sourceTopics` by task id, `knownChecks` by check-task id), so `PlanStep` keeps its shape. `reviewWords` feeds the "Review words you've learned" preview with topic labels; without it the store falls back to `ReviewWord.due` from the library.
 - **Review only:** `startReviewOnly()` sends `reviewOnly: true` and never continues to new words. Home offers it as "Extra review" when the backlog is above `ReviewLoad.statusThreshold`, and as "Review N words" when the scope is exhausted.
-- **"I know this"** (always on; no setting): daily plans (not review-only) send `knownCheck: true` and carry a `known_check` typing task before each Learn card. The app never shows that task. See memory `known-check-on-intro-card`.
+- **"I know this"** (always on; no setting): daily plans (not review-only) send `knownCheck: true` and carry a `known_check` typing task before each Learn card. The app never shows that task.
   - The check step shows its word's Learn card (`knownCheckOffer`) with "I know this word" below Continue. Continue (`declineKnownCheck`) drops the check and counts the card as learned.
   - "I know this word" (`markKnown`) skips the check, the card and its `skippableTaskIds`, and sends the Learn step id in `knownLearnSteps` (backend §13.6).
   - Skipped tasks and known Learn steps are left out of the commit body. Sending them back would be harmless, but a mismatch is a 422.
@@ -64,6 +64,11 @@ Contract: `vocab-backend/docs/FRONTEND_FLOW.md` §16; setup in `docs/PREMIUM_SET
 - UI (redesign 6.x): Premium identity = the `grape*` ramp (Premium only, nowhere else), Sun 400 as its spark, signature gradient Grape 500 → Coral 400 (`PremiumGradient.accent`, `PremiumWord` adds the shimmer), wash Grape 100 → Grape 50 → Coral 100 (`PremiumGradient.wash`/`PremiumWash`). `ActionButtonStyle.Kind.premium` (Sun 400, Sun 900 label, crown leading) is for Premium entry points and the paywall's pinned action only. `PaywallView(reason:)`, the only colourful screen (Brilliant's layout, Syll's materials; no serif, no Syllie): `PremiumKeyVisual` (fan of word cards), step 1 a Free vs Premium table ordered ✓ rows before ✕ rows with the limit met leading the ✕ rows, a flat Grape 500 Premium column and flat Grape checks; step 2 yearly + monthly plan cards (chosen: Grape 50, Grape 500 border), Coral saving pill only for a real yearly saving (`[PremiumOffer].yearlySavingPercent`). Profile: `ProfileUpgradeCard` (free) or `ProfilePremiumCard` → `PremiumPlanSheet` ("Your plan": manage, restore, redeem) right under the account block; Settings has no Premium group. `RedeemCodeSheet`.
 - Ads (`Features/Ads/`, setup in `docs/ADS_SETUP.md`): `AdStore` counts finished sessions (`PracticeSessionStore.onSessionFinished`, not the Lab) in `UserDefaults` and shows an interstitial after every `features.adEverySessions` for learners with `plan.limits`, from `MainShellView` once a session screen closed without a follow-up, never at launch. `AdMobInterstitials` (UMP consent → ATT → SDK start) compiles only with the `GoogleMobileAds` package; otherwise `NoInterstitialAds`.
 
+### Session size, expansions, Ranking
+- **Session size** (backend `docs/DECISIONS.md` "Session length (auto mode)"): `LearningPreferences.sessionMinutes` (5/10/15, default 10) is auto mode; nil is fixed mode (`wordsPerDay` new words). `reviewsPerSession` nil follows `wordsPerDay`. Picked by `SessionMinutesPicker` in onboarding's Routine step and `SessionSizeEditor` (By time / By words) in `EditRoutineView`.
+- **Expansions:** `expandKnownWords` (on by default, Profile routine card) lets Daily add up to three further meanings of well-known words after the new words. Word detail's "Learn this meaning" queues one meaning into the roadmap.
+- **Ranking** (`Features/Ranking/`, backend FRONTEND_FLOW §14): a fourth tab (`MainTab.ranking`) with LP, Tier and the opt-in weekly leaderboard (closed while backend `RANKING_ENABLED` is off); `RankingStore`, `EditPublicProfileSheet`, report a learner. Home's header shows lifetime LP; Settings has the leaderboard switch. LP on the results screen is `ResultEffortCard`.
+
 ### Session results (tiles and detail sheet)
 Spec: `Spec: Session Result Statistics v1.md`; contract `vocab-backend/docs/FRONTEND_FLOW.md` §15. The server picks every group (from its SRS and speaking-progress decisions); the client never regroups. The skill system is gone (backend `docs/DECISIONS.md` "Skill system removed"): no skill statuses, issues or skill changes anywhere.
 - Decode: `CommitSummary` carries `review`/`newWords` (daily) or `practice`/`needPractice`/`countedAsReview` (Random/Weak), plus `speaking` in any mode that scored a recording, all optional. `ResultGroups` reads only known group keys; `ResultSkill` (a task-type label) and `SpeakingStatus` are lenient. The four legacy counts are optional and feed only `LegacyResultGrid` (checkpoint, or a session saved by an older backend).
@@ -71,7 +76,7 @@ Spec: `Spec: Session Result Statistics v1.md`; contract `vocab-backend/docs/FRON
 - Results screen: tiles have no link of their own (every tile opens the same sheet, at its block); one "See session details ›" link under the tile row says so. The word page shows `speaking` (not tried / practicing / fluent, Azure scores) and `needsPractice` (the Weak Words definition: missed recently, latest answer included).
 - Daily chain: `PracticeSessionStore.pendingReviewSummary` keeps the first commit's `review`; `finish` merges it into the last summary. `close()` clears it.
 - `PracticeResult` (kind + summary) → `ResultTiles` (pure rules, tested by `ResultTileTests`) → `ResultTileView` (one per part with something to show) → tap opens `SessionResultDetailSheet` (`ResultSheetModel` blocks; dates via `ResultDateText` in the learner's time zone). Not to be confused with the demo engine's `SessionResult`.
-- Tiles show only a number, a caption and lines naming the weaker groups; a tile with nothing to report is left out, and LP is not a tile (the `SessionEffortCard` below shows it). The proportion bar is on the sheet, one per block (`ResultSheetBlock.bar`), keyed by the swatch (`ResultSwatch`) in front of each group header. Each group has a one-line explanation and each weaker word shows its `cause` (+ `struggledAt`) as sent by the server.
+- Tiles show only a number, a caption and lines naming the weaker groups; a tile with nothing to report is left out, and LP is not a tile (the `ResultEffortCard` below shows it). The proportion bar is on the sheet, one per block (`ResultSheetBlock.bar`), keyed by the swatch (`ResultSwatch`) in front of each group header. Each group has a one-line explanation and each weaker word shows its `cause` (+ `struggledAt`) as sent by the server.
 - Random, Weak and Speaking results have "Practice again" (`practiceAgain()` replays the last request). The Practice Lab's "Results screens" section shows `Resources/results_lab.json` fixtures on the real screen.
 
 ### Learning journey and content reports
@@ -80,7 +85,7 @@ Contract: `vocab-backend/docs/FRONTEND_FLOW.md` §17–18.
 - **Content reports** (`Features/ContentReport/`): `ContentReportSheet` via `.contentReportSheet($target)`. A `ContentReportTarget` is captured when the sheet opens: `PracticeSessionStore.contentReportTarget` for the session flag, handed to the step through `\.contentReportAction` (`TaskScaffold` puts it at the end of the question's first line, or top-right without a question; the Learn card in its "See details" row; never in `FlowHeader`, where it read as a finish line; off in the Lab and checkpoint challenge, disabled while the mic is busy), `ReportMeaningLink` in word detail right after the example, above the progress divider, and in other meanings (hidden on `edited` meanings). A meaning's single status pill (`MeaningStatusPill`: Not learned / Learned / Needs practice) sits on its row. A report never touches the attempt, the session or its commit. `ContentReportStore` resends an unanswered report with the same `clientReportId`.
 
 ### Challenge (Match Madness)
-- Replaces the Journey/Checkpoint UI (Home card `ChallengeHomeCard`, map `ChallengeMapView` pushed as `ShellPage.challengeMap`). The old Journey files and `LearnerStore` checkpoint/journey loading remain only until the backend migration; nothing user-facing routes to them. Challenge never touches Daily, SRS or `PracticeSessionStore`.
+- Replaces the Journey/Checkpoint UI (map `ChallengeMapView` pushed as `ShellPage.challengeMap`). Currently unreachable: Home no longer places `ChallengeHomeCard`, so `HomeView.onOpenChallengeMap` is never called. The old Journey files and `LearnerStore` checkpoint/journey loading remain only until the backend migration; nothing user-facing routes to them. Challenge never touches Daily, SRS or `PracticeSessionStore`.
 - Wire models live in `Domain/Challenge/ChallengeMapModels.swift` and `ChallengeRunModels.swift`, matching `vocab-backend/docs/FRONTEND_FLOW.md` §12. Unknown enum values decode to `.unknown`. Map levels carry the current goal and star rules for the level sheet; the run plan has the final say.
 - `MatchMadnessEngine` is the pure reducer and must equal the backend's `Board`/`replay` (`src/modules/challenge/domain/match-madness.ts`), or commits fail with 422: refill takes the first queued pair whose `word` is neither on the board nor matched in the last `minMatchesBetweenRepeats` matches; event `elapsedMs` strictly increases; `goal_reached` ends at the last event. `ChallengeBoardOrdering` is the shared column order (SHA256 of `seed|correctCount|side|tileId`). `MatchMadnessBackendParityTests` holds a fixture generated by running the backend's code: regenerate it when those rules change. Stars and the official score come only from the server; the plan's `score` rule (incl. `perSecondLeft` clear bonus) drives the live display score, hidden when a plan lacks it.
 - The board on screen does not follow the engine's per-match reorder: `ChallengeBoardSlots` keeps tiles in fixed slots, a matched pair shows correct for `MotionTokens.matchCorrectHold`, then fades and the next pair fades into the freed slots. Commits carry tile IDs only, never positions. Match tiles (here and in `MatchTaskView`) share `Spacing.matchTileMinHeight` and grow to the tallest tile.

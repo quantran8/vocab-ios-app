@@ -1,6 +1,6 @@
 # Challenge Map / Match Madness: ghi chú phía iOS
 
-*Cập nhật: 11/11/2026.*
+*Cập nhật: 30/11/2026. Từ 11/11 tới nay backend không đổi luật Challenge; phía iOS chỉ đổi thư mục `VocabFlow/` → `Syll/`.*
 
 Client iOS bám theo **code backend** (`vocab-backend/src/modules/challenge/`) và mục 12 của `vocab-backend/docs/FRONTEND_FLOW.md`. Hai file spec `SYLL_MATCH_MADNESS_FRONTEND_SPEC.md` / `SYLL_MATCH_MADNESS_BACKEND_SPEC.md` chỉ dùng tham khảo: chỗ nào khác code backend thì theo code backend.
 
@@ -8,16 +8,16 @@ Client iOS bám theo **code backend** (`vocab-backend/src/modules/challenge/`) v
 
 | File | Vai trò |
 |---|---|
-| `VocabFlow/Domain/Challenge/ChallengeMapModels.swift` | Model của `GET /v1/me/challenge-map`, tóm tắt cho thẻ Home |
-| `VocabFlow/Domain/Challenge/ChallengeRunModels.swift` | Plan, body commit, response commit, status, mã lỗi |
-| `VocabFlow/Domain/Challenge/MatchMadnessEngine.swift` | Lõi game (pure), phải giống hệt `Board` / `replay` của backend |
-| `VocabFlow/Domain/Challenge/ChallengeBoardOrdering.swift` | Thứ tự cột theo SHA256, dùng chung với backend |
-| `VocabFlow/Domain/Challenge/ChallengeBoardSlots.swift` | Vị trí thẻ trên màn hình (chỉ hiển thị, không ảnh hưởng commit) |
-| `VocabFlow/Features/Challenge/ChallengeRunStore.swift` | issue → start → chơi → commit, retry và khôi phục |
-| `VocabFlow/Features/Challenge/ChallengeMapStore.swift` | Tải và làm mới map |
-| `VocabFlow/Features/Challenge/ChallengeMapView.swift`, `ChallengeLevelSheet.swift`, `ChallengeHomeCard.swift` | Map, sheet của level, thẻ Home |
-| `VocabFlow/Features/Challenge/MatchMadnessGameView.swift`, `ChallengeComponents.swift`, `ChallengeResultsView.swift` | Màn Start, màn chơi, thẻ nối cặp, kết quả |
-| `VocabFlowTests/MatchMadnessBackendParityTests.swift` | Fixture sinh từ chính code backend |
+| `Syll/Domain/Challenge/ChallengeMapModels.swift` | Model của `GET /v1/me/challenge-map`, tóm tắt cho thẻ Home |
+| `Syll/Domain/Challenge/ChallengeRunModels.swift` | Plan, body commit, response commit, status, mã lỗi |
+| `Syll/Domain/Challenge/MatchMadnessEngine.swift` | Lõi game (pure), phải giống hệt `Board` / `replay` của backend |
+| `Syll/Domain/Challenge/ChallengeBoardOrdering.swift` | Thứ tự cột theo SHA256, dùng chung với backend |
+| `Syll/Domain/Challenge/ChallengeBoardSlots.swift` | Vị trí thẻ trên màn hình (chỉ hiển thị, không ảnh hưởng commit) |
+| `Syll/Features/Challenge/ChallengeRunStore.swift` | issue → start → chơi → commit, retry và khôi phục |
+| `Syll/Features/Challenge/ChallengeMapStore.swift` | Tải và làm mới map |
+| `Syll/Features/Challenge/ChallengeMapView.swift`, `ChallengeLevelSheet.swift`, `ChallengeHomeCard.swift` | Map, sheet của level, thẻ Home (thẻ hiện không được đặt ở đâu) |
+| `Syll/Features/Challenge/MatchMadnessGameView.swift`, `ChallengeComponents.swift`, `ChallengeResultsView.swift` | Màn Start, màn chơi, thẻ nối cặp, kết quả |
+| `SyllTests/MatchMadnessBackendParityTests.swift` | Fixture sinh từ chính code backend |
 
 ## Các chỗ đã lệch và đã sửa (10/11/2026)
 
@@ -63,4 +63,7 @@ Sau mỗi lần nối đúng, `MatchMadnessEngine` xếp lại cả hai cột th
 
 ## Dọn dẹp sau
 
-- `LearnerStore` vẫn tải dữ liệu Journey / checkpoint cũ. Các file trong `Features/Journey/` vẫn còn nhưng không màn hình nào dẫn tới. Xoá khi backend bỏ các route đó.
+- **Challenge Map hiện không có lối vào.** Từ commit `153bfbd` Home không còn đặt `ChallengeHomeCard`; `MainShellView` vẫn truyền `onOpenChallengeMap` và vẫn có `ShellPage.challengeMap`, nhưng `HomeView` không gọi closure đó. Muốn mở lại thì đặt thẻ vào Home; muốn bỏ hẳn thì gỡ cả closure và trang.
+
+- `LearnerStore` vẫn tải dữ liệu Journey / checkpoint cũ (`api.checkpointChallenges()`, `api.journey(...)`). Các file trong `Syll/Features/Journey/` và `Syll/Domain/Journey/` vẫn còn nhưng không màn hình nào dẫn tới. Xoá khi backend bỏ các route đó.
+- Đừng nhầm với **Learning Journey** (`Syll/Features/LearningJourney/`, `GET /me/learning-journey`): đó là màn lịch sử học mới, đang dùng thật, không liên quan tới Journey / checkpoint cũ.

@@ -8,7 +8,14 @@ final class AuthStore {
         case launching, signedOut, signedIn
     }
 
-    private(set) var phase: Phase = .launching
+    private(set) var phase: Phase = .launching {
+        didSet { if phase == .signedIn { hasSignedInBefore = true } }
+    }
+    /// This device has had an account: signed out, it opens on log-in instead of onboarding.
+    /// Kept in `UserDefaults`, so a reinstall starts with onboarding again.
+    private(set) var hasSignedInBefore: Bool {
+        didSet { defaults?.set(hasSignedInBefore, forKey: Self.signedInBeforeKey) }
+    }
     private(set) var isSubmitting = false
     private(set) var errorMessage: String?
     private(set) var isDeletingAccount = false
@@ -27,9 +34,14 @@ final class AuthStore {
     var onAccountDeleted: (@MainActor () -> Void)?
 
     private let api: VocabAPI
+    private let defaults: UserDefaults?
+    private static let signedInBeforeKey = "hasSignedInBefore"
 
-    init(api: VocabAPI) {
+    /// `defaults` nil keeps the flag in memory (previews, tests).
+    init(api: VocabAPI, defaults: UserDefaults? = nil) {
         self.api = api
+        self.defaults = defaults
+        hasSignedInBefore = defaults?.bool(forKey: Self.signedInBeforeKey) ?? false
     }
 
     func restore() async {
@@ -138,6 +150,8 @@ final class AuthStore {
         do {
             try await api.deleteAccount()
             accountDeletedNotice = String(localized: "Your account has been deleted.", bundle: .appLanguage)
+            // The account is gone, so this device starts over like a new one. After a 401 it may not be: log in again.
+            hasSignedInBefore = false
         } catch let error as APIError where error.status == 401 {
             // Either the session expired or an earlier attempt succeeded and its answer was lost.
             errorMessage = String(localized: "Log in again to delete your account.", bundle: .appLanguage)

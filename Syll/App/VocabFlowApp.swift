@@ -35,7 +35,7 @@ struct VocabFlowApp: App {
         let progress = ProgressStore()
         let client = APIClient(baseURL: APIConfiguration.baseURL, tokens: KeychainTokenStore())
         let api = LiveVocabAPI(client: client)
-        let auth = AuthStore(api: api)
+        let auth = AuthStore(api: api, defaults: .standard)
         let learner = LearnerStore(api: api, plan: plan)
         let practice = PracticeSessionStore(api: api, audio: AudioClipPlayer(), recorder: VoiceRecorder(), haptics: haptics, sounds: sounds)
         // Free learners are scored on the device; read per session, since the plan can change in between.

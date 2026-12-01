@@ -117,6 +117,43 @@ final class AccountDeletionTests: XCTestCase {
 
         XCTAssertNil(defaults.object(forKey: "learningProgress"))
     }
+
+    private func freshDefaults() -> UserDefaults {
+        let name = "AuthStoreTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        return defaults
+    }
+
+    func testANewDeviceHasNotSignedInAndSigningInIsRemembered() async {
+        let defaults = freshDefaults()
+        let store = AuthStore(api: StubVocabAPI(), defaults: defaults)
+        XCTAssertFalse(store.hasSignedInBefore)
+        await store.logIn(email: "a@example.com", password: "password1")
+        XCTAssertTrue(store.hasSignedInBefore)
+        await store.signOut()
+        XCTAssertTrue(AuthStore(api: StubVocabAPI(), defaults: defaults).hasSignedInBefore, "Signed out, the device still opens on log-in")
+    }
+
+    func testDeletingTheAccountMakesTheDeviceNewAgain() async {
+        let defaults = freshDefaults()
+        let store = AuthStore(api: StubVocabAPI(), defaults: defaults)
+        await store.restore()
+        XCTAssertTrue(store.hasSignedInBefore)
+        await store.deleteAccount()
+        XCTAssertFalse(store.hasSignedInBefore)
+        XCTAssertFalse(AuthStore(api: StubVocabAPI(), defaults: defaults).hasSignedInBefore)
+    }
+
+    func testAnUnconfirmedDeletionStillOpensOnLogIn() async {
+        let api = StubVocabAPI()
+        api.deleteAccountError = unauthorized()
+        let store = AuthStore(api: api, defaults: freshDefaults())
+        await store.restore()
+        await store.deleteAccount()
+        XCTAssertEqual(store.phase, .signedOut)
+        XCTAssertTrue(store.hasSignedInBefore)
+    }
 }
 
 private struct RecordingReminders: ReminderScheduling {

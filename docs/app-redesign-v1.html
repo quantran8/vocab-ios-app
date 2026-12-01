@@ -1883,13 +1883,13 @@ function reportWordDetail() {
 }
 
 document.getElementById('flows').innerHTML = [
-  flow('flow-auth', 'Luồng 0 · Đăng nhập & đăng ký', 'Không còn là màn đầu tiên: chưa đăng nhập thì app mở Onboarding (Luồng 0b). Đăng nhập mở từ link "Đã có tài khoản? Đăng nhập" ở màn Chào (có nút quay lại về Chào) và ở bước Tạo tài khoản (0b.8). Vùng sản phẩm: gọn, một hành động chính mỗi màn. Ngôn ngữ app tự theo ngôn ngữ máy (đổi trong Cài đặt), không có màn chọn ngôn ngữ.', [
+  flow('flow-auth', 'Luồng 0 · Đăng nhập & đăng ký', 'Máy mới (cài lần đầu hoặc cài lại) mở Onboarding (Luồng 0b); đăng nhập mở từ link "Đã có tài khoản? Đăng nhập" ở màn Chào (có nút quay lại về Chào) và ở bước Tạo tài khoản (0b.8). Máy đã từng có tài khoản thì đăng xuất xong mở thẳng màn này (không có nút quay lại); tạo tài khoản mới từ đây rồi đăng nhập thì sang Onboarding. Xoá tài khoản thì máy coi như mới. Vùng sản phẩm: gọn, một hành động chính mỗi màn. Ngôn ngữ app tự theo ngôn ngữ máy (đổi trong Cài đặt), không có màn chọn ngôn ngữ.', [
     frame('0.1', 'Đăng nhập', login(false), [
       'Syllie và chữ "Syll" thay thanh thương hiệu nhỏ ở góc.',
       'Nhãn nằm trên ô nhập; ô viền 2pt, focus Blue; nút mắt để hiện mật khẩu.',
       'Nút "Đăng nhập" Ink. Sign in with Apple giữ nút gốc của Apple (đen, bo theo nút của app); Google là nút viền.',
       'Link "Tạo tài khoản" ghim ở đáy màn hình.',
-      'Mở từ màn Chào thì có nút quay lại tròn ở góc trên, về Chào; mở từ 0b.8 là trang con có nút back của iOS.',
+      'Mở từ màn Chào thì có nút quay lại tròn ở góc trên, về Chào; mở từ 0b.8 là trang con có nút back của iOS; sau khi đăng xuất thì không có nút quay lại.',
     ]),
     go('Sai mật khẩu'),
     frame('0.2', 'Đăng nhập · lỗi', login(true), ['Ô nhập viền Coral; lỗi hiện ngay dưới ô với icon, không dùng alert.']),
@@ -1909,7 +1909,7 @@ document.getElementById('flows').innerHTML = [
       '"Gửi lại mã" là link ngay dưới ô mã; mật khẩu mới có danh sách quy tắc như lúc đăng ký.',
     ]),
   ]),
-  flow('flow-onboarding', 'Luồng 0b · Onboarding', 'Màn đầu tiên của người chưa đăng nhập, chạy <b>trước</b> khi có tài khoản: Chào → Trình độ (có thể qua bài kiểm tra) → Bộ từ → Chủ đề → Lịch học → Sẵn sàng → Tạo tài khoản → bài đầu tiên. Lựa chọn giữ trên máy, chỉ gửi lên server khi đã có tài khoản (backend FRONTEND_FLOW §3.1). Sẵn sàng đứng trước Tạo tài khoản: người học thấy kế hoạch của mình rồi mới được hỏi tạo tài khoản để giữ nó. Tài khoản đã đăng nhập mà chưa onboard thì bỏ qua bước Tạo tài khoản. Vùng sản phẩm, riêng bài kiểm tra trình độ là vùng luyện tập vì người học đang trả lời. Mỗi màn một câu hỏi, một hành động chính.', [
+  flow('flow-onboarding', 'Luồng 0b · Onboarding', 'Màn đầu tiên trên máy mới, chạy <b>trước</b> khi có tài khoản: Chào → Trình độ (có thể qua bài kiểm tra) → Bộ từ → Chủ đề → Lịch học → Sẵn sàng → Tạo tài khoản → bài đầu tiên. Lựa chọn giữ trên máy, chỉ gửi lên server khi đã có tài khoản (backend FRONTEND_FLOW §3.1). Sẵn sàng đứng trước Tạo tài khoản: người học thấy kế hoạch của mình rồi mới được hỏi tạo tài khoản để giữ nó. Tài khoản đã đăng nhập mà chưa onboard thì bỏ qua bước Tạo tài khoản. Vùng sản phẩm, riêng bài kiểm tra trình độ là vùng luyện tập vì người học đang trả lời. Mỗi màn một câu hỏi, một hành động chính.', [
     frame('0b.2', 'Chào', obWelcome(), [
       'Syllie thay hình ô chữ F·L·O·W và câu "Make words stick" (tên cũ "Flow" không còn là thương hiệu).',
       'Một câu nói rõ việc sắp làm và lợi ích: bốn câu hỏi → bài học vừa sức. Nút "Bắt đầu".',

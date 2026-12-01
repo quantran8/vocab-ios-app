@@ -78,6 +78,11 @@ struct AppRootView: View {
         auth.phase == .signedIn
     }
 
+    /// Signed out, a new device gets onboarding (log-in only from its Welcome); a device that had an account gets log-in.
+    private var showsLogIn: Bool {
+        auth.hasSignedInBefore || onboarding.isSigningIn
+    }
+
     private var route: RouteID {
         launched ? appRoute : .splash
     }
@@ -85,8 +90,7 @@ struct AppRootView: View {
     private var appRoute: RouteID {
         guard auth.phase == .signedIn else {
             if auth.phase == .launching { return .loading }
-            // Signed out, onboarding comes first; the log-in screen only from its Welcome.
-            return onboarding.isSigningIn ? .auth : .onboarding
+            return showsLogIn ? .auth : .onboarding
         }
         guard learner.phase == .ready else {
             return .loading
@@ -119,11 +123,12 @@ struct AppRootView: View {
         } else if auth.phase == .launching {
             StatusScreen(title: "Syll", isBusy: true)
         } else if auth.phase == .signedOut {
-            if onboarding.isSigningIn {
-                AuthView {
+            if showsLogIn {
+                // Opened from Welcome it goes back there; a returning learner has nowhere to go back to.
+                AuthView(onBack: auth.hasSignedInBefore ? nil : {
                     auth.clearError()
                     onboarding.closeSignIn()
-                }
+                })
             } else {
                 OnboardingView()
             }

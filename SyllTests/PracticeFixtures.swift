@@ -123,8 +123,30 @@ final class StubVocabAPI: VocabAPI, @unchecked Sendable {
     }
     private(set) var settingsUpdates: [SettingsUpdate] = []
     func updateSettings(_ settings: SettingsUpdate) async throws { settingsUpdates.append(settings) }
-    func updateScope(_ scope: LearningScope) async throws {}
+    func updateScope(_ scope: LearningScope) async throws {
+        if let scopeError { throw scopeError }
+        scopeUpdates.append(scope)
+    }
     func catalog() async throws -> [CatalogCollection] { catalogCollections }
+    private(set) var scopeUpdates: [LearningScope] = []
+    var scopeError: APIError?
+    var freeLimits: PublicCatalog.FreeLimits?
+    private(set) var publicCatalogLocales: [String] = []
+    private(set) var publicPlacementCalls = 0
+    private(set) var scoredSubmissions: [[PlacementAnswer]] = []
+    func publicPlacementTest() async throws -> [PlacementQuestion] {
+        publicPlacementCalls += 1
+        await onPlacementTest?()
+        return try placementQuestions.get()
+    }
+    func scorePlacementTest(_ answers: [PlacementAnswer]) async throws -> PlacementResult {
+        scoredSubmissions.append(answers)
+        return try placementResults.removeFirst().get()
+    }
+    func publicCatalog(locale: String) async throws -> PublicCatalog {
+        publicCatalogLocales.append(locale)
+        return PublicCatalog(collections: catalogCollections, freeLimits: freeLimits)
+    }
     func learnHome() async throws -> LearnHome { LearnHome(dueCount: 0, checkpointAvailable: 0, checkpointSessionsDone: 0, checkpointSessionsRequired: 7, learnedTotal: 0) }
     func checkpointChallenges() async throws -> [CheckpointChallenge] { [] }
     func journey(historyLimit: Int, before: Int?) async throws -> Journey {

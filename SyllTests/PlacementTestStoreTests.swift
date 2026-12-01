@@ -172,4 +172,19 @@ final class PlacementTestStoreTests: XCTestCase {
         XCTAssertEqual(store.stage, .loading)
         XCTAssertTrue(store.questions.isEmpty)
     }
+
+    func testOnboardingRunsOnThePublicRoutesAndSavesNothing() async {
+        api.placementQuestions = .success([question("q1"), question("q2")])
+        api.placementResults = [.success(result)]
+        let store = makeStore()
+        var placed = false
+        store.onPlaced = { placed = true }
+        await store.start(savesLevel: false).value
+        await answerAll(store)
+        XCTAssertEqual(store.stage, .finished(result))
+        XCTAssertEqual(api.publicPlacementCalls, 1)
+        XCTAssertEqual(api.scoredSubmissions.count, 1)
+        XCTAssertTrue(api.placementSubmissions.isEmpty)
+        XCTAssertFalse(placed, "Nothing was saved, so nothing has to catch up")
+    }
 }

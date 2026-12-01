@@ -10,6 +10,8 @@ struct SignUpView: View {
     @Environment(AuthStore.self) private var auth
     @Environment(\.dismiss) private var dismiss
     @Binding var email: String
+    /// Where "Log in" leads; nil goes back to the log-in page this was pushed from.
+    var onLogIn: (() -> Void)?
     @State private var password = ""
     @FocusState private var focus: Field?
 
@@ -77,7 +79,7 @@ struct SignUpView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) {
-            AuthFooterLink(prompt: "Already have an account?", link: "Log in") { dismiss() }
+            AuthFooterLink(prompt: "Already have an account?", link: "Log in", action: logIn)
         }
         .onChange(of: email) { if auth.errorMessage != nil { auth.clearError() } }
     }
@@ -115,10 +117,14 @@ struct SignUpView: View {
         .padding(.horizontal, Spacing.xl)
         .frame(maxWidth: .infinity)
         .safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: "Back to log in") { dismiss() }
+            PrimaryButton(title: "Back to log in", action: logIn)
                 .padding(.horizontal, Spacing.practiceGutter)
                 .padding(.bottom, Spacing.s)
         }
+    }
+
+    private func logIn() {
+        if let onLogIn { onLogIn() } else { dismiss() }
     }
 
     private var canSubmit: Bool {

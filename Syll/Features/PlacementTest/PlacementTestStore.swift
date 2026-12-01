@@ -2,7 +2,8 @@ import Foundation
 import Observation
 
 /// Runs one placement test. Nothing is scored here and nothing is shown as right or wrong:
-/// the answers go up together at the end, and the backend saves the level it works out.
+/// the answers go up together at the end and the backend works out the level. It saves that level,
+/// except in onboarding, which runs before the account exists (`savesLevel: false`).
 @Observable
 @MainActor
 final class PlacementTestStore {
@@ -24,6 +25,7 @@ final class PlacementTestStore {
     private(set) var selectedOptionID: String?
     /// Runs once the backend has saved a level, so anything showing the level can catch up.
     var onPlaced: (() async -> Void)?
+    private var savesLevel = true
 
     private var answers: [PlacementAnswer] = []
     /// Bumped by every start and cancel, so an answer for an abandoned test is ignored.
@@ -41,7 +43,8 @@ final class PlacementTestStore {
 
     /// Clears the previous run before returning, so a screen opened right after never shows it.
     @discardableResult
-    func start() -> Task<Void, Never> {
+    func start(savesLevel: Bool = true) -> Task<Void, Never> {
+        self.savesLevel = savesLevel
         generation += 1
         let generation = generation
         questions = []
@@ -51,7 +54,7 @@ final class PlacementTestStore {
         stage = .loading
         return Task {
             do {
-                let questions = try await api.placementTest()
+                let questions = try await savesLevel ? api.placementTest() : api.publicPlacementTest()
                 guard generation == self.generation else { return }
                 self.questions = questions
                 stage = questions.isEmpty ? .noContent : .answering
@@ -105,11 +108,11 @@ final class PlacementTestStore {
         let generation = generation
         stage = .submitting
         do {
-            let result = try await api.submitPlacementTest(answers)
+            let result = try await savesLevel ? api.submitPlacementTest(answers) : api.scorePlacementTest(answers)
             guard generation == self.generation else { return }
             stage = .finished(result)
             haptics.success()
-            await onPlaced?()
+            if savesLevel { await onPlaced?() }
         } catch {
             guard generation == self.generation else { return }
             let failure = error.asAPIError

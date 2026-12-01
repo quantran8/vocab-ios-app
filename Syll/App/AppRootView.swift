@@ -7,6 +7,7 @@ struct AppRootView: View {
     @Environment(AppSettingsStore.self) private var settings
     @Environment(AuthStore.self) private var auth
     @Environment(LearnerStore.self) private var learner
+    @Environment(OnboardingStore.self) private var onboarding
     @Environment(PracticeSessionStore.self) private var practice
     @Environment(ChallengeRunStore.self) private var challengeRun
     @Environment(PurchaseStore.self) private var purchases
@@ -83,7 +84,9 @@ struct AppRootView: View {
 
     private var appRoute: RouteID {
         guard auth.phase == .signedIn else {
-            return auth.phase == .launching ? .loading : .auth
+            if auth.phase == .launching { return .loading }
+            // Signed out, onboarding comes first; the log-in screen only from its Welcome.
+            return onboarding.isSigningIn ? .auth : .onboarding
         }
         guard learner.phase == .ready else {
             return .loading
@@ -116,7 +119,14 @@ struct AppRootView: View {
         } else if auth.phase == .launching {
             StatusScreen(title: "Syll", isBusy: true)
         } else if auth.phase == .signedOut {
-            AuthView()
+            if onboarding.isSigningIn {
+                AuthView {
+                    auth.clearError()
+                    onboarding.closeSignIn()
+                }
+            } else {
+                OnboardingView()
+            }
         } else if case .failed(let message) = learner.phase {
             StatusScreen(title: "Couldn’t load your account", message: Text(verbatim: message)) {
                 PrimaryButton(title: "Try again") {

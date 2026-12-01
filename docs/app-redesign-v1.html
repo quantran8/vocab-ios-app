@@ -1579,7 +1579,21 @@ function obWelcome() {
     <img src="${SYLLIE}" alt="" class="w-40">
     <h1 class="mt-8 h-display">Chào bạn, mình là Syllie</h1>
     <p class="mt-3 text-[17px] text-ink-600 leading-snug">Trả lời bốn câu hỏi ngắn, mình sẽ soạn bài học mỗi ngày vừa sức với bạn.</p>
-  </div>${obAction('Bắt đầu')}`;
+  </div><div class="px-5 pt-3"><button class="btn btn-ink">Bắt đầu</button></div>
+  <div class="pt-3 pb-10 text-center text-[15px] text-ink-600">Đã có tài khoản? <span class="link">Đăng nhập</span></div>`;
+}
+
+/* Account step after Ready: the plan was shown before any account exists; creating one keeps it (backend FRONTEND_FLOW §3.1). */
+function obAccount() {
+  return `${status()}
+  <div class="flex-1 overflow-hidden px-6">
+    <div class="-ml-1 pt-2 h-12 flex items-center"><span class="icon-btn">${ic('back', 'w-4 h-4')}</span></div>
+    ${obTitle('Lưu kế hoạch học của bạn', 'Tạo tài khoản miễn phí để giữ kế hoạch và tiến độ học trên mọi thiết bị.')}
+    <button class="btn btn-ink mt-8">Đăng ký bằng email</button>
+    <div class="mt-6 flex items-center gap-3 text-[13px] text-ink-500"><i class="flex-1 h-[1.5px] bg-ink-100"></i>hoặc<i class="flex-1 h-[1.5px] bg-ink-100"></i></div>
+    <div class="mt-5 space-y-3">${appleBtn}${googleBtn}</div>
+  </div>
+  <div class="pb-12 text-center text-[15px] text-ink-600">Đã có tài khoản? <span class="link">Đăng nhập</span></div>`;
 }
 
 const LEVELS = [['A1', 'Mới bắt đầu', 'Chào hỏi, giới thiệu bản thân'], ['A2', 'Sơ cấp', 'Mua sắm, hỏi đường, việc hằng ngày'], ['B1', 'Trung cấp', 'Kể chuyện, nói về công việc'], ['B2', 'Trung cao cấp', 'Đọc báo, họp hành, tranh luận'], ['C1', 'Cao cấp', 'Đọc tài liệu chuyên môn'], ['C2', 'Thành thạo', 'Gần như người bản xứ']];
@@ -1869,12 +1883,13 @@ function reportWordDetail() {
 }
 
 document.getElementById('flows').innerHTML = [
-  flow('flow-auth', 'Luồng 0 · Đăng nhập & đăng ký', 'Màn đầu tiên khi chưa đăng nhập. Vùng sản phẩm: gọn, một hành động chính mỗi màn. Đăng nhập lần đầu xong thì sang Onboarding (Luồng 0b). Ngôn ngữ app tự theo ngôn ngữ máy (đổi trong Cài đặt), không có màn chọn ngôn ngữ.', [
+  flow('flow-auth', 'Luồng 0 · Đăng nhập & đăng ký', 'Không còn là màn đầu tiên: chưa đăng nhập thì app mở Onboarding (Luồng 0b). Đăng nhập mở từ link "Đã có tài khoản? Đăng nhập" ở màn Chào (có nút quay lại về Chào) và ở bước Tạo tài khoản (0b.8). Vùng sản phẩm: gọn, một hành động chính mỗi màn. Ngôn ngữ app tự theo ngôn ngữ máy (đổi trong Cài đặt), không có màn chọn ngôn ngữ.', [
     frame('0.1', 'Đăng nhập', login(false), [
       'Syllie và chữ "Syll" thay thanh thương hiệu nhỏ ở góc.',
       'Nhãn nằm trên ô nhập; ô viền 2pt, focus Blue; nút mắt để hiện mật khẩu.',
       'Nút "Đăng nhập" Ink. Sign in with Apple giữ nút gốc của Apple (đen, bo theo nút của app); Google là nút viền.',
       'Link "Tạo tài khoản" ghim ở đáy màn hình.',
+      'Mở từ màn Chào thì có nút quay lại tròn ở góc trên, về Chào; mở từ 0b.8 là trang con có nút back của iOS.',
     ]),
     go('Sai mật khẩu'),
     frame('0.2', 'Đăng nhập · lỗi', login(true), ['Ô nhập viền Coral; lỗi hiện ngay dưới ô với icon, không dùng alert.']),
@@ -1894,10 +1909,11 @@ document.getElementById('flows').innerHTML = [
       '"Gửi lại mã" là link ngay dưới ô mã; mật khẩu mới có danh sách quy tắc như lúc đăng ký.',
     ]),
   ]),
-  flow('flow-onboarding', 'Luồng 0b · Onboarding', 'Sau lần đăng nhập đầu tiên: Chào → Trình độ (có thể qua bài kiểm tra) → Bộ từ → Chủ đề → Lịch học → Sẵn sàng. Vùng sản phẩm, riêng bài kiểm tra trình độ là vùng luyện tập vì người học đang trả lời. Mỗi màn một câu hỏi, một hành động chính.', [
+  flow('flow-onboarding', 'Luồng 0b · Onboarding', 'Màn đầu tiên của người chưa đăng nhập, chạy <b>trước</b> khi có tài khoản: Chào → Trình độ (có thể qua bài kiểm tra) → Bộ từ → Chủ đề → Lịch học → Sẵn sàng → Tạo tài khoản → bài đầu tiên. Lựa chọn giữ trên máy, chỉ gửi lên server khi đã có tài khoản (backend FRONTEND_FLOW §3.1). Sẵn sàng đứng trước Tạo tài khoản: người học thấy kế hoạch của mình rồi mới được hỏi tạo tài khoản để giữ nó. Tài khoản đã đăng nhập mà chưa onboard thì bỏ qua bước Tạo tài khoản. Vùng sản phẩm, riêng bài kiểm tra trình độ là vùng luyện tập vì người học đang trả lời. Mỗi màn một câu hỏi, một hành động chính.', [
     frame('0b.2', 'Chào', obWelcome(), [
       'Syllie thay hình ô chữ F·L·O·W và câu "Make words stick" (tên cũ "Flow" không còn là thương hiệu).',
       'Một câu nói rõ việc sắp làm và lợi ích: bốn câu hỏi → bài học vừa sức. Nút "Bắt đầu".',
+      'Dưới nút là link "Đã có tài khoản? Đăng nhập" (như link ở đáy màn đăng nhập), mở 0.1. Ẩn khi đã đăng nhập.',
     ]),
     go('Bắt đầu'),
     frame('0b.3', 'Trình độ', obLevel('B1'), [
@@ -1940,6 +1956,13 @@ document.getElementById('flows').innerHTML = [
       'Syllie thay ô "sparkles". Tóm tắt là các dòng nhãn trái / giá trị đậm phải trong một card (thay các pill rời).',
       'Dòng "Mỗi buổi: Khoảng 10 phút" thay "Mỗi ngày: 10 từ mới" (số từ cũ là mỗi buổi chứ không phải mỗi ngày, và không còn do người học đặt). Dòng phụ "Bài đầu tiên khoảng 10 phút."',
       'Nút Blue "Học bài đầu tiên" mở thẳng buổi học đầu tiên (đổi hành vi: hiện app chỉ về Trang chủ). Một dòng nhỏ cho biết đổi lại ở Hồ sơ.',
+    ]),
+    go('Học bài đầu tiên (chưa đăng nhập)'),
+    frame('0b.8', 'Tạo tài khoản', obAccount(), [
+      'Ngay sau Sẵn sàng: kế hoạch vừa hiện xong, màn này chỉ nói một lợi ích: giữ kế hoạch và tiến độ trên mọi thiết bị. Không lặp Syllie của 0b.7. Nút quay lại tròn về Sẵn sàng.',
+      '"Đăng ký bằng email" (Ink) mở 0.3; Apple và Google dưới chữ "hoặc", như 0.1. "Đã có tài khoản? Đăng nhập" ghim ở đáy, mở 0.1 là trang con.',
+      'Có tài khoản rồi thì màn này thành trạng thái "Đang lưu kế hoạch học", lưu xong vào thẳng bài đầu tiên (đúng lời hứa của nút ở 0b.7). Lỗi: "Thử lại" + "Đăng xuất". Tài khoản đã có kế hoạch thì giữ kế hoạch đó, về Trang chủ.',
+      'Thoát app ở bước này (hoặc chờ xác nhận email) thì lần mở sau quay lại đúng bước này.',
     ]),
   ]),
   flow('flow-daily', 'Luồng 1 · Bài học hôm nay', 'Trang chủ → ôn từ đã học → bài ôn → đã ôn xong → từ mới → kết quả. Trong buổi học lấy cảm hứng Duolingo ở nguyên tắc (nút và thẻ đáp án có cạnh dày, phản hồi rõ màu), mọi chi tiết khác là của Syll.', [

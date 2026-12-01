@@ -1,12 +1,27 @@
 import SwiftUI
 
-/// Log in with email and password, Apple or Google (docs/app-redesign-v1.html, 0.1–0.2).
-/// Creating an account (`SignUpView`) and resetting a password (`ResetPasswordView`) are pushed pages
-/// with the system back button.
+/// Log in with email and password, Apple or Google (docs/app-redesign-v1.html, 0.1–0.2), opened from
+/// onboarding's Welcome ("I already have an account"), which `onBack` returns to.
 struct AuthView: View {
+    var onBack: (() -> Void)?
+
+    var body: some View {
+        NavigationStack {
+            LogInPage(onBack: onBack)
+        }
+        .tint(Color.ink)
+    }
+}
+
+/// The log-in form. Creating an account (`SignUpView`) and resetting a password (`ResetPasswordView`) are pushed
+/// pages with the system back button. `isPushed` when the onboarding account step pushes it.
+struct LogInPage: View {
     private enum Field {
         case email, password
     }
+
+    var onBack: (() -> Void)?
+    var isPushed = false
 
     @Environment(AuthStore.self) private var auth
     @State private var isResetting = false
@@ -16,80 +31,81 @@ struct AuthView: View {
     @FocusState private var focus: Field?
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    AuthBrand()
-                        .padding(.top, Spacing.l)
-
-                    VStack(spacing: Spacing.m) {
-                        AuthEmailField(email: $email, focus: $focus, field: .email, isError: logInError != nil) {
-                            focus = .password
-                        }
-                        LabeledField("Password", isFocused: focus == .password, isError: logInError != nil) {
-                            PasswordInput(
-                                placeholder: "At least 8 characters",
-                                text: $password,
-                                contentType: .password,
-                                focus: $focus,
-                                field: .password,
-                                onSubmit: submit
-                            )
-                        }
-                    }
-                    .padding(.top, Spacing.xl)
-
-                    if let notice = auth.accountDeletedNotice {
-                        Text(verbatim: notice)
-                            .font(Typography.secondary)
-                            .foregroundStyle(Color.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, Spacing.s)
-                    }
-                    if let logInError {
-                        FieldErrorText(message: logInError)
-                            .padding(.top, Spacing.s)
-                    }
-
-                    TextLink(title: "Forgot password?") { open(reset: true) }
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        // Keeps the 44 pt touch target without pushing the button down.
-                        .padding(.vertical, -Spacing.xs)
-                        .padding(.top, Spacing.s)
-
-                    PrimaryButton(title: "Log in", isEnabled: canSubmit, action: submit)
-                        .padding(.top, Spacing.l - Spacing.xxs)
-
-                    if auth.isSubmitting && !isSigningUp && !isResetting {
-                        ProgressView()
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, Spacing.s)
-                    }
-
-                    SocialSignInButtons()
-                        .padding(.top, Spacing.l)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if let onBack {
+                    BackButton(label: "Back", action: onBack)
+                        .padding(.leading, -(Spacing.minTouchTarget - Spacing.iconButton) / 2)
                 }
-                .padding(.horizontal, Spacing.practiceGutter)
-                .padding(.bottom, Spacing.l)
+                AuthBrand()
+                    .padding(.top, onBack == nil ? Spacing.l : 0)
+
+                VStack(spacing: Spacing.m) {
+                    AuthEmailField(email: $email, focus: $focus, field: .email, isError: logInError != nil) {
+                        focus = .password
+                    }
+                    LabeledField("Password", isFocused: focus == .password, isError: logInError != nil) {
+                        PasswordInput(
+                            placeholder: "At least 8 characters",
+                            text: $password,
+                            contentType: .password,
+                            focus: $focus,
+                            field: .password,
+                            onSubmit: submit
+                        )
+                    }
+                }
+                .padding(.top, Spacing.xl)
+
+                if let notice = auth.accountDeletedNotice {
+                    Text(verbatim: notice)
+                        .font(Typography.secondary)
+                        .foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Spacing.s)
+                }
+                if let logInError {
+                    FieldErrorText(message: logInError)
+                        .padding(.top, Spacing.s)
+                }
+
+                TextLink(title: "Forgot password?") { open(reset: true) }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    // Keeps the 44 pt touch target without pushing the button down.
+                    .padding(.vertical, -Spacing.xs)
+                    .padding(.top, Spacing.s)
+
+                PrimaryButton(title: "Log in", isEnabled: canSubmit, action: submit)
+                    .padding(.top, Spacing.l - Spacing.xxs)
+
+                if auth.isSubmitting && !isSigningUp && !isResetting {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, Spacing.s)
+                }
+
+                SocialSignInButtons()
+                    .padding(.top, Spacing.l)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .background(Color.canvas)
-            .safeAreaInset(edge: .bottom) {
-                AuthFooterLink(prompt: "New here?", link: "Create account") { open(reset: false) }
-            }
-            .toolbar(.hidden, for: .navigationBar)
-            .onChange(of: email) { if logInError != nil { auth.clearError() } }
-            .onChange(of: password) { if logInError != nil { auth.clearError() } }
-            .navigationDestination(isPresented: $isSigningUp) {
-                SignUpView(email: $email)
-                    .iconOnlyBackButton()
-            }
-            .navigationDestination(isPresented: $isResetting) {
-                ResetPasswordView(email: $email)
-                    .iconOnlyBackButton()
-            }
+            .padding(.horizontal, Spacing.practiceGutter)
+            .padding(.bottom, Spacing.l)
         }
-        .tint(Color.ink)
+        .scrollDismissesKeyboard(.interactively)
+        .background(Color.canvas)
+        .safeAreaInset(edge: .bottom) {
+            AuthFooterLink(prompt: "New here?", link: "Create account") { open(reset: false) }
+        }
+        .toolbar(isPushed ? .visible : .hidden, for: .navigationBar)
+        .onChange(of: email) { if logInError != nil { auth.clearError() } }
+        .onChange(of: password) { if logInError != nil { auth.clearError() } }
+        .navigationDestination(isPresented: $isSigningUp) {
+            SignUpView(email: $email)
+                .iconOnlyBackButton()
+        }
+        .navigationDestination(isPresented: $isResetting) {
+            ResetPasswordView(email: $email)
+                .iconOnlyBackButton()
+        }
     }
 
     /// The log-in error, shown under the fields. Errors from a pushed page stay on that page.

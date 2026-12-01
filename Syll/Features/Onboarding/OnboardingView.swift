@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Welcome → Level (optionally through the placement test) → Collection → Topics → Routine → Ready
-/// (docs/app-redesign-v1.html, flow 0b). Welcome, the test and Ready are whole screens;
-/// the four questions share `SetupFlowView`'s frame.
+/// Welcome → Level (optionally through the placement test) → Collection → Topics → Routine → Ready → Account
+/// (docs/app-redesign-v1.html, flow 0b). It runs before sign-up: nothing is saved until the account step.
+/// Welcome, the test, Account and Ready are whole screens; the four questions share `SetupFlowView`'s frame.
 struct OnboardingView: View {
     private enum Screen {
-        case welcome, setup, placement, ready
+        case welcome, setup, placement, account, ready
     }
 
     @Environment(OnboardingStore.self) private var store
@@ -15,6 +15,7 @@ struct OnboardingView: View {
         switch store.step {
         case .welcome: .welcome
         case .placement: .placement
+        case .account: .account
         case .ready: .ready
         default: .setup
         }
@@ -37,6 +38,7 @@ struct OnboardingView: View {
         case .welcome: WelcomeScreen()
         case .setup: SetupFlowView()
         case .placement: PlacementScreen()
+        case .account: OnboardingAccountScreen()
         case .ready: ReadyScreen()
         }
     }
@@ -46,6 +48,7 @@ struct OnboardingView: View {
 
 private struct WelcomeScreen: View {
     @Environment(OnboardingStore.self) private var store
+    @Environment(AuthStore.self) private var auth
     @Environment(\.motion) private var motion
 
     var body: some View {
@@ -67,6 +70,15 @@ private struct WelcomeScreen: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, Spacing.s)
+
+                if let notice = auth.accountDeletedNotice {
+                    Text(verbatim: notice)
+                        .font(Typography.secondary)
+                        .foregroundStyle(Color.ink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Spacing.l)
+                }
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, Spacing.xl)
@@ -75,9 +87,19 @@ private struct WelcomeScreen: View {
         .defaultScrollAnchor(.center)
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom) {
-            PinnedActionBar {
-                PrimaryButton(title: "Get started") {
-                    motion.perform(MotionTokens.transition) { store.begin() }
+            VStack(spacing: 0) {
+                PinnedActionBar {
+                    PrimaryButton(title: "Get started") {
+                        auth.clearError()
+                        motion.perform(MotionTokens.transition) { store.begin() }
+                    }
+                }
+                // Signed in already (an account that hasn't finished onboarding), there is nothing to log in to.
+                if auth.phase == .signedOut {
+                    AuthFooterLink(prompt: "Already have an account?", link: "Log in") {
+                        auth.clearError()
+                        store.openSignIn()
+                    }
                 }
             }
         }
@@ -118,6 +140,7 @@ private let setupStepCount = 4
 /// only the step's content slides, forward on next and backward on back.
 private struct SetupFlowView: View {
     @Environment(OnboardingStore.self) private var store
+    @Environment(AuthStore.self) private var auth
     @Environment(\.motion) private var motion
 
     var body: some View {
@@ -176,7 +199,7 @@ private struct SetupFlowView: View {
         case .level: Task { await store.continueToCollection() }
         case .collection: store.continueToTopics()
         case .topics: store.continueToRoutine()
-        case .routine: Task { await store.createFlow() }
+        case .routine: Task { await store.createFlow(isSignedIn: auth.phase == .signedIn) }
         default: break
         }
     }
@@ -257,7 +280,7 @@ private struct LevelStep: View {
             OnboardingTitle(title: "What’s your English level?")
 
             PlacementTestCard {
-                placement.start()
+                placement.start(savesLevel: false)
                 store.openPlacementTest()
             }
             .padding(.top, Spacing.l)
@@ -336,21 +359,28 @@ private struct TopicsStep: View {
                     collection: collection,
                     selectedIDs: store.draft.topicIDs,
                     onToggleTopic: { id in
-                        if !store.toggleTopic(id, limit: learner.maxTopics), let max = learner.maxTopics {
+                        if !store.toggleTopic(id, limit: maxTopics), let max = maxTopics {
                             paywallReason = .topics(max: max)
                         }
                     },
-                    onToggleAll: { store.toggleAllTopics(limit: learner.maxTopics) },
+                    onToggleAll: { store.toggleAllTopics(limit: maxTopics) },
                     countsSelection: true,
                     showsProgress: false,
-                    maxTopics: learner.maxTopics
+                    maxTopics: maxTopics
                 )
                 .padding(.top, Spacing.l)
             }
+
+            SaveErrorText(message: store.errorMessage)
         }
         .sheet(item: $paywallReason) { reason in
             PaywallView(reason: reason)
         }
+    }
+
+    /// The account's own cap once there is one (a Premium learner has none), else the free plan's.
+    private var maxTopics: Int? {
+        learner.profile == nil ? store.freeMaxTopics : learner.maxTopics
     }
 }
 
@@ -396,6 +426,7 @@ private struct RoutineStep: View {
 /// The plan in one card, and the first lesson one tap away.
 private struct ReadyScreen: View {
     @Environment(OnboardingStore.self) private var store
+    @Environment(AuthStore.self) private var auth
     @Environment(PracticeSessionStore.self) private var practice
     @Environment(\.motion) private var motion
 
@@ -489,7 +520,12 @@ private struct ReadyScreen: View {
     }
 
     /// Both in one main-actor turn: the route leaves onboarding straight for the session, never showing Home.
+    /// Without an account the account step comes first, and starts the lesson once the plan is saved.
     private func startFirstLesson() {
+        guard auth.phase == .signedIn else {
+            motion.perform(MotionTokens.transition) { store.continueToAccount() }
+            return
+        }
         Task {
             store.finish()
             await practice.start(.daily)

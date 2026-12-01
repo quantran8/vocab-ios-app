@@ -4,8 +4,9 @@ import Observation
 @Observable
 @MainActor
 final class OnboardingStore {
+    /// `account` follows Ready for a learner not signed in yet, and is skipped otherwise (FRONTEND_FLOW §3.1).
     enum Step: Int, CaseIterable {
-        case welcome, level, placement, collection, topics, routine, ready
+        case welcome, level, placement, collection, topics, routine, ready, account
     }
 
     private(set) var step: Step = .welcome {
@@ -16,8 +17,10 @@ final class OnboardingStore {
     @ObservationIgnored private(set) var isMovingBack = false
     var draft: LearningPreferences
     private(set) var level: CEFRLevel?
-    /// What the server holds, so a level the placement test already saved isn't sent again.
-    private var savedLevel: CEFRLevel?
+    /// The free plan's topic cap from the public catalog, for a learner without an account yet.
+    private(set) var freeMaxTopics: Int?
+    /// Welcome's "I already have an account": the log-in screen replaces onboarding until it goes back.
+    private(set) var isSigningIn = false
     /// A request is in flight; the step's action stays disabled until it answers.
     private(set) var isSaving = false
     private(set) var errorMessage: String?
@@ -32,6 +35,7 @@ final class OnboardingStore {
         self.haptics = haptics
         // Resume from the last saved choices if the learner quit before finishing.
         draft = plan.current
+        resumePending()
     }
 
     var canContinueFromCollection: Bool { draft.collection != nil }
@@ -42,18 +46,37 @@ final class OnboardingStore {
 
     func begin() { step = .level }
 
+    func openSignIn() { isSigningIn = true }
+
+    func closeSignIn() { isSigningIn = false }
+
     /// A new account may be finishing onboarding that a previous account left half done.
     func reset() {
+        plan.savePending(nil)
         step = .welcome
+        isSigningIn = false
         level = nil
-        savedLevel = nil
+        freeMaxTopics = nil
         errorMessage = nil
         draft = plan.current
+    }
+
+    /// Choices made before signing up wait at the account step, across launches and email confirmation.
+    private func resumePending() {
+        guard let pending = plan.pendingOnboarding else { return }
+        level = pending.level
+        draft = pending.preferences
+        step = .account
     }
 
     func back() {
         // The placement test is a detour off the level step, not a stop on the way back.
         if step == .collection {
+            step = .level
+            return
+        }
+        // Resumed after a relaunch, the catalog isn't loaded; the level step's Continue loads it.
+        if step == .account, draft.collection == nil {
             step = .level
             return
         }
@@ -67,7 +90,6 @@ final class OnboardingStore {
         step = .placement
     }
 
-    /// The test saved the level already, so this only has the catalog left to load.
     func acceptPlacement(_ result: PlacementResult) async {
         adoptPlacement(result)
         await continueToCollection()
@@ -82,20 +104,16 @@ final class OnboardingStore {
 
     private func adoptPlacement(_ result: PlacementResult) {
         level = result.proficiencyLevel
-        savedLevel = result.proficiencyLevel
     }
 
-    /// Saves the level, then loads the catalog, which needs the account the level was saved on.
+    /// Loads the catalog from the public route, which works with or without an account. Nothing is saved yet.
     func continueToCollection() async {
-        guard let level else { return }
+        guard level != nil else { return }
         await save {
-            if level != self.savedLevel {
-                try await self.api.updateLevels(level)
-                self.savedLevel = level
-            }
-            let catalog = try await self.api.catalog()
-            guard !catalog.isEmpty else { throw APIError.invalidResponse }
-            TopicCatalog.update(with: catalog)
+            let catalog = try await self.api.publicCatalog(locale: AppLanguage.active.uiLocale)
+            guard !catalog.collections.isEmpty else { throw APIError.invalidResponse }
+            TopicCatalog.update(with: catalog.collections)
+            self.freeMaxTopics = catalog.freeLimits?.maxTopics
             if self.draft.collection == nil, let first = TopicCatalog.collections.first {
                 self.draft.collectionID = first.id
                 self.draft.topicIDs = []
@@ -111,25 +129,57 @@ final class OnboardingStore {
 
     func continueToRoutine() {
         guard canContinueFromTopics else { return }
+        errorMessage = nil
         step = .routine
     }
 
-    /// Sends the scope and daily goal, saves the choices and schedules reminders, then shows the summary.
-    func createFlow() async {
-        guard draft.isComplete else { return }
+    /// Keeps the choices on the device and shows the summary. Signed in already, the plan is sent first.
+    func createFlow(isSignedIn: Bool) async {
+        guard let level, draft.isComplete else { return }
+        plan.savePending(PendingOnboarding(level: level, preferences: draft))
+        if isSignedIn {
+            if await submitPlan() { step = .ready }
+        } else {
+            errorMessage = nil
+            step = .ready
+        }
+    }
+
+    /// Ready's action without an account: the plan waits for one.
+    func continueToAccount() {
+        errorMessage = nil
+        step = .account
+    }
+
+    /// Sends level, scope and settings in that order, then saves the choices and schedules reminders.
+    @discardableResult
+    func submitPlan() async -> Bool {
+        guard let level, draft.isComplete else { return false }
         let draft = draft
+        var sent = false
         await save {
-            try await self.api.updateScope(LearningScope(collectionId: draft.collectionID, topicIds: Array(draft.topicIDs)))
+            do {
+                try await self.api.updateLevels(level)
+                try await self.api.updateScope(LearningScope(collectionId: draft.collectionID, topicIds: Array(draft.topicIDs)))
+            } catch let error as APIError where error.code == "FREE_TOPIC_LIMIT" {
+                // The cap changed between choosing and sending: the topics need choosing again.
+                self.step = .topics
+                throw error
+            }
             var settings = SettingsUpdate.sessionSize(draft)
             // Left out while it follows the new-word goal, so a backend without the field never sees it.
             if let reviews = draft.reviewsPerSession { settings.reviewsPerSession = .some(reviews) }
             // Off is the backend's default, so it is only sent once the learner opts in.
             if draft.dailySpeaking { settings.dailySpeaking = true }
             try await self.api.updateSettings(settings)
+            // After a relaunch the catalog isn't loaded, and the summary names the collection.
+            if draft.collection == nil, let catalog = try? await self.api.catalog() { TopicCatalog.update(with: catalog) }
             self.plan.save(draft)
+            self.plan.savePending(nil)
             self.haptics.success()
-            self.step = .ready
+            sent = true
         }
+        return sent
     }
 
     func finish() {

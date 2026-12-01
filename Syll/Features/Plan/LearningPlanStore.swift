@@ -5,6 +5,13 @@ import UserNotifications
 protocol PreferencesStoring: AnyObject {
     var preferences: LearningPreferences? { get set }
     var hasCompletedOnboarding: Bool { get set }
+    var pendingOnboarding: PendingOnboarding? { get set }
+}
+
+/// Onboarding choices made before the account existed, sent once it does (FRONTEND_FLOW §3.1).
+struct PendingOnboarding: Codable, Equatable {
+    let level: CEFRLevel
+    let preferences: LearningPreferences
 }
 
 final class UserDefaultsPreferencesStore: PreferencesStoring {
@@ -12,6 +19,7 @@ final class UserDefaultsPreferencesStore: PreferencesStoring {
     private static let preferencesKey = "learningPreferences"
     /// Override at launch with `-hasCompletedOnboarding NO` to replay onboarding.
     private static let completedKey = "hasCompletedOnboarding"
+    private static let pendingKey = "pendingOnboarding"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -31,15 +39,27 @@ final class UserDefaultsPreferencesStore: PreferencesStoring {
         get { defaults.bool(forKey: Self.completedKey) }
         set { defaults.set(newValue, forKey: Self.completedKey) }
     }
+
+    var pendingOnboarding: PendingOnboarding? {
+        get {
+            defaults.data(forKey: Self.pendingKey)
+                .flatMap { try? JSONDecoder().decode(PendingOnboarding.self, from: $0) }
+        }
+        set {
+            defaults.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.pendingKey)
+        }
+    }
 }
 
 final class InMemoryPreferencesStore: PreferencesStoring {
     var preferences: LearningPreferences?
     var hasCompletedOnboarding: Bool
+    var pendingOnboarding: PendingOnboarding?
 
-    init(preferences: LearningPreferences? = nil, hasCompletedOnboarding: Bool = false) {
+    init(preferences: LearningPreferences? = nil, hasCompletedOnboarding: Bool = false, pendingOnboarding: PendingOnboarding? = nil) {
         self.preferences = preferences
         self.hasCompletedOnboarding = hasCompletedOnboarding
+        self.pendingOnboarding = pendingOnboarding
     }
 }
 
@@ -87,6 +107,7 @@ struct NoReminders: ReminderScheduling {
 final class LearningPlanStore {
     private(set) var preferences: LearningPreferences?
     private(set) var hasCompletedOnboarding: Bool
+    private(set) var pendingOnboarding: PendingOnboarding?
 
     private let storage: PreferencesStoring
     private let reminders: ReminderScheduling
@@ -96,6 +117,7 @@ final class LearningPlanStore {
         self.reminders = reminders
         preferences = storage.preferences
         hasCompletedOnboarding = storage.hasCompletedOnboarding
+        pendingOnboarding = storage.pendingOnboarding
     }
 
     var current: LearningPreferences { preferences ?? .default }
@@ -112,6 +134,12 @@ final class LearningPlanStore {
         let reminders = reminders
         let preferences = current
         Task { await reminders.apply(preferences) }
+    }
+
+    /// Kept apart from `preferences`: saving those schedules reminders, which waits for the account.
+    func savePending(_ pending: PendingOnboarding?) {
+        storage.pendingOnboarding = pending
+        pendingOnboarding = pending
     }
 
     func completeOnboarding() {
@@ -140,6 +168,8 @@ final class LearningPlanStore {
         preferences = next
         storage.hasCompletedOnboarding = true
         hasCompletedOnboarding = true
+        // Signing in to an account that has a plan keeps that plan, not the one chosen before signing in.
+        savePending(nil)
     }
 
     /// The signed-in account hasn't finished onboarding, whatever this device remembers.
@@ -156,6 +186,7 @@ final class LearningPlanStore {
         Task { await reminders.apply(off) }
         storage.preferences = nil
         preferences = nil
+        savePending(nil)
         resetOnboarding()
     }
 }

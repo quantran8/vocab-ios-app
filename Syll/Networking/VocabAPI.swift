@@ -151,7 +151,7 @@ struct PlacementAnswer: Encodable, Equatable {
     }
 }
 
-/// The backend has already saved this level by the time it answers.
+/// From `me/placement-test` the backend has already saved this level; from the public scoring route it hasn't.
 struct PlacementResult: Decodable, Equatable {
     let proficiencyLevel: CEFRLevel
     let correctCount: Int
@@ -184,6 +184,17 @@ struct CatalogCollection: Decodable, Equatable {
     var totalMeanings: Int? = nil
     /// `#RRGGBB` set by an admin; nil when unset or from an older backend.
     var color: String? = nil
+}
+
+/// The catalog served before sign-up (FRONTEND_FLOW §3.1): no progress counts.
+struct PublicCatalog: Decodable, Equatable {
+    let collections: [CatalogCollection]
+    /// Nil when the free plan caps nothing.
+    var freeLimits: FreeLimits? = nil
+
+    struct FreeLimits: Decodable, Equatable {
+        let maxTopics: Int
+    }
 }
 
 // MARK: - Home and words
@@ -457,6 +468,11 @@ protocol VocabAPI: Sendable {
     func updateScope(_ scope: LearningScope) async throws
     func catalog() async throws -> [CatalogCollection]
 
+    // Onboarding before sign-up (FRONTEND_FLOW §3.1): no token, nothing saved.
+    func publicPlacementTest() async throws -> [PlacementQuestion]
+    func scorePlacementTest(_ answers: [PlacementAnswer]) async throws -> PlacementResult
+    func publicCatalog(locale: String) async throws -> PublicCatalog
+
     func learnHome() async throws -> LearnHome
     /// Records that the review-load choice was shown, so other devices don't ask again.
     func acknowledgeReviewLoad(backlog: Int) async throws
@@ -659,6 +675,21 @@ struct LiveVocabAPI: VocabAPI {
     func catalog() async throws -> [CatalogCollection] {
         let response: CatalogResponse = try await client.send(get("catalog/collections"))
         return response.collections
+    }
+
+    func publicPlacementTest() async throws -> [PlacementQuestion] {
+        let response: PlacementTestResponse = try await client.send(get("public/placement-test", requiresAuth: false))
+        return response.questions
+    }
+
+    func scorePlacementTest(_ answers: [PlacementAnswer]) async throws -> PlacementResult {
+        try await client.send(try post("public/placement-test/score", PlacementSubmission(answers: answers), requiresAuth: false))
+    }
+
+    func publicCatalog(locale: String) async throws -> PublicCatalog {
+        var request = get("public/catalog/collections", requiresAuth: false)
+        request.query = [URLQueryItem(name: "locale", value: locale)]
+        return try await client.send(request)
     }
 
     func learnHome() async throws -> LearnHome {
@@ -885,8 +916,8 @@ struct LiveVocabAPI: VocabAPI {
         return request
     }
 
-    private func get(_ path: String) -> APIRequest {
-        APIRequest(method: .get, path: path, retries: Self.readRetries)
+    private func get(_ path: String, requiresAuth: Bool = true) -> APIRequest {
+        APIRequest(method: .get, path: path, requiresAuth: requiresAuth, retries: Self.readRetries)
     }
 
     private func post(_ path: String, _ body: some Encodable, requiresAuth: Bool = true) throws -> APIRequest {
@@ -995,6 +1026,9 @@ struct OfflineVocabAPI: VocabAPI {
     func updateLevels(_ level: CEFRLevel) async throws {}
     func placementTest() async throws -> [PlacementQuestion] { [] }
     func submitPlacementTest(_ answers: [PlacementAnswer]) async throws -> PlacementResult { throw APIError.transport }
+    func publicPlacementTest() async throws -> [PlacementQuestion] { [] }
+    func scorePlacementTest(_ answers: [PlacementAnswer]) async throws -> PlacementResult { throw APIError.transport }
+    func publicCatalog(locale: String) async throws -> PublicCatalog { PublicCatalog(collections: try await catalog()) }
     func updateSettings(_ settings: SettingsUpdate) async throws {}
     func updateScope(_ scope: LearningScope) async throws {}
     func catalog() async throws -> [CatalogCollection] {

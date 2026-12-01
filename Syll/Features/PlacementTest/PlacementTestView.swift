@@ -8,7 +8,7 @@ struct PlacementTestView: View {
     /// A failure in whatever the host does next, shown beside the action that retries it.
     var doneError: String?
     let onDone: (PlacementResult) -> Void
-    /// The learner sets a level themselves. Carries the result if there is one, which is saved already.
+    /// The learner sets a level themselves. Carries the result if there is one (saved already outside onboarding).
     let onChooseLevel: (PlacementResult?) -> Void
     let onLeave: () -> Void
 

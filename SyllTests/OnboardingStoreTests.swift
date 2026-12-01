@@ -3,6 +3,17 @@ import XCTest
 
 @MainActor
 final class OnboardingStoreTests: XCTestCase {
+    /// Loading a catalog replaces the shared `TopicCatalog`; every test starts from the bundled one.
+    private var bundledCatalog: [CatalogCollection] = []
+
+    override func setUp() async throws {
+        bundledCatalog = try await OfflineVocabAPI().catalog()
+    }
+
+    override func tearDown() async throws {
+        TopicCatalog.update(with: bundledCatalog)
+    }
+
     private func makeStore(_ storage: InMemoryPreferencesStore = InMemoryPreferencesStore()) -> (OnboardingStore, LearningPlanStore) {
         let plan = LearningPlanStore(storage: storage, reminders: NoReminders())
         return (OnboardingStore(plan: plan, haptics: NoOpFeedback()), plan)
@@ -37,7 +48,7 @@ final class OnboardingStoreTests: XCTestCase {
 
     private let placed = PlacementResult(proficiencyLevel: .b1, correctCount: 9, totalCount: 18)
 
-    func testAcceptingAPlacementDoesNotSaveTheLevelAgain() async {
+    func testNothingIsSavedBeforeTheAccountStep() async {
         let api = StubVocabAPI()
         let store = makeStore(api: api)
         store.begin()
@@ -47,6 +58,17 @@ final class OnboardingStoreTests: XCTestCase {
         XCTAssertEqual(store.step, .collection)
         XCTAssertEqual(store.level, .b1)
         XCTAssertEqual(api.levelUpdates, [])
+        XCTAssertEqual(api.publicCatalogLocales, [AppLanguage.active.uiLocale])
+    }
+
+    func testTheFreeTopicCapComesFromThePublicCatalog() async {
+        let api = StubVocabAPI()
+        api.freeLimits = .init(maxTopics: 3)
+        let store = makeStore(api: api)
+        store.begin()
+        store.selectLevel(.a2)
+        await store.continueToCollection()
+        XCTAssertEqual(store.freeMaxTopics, 3)
     }
 
     func testBackFromCollectionSkipsThePlacementTest() async {
@@ -78,39 +100,96 @@ final class OnboardingStoreTests: XCTestCase {
         XCTAssertEqual(store.step, .level)
     }
 
-    func testDisagreeingWithAPlacementSavesOnlyTheNewLevel() async {
-        let api = StubVocabAPI()
-        let store = makeStore(api: api)
+    func testDisagreeingWithAPlacementKeepsTheNewLevel() {
+        let store = makeStore(api: StubVocabAPI())
         store.begin()
         store.openPlacementTest()
         store.chooseLevelByHand(after: placed)
         XCTAssertEqual(store.step, .level)
         XCTAssertEqual(store.level, .b1)
         store.selectLevel(.c1)
-        await store.continueToCollection()
-        XCTAssertEqual(api.levelUpdates, [.c1])
+        XCTAssertEqual(store.level, .c1)
     }
 
-    func testReturningToThePlacedLevelSavesItAgain() async {
-        let api = StubVocabAPI()
-        let store = makeStore(api: api)
+    /// Level, catalog, topics and routine on the default (offline) catalog.
+    private func walkToRoutine(_ store: OnboardingStore) async {
         store.begin()
-        store.chooseLevelByHand(after: placed)
-        store.selectLevel(.c1)
+        store.selectLevel(.b2)
         await store.continueToCollection()
+        store.continueToTopics()
+        store.continueToRoutine()
+        store.toggleDay(1)
+    }
+
+    private func pendingStore(api: StubVocabAPI, storage: InMemoryPreferencesStore = InMemoryPreferencesStore()) -> (OnboardingStore, LearningPlanStore) {
+        storage.pendingOnboarding = PendingOnboarding(level: .b2, preferences: .default)
+        let plan = LearningPlanStore(storage: storage, reminders: NoReminders())
+        return (OnboardingStore(plan: plan, api: api, haptics: NoOpFeedback()), plan)
+    }
+
+    func testSignedOutTheRoutineShowsReadyThenTheAccountStepAndKeepsTheChoices() async {
+        let storage = InMemoryPreferencesStore()
+        let (store, plan) = makeStore(storage)
+        await walkToRoutine(store)
+        await store.createFlow(isSignedIn: false)
+        XCTAssertEqual(store.step, .ready)
+        store.continueToAccount()
+        XCTAssertEqual(store.step, .account)
         store.back()
-        store.selectLevel(.b1)
-        await store.continueToCollection()
-        XCTAssertEqual(api.levelUpdates, [.c1, .b1], "The server holds C1 by now")
+        XCTAssertEqual(store.step, .ready)
+        XCTAssertEqual(plan.pendingOnboarding?.level, .b2)
+        XCTAssertEqual(storage.pendingOnboarding?.preferences.learningDays.contains(1), true)
+        XCTAssertNil(storage.preferences, "Saving the plan schedules reminders, which waits for the account")
     }
 
-    func testChoosingALevelWithoutATestStillSavesIt() async {
+    func testSubmittingSendsLevelScopeAndSettingsThenClearsThePendingPlan() async {
         let api = StubVocabAPI()
-        let store = makeStore(api: api)
-        store.begin()
-        store.selectLevel(.a2)
-        await store.continueToCollection()
-        XCTAssertEqual(api.levelUpdates, [.a2])
+        let storage = InMemoryPreferencesStore()
+        let (store, plan) = pendingStore(api: api, storage: storage)
+        let sent = await store.submitPlan()
+        XCTAssertTrue(sent)
+        XCTAssertEqual(api.levelUpdates, [.b2])
+        XCTAssertEqual(api.scopeUpdates.map(\.collectionId), [LearningPreferences.default.collectionID])
+        XCTAssertEqual(api.settingsUpdates.count, 1)
+        XCTAssertEqual(store.step, .account, "The account step starts the first lesson itself")
+        XCTAssertNil(plan.pendingOnboarding)
+        XCTAssertNil(storage.pendingOnboarding)
+        XCTAssertEqual(storage.preferences, .default)
+    }
+
+    func testAFreeTopicLimitReturnsToTopicsAndKeepsThePendingPlan() async {
+        let api = StubVocabAPI()
+        api.scopeError = .server(status: 403, code: "FREE_TOPIC_LIMIT", message: "", retryable: false, requestID: nil)
+        let (store, plan) = pendingStore(api: api)
+        let sent = await store.submitPlan()
+        XCTAssertFalse(sent)
+        XCTAssertEqual(store.step, .topics)
+        XCTAssertNotNil(store.errorMessage)
+        XCTAssertNotNil(plan.pendingOnboarding)
+        XCTAssertEqual(api.settingsUpdates, [])
+    }
+
+    func testAPendingPlanResumesAtTheAccountStep() {
+        let (store, _) = pendingStore(api: StubVocabAPI())
+        XCTAssertEqual(store.step, .account)
+        XCTAssertEqual(store.level, .b2)
+        XCTAssertEqual(store.draft, .default)
+    }
+
+    func testResetForgetsThePendingPlan() {
+        let (store, plan) = pendingStore(api: StubVocabAPI())
+        store.openSignIn()
+        store.reset()
+        XCTAssertEqual(store.step, .welcome)
+        XCTAssertFalse(store.isSigningIn)
+        XCTAssertNil(plan.pendingOnboarding)
+    }
+
+    func testAnAccountWithAPlanReplacesThePendingOne() {
+        let (_, plan) = pendingStore(api: StubVocabAPI())
+        plan.adopt(LearningScope(collectionId: "ielts", topicIds: ["ielts-science"]), settings: UserSettings(explanationLocale: "vi-VN", uiLocale: "vi-VN", timeZone: "UTC", dailyNewWordGoal: 5))
+        XCTAssertNil(plan.pendingOnboarding)
+        XCTAssertTrue(plan.hasCompletedOnboarding)
     }
 
     func testCannotLeaveLevelWithoutAChoice() async {
@@ -151,18 +230,14 @@ final class OnboardingStoreTests: XCTestCase {
         XCTAssertFalse(preferences.isComplete)
     }
 
-    func testCreateFlowSavesThenFinishCompletes() async {
+    func testCreateFlowSignedInSavesThenFinishCompletes() async {
         let storage = InMemoryPreferencesStore()
         let (store, plan) = makeStore(storage)
-        store.begin()
-        store.selectLevel(.b2)
-        await store.continueToCollection()
-        store.continueToTopics()
-        store.continueToRoutine()
-        store.toggleDay(1)
-        await store.createFlow()
+        await walkToRoutine(store)
+        await store.createFlow(isSignedIn: true)
         XCTAssertEqual(store.step, .ready)
         XCTAssertEqual(storage.preferences?.learningDays.contains(1), true)
+        XCTAssertNil(storage.pendingOnboarding)
         XCTAssertFalse(plan.hasCompletedOnboarding)
 
         store.finish()
@@ -174,8 +249,9 @@ final class OnboardingStoreTests: XCTestCase {
         let storage = InMemoryPreferencesStore()
         let (store, plan) = makeStore(storage)
         store.draft.learningDays = []
-        await store.createFlow()
+        await store.createFlow(isSignedIn: true)
         XCTAssertNil(storage.preferences)
+        XCTAssertNil(storage.pendingOnboarding)
         XCTAssertNotEqual(store.step, .ready)
         store.finish()
         XCTAssertFalse(plan.hasCompletedOnboarding, "Finishing without a saved plan is ignored")

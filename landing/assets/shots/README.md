@@ -22,6 +22,8 @@ Khi chưa có file, trang hiện khung nét đứt ghi tên ảnh cần thay.
 
 `v3.html` dùng `practice.png` cho hero và 7 ảnh `task-*.png` cho phần "Bảy cách gặp lại một từ".
 
+`v4.html` không dùng ảnh nào ở đây: màn hình ở hero được dựng bằng HTML theo đúng kích thước của app, đổi theo ngôn ngữ của trang.
+
 Ngoài thư mục này:
 - `../og-image.png`: ảnh khi chia sẻ link lên mạng xã hội, 1200×630.
 - Link App Store: tìm `TEMP` trong `index.html`.

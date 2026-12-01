@@ -1,1021 +1,670 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VocabFlow — Học từ vựng bằng cách làm</title>
-<meta name="description" content="VocabFlow giúp người Việt học từ vựng tiếng Anh bằng các bài tập ngắn, chạm và làm ngay. Năm phút mỗi ngày, từ mới ở lại lâu hơn.">
+<title>Syll — Learn the right words. Make them stick.</title>
+<meta name="description" content="Syll is an English vocabulary app: a few minutes a day, the words you need, reviewed before you forget, and spoken out loud. Free on iPhone and Android.">
 <link rel="icon" href="assets/app-icon.png">
 <!-- TEMP ẢNH: ảnh chia sẻ mạng xã hội, 1200×630 -->
-<meta property="og:title" content="VocabFlow — Học từ vựng bằng cách làm">
-<meta property="og:description" content="Học từ vựng tiếng Anh bằng các bài tập ngắn. Năm phút mỗi ngày.">
+<meta property="og:title" content="Syll — Learn the right words. Make them stick.">
 <meta property="og:image" content="assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
+
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+/* Colour ramps from Syll/DesignSystem/Tokens/Colors.swift (same config as docs/app-redesign-v1.html). */
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Segoe UI"', 'Roboto', 'sans-serif'] },
+      colors: {
+        ink:   { 50:'#F7F7F9',100:'#EFEFF2',200:'#E2E2E7',300:'#C8C8D0',400:'#A3A3AE',500:'#80808C',600:'#62626D',700:'#4A4A54',800:'#34343C',900:'#222228',950:'#131217' },
+        blue:  { 50:'#EEF3FD',100:'#DCE6FB',200:'#BACCF6',300:'#92AEEF',400:'#6A8DE6',500:'#3E68DB',600:'#3053C2',700:'#28449E',800:'#22387D',900:'#1A2A5B',950:'#0E1733' },
+        green: { 50:'#EAFBF1',100:'#CFF5DE',200:'#A0EABE',300:'#6BDC9A',400:'#45D17E',500:'#2BC86A',600:'#1FA857',700:'#188646',800:'#12673A',900:'#0E4A2A',950:'#062615' },
+        coral: { 50:'#FFF1EE',100:'#FFDFD8',200:'#FFBFB1',300:'#FF9883',400:'#FF7559',500:'#FF5A3C',600:'#E5432A',700:'#BA3421',800:'#8C2A1D',900:'#5E1E16',950:'#320E09' },
+        /* Grape: Premium only (pricing). */
+        grape: { 50:'#F4F0FF',100:'#E8DFFF',200:'#D2C0FF',300:'#B497FF',400:'#9670FA',500:'#7C4FF0',600:'#6838D6',700:'#5329AE',800:'#3F2085',900:'#2C175C',950:'#1A0D38' },
+        sun:   { 50:'#FFFBEA',100:'#FFF4C5',200:'#FFE88A',300:'#FFD84A',400:'#FFC81F',500:'#FFB800',600:'#E09A00',700:'#B47800',800:'#875A06',900:'#5C3E08',950:'#301F03' },
+        mark:  { everyday:'#2F9BF4', ielts:'#F0458A', toeic:'#FF8A1F', business:'#14B8A6' },
+      },
+      keyframes: {
+        bob: { '50%': { transform: 'translateY(-8px)' } },
+      },
+      animation: {
+        bob: 'bob 5s ease-in-out infinite',
+      },
+    },
+  },
+};
+</script>
+
+<style type="text/tailwindcss">
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-white text-ink-950 font-sans text-[17px] leading-[1.45] antialiased overflow-x-hidden; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-blue-500 rounded-lg; }
+  /* Tight display tracking suits Latin type only. */
+  :is(:lang(hi), :lang(ja), :lang(ko), :lang(zh-Hant), :lang(th), :lang(ar)) .display { letter-spacing: 0; }
+}
+@layer components {
+  .wrap { @apply mx-auto w-[min(1120px,calc(100%-40px))]; }
+  .display { @apply font-extrabold tracking-[-.035em] leading-[1.06]; }
+  .h2 { @apply display text-[clamp(34px,4.4vw,52px)]; }
+  .h3 { @apply display text-[clamp(28px,3.4vw,40px)] leading-[1.1]; }
+  .lead { @apply text-[19px] text-ink-500; }
+  .card { @apply rounded-[20px] bg-white shadow-[inset_0_0_0_2px_theme(colors.ink.200)]; }
+
+  /* Buttons: 50pt capsules on a depth edge (DESIGN_SYSTEM §5.1) */
+  .btn { @apply inline-flex items-center justify-center gap-2 min-h-[50px] px-6 mb-1 rounded-full bg-ink-800 text-white font-bold text-base no-underline shadow-[0_4px_0_theme(colors.ink.950)] transition active:translate-y-1 active:shadow-none; }
+  .store { @apply btn justify-start gap-2.5 min-w-[188px] px-[22px] text-start leading-[1.1]; }
+  .store-apple { @apply bg-ink-950 text-white shadow-[0_4px_0_#000]; }
+  .store-google { @apply bg-white text-ink-950 shadow-[inset_0_0_0_2px_theme(colors.ink.200),0_4px_0_theme(colors.ink.300)]; }
+  .store svg { @apply w-[26px] h-[26px] flex-none; }
+  .store small { @apply block text-[11px] font-semibold opacity-80; }
+  .store b { @apply text-[19px]; }
+
+  .chip { @apply inline-flex items-center gap-1.5 min-h-9 px-3 rounded-full bg-white text-sm font-semibold shadow-[inset_0_0_0_2px_theme(colors.ink.200)]; }
+  .chip svg { @apply w-4 h-4 text-blue-500; }
+  .chip-on { @apply bg-blue-50 text-blue-700 shadow-[inset_0_0_0_2px_theme(colors.blue.500)]; }
+  .tag { @apply flex-none whitespace-nowrap rounded-full px-[9px] py-1 text-xs font-bold; }
+  .check { @apply flex gap-3 items-start; }
+  .check > svg { @apply w-[26px] h-[26px] flex-none p-[5px] rounded-full bg-blue-50 text-blue-600; }
+
+  /* App screen option tile (ChoiceOptionFace) */
+  .opt { @apply grid min-h-[60px] place-items-center rounded-2xl border-2 px-4 py-3 text-center text-[22px] leading-tight; }
+  .opt-ok { @apply border-green-500 bg-green-50 text-green-800 shadow-[0_3px_0_theme(colors.green.200)]; }
+  .opt-off { @apply border-ink-200 bg-white text-ink-400 shadow-[0_3px_0_theme(colors.ink.200)]; }
+
+  /* Floating notes beside the phone (wide screens only) */
+  .float { @apply absolute z-[2] hidden xl:flex items-center gap-2.5 whitespace-nowrap rounded-2xl bg-white py-2 ps-2 pe-3.5 text-[15px] font-bold shadow-[0_18px_40px_-16px_rgba(19,18,23,.35),0_0_0_1px_rgba(19,18,23,.05)] animate-bob; }
+  .float i { @apply grid place-items-center w-8 h-8 rounded-[10px] text-white; }
+  .float svg { @apply w-[18px] h-[18px]; }
+
+  /* Why Syll cards (dark band) */
+  .dcard { @apply flex flex-col rounded-[20px] bg-[#1D1C23] p-8; }
+  .dcard h3 { @apply text-[22px] font-extrabold tracking-[-.6px] leading-tight text-white mb-2; }
+  .dcard > p { @apply text-[15px] text-ink-400 mb-6; }
+  .dic { @apply grid place-items-center w-11 h-11 mb-[18px] rounded-[14px] text-white; }
+  .dic svg { @apply w-[22px] h-[22px]; }
+  .ex { @apply mt-auto grid gap-2.5 rounded-[14px] bg-white/[.06] p-4 text-ink-200; }
+  .ex-row { @apply flex items-center justify-between gap-2.5 text-[15px]; }
+  .ex-row b { @apply font-bold text-white; }
+
+  /* Pricing table */
+  .pr-cell { @apply w-[60px] sm:w-[92px] text-center; }
+  .pr-col { @apply bg-grape-500 text-white; }
+  .plans td { @apply py-3.5 border-t-[1.5px] border-ink-100 align-middle; }
+  .plans td.pr-col { @apply border-white/20; }
+  .plans small { @apply block text-[13px] sm:text-sm text-ink-500; }
+  .plans svg { @apply inline w-5 h-5; }
+  .plans svg.no { @apply w-4 h-4 text-ink-300; }
+
+  .faq summary { @apply flex cursor-pointer list-none justify-between gap-4 py-[22px] text-[19px] font-bold tracking-[-.3px]; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary svg { @apply w-5 h-5 mt-[3px] flex-none text-ink-500 transition-transform; }
+  .faq details[open] summary svg { @apply rotate-180; }
+  .faq details p { @apply pb-[22px] text-ink-500; }
+}
+</style>
+
 <style>
-:root {
-  --canvas: #FFFFFF;
-  --ink: #171717;
-  --muted: #5C606B;
-  --primary: #303030;
-  --primary-depth: #080808;
-  --blue: #4775F5;
-  --blue-depth: #2B55CE;
-  --yellow: #FFD23F;
-  --yellow-depth: #B89528;
-  --green: #2BC86A;
-  --red: #FF795D;
-  --neutral: #F5F5F5;
-  --quiet: #FAFAFA;
-  --stroke: #E1E4EB;
-  --tile-depth: #CDD2DC;
-  --sel-bg: #EAF0FF;
-  --sel-ink: #234EAE;
-  --sel-depth: #B2C5F5;
-  --ok-bg: #E5FAED;
-  --ok-ink: #12673A;
-  --ok-depth: #9EE5B8;
-  --err-bg: #FFF0EA;
-  --err-ink: #943727;
-  --err-depth: #FFB5A5;
-  --r-sm: 12px;
-  --r-md: 16px;
-  --r-lg: 24px;
-  --r-xl: 32px;
-  --ease: cubic-bezier(.2,.8,.2,1);
-  --spring: cubic-bezier(.34,1.56,.64,1);
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body {
-  background: var(--canvas);
-  color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 17px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
-img { display: block; max-width: 100%; }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 8px; }
+/* What utilities can't express: highlight, hero wash, SVG chart, score ring, stamps, Rive host, entrance. */
+.hl { background: #FFD84A; padding: 0 .14em; margin: 0 -.08em; border-radius: .14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.premium-word { background: linear-gradient(90deg, #7C4FF0, #FF7559); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-bg { background:
+  radial-gradient(600px 420px at 82% 32%, #DCE6FB, transparent 70%),
+  radial-gradient(520px 360px at 62% 96%, #FFF4C5, transparent 70%),
+  radial-gradient(420px 300px at 0% 0%, #FFF1EE, transparent 70%); }
 
-.wrap { width: min(1160px, 100% - 32px); margin-inline: auto; }
-.eyebrow { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); }
-h1, h2, h3 { letter-spacing: -.03em; line-height: 1.05; font-weight: 900; }
-h1 { font-size: clamp(44px, 7vw, 84px); }
-h2 { font-size: clamp(34px, 5vw, 56px); }
-h3 { font-size: 22px; letter-spacing: -.02em; line-height: 1.2; font-weight: 800; }
-.lead { font-size: clamp(18px, 2vw, 21px); color: var(--muted); max-width: 34em; }
-.hl { position: relative; white-space: nowrap; }
-.hl::after {
-  content: ""; position: absolute; left: -4px; right: -4px; bottom: .06em; height: .32em;
-  background: var(--yellow); z-index: -1; border-radius: 4px;
-  transform: scaleX(0); transform-origin: left; animation: mark .7s .5s var(--ease) forwards;
-}
-@keyframes mark { to { transform: scaleX(1); } }
+.curve .axis { stroke: #E2E2E7; stroke-width: 1.5; }
+.curve path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.curve .forget { stroke: #FF5A3C; stroke-dasharray: 6 7; opacity: .75; }
+.curve .remember { stroke: #3E68DB; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.8s cubic-bezier(.25,.8,.25,1) .3s forwards; }
+.curve circle { fill: #3E68DB; stroke: #fff; stroke-width: 3; opacity: 0; animation: pop 300ms cubic-bezier(.34,1.4,.64,1) forwards; transform-box: fill-box; transform-origin: center; }
+.curve text { font-size: 12px; fill: #80808C; font-weight: 600; font-family: inherit; }
+.curve text.lab { fill: #131217; font-weight: 700; }
+.legend-f { background: repeating-linear-gradient(90deg, #FF5A3C 0 5px, transparent 5px 9px); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
 
-/* ---------- Buttons (tactile, stepped depth) ---------- */
-.btn {
-  --bg: var(--primary); --fg: #fff; --depth: var(--primary-depth);
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 52px; padding: 0 26px; border-radius: var(--r-md);
-  background: var(--bg); color: var(--fg); font-weight: 800; font-size: 17px; text-decoration: none;
-  box-shadow: 0 5px 0 var(--depth); transform: translateY(0);
-  transition: transform .08s, box-shadow .08s, background .2s;
-}
-.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 0 var(--depth); }
-.btn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--depth); }
-.btn.blue { --bg: var(--blue); --depth: var(--blue-depth); }
-.btn.ghost { --bg: #fff; --fg: var(--ink); --depth: var(--tile-depth); border: 2px solid var(--stroke); }
-.btn.ok { --bg: var(--green); --depth: #1E9A50; }
-.btn.err { --bg: var(--red); --depth: #D65A40; }
-.btn[disabled] { --bg: #F1F2F4; --fg: #707783; --depth: #DADDE3; cursor: not-allowed; transform: none; }
-.btn svg { width: 22px; height: 22px; }
+.pron-word span { color: #131217; animation: tint 300ms ease forwards; }
+.pron-word .ok { --to: #188646; } .pron-word .bad { --to: #E5432A; }
+@keyframes tint { to { color: var(--to); } }
+.score-ring svg { transform: rotate(-90deg); }
+.score-ring circle { fill: none; stroke-width: 9; }
+.score-ring .trk { stroke: #EFEFF2; }
+.score-ring .val { stroke: #1FA857; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: ringFill 1s cubic-bezier(.25,.8,.25,1) .3s forwards; }
+@keyframes ringFill { to { stroke-dashoffset: calc(100 - var(--v)); } }
+.srow { opacity: 0; animation: fadeUp 300ms ease forwards; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-/* ---------- Nav ---------- */
-nav.top {
-  position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.86);
-  backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px);
-  border-bottom: 1px solid transparent; transition: border-color .2s;
-}
-nav.top.scrolled { border-color: var(--stroke); }
-nav.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 21px; letter-spacing: -.03em; color: var(--ink); text-decoration: none; }
-.brand img { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--stroke); }
-.nav-links { display: flex; gap: 28px; }
-.nav-links a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 15px; }
-.nav-links a:hover { color: var(--ink); }
-nav .btn { min-height: 42px; padding: 0 18px; font-size: 15px; box-shadow: 0 4px 0 var(--depth); }
-@media (max-width: 820px) { .nav-links { display: none; } }
+/* StampCard: perforated stamp, slight alternating tilt */
+.stamp { width: 46px; height: 54px; display: grid; place-items: center; align-content: center; gap: 2px; background: #3E68DB; color: #fff; font-size: 12px; font-weight: 800; outline: 4px dotted #fff; outline-offset: -2px; box-shadow: inset 0 0 0 7px #3E68DB, inset 0 0 0 8.2px rgba(255,255,255,.55); overflow: hidden; white-space: nowrap; }
+.stamp svg { width: 11px; height: 11px; }
+.stamp:nth-child(1) { rotate: -4deg; } .stamp:nth-child(2) { rotate: 3deg; } .stamp:nth-child(3) { rotate: -2deg; } .stamp:nth-child(4) { rotate: 4deg; }
+.stamp.empty { background: none; outline: 0; box-shadow: none; border: 2px dashed #E2E2E7; border-radius: 4px; rotate: 0deg; }
+:lang(ar) .stamp, :lang(id) .stamp { font-size: 10px; }
 
-/* ---------- Hero ---------- */
-.hero { padding: 72px 0 96px; position: relative; }
-.hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
-.hero h1 { margin: 18px 0 22px; }
-.hero .cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; align-items: center; }
-.hero .note { font-size: 14px; color: var(--muted); margin-top: 18px; }
-@media (max-width: 960px) {
-  .hero { padding: 40px 0 72px; }
-  .hero .wrap { grid-template-columns: 1fr; gap: 48px; }
-}
+/* Rive host: canvas over a PNG fallback */
+.rive { position: relative; }
+.rive canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 200ms; }
+.rive.ready canvas { opacity: 1; }
+.rive .fallback { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 72%; }
+.rive.ready .fallback { display: none; }
 
-/* Floating shapes behind hero */
-.shape { position: absolute; z-index: -1; border-radius: 22px; opacity: .9; }
-.shape.s1 { width: 70px; height: 70px; background: var(--yellow); top: 90px; right: 6%; transform: rotate(14deg); animation: float 7s ease-in-out infinite; }
-.shape.s2 { width: 46px; height: 46px; background: var(--blue); bottom: 70px; left: 48%; border-radius: 50%; animation: float 6s 1s ease-in-out infinite; }
-.shape.s3 { width: 56px; height: 56px; border: 6px solid var(--green); top: 46%; right: 2%; border-radius: 50%; background: none; animation: float 8s .5s ease-in-out infinite; }
-@keyframes float { 50% { translate: 0 -16px; } }
-
-/* ---------- Lesson card (the "phone" demo) ---------- */
-.lesson {
-  position: relative; background: #fff; border: 2px solid var(--stroke); border-radius: var(--r-xl);
-  box-shadow: 0 30px 80px -30px rgba(23,23,23,.28), 0 8px 0 var(--stroke);
-  padding: 22px 22px 0; overflow: hidden; max-width: 460px; width: 100%; justify-self: center;
-}
-.lesson-head { display: flex; align-items: center; gap: 14px; }
-.lesson-close { width: 28px; height: 28px; display: grid; place-items: center; color: var(--muted); }
-.progress { flex: 1; height: 14px; background: var(--neutral); border-radius: 99px; overflow: hidden; }
-.progress > i { display: block; height: 100%; width: 0; background: var(--green); border-radius: 99px; transition: width .6s var(--spring); position: relative; }
-.progress > i::after { content: ""; position: absolute; left: 8px; right: 8px; top: 3px; height: 3px; border-radius: 99px; background: rgba(255,255,255,.4); }
-.lesson-body { min-height: 400px; padding: 26px 4px 22px; display: flex; flex-direction: column; }
-.q-label { font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.q-title { font-size: 21px; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 18px; }
-.prompt-row { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
-.mascot-mini { width: 76px; flex: none; transition: transform .3s; }
-.bubble {
-  position: relative; border: 2px solid var(--stroke); border-radius: var(--r-md); padding: 12px 16px;
-  font-size: 24px; font-weight: 900; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px;
-}
-.bubble::before { content: ""; position: absolute; left: -9px; top: 50%; width: 14px; height: 14px; background: #fff; border-left: 2px solid var(--stroke); border-bottom: 2px solid var(--stroke); transform: translateY(-50%) rotate(45deg); }
-.bubble.sentence { font-size: 19px; font-weight: 700; line-height: 1.35; }
-.blank { display: inline-block; min-width: 92px; border-bottom: 3px solid var(--ink); text-align: center; color: var(--blue); }
-.speak { width: 36px; height: 36px; border-radius: 10px; background: var(--blue); color: #fff; display: grid; place-items: center; box-shadow: 0 3px 0 var(--blue-depth); flex: none; transition: transform .08s, box-shadow .08s; }
-.speak:active { transform: translateY(3px); box-shadow: none; }
-.speak svg { width: 18px; height: 18px; }
-
-.options { display: grid; gap: 12px; }
-.tile {
-  --bg: #fff; --bd: var(--stroke); --depth: var(--tile-depth); --fg: var(--ink);
-  width: 100%; min-height: 56px; padding: 14px 18px; text-align: left;
-  background: var(--bg); color: var(--fg); border: 2px solid var(--bd); border-radius: var(--r-md);
-  box-shadow: 0 4px 0 var(--depth); font-weight: 600; font-size: 18px;
-  transition: transform .08s, box-shadow .08s, background .15s, border-color .15s, color .15s;
-  display: flex; align-items: center; gap: 12px;
-}
-.tile:hover:not([disabled]) { background: var(--quiet); }
-.tile:active:not([disabled]) { transform: translateY(4px); box-shadow: 0 0 0 var(--depth); }
-.tile .k { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--stroke); display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--muted); flex: none; }
-.tile.sel { --bg: var(--sel-bg); --bd: var(--blue); --depth: var(--sel-depth); --fg: var(--sel-ink); }
-.tile.sel .k { border-color: var(--blue); color: var(--blue); }
-.tile.ok { --bg: var(--ok-bg); --bd: var(--green); --depth: var(--ok-depth); --fg: var(--ok-ink); }
-.tile.err { --bg: var(--err-bg); --bd: var(--red); --depth: var(--err-depth); --fg: var(--err-ink); animation: shake .4s; }
-.tile[disabled] { cursor: default; }
-@keyframes shake { 20%,60% { translate: -6px 0; } 40%,80% { translate: 6px 0; } }
-
-.panel {
-  margin: 0 -22px; padding: 18px 22px 22px; border-top: 2px solid var(--stroke); background: #fff;
-  transition: background .25s, border-color .25s;
-}
-.panel .fb { display: none; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
-.panel .fb .ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; font-weight: 900; }
-.panel .fb strong { display: block; font-size: 19px; font-weight: 900; letter-spacing: -.02em; }
-.panel .fb span { font-size: 15px; }
-.panel.ok { background: var(--ok-bg); border-color: var(--ok-depth); }
-.panel.ok .fb { display: flex; color: var(--ok-ink); }
-.panel.ok .fb .ic { background: var(--green); }
-.panel.err { background: var(--err-bg); border-color: var(--err-depth); }
-.panel.err .fb { display: flex; color: var(--err-ink); }
-.panel.err .fb .ic { background: var(--red); }
-.panel .btn { width: 100%; }
-
-.done { text-align: center; margin: auto 0; padding: 10px 0; }
-.done img { width: 140px; margin: 0 auto 16px; animation: hop .9s var(--spring) infinite alternate; }
-.done h3 { font-size: 28px; font-weight: 900; }
-.done p { color: var(--muted); margin: 6px 0 0; }
-@keyframes hop { from { transform: translateY(0) scale(1,1); } to { transform: translateY(-14px) scale(.98,1.03); } }
-.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.confetti i { position: absolute; top: -12px; width: 10px; height: 14px; border-radius: 3px; animation: fall 1.6s ease-in forwards; }
-@keyframes fall { to { transform: translateY(560px) rotate(540deg); opacity: 0; } }
-
-/* Mascot moods */
-.m-happy { animation: m-happy .6s var(--spring); }
-.m-oops { animation: m-oops .5s; }
-.m-think { animation: m-think 2.4s ease-in-out infinite; }
-@keyframes m-happy { 40% { transform: translateY(-16px) scale(1.06, .96); } 70% { transform: translateY(0) scale(.96,1.05); } }
-@keyframes m-oops { 20% { transform: rotate(-9deg) translateX(-4px); } 50% { transform: rotate(7deg) translateX(3px) scaleY(.94); } 80% { transform: rotate(-3deg); } }
-@keyframes m-think { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-6deg) translateY(-2px); } 60% { transform: rotate(4deg); } }
-
-/* ---------- Strip ---------- */
-.strip { border-block: 2px solid var(--stroke); background: var(--quiet); }
-.strip .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
-.strip div.item { padding: 28px 20px; display: flex; flex-direction: column; gap: 2px; border-left: 2px solid var(--stroke); }
-.strip div.item:first-child { border-left: 0; }
-.strip b { font-size: 30px; font-weight: 900; letter-spacing: -.03em; }
-.strip span { color: var(--muted); font-size: 15px; }
-@media (max-width: 760px) {
-  .strip .wrap { grid-template-columns: 1fr 1fr; }
-  .strip div.item:nth-child(3) { border-left: 0; }
-  .strip div.item:nth-child(n+3) { border-top: 2px solid var(--stroke); }
-}
-
-/* ---------- Sections ---------- */
-section.block { padding: 120px 0; }
-.sec-head { max-width: 760px; margin-bottom: 56px; }
-.sec-head h2 { margin: 14px 0 18px; }
-.center { text-align: center; margin-inline: auto; }
-.center .lead { margin-inline: auto; }
-@media (max-width: 760px) { section.block { padding: 80px 0; } }
-
-/* ---------- Playground ---------- */
-.play { display: grid; grid-template-columns: 300px 1fr; gap: 28px; align-items: start; }
-.tabs { display: grid; gap: 10px; }
-.tab {
-  display: flex; align-items: center; gap: 14px; text-align: left; padding: 14px 16px; border-radius: var(--r-md);
-  border: 2px solid var(--stroke); background: #fff; box-shadow: 0 4px 0 var(--tile-depth);
-  transition: transform .08s, box-shadow .08s, background .15s, border-color .15s;
-}
-.tab:active { transform: translateY(4px); box-shadow: none; }
-.tab .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; flex: none; background: var(--neutral); }
-.tab b { display: block; font-size: 17px; font-weight: 800; }
-.tab small { display: block; color: var(--muted); font-size: 14px; line-height: 1.35; }
-.tab[aria-selected="true"] { background: var(--sel-bg); border-color: var(--blue); box-shadow: 0 4px 0 var(--sel-depth); }
-.tab[aria-selected="true"] .ico { background: var(--blue); color: #fff; }
-.stage {
-  border: 2px solid var(--stroke); border-radius: var(--r-xl); background: var(--quiet); min-height: 520px;
-  padding: 40px; display: flex; flex-direction: column; position: relative; overflow: hidden;
-  background-image: radial-gradient(var(--stroke) 1.2px, transparent 1.2px); background-size: 22px 22px;
-}
-.stage-inner { background: #fff; border: 2px solid var(--stroke); border-radius: var(--r-lg); padding: 28px; max-width: 560px; width: 100%; margin: auto; box-shadow: 0 20px 50px -30px rgba(0,0,0,.25); }
-.stage .q-title { margin-top: 2px; }
-.stage-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; min-height: 52px; }
-.stage-msg { font-weight: 800; font-size: 16px; }
-.stage-msg.ok { color: var(--ok-ink); }
-.stage-msg.err { color: var(--err-ink); }
-@media (max-width: 960px) {
-  .play { grid-template-columns: 1fr; }
-  .tabs { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; padding: 4px 4px 10px; margin: 0 -16px; padding-inline: 16px; scrollbar-width: none; }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab small { display: none; }
-  .tab { padding: 10px 14px; }
-  .tab .ico { width: 34px; height: 34px; font-size: 17px; }
-  .stage { padding: 16px; min-height: 0; }
-  .stage-inner { padding: 20px; }
-}
-
-/* match */
-.match { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.match .col { display: grid; gap: 12px; }
-.match .tile { justify-content: center; text-align: center; font-size: 17px; min-height: 58px; }
-.match .tile.gone { opacity: .45; }
-
-/* letters */
-.slots { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 26px; min-height: 58px; }
-.slot { width: 46px; height: 54px; border-radius: var(--r-sm); border-bottom: 3px solid var(--stroke); display: grid; place-items: center; font-size: 24px; font-weight: 800; background: var(--neutral); }
-.slot.filled { background: #fff; border: 2px solid var(--stroke); box-shadow: 0 3px 0 var(--tile-depth); cursor: pointer; animation: pop .25s var(--spring); }
-.slot.ok { background: var(--ok-bg); border-color: var(--green); color: var(--ok-ink); box-shadow: 0 3px 0 var(--ok-depth); }
-.slot.err { background: var(--err-bg); border-color: var(--red); color: var(--err-ink); box-shadow: 0 3px 0 var(--err-depth); }
-.letters { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.letter { width: 52px; height: 56px; font-size: 24px; font-weight: 800; justify-content: center; padding: 0; }
-.letter.used { visibility: hidden; }
-@keyframes pop { from { transform: scale(.6); } }
-
-/* surgery */
-.sentence-words { display: flex; flex-wrap: wrap; gap: 8px; font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 20px; }
-.word { padding: 6px 10px; border-radius: 10px; border: 2px dashed transparent; transition: background .15s, border-color .15s; }
-.word:hover { background: var(--neutral); border-color: var(--stroke); }
-.word.pick { background: var(--sel-bg); border-color: var(--blue); color: var(--sel-ink); border-style: solid; }
-.word.fixed { background: var(--ok-bg); border-color: var(--green); color: var(--ok-ink); border-style: solid; }
-.word.miss { background: var(--err-bg); border-color: var(--red); color: var(--err-ink); animation: shake .4s; }
-.fixes { display: flex; flex-wrap: wrap; gap: 10px; }
-.fixes .tile { width: auto; }
-.hint { color: var(--muted); font-size: 15px; }
-
-/* typing */
-.type-input {
-  width: 100%; font: inherit; font-size: 26px; font-weight: 800; letter-spacing: -.01em; padding: 14px 18px;
-  border: 2px solid var(--stroke); border-radius: var(--r-md); box-shadow: 0 4px 0 var(--tile-depth); outline: none;
-  transition: border-color .15s, background .15s;
-}
-.type-input:focus { border-color: var(--blue); box-shadow: 0 4px 0 var(--sel-depth); }
-.type-input.ok { border-color: var(--green); background: var(--ok-bg); color: var(--ok-ink); }
-.type-input.err { border-color: var(--red); background: var(--err-bg); color: var(--err-ink); animation: shake .4s; }
-
-/* recording */
-.rec { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 10px 0; }
-.rec .read { font-size: 24px; font-weight: 800; text-align: center; letter-spacing: -.02em; }
-.rec .read em { font-style: normal; background: var(--yellow); border-radius: 6px; padding: 0 6px; }
-.mic { width: 92px; height: 92px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 0 var(--blue-depth); transition: transform .08s, box-shadow .08s, background .2s; }
-.mic:active { transform: translateY(6px); box-shadow: none; }
-.mic svg { width: 38px; height: 38px; }
-.mic.live { background: var(--red); box-shadow: 0 6px 0 #D65A40; animation: pulse 1.2s infinite; }
-@keyframes pulse { 0% { outline: 0 solid rgba(255,121,93,.4); } 100% { outline: 22px solid rgba(255,121,93,0); } }
-.wave { display: flex; align-items: center; gap: 5px; height: 48px; }
-.wave i { width: 6px; height: 8px; border-radius: 3px; background: var(--stroke); transition: height .12s, background .2s; }
-.wave.live i { background: var(--blue); }
-
-/* ---------- Steps ---------- */
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; counter-reset: step; }
-.step { border: 2px solid var(--stroke); border-radius: var(--r-lg); padding: 30px; background: #fff; box-shadow: 0 6px 0 var(--stroke); position: relative; }
-.step .num { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-weight: 900; font-size: 20px; margin-bottom: 22px; }
-.step:nth-child(1) .num { background: var(--yellow); }
-.step:nth-child(2) .num { background: var(--blue); color: #fff; }
-.step:nth-child(3) .num { background: var(--green); color: #fff; }
-.step p { color: var(--muted); margin-top: 10px; }
-.step .viz { margin-top: 26px; height: 120px; border-radius: var(--r-md); background: var(--quiet); border: 2px solid var(--stroke); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px; overflow: hidden; }
-.chip { padding: 8px 12px; border-radius: 10px; border: 2px solid var(--stroke); background: #fff; font-weight: 700; font-size: 14px; box-shadow: 0 3px 0 var(--tile-depth); white-space: nowrap; }
-.chip.y { background: #FFF6D6; border-color: var(--yellow); box-shadow: 0 3px 0 var(--yellow-depth); }
-.chip.b { background: var(--sel-bg); border-color: var(--blue); color: var(--sel-ink); box-shadow: 0 3px 0 var(--sel-depth); }
-.chip.g { background: var(--ok-bg); border-color: var(--green); color: var(--ok-ink); box-shadow: 0 3px 0 var(--ok-depth); }
-.bars { display: flex; align-items: flex-end; gap: 10px; height: 100%; }
-.bars i { width: 22px; border-radius: 6px 6px 3px 3px; background: var(--green); }
-@media (max-width: 900px) { .steps { grid-template-columns: 1fr; } }
-
-/* ---------- Split features ---------- */
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
-.split + .split { margin-top: 120px; }
-.split.rev .art { order: -1; }
-.split ul { list-style: none; margin-top: 26px; display: grid; gap: 14px; }
-.split li { display: flex; gap: 12px; align-items: flex-start; }
-.split li::before { content: ""; width: 22px; height: 22px; border-radius: 7px; flex: none; margin-top: 2px; background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat; }
-.art { border-radius: var(--r-xl); padding: 40px; min-height: 420px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
-.art.yellow { background: #FFF6D6; }
-.art.blue { background: var(--sel-bg); }
-.art.green { background: var(--ok-bg); }
-@media (max-width: 900px) {
-  .split { grid-template-columns: 1fr; gap: 36px; }
-  .split.rev .art { order: 0; }
-  .split + .split { margin-top: 80px; }
-  .art { padding: 24px; min-height: 340px; }
-}
-
-/* ---------- Image placeholders ----------
-   <figure class="shot" data-ph="label"><img src="assets/shots/x.png" onerror="this.remove()"></figure>
-   The label shows until the file exists; dropping the file in replaces it, no HTML edit needed. */
-.shot, .ph {
-  position: relative; margin: 0; overflow: hidden; display: grid; place-items: center;
-  background: repeating-linear-gradient(-45deg, #F5F5F5 0 14px, #FAFAFA 14px 28px);
-}
-.shot::before, .ph::before {
-  content: attr(data-ph); padding: 16px; max-width: 80%; text-align: center; white-space: pre-line;
-  color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1.4;
-}
-.shot img, .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.shot { /* iPhone screenshot frame, 1179×2556 */
-  width: min(280px, 100%); aspect-ratio: 1179 / 2556; border-radius: 44px;
-  border: 10px solid var(--ink); box-shadow: 0 30px 60px -28px rgba(0,0,0,.45);
-}
-.shot::after { content: ""; position: absolute; top: 10px; left: 50%; translate: -50% 0; width: 30%; height: 22px; border-radius: 99px; background: var(--ink); z-index: 1; }
-.ph { width: 100%; border: 2px dashed var(--tile-depth); border-radius: var(--r-lg); }
-
-/* gallery */
-.gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; justify-items: center; }
-.gallery figure.item { display: grid; gap: 16px; justify-items: center; text-align: center; }
-.gallery figcaption b { display: block; font-weight: 800; font-size: 17px; }
-.gallery figcaption span { color: var(--muted); font-size: 15px; }
-@media (max-width: 960px) {
-  .gallery { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 240px; overflow-x: auto; justify-content: start; margin: 0 -16px; padding: 0 16px 12px; scroll-snap-type: x mandatory; }
-  .gallery figure.item { scroll-snap-align: center; }
-}
-
-/* placement art */
-.ladder { display: flex; align-items: flex-end; gap: 12px; height: 260px; }
-.rung { width: 58px; border-radius: 14px 14px 6px 6px; background: #fff; border: 2px solid var(--stroke); box-shadow: 0 5px 0 var(--tile-depth); display: flex; align-items: flex-start; justify-content: center; padding-top: 12px; font-weight: 900; font-size: 16px; color: var(--muted); position: relative; }
-.rung.you { background: var(--yellow); border-color: var(--yellow-depth); box-shadow: 0 5px 0 var(--yellow-depth); color: var(--ink); }
-.rung.you img { position: absolute; top: -78px; width: 84px; animation: hop 1s var(--spring) infinite alternate; }
-
-/* word card art */
-.wcard { background: #fff; border: 2px solid var(--stroke); border-radius: var(--r-lg); padding: 24px; width: min(360px, 100%); box-shadow: 0 8px 0 var(--stroke), 0 30px 60px -30px rgba(0,0,0,.3); }
-.wcard .w { font-size: 34px; font-weight: 900; letter-spacing: -.03em; display: flex; align-items: center; justify-content: space-between; }
-.wcard .ipa { color: var(--muted); font-size: 16px; margin-top: 2px; }
-.wcard .pos { display: inline-block; margin-top: 16px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
-.wcard .m { font-size: 22px; font-weight: 700; margin-top: 4px; }
-.wcard .ex { margin-top: 14px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--quiet); border-left: 4px solid var(--blue); font-size: 16px; }
-.wcard .ex i { color: var(--muted); display: block; font-style: normal; font-size: 14px; margin-top: 4px; }
-.wcard-back { position: absolute; transform: rotate(-7deg) translate(-36px, 14px); opacity: .55; filter: blur(.3px); }
-
-/* streak art */
-.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; width: min(400px, 100%); }
-.day { aspect-ratio: 1; border-radius: 14px; border: 2px solid var(--stroke); background: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--muted); box-shadow: 0 4px 0 var(--tile-depth); }
-.day.on { background: var(--green); border-color: #1E9A50; color: #fff; box-shadow: 0 4px 0 #1E9A50; }
-.day.today { background: var(--yellow); border-color: var(--yellow-depth); color: var(--ink); box-shadow: 0 4px 0 var(--yellow-depth); }
-
-/* ---------- Mascot ---------- */
-.meet { background: var(--ink); color: #fff; border-radius: 40px; padding: 80px 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; position: relative; overflow: hidden; }
-.meet .eyebrow { color: var(--yellow); }
-.meet h2 { margin: 14px 0 18px; }
-.meet .lead { color: #B8BCC6; }
-.meet .moods { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-.meet .moods button { padding: 10px 16px; border-radius: 12px; border: 2px solid #3A3A3A; background: #222; color: #fff; font-weight: 700; box-shadow: 0 4px 0 #000; transition: transform .08s, box-shadow .08s, border-color .15s; }
-.meet .moods button:active { transform: translateY(4px); box-shadow: none; }
-.meet .moods button[aria-pressed="true"] { border-color: var(--yellow); color: var(--yellow); }
-.syllie-stage { position: relative; display: grid; place-items: center; min-height: 360px; }
-.syllie-stage .glow { position: absolute; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(255,210,63,.35), transparent 65%); }
-.syllie-big { width: min(320px, 80%); position: relative; filter: drop-shadow(0 30px 30px rgba(0,0,0,.5)) brightness(1.35); animation: idle 3.4s ease-in-out infinite; cursor: pointer; }
-.syllie-big.happy { animation: m-happy .6s var(--spring) 3; }
-.syllie-big.oops { animation: m-oops .5s 2; }
-.syllie-big.think { animation: m-think 2.4s ease-in-out infinite; }
-.syllie-big.sleepy { animation: sleepy 3s ease-in-out infinite; }
-@keyframes idle { 50% { transform: translateY(-12px); } }
-@keyframes sleepy { 50% { transform: translateY(6px) scale(1.03, .96) rotate(-3deg); } }
-.zz { position: absolute; top: 18%; right: 18%; font-weight: 900; color: var(--yellow); font-size: 28px; opacity: 0; }
-.sleepy-on .zz { animation: z 2.4s infinite; }
-.sleepy-on .zz:nth-child(3) { animation-delay: .8s; font-size: 22px; }
-.sleepy-on .zz:nth-child(4) { animation-delay: 1.6s; font-size: 18px; }
-@keyframes z { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(30px,-60px); } }
-.think-dots { position: absolute; top: 12%; right: 16%; display: none; gap: 6px; }
-.think-on .think-dots { display: flex; }
-.think-dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--yellow); animation: dot 1.2s infinite; }
-.think-dots i:nth-child(2) { animation-delay: .2s; }
-.think-dots i:nth-child(3) { animation-delay: .4s; }
-@keyframes dot { 50% { transform: translateY(-8px); opacity: .5; } }
-@media (max-width: 900px) { .meet { grid-template-columns: 1fr; padding: 56px 24px; border-radius: 28px; } .syllie-stage { min-height: 280px; order: -1; } }
-
-/* ---------- FAQ ---------- */
-.faq { max-width: 780px; margin: 0 auto; display: grid; gap: 12px; }
-.faq details { border: 2px solid var(--stroke); border-radius: var(--r-md); background: #fff; box-shadow: 0 4px 0 var(--stroke); }
-.faq summary { list-style: none; padding: 20px 22px; font-weight: 800; font-size: 18px; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: "+"; font-size: 26px; line-height: 1; color: var(--blue); transition: transform .2s; }
-.faq details[open] summary::after { transform: rotate(45deg); }
-.faq details p { padding: 0 22px 22px; color: var(--muted); }
-
-/* ---------- Final CTA ---------- */
-.final { text-align: center; padding: 120px 0 140px; position: relative; }
-.final img.m { width: 150px; margin: 0 auto 28px; animation: hop 1.1s var(--spring) infinite alternate; }
-.final h2 { max-width: 14em; margin: 0 auto 18px; }
-.final .lead { margin: 0 auto 36px; }
-.store { display: inline-flex; align-items: center; gap: 12px; text-align: left; line-height: 1.1; }
-.store small { display: block; font-size: 12px; font-weight: 600; opacity: .8; }
-.store b { font-size: 20px; font-weight: 800; }
-
-footer { border-top: 2px solid var(--stroke); padding: 40px 0 56px; color: var(--muted); font-size: 15px; }
-footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
-footer a { color: var(--muted); text-decoration: none; margin-left: 22px; }
-footer a:hover { color: var(--ink); }
-
-/* reveal */
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
-.reveal.in { opacity: 1; transform: none; }
+/* Entrance: short, no bounce. Animations inside a block wait until it is on screen. */
+.in-view { opacity: 0; transform: translateY(12px); transition: opacity 360ms cubic-bezier(.25,.8,.25,1), transform 360ms cubic-bezier(.25,.8,.25,1); }
+.in-view.shown { opacity: 1; transform: none; }
+.in-view:not(.shown) * { animation-play-state: paused !important; }
+#nav.scrolled { border-color: #E2E2E7; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-  .reveal { opacity: 1; transform: none; }
-  .hl::after { transform: scaleX(1); }
+  *, *::before, *::after { animation: none !important; transition-duration: 150ms !important; scroll-behavior: auto !important; }
+  .in-view { opacity: 1; transform: none; }
+  .curve .remember { stroke-dashoffset: 0; }
+  .curve circle, .srow { opacity: 1; }
+  .pron-word span { color: var(--to); }
+  .score-ring .val { stroke-dashoffset: calc(100 - var(--v)); }
 }
 </style>
 </head>
 <body>
 
-<nav class="top" id="nav">
-  <div class="wrap">
-    <a class="brand" href="#"><img src="assets/app-icon.png" alt="">VocabFlow</a>
-    <div class="nav-links">
-      <a href="#thu">Thử ngay</a>
-      <a href="#cach-hoc">Cách học</a>
-      <a href="#syllie">Syllie</a>
-      <a href="#faq">Câu hỏi</a>
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8.5" y="3" width="7" height="11" rx="3.5"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></g></symbol>
+  <symbol id="t-select" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.3 1.3L7 5" stroke-linejoin="round"/><circle cx="5" cy="12" r="1.3"/><circle cx="5" cy="18" r="1.3"/></g></symbol>
+  <symbol id="t-cloze" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 15h4M17 15h4M9.5 17h5"/><path d="M12 5v8M10 5h4M10 13h4"/></g></symbol>
+  <symbol id="t-typing" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8"/></g></symbol>
+  <symbol id="t-reorder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="4" width="8" height="8" rx="2"/><rect x="13.5" y="12" width="8" height="8" rx="2"/><path d="M14 7h4.5l-1.5-1.5M10 17H5.5L7 18.5" stroke-linecap="round"/></g></symbol>
+  <symbol id="t-match" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/></g></symbol>
+  <symbol id="t-surgery" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M10.5 12h.01M13.5 12h.01M12 10.5h.01M12 13.5h.01" stroke-linecap="round" stroke-width="2.4"/></g></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 1-1h11l-2 4 2 4H5"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></g></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></g></symbol>
+  <symbol id="i-apple" viewBox="0 0 24 24"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.76 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.78.74 2.99.72 1.24-.02 2.02-1.12 2.77-2.23.88-1.28 1.24-2.52 1.26-2.59-.03-.01-2.4-.92-2.4-3.68zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.02.61-2.67 1.37-.58.67-1.1 1.76-.96 2.8 1.02.08 2.06-.52 2.69-1.28z" fill="currentColor"/></symbol>
+  <!-- Google Play mark in Google's four colours -->
+  <symbol id="i-gplay" viewBox="0 0 24 24">
+    <path fill="#4285F4" d="M3.6 1.8C3.3 2.1 3.1 2.6 3.1 3.2v17.6c0 .6.2 1.1.5 1.4L13.6 12z"/>
+    <path fill="#34A853" d="M17 8.6L5.3 1.9c-.6-.4-1.3-.4-1.7-.1L13.6 12z"/>
+    <path fill="#EA4335" d="M17 15.4L13.6 12 3.6 22.2c.4.3 1.1.3 1.7-.1z"/>
+    <path fill="#FBBC04" d="M20.6 10.6L17 8.6 13.6 12l3.4 3.4 3.6-2c1.1-.7 1.1-2.2 0-2.8z"/>
+  </symbol>
+</svg>
+
+<nav id="nav" class="sticky top-0 z-50 border-b border-transparent bg-white/90 backdrop-blur-md transition-colors">
+  <div class="wrap flex h-16 items-center justify-between gap-4">
+    <a class="flex items-center gap-2" href="#" aria-label="Syll"><img class="h-[34px] w-[34px] rounded-[10px] ring-1 ring-ink-200" src="assets/brand-icon.png" alt=""><span class="text-xl font-extrabold tracking-[-.6px]">syll</span></a>
+    <div class="hidden gap-7 text-[15px] font-semibold text-ink-500 lg:flex">
+      <a class="hover:text-ink-950" href="#how" data-i18n="nav.how">How it works</a>
+      <a class="hover:text-ink-950" href="#benefits" data-i18n="nav.benefits">Benefits</a>
+      <a class="hover:text-ink-950" href="#why" data-i18n="nav.diff">Why Syll</a>
+      <a class="hover:text-ink-950" href="#pricing" data-i18n="nav.pricing">Pricing</a>
+      <a class="hover:text-ink-950" href="#faq" data-i18n="nav.faq">FAQ</a>
     </div>
-    <a class="btn" href="#tai">Tải app</a>
+    <div class="flex items-center gap-2.5">
+      <label class="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-ink-700 shadow-[inset_0_0_0_2px_theme(colors.ink.200)]">
+        <svg class="h-4 w-4 flex-none" aria-hidden="true"><use href="#i-globe"/></svg>
+        <select id="langSel" class="max-w-[9.5rem] cursor-pointer appearance-none bg-transparent outline-none" data-i18n-aria="lang.label" aria-label="Language"></select>
+      </label>
+      <a class="btn mb-[3px] min-h-10 px-[18px] text-[15px] shadow-[0_3px_0_theme(colors.ink.950)] max-sm:hidden" href="#get" data-i18n="nav.cta">Get it free</a>
+    </div>
   </div>
 </nav>
 
 <!-- ============ HERO ============ -->
-<header class="hero">
-  <span class="shape s1"></span><span class="shape s2"></span><span class="shape s3"></span>
-  <div class="wrap">
+<header class="hero-bg pb-[72px] pt-8 lg:pb-[88px] lg:pt-14">
+  <div class="wrap grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
     <div>
-      <span class="eyebrow">Từ vựng tiếng Anh cho người Việt</span>
-      <h1>Học từ vựng bằng <span class="hl">cách làm</span>.</h1>
-      <p class="lead">Không chép, không học vẹt. VocabFlow biến mỗi từ mới thành vài thử thách ngắn: chọn, ghép, xếp chữ, sửa lỗi và nói to. Năm phút mỗi ngày là đủ để từ ở lại.</p>
-      <div class="cta">
-        <a class="btn blue" href="#tai">Bắt đầu miễn phí</a>
-        <a class="btn ghost" href="#thu">Thử một bài</a>
+      <h1 class="display mb-5 text-[clamp(46px,6.4vw,76px)]" data-i18n-html="hero.h1">Learn the right words.<br><span class="hl">Make them stick.</span></h1>
+      <p class="lead max-w-[32em] !text-ink-600" data-i18n="hero.lead">English vocabulary in a few minutes a day. The words you need, remembered, and spoken.</p>
+      <!-- TEMP: link App Store / Google Play -->
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a class="store store-apple" href="#" aria-label="App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small data-i18n="store.apple">Download on the</small><b>App Store</b></span></a>
+        <a class="store store-google" href="#" aria-label="Google Play"><svg aria-hidden="true"><use href="#i-gplay"/></svg><span><small data-i18n="store.google">Get it on</small><b>Google Play</b></span></a>
       </div>
-      <p class="note">👉 Bài bên cạnh là bài thật. Chạm vào để làm thử.</p>
+      <p class="mt-3.5 flex items-center gap-2 text-[15px] text-ink-500"><i class="h-2 w-2 flex-none rounded-full bg-green-500"></i><span data-i18n="hero.avail">Free on iPhone and Android</span></p>
     </div>
 
-    <div class="lesson" id="lesson" aria-live="polite">
-      <div class="lesson-head">
-        <span class="lesson-close" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </span>
-        <div class="progress" role="progressbar" aria-label="Tiến độ bài học"><i id="lessonProgress"></i></div>
+    <div class="relative flex min-w-0 flex-col items-center gap-3.5">
+      <div class="w-[340px] max-w-full rounded-[52px] bg-ink-950 p-2.5 shadow-[0_40px_80px_-40px_rgba(23,23,23,.45)]">
+        <!-- A still of the select task right after a correct answer, drawn at the app's 390×844 pt and scaled to fit.
+             Sizes follow TaskScaffold, ChoiceTaskView, FeedbackActionPanel and FlowHeader (docs/app-redesign-v1.html, selectTask('ok')). -->
+        <div id="appShot" class="relative aspect-[390/844] overflow-hidden rounded-[42px] bg-white" role="img" data-i18n-aria="shot.alt" aria-label="A lesson in Syll">
+          <div id="appScreen" class="absolute left-0 top-0 flex h-[844px] w-[390px] origin-top-left flex-col bg-white text-ink-950" aria-hidden="true">
+            <div class="relative flex h-[54px] flex-none items-end justify-between px-8 pb-2.5 text-[16px] font-semibold" dir="ltr">
+              <span>9:41</span>
+              <span class="absolute left-1/2 top-[11px] h-[37px] w-[126px] -translate-x-1/2 rounded-full bg-black"></span>
+              <span class="flex items-center gap-1.5"><svg class="h-[13px] w-[18px]" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg class="h-[13px] w-[17px]" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 2.6c2.3 0 4.4.9 6 2.4l1.2-1.2A10.1 10.1 0 0 0 8.5.9C5.7.9 3.1 2 1.3 3.8L2.5 5c1.6-1.5 3.7-2.4 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2a6.8 6.8 0 0 0-9.6 0l1.2 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.3c-.5 0-1 .2-1.3.5L8.5 11l1.3-1.2c-.3-.3-.8-.5-1.3-.5z"/></svg><span class="relative h-[13px] w-[27px] rounded-[4px] border-[1.5px] border-current opacity-90 after:absolute after:inset-[1.5px] after:rounded-[2px] after:bg-current"></span></span>
+            </div>
+            <div class="flex flex-none items-center gap-4 px-5 pb-3 pt-1">
+              <svg class="h-6 w-6 flex-none text-ink-400"><use href="#i-x"/></svg>
+              <div class="h-2.5 flex-1 overflow-hidden rounded-full bg-ink-100"><i class="block h-full w-[36%] rounded-full bg-blue-500"></i></div>
+              <span class="w-6 flex-none"></span>
+            </div>
+            <div class="flex min-h-0 flex-1 flex-col gap-6 px-6 pt-4">
+              <div class="flex items-start gap-2">
+                <div class="flex-1 text-[22px] font-bold leading-tight tracking-[-.4px]" data-i18n="scr.q">What does this word mean?</div>
+                <svg class="mt-0.5 h-5 w-5 flex-none text-ink-400"><use href="#i-flag"/></svg>
+              </div>
+              <div class="grid min-h-[96px] place-items-center text-center text-[36px] font-extrabold tracking-[-1.2px]" lang="en" dir="ltr">resilient</div>
+              <div class="grid gap-3" id="scrOpts"></div>
+            </div>
+            <div class="flex-none rounded-t-[24px] bg-green-50 px-6 pb-[38px] pt-5">
+              <div class="flex items-center gap-2.5"><span class="grid h-7 w-7 place-items-center rounded-full bg-green-500 text-white"><svg class="h-3.5 w-3.5"><use href="#i-check"/></svg></span><b class="text-[19px] font-extrabold text-green-800" data-i18n="scr.correct">Correct!</b></div>
+              <p class="mt-1.5 text-[15px] text-green-800" id="scrMsg"></p>
+              <div class="mt-4 flex items-end gap-2">
+                <div class="-me-3 -ms-[7px] flex h-[83px] w-[100px] flex-none items-end justify-center"><img class="w-[72px]" src="assets/syllie.png" alt=""></div>
+                <div class="grid h-[50px] flex-1 place-items-center rounded-full bg-green-600 text-[16px] font-bold text-white shadow-[0_4px_0_theme(colors.green.800)]" data-i18n="scr.continue">Continue</div>
+              </div>
+            </div>
+            <span class="absolute bottom-2 left-1/2 h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-ink-950"></span>
+          </div>
+        </div>
       </div>
-      <div class="lesson-body" id="lessonBody"></div>
-      <div class="panel" id="lessonPanel">
-        <div class="fb"><div class="ic" id="fbIcon">✓</div><div><strong id="fbTitle"></strong><span id="fbText"></span></div></div>
-        <button class="btn" id="lessonBtn" disabled>Kiểm tra</button>
-      </div>
+      <div class="float start-[-150px] top-[110px]" aria-hidden="true"><i class="bg-green-500"><svg><use href="#i-plus"/></svg></i><span data-i18n="float.new">+4 new words</span></div>
+      <div class="float start-[-196px] top-[300px] [animation-delay:-1.7s]" aria-hidden="true"><i class="bg-blue-500"><svg><use href="#i-repeat"/></svg></i><span data-i18n="float.due">12 words to review</span></div>
+      <div class="float bottom-[150px] start-[-160px] [animation-delay:-3.4s]" aria-hidden="true"><i class="bg-sun-400 !text-ink-950"><svg><use href="#i-clock"/></svg></i><span data-i18n="float.time">About 10 min</span></div>
     </div>
   </div>
 </header>
 
-<div class="strip">
-  <div class="wrap">
-    <div class="item"><b>5 phút</b><span>cho một phiên học mỗi ngày</span></div>
-    <div class="item"><b>7 dạng bài</b><span>chạm, kéo, gõ và nói</span></div>
-    <div class="item"><b>Ôn đúng lúc</b><span>từ sắp quên được gọi lại trước</span></div>
-    <div class="item"><b>Song ngữ</b><span>nghĩa và giải thích bằng tiếng Việt</span></div>
+<div class="border-y border-ink-200 bg-white">
+  <div class="wrap grid md:grid-cols-3">
+    <div class="py-5 md:py-7 md:pe-6"><b class="block text-[26px] font-extrabold tracking-[-.8px] text-blue-500" data-i18n="strip.1b">5–15 min</b><span class="text-[15px] text-ink-500" data-i18n="strip.1s">per lesson</span></div>
+    <div class="border-t-[1.5px] border-ink-100 py-5 md:border-s md:border-t-0 md:border-ink-200 md:px-6 md:py-7"><b class="block text-[26px] font-extrabold tracking-[-.8px] text-sun-700" dir="ltr">A1 → C2</b><span class="text-[15px] text-ink-500" data-i18n="strip.2s">start at your level</span></div>
+    <div class="border-t-[1.5px] border-ink-100 py-5 md:border-s md:border-t-0 md:border-ink-200 md:px-6 md:py-7"><b class="block text-[26px] font-extrabold tracking-[-.8px] text-green-600" data-i18n="strip.3b">IELTS · TOEIC · Work</b><span class="text-[15px] text-ink-500" data-i18n="strip.3s">the right words for your goal</span></div>
   </div>
 </div>
 
-<!-- ============ PLAYGROUND ============ -->
-<section class="block" id="thu">
+<!-- ============ HOW IT WORKS ============ -->
+<section class="bg-blue-500 py-20 text-white md:py-28" id="how">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Học bằng cách làm</span>
-      <h2>Mỗi từ được học theo nhiều cách.</h2>
-      <p class="lead">Nhận ra một từ khác với tự viết ra được nó. VocabFlow cho bạn gặp lại cùng một từ qua nhiều dạng bài, từ dễ đến khó, đến khi bạn dùng được nó.</p>
-    </div>
-
-    <div class="play reveal">
-      <div class="tabs" role="tablist" aria-label="Dạng bài">
-        <button class="tab" role="tab" data-kind="match" aria-selected="true"><span class="ico">🧩</span><span><b>Ghép cặp</b><small>Nối từ với nghĩa của nó</small></span></button>
-        <button class="tab" role="tab" data-kind="reorder" aria-selected="false"><span class="ico">🔤</span><span><b>Xếp chữ</b><small>Ghép lại chính tả từ trí nhớ</small></span></button>
-        <button class="tab" role="tab" data-kind="surgery" aria-selected="false"><span class="ico">🩺</span><span><b>Sửa lỗi</b><small>Tìm từ viết sai trong câu</small></span></button>
-        <button class="tab" role="tab" data-kind="typing" aria-selected="false"><span class="ico">⌨️</span><span><b>Gõ từ</b><small>Tự nhớ và viết ra</small></span></button>
-        <button class="tab" role="tab" data-kind="recording" aria-selected="false"><span class="ico">🎙️</span><span><b>Nói to</b><small>Đọc câu và nghe lại giọng mình</small></span></button>
-      </div>
-      <div class="stage">
-        <div class="stage-inner" id="stage" role="tabpanel"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ HOW ============ -->
-<section class="block" id="cach-hoc" style="background: var(--quiet); border-block: 2px solid var(--stroke);">
-  <div class="wrap">
-    <div class="sec-head center reveal">
-      <span class="eyebrow">Một phiên học</span>
-      <h2>Ôn cũ, học mới, rồi luyện.</h2>
-      <p class="lead">Mỗi phiên được lên kế hoạch riêng cho bạn, dựa trên những từ bạn đã biết và những từ sắp quên.</p>
-    </div>
-    <div class="steps">
-      <div class="step reveal">
-        <div class="num">1</div>
-        <h3>Gọi lại từ sắp quên</h3>
-        <p>Phiên học bắt đầu bằng những từ đến lúc cần ôn, trước khi chúng trôi khỏi trí nhớ.</p>
-        <div class="viz"><span class="chip y">consider</span><span class="chip y">accept</span><span class="chip">arrive</span></div>
-      </div>
-      <div class="step reveal">
-        <div class="num">2</div>
-        <h3>Gặp từ mới</h3>
-        <p>Nghĩa tiếng Việt, phát âm, loại từ và câu ví dụ. Từ nhiều nghĩa được tách rõ từng nghĩa.</p>
-        <div class="viz"><span class="chip b">appreciate</span><span style="font-weight:900;color:var(--muted)">→</span><span class="chip">trân trọng</span></div>
-      </div>
-      <div class="step reveal">
-        <div class="num">3</div>
-        <h3>Luyện đến khi nhớ</h3>
-        <p>Các bài tập ngắn khó dần. Sai thì có giải thích và được thử lại, không bị phạt.</p>
-        <div class="viz"><div class="bars"><i style="height:28%"></i><i style="height:46%"></i><i style="height:62%"></i><i style="height:80%"></i><i style="height:100%;background:var(--yellow)"></i></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ GALLERY (TEMP ẢNH: 4 screenshot app) ============ -->
-<section class="block">
-  <div class="wrap">
-    <div class="sec-head center reveal">
-      <span class="eyebrow">Bên trong app</span>
-      <h2>Gọn, rõ, một việc mỗi màn hình.</h2>
-    </div>
-    <div class="gallery reveal">
-      <figure class="item">
-        <div class="shot" data-ph="Screenshot: Home&#10;1179×2556&#10;assets/shots/home.png"><img src="assets/shots/home.png" alt="Màn hình Home của VocabFlow" onerror="this.remove()"></div>
-        <figcaption><b>Home</b><span>Phiên học hôm nay</span></figcaption>
-      </figure>
-      <figure class="item">
-        <div class="shot" data-ph="Screenshot: Giới thiệu từ mới&#10;1179×2556&#10;assets/shots/word-intro.png"><img src="assets/shots/word-intro.png" alt="Màn hình giới thiệu từ mới" onerror="this.remove()"></div>
-        <figcaption><b>Từ mới</b><span>Nghĩa, phát âm, ví dụ</span></figcaption>
-      </figure>
-      <figure class="item">
-        <div class="shot" data-ph="Screenshot: Bài tập&#10;1179×2556&#10;assets/shots/practice.png"><img src="assets/shots/practice.png" alt="Màn hình bài tập" onerror="this.remove()"></div>
-        <figcaption><b>Luyện tập</b><span>Phản hồi ngay sau mỗi câu</span></figcaption>
-      </figure>
-      <figure class="item">
-        <div class="shot" data-ph="Screenshot: Kết quả&#10;1179×2556&#10;assets/shots/results.png"><img src="assets/shots/results.png" alt="Màn hình kết quả cuối phiên" onerror="this.remove()"></div>
-        <figcaption><b>Kết quả</b><span>Ăn mừng cùng Syllie</span></figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<!-- ============ FEATURES ============ -->
-<section class="block">
-  <div class="wrap">
-    <div class="split reveal">
-      <div>
-        <span class="eyebrow">Bắt đầu đúng chỗ</span>
-        <h2 style="margin:14px 0 18px">Không học lại những gì bạn đã biết.</h2>
-        <p class="lead">Một bài kiểm tra trình độ ngắn lúc bắt đầu giúp VocabFlow chọn từ vừa sức: không quá dễ để chán, không quá khó để bỏ cuộc.</p>
-        <ul>
-          <li>Làm trong vài phút, ngay khi mở app lần đầu</li>
-          <li>Làm lại bất cứ lúc nào trong phần Trình độ</li>
-          <li>Đặt mục tiêu số từ mỗi ngày và giờ nhắc học</li>
-        </ul>
-      </div>
-      <!-- TEMP ẢNH: screenshot bài kiểm tra trình độ -->
-      <div class="art yellow">
-        <div class="shot" data-ph="Screenshot: Bài kiểm tra trình độ&#10;1179×2556&#10;assets/shots/placement.png"><img src="assets/shots/placement.png" alt="Bài kiểm tra trình độ" onerror="this.remove()"></div>
-      </div>
-    </div>
-
-    <div class="split rev reveal">
-      <div>
-        <span class="eyebrow">Từ của riêng bạn</span>
-        <h2 style="margin:14px 0 18px">Gặp từ hay ở đâu, thêm vào đó.</h2>
-        <p class="lead">Đọc báo, xem phim hay đi làm gặp từ mới? Thêm nó vào My Words và nó sẽ có mặt trong các phiên học tiếp theo như mọi từ khác.</p>
-        <ul>
-          <li>Nghĩa tiếng Việt, phát âm và câu ví dụ cho từng từ</li>
-          <li>Từ nhiều nghĩa được tách thành từng nghĩa riêng</li>
-          <li>Xem từ nào đã thuộc, từ nào cần ôn</li>
-        </ul>
-      </div>
-      <!-- TEMP ẢNH: screenshot My Words -->
-      <div class="art blue">
-        <div class="shot" data-ph="Screenshot: My Words&#10;1179×2556&#10;assets/shots/my-words.png"><img src="assets/shots/my-words.png" alt="Danh sách My Words" onerror="this.remove()"></div>
-      </div>
-    </div>
-
-    <div class="split reveal">
-      <div>
-        <span class="eyebrow">Thói quen nhỏ</span>
-        <h2 style="margin:14px 0 18px">Ít mà đều thắng nhiều mà bỏ.</h2>
-        <p class="lead">Phiên học đủ ngắn để làm lúc chờ xe hay trước khi ngủ. VocabFlow nhắc bạn đúng giờ đã chọn, và ghi lại từng ngày bạn học.</p>
-        <ul>
-          <li>Nhắc học theo giờ bạn chọn</li>
-          <li>Ăn mừng cuối mỗi phiên, cùng Syllie</li>
-          <li>Không tim, không bảng xếp hạng, không áp lực</li>
-        </ul>
-      </div>
-      <!-- TEMP ẢNH: screenshot kế hoạch học / nhắc học -->
-      <div class="art green">
-        <div class="shot" data-ph="Screenshot: Kế hoạch học, nhắc học&#10;1179×2556&#10;assets/shots/reminder.png"><img src="assets/shots/reminder.png" alt="Kế hoạch học và giờ nhắc" onerror="this.remove()"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ SYLLIE ============ -->
-<section class="block" id="syllie" style="padding-top:0">
-  <div class="wrap">
-    <div class="meet reveal">
-      <div>
-        <span class="eyebrow">Bạn học cùng</span>
-        <h2>Gặp Syllie.</h2>
-        <p class="lead">Một đám mây nhỏ ngồi cạnh bạn trong mỗi bài. Syllie nghĩ cùng khi bạn đang trả lời, vui khi bạn đúng, và chỉ hơi méo mặt khi bạn sai.</p>
-        <div class="moods" role="group" aria-label="Tâm trạng của Syllie">
-          <button data-mood="idle" aria-pressed="true">😌 Bình thường</button>
-          <button data-mood="think" aria-pressed="false">🤔 Đang nghĩ</button>
-          <button data-mood="happy" aria-pressed="false">🎉 Đúng rồi</button>
-          <button data-mood="oops" aria-pressed="false">😬 Hụt rồi</button>
-          <button data-mood="sleepy" aria-pressed="false">😴 Buồn ngủ</button>
+    <h2 class="h2 in-view mb-10 md:mb-14" data-i18n-html="how.h2">Set up once.<br>Then a few minutes a day.</h2>
+    <div class="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <div class="in-view flex flex-col gap-3 rounded-3xl bg-white/[.12] p-3.5">
+        <div class="px-2 pt-1 text-[13px] font-bold uppercase tracking-[1px]" data-i18n="how.once">Once, at the start</div>
+        <div class="card flex flex-1 flex-col p-7 text-ink-950 shadow-none">
+          <span class="grid h-9 w-9 place-items-center rounded-full bg-blue-500 font-extrabold text-white">1</span>
+          <h3 class="mb-1.5 mt-4 text-[22px] font-extrabold leading-tight tracking-[-.6px]" data-i18n="how.1h">Pick your goal and level</h3>
+          <p class="text-[15px] text-ink-500" data-i18n="how.1p">Not sure of your level? Take a quick test.</p>
+          <div class="mt-auto pt-[22px]"><div class="flex flex-wrap gap-2 border-t-[1.5px] border-ink-100 pt-5">
+            <span class="chip chip-on"><i class="h-2.5 w-2.5 rounded-full bg-mark-ielts"></i>IELTS</span>
+            <span class="chip"><i class="h-2.5 w-2.5 rounded-full bg-mark-toeic"></i>TOEIC</span>
+            <span class="chip"><i class="h-2.5 w-2.5 rounded-full bg-mark-business"></i><span data-i18n="col.business">Business</span></span>
+            <span class="chip"><i class="h-2.5 w-2.5 rounded-full bg-mark-everyday"></i><span data-i18n="col.everyday">Everyday</span></span>
+          </div></div>
         </div>
       </div>
-      <div class="syllie-stage" id="syllieStage">
-        <div class="glow"></div>
-        <img class="syllie-big" id="syllieBig" src="assets/syllie.png" alt="Syllie, linh vật của VocabFlow">
-        <span class="zz">z</span><span class="zz">z</span><span class="zz">z</span>
-        <div class="think-dots"><i></i><i></i><i></i></div>
+      <div class="in-view flex flex-col gap-3 rounded-3xl bg-white/[.22] p-3.5">
+        <div class="flex items-center gap-2 px-2 pt-1 text-[13px] font-bold uppercase tracking-[1px]"><svg class="h-4 w-4" aria-hidden="true"><use href="#i-repeat"/></svg><span data-i18n="how.daily">Every day, 5–15 min</span></div>
+        <div class="grid flex-1 gap-3 sm:grid-cols-2">
+          <div class="card flex flex-col p-7 text-ink-950 shadow-none">
+            <span class="grid h-9 w-9 place-items-center rounded-full bg-blue-500 font-extrabold text-white">2</span>
+            <h3 class="mb-1.5 mt-4 text-[22px] font-extrabold leading-tight tracking-[-.6px]" data-i18n="how.2h">Review before you forget</h3>
+            <p class="text-[15px] text-ink-500" data-i18n="how.2p">Words come back right on time.</p>
+            <div class="mt-auto pt-[22px]"><div class="grid gap-2 border-t-[1.5px] border-ink-100 pt-5 text-[15px]">
+              <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2.5"><b lang="en">consider</b><span class="text-[13px] font-bold text-coral-600" data-i18n="due.forget">Fading</span></div>
+              <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2.5"><b lang="en">negotiate</b><span class="text-[13px] font-bold text-coral-600" data-i18n="due.miss">Often missed</span></div>
+              <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2.5"><b lang="en">appreciate</b><span class="text-[13px] font-bold text-green-700" data-i18n="due.solid">Got it</span></div>
+            </div></div>
+          </div>
+          <div class="card flex flex-col p-7 text-ink-950 shadow-none">
+            <span class="grid h-9 w-9 place-items-center rounded-full bg-blue-500 font-extrabold text-white">3</span>
+            <h3 class="mb-1.5 mt-4 text-[22px] font-extrabold leading-tight tracking-[-.6px]" data-i18n="how.3h">Learn new words</h3>
+            <p class="text-[15px] text-ink-500" data-i18n="how.3p">Meaning, sound, example, then practice until it sticks.</p>
+            <div class="mt-auto pt-[22px]"><div class="flex flex-wrap gap-2 border-t-[1.5px] border-ink-100 pt-5">
+              <span class="chip"><svg><use href="#t-select"/></svg><span data-i18n="t.select">Choose</span></span>
+              <span class="chip"><svg><use href="#t-cloze"/></svg><span data-i18n="t.cloze">Fill in</span></span>
+              <span class="chip"><svg><use href="#t-typing"/></svg><span data-i18n="t.typing">Type</span></span>
+              <span class="chip"><svg><use href="#t-reorder"/></svg><span data-i18n="t.reorder">Spell</span></span>
+              <span class="chip"><svg><use href="#t-match"/></svg><span data-i18n="t.match">Match</span></span>
+              <span class="chip"><svg><use href="#t-surgery"/></svg><span data-i18n="t.surgery">Fix</span></span>
+              <span class="chip"><svg><use href="#i-mic"/></svg><span data-i18n="t.speak">Say it</span></span>
+            </div></div>
+          </div>
+        </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ============ BENEFITS ============ -->
+<section class="py-20 md:py-28" id="benefits">
+  <div class="wrap">
+    <h2 class="h2 in-view mx-auto mb-10 text-center md:mb-14" data-i18n-html="ben.h2">Words that stay.<br>Words you can use.</h2>
+
+    <div class="grid items-center gap-9 lg:grid-cols-2 lg:gap-[72px]">
+      <div class="in-view">
+        <h3 class="h3 mb-3.5" data-i18n="b1.h">No more learn, then forget.</h3>
+        <p class="lead" data-i18n="b1.p">Words come back just before you’d forget them.</p>
+        <ul class="mt-6 grid gap-3">
+          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b1.c1">Missed it? You’ll see it again sooner</span></li>
+          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b1.c2">Know it well? Reviews space out</span></li>
+        </ul>
+      </div>
+      <div class="in-view rounded-[32px] bg-blue-50 p-6 sm:p-9" dir="ltr">
+        <svg class="curve h-auto w-full overflow-visible" viewBox="0 0 420 230" role="img" data-i18n-aria="curve.aria" aria-label="Chart: without review you forget; with Syll you remember longer after each review">
+          <line class="axis" x1="30" y1="200" x2="410" y2="200"/><line class="axis" x1="30" y1="20" x2="30" y2="200"/>
+          <text x="36" y="16" data-i18n="curve.y">Memory</text>
+          <path class="forget" d="M30 36 C 70 130, 130 178, 410 192"/>
+          <path class="remember" pathLength="1" d="M30 36 C 52 80, 70 100, 92 110 L92 36 C 128 70, 158 84, 190 90 L190 36 C 240 58, 280 68, 312 72 L312 36 C 350 46, 384 52, 410 54"/>
+          <circle cx="92" cy="36" r="7" style="animation-delay:.8s"/><circle cx="190" cy="36" r="7" style="animation-delay:1.25s"/><circle cx="312" cy="36" r="7" style="animation-delay:1.7s"/>
+          <text x="30" y="220" data-i18n="curve.learn">Learn</text>
+          <text class="lab" x="92" y="220" text-anchor="middle" data-i18n="curve.r" data-n="1">Review 1</text>
+          <text class="lab" x="190" y="220" text-anchor="middle" data-i18n="curve.r" data-n="2">Review 2</text>
+          <text class="lab" x="312" y="220" text-anchor="middle" data-i18n="curve.r" data-n="3">Review 3</text>
+        </svg>
+        <div class="mt-3.5 flex flex-wrap gap-[18px] text-sm text-ink-500">
+          <span class="inline-flex items-center gap-2"><i class="h-[3px] w-[18px] rounded-sm bg-blue-500"></i><span data-i18n="legend.with">With Syll</span></span>
+          <span class="inline-flex items-center gap-2"><i class="legend-f h-[3px] w-[18px] rounded-sm"></i><span data-i18n="legend.without">No review</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-24 grid items-center gap-9 lg:mt-32 lg:grid-cols-2 lg:gap-[72px]">
+      <div class="in-view lg:order-2">
+        <h3 class="h3 mb-3.5" data-i18n="b2.h">Say what you’ve learned, with confidence.</h3>
+        <p class="lead" data-i18n="b2.p">Read it aloud and know right away if you got it.</p>
+        <ul class="mt-6 grid gap-3">
+          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b2.c1">Speaking practice right in your lessons</span></li>
+          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b2.c2">Mistakes never cost you progress</span></li>
+        </ul>
+      </div>
+      <div class="in-view flex flex-col items-center rounded-[32px] bg-green-50 p-6 text-center sm:p-9" role="img" data-i18n-aria="pron.aria" aria-label="Example: resilient scored 82, the syllable “ient” needs work">
+        <div class="pron-word text-[40px] font-extrabold tracking-[-.8px]" lang="en" dir="ltr" aria-hidden="true"><span class="ok" style="animation-delay:600ms">re</span><span class="ok" style="animation-delay:760ms">sil</span><span class="bad" style="animation-delay:920ms">ient</span></div>
+        <div class="mt-0.5 text-[17px] text-ink-500" dir="ltr" aria-hidden="true">/rɪˈzɪliənt/</div>
+        <div class="score-ring relative mt-5 grid h-[104px] w-[104px] place-items-center" aria-hidden="true">
+          <svg class="absolute inset-0 h-full w-full" viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="52"/><circle class="val" pathLength="100" cx="60" cy="60" r="52" style="--v:82"/></svg>
+          <b class="text-[32px] font-extrabold tabular-nums tracking-[-.6px]">82</b>
+        </div>
+        <div class="mt-2.5 text-[22px] font-extrabold tracking-[-.6px] text-green-700" aria-hidden="true" data-i18n="pron.band">Great job</div>
+        <div class="mt-5 self-stretch rounded-[20px] bg-white px-[18px] pb-2.5 pt-3.5 text-start text-[15px] text-green-800" aria-hidden="true">
+          <div class="border-b-[1.5px] border-green-100 pb-2.5 font-bold"><span data-i18n="pron.need">Needs work:</span> <span lang="en">ient</span></div>
+          <div class="srow grid min-h-9 grid-cols-[56px_1fr_auto] items-center" dir="ltr" style="animation-delay:900ms"><b class="text-green-700">re</b><span class="text-ink-500">/rɪ/</span><b class="text-green-700">95</b></div>
+          <div class="srow grid min-h-9 grid-cols-[56px_1fr_auto] items-center" dir="ltr" style="animation-delay:1020ms"><b class="text-green-700">sil</b><span class="text-ink-500">/ˈzɪl/</span><b class="text-green-700">88</b></div>
+          <div class="srow grid min-h-9 grid-cols-[56px_1fr_auto] items-center" dir="ltr" style="animation-delay:1140ms"><b class="text-coral-600">ient</b><span class="text-ink-500">/iənt/</span><b class="text-coral-600">52</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-24 grid items-center gap-9 lg:mt-32 lg:grid-cols-2 lg:gap-[72px]">
+      <div class="in-view">
+        <h3 class="h3 mb-3.5" data-i18n="b3.h">Keep going, even on busy days.</h3>
+        <p class="lead" data-i18n="b3.p">5, 10 or 15 minutes. Your call.</p>
+        <ul class="mt-6 grid gap-3">
+          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b3.c1">Reminders at the time you pick</span></li>
+          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b3.c2">Busy for a few days? One review lesson catches you up</span></li>
+          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b3.c3">Watch your vocabulary grow every week</span></li>
+        </ul>
+      </div>
+      <div class="in-view rounded-[32px] bg-sun-100 p-6 sm:p-9">
+        <div class="mx-auto grid max-w-[440px] gap-4 rounded-[20px] bg-white p-4 sm:p-5" aria-hidden="true">
+          <div class="flex items-baseline justify-between font-bold"><span data-i18n="j.title">Learning journey</span><span class="text-[13px] font-semibold text-ink-500" data-i18n="j.week">This week</span></div>
+          <div><b class="block text-[26px] font-extrabold tabular-nums tracking-[-.6px]" dir="ltr">+24</b><small class="block text-[13px] font-semibold text-ink-500" data-i18n="j.new">New words this week</small><p class="mt-1.5 text-[15px] text-ink-500"><b class="font-semibold text-ink-800" lang="en">resilient, meticulous, ambiguous</b> <span data-i18n="j.more">and 21 more</span></p></div>
+          <hr class="border-t-[1.5px] border-ink-100">
+          <div><b class="block text-[26px] font-extrabold tabular-nums tracking-[-.6px]" dir="ltr">4/5</b><small class="block text-[13px] font-semibold text-ink-500" data-i18n="j.days">Study days this week</small>
+            <div class="mt-2.5 flex flex-wrap gap-2 sm:gap-2.5" id="stamps"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY SYLL ============ -->
+<section class="bg-ink-950 py-20 text-white md:py-28" id="why">
+  <div class="wrap">
+    <h2 class="h2 in-view mb-10 text-center md:mb-14" data-i18n="diff.h2">A different way to learn words.</h2>
+    <div class="grid gap-5 md:grid-cols-2">
+      <div class="dcard in-view">
+        <span class="dic bg-sun-400 !text-ink-950"><svg><use href="#i-clock"/></svg></span>
+        <h3 data-i18n="d1.h">Lessons that take 5–15 minutes</h3>
+        <p data-i18n="d1.p">Waiting for coffee, on the bus, before bed.</p>
+        <div class="ex" aria-hidden="true">
+          <div class="grid grid-cols-3 gap-2 text-[15px] font-bold">
+            <span class="grid min-h-11 place-items-center rounded-[14px] shadow-[inset_0_0_0_2px_rgba(255,255,255,.14)]" data-i18n="min" data-n="5">5 min</span>
+            <span class="grid min-h-11 place-items-center rounded-[14px] bg-blue-500 text-white" data-i18n="min" data-n="10">10 min</span>
+            <span class="grid min-h-11 place-items-center rounded-[14px] shadow-[inset_0_0_0_2px_rgba(255,255,255,.14)]" data-i18n="min" data-n="15">15 min</span>
+          </div>
+          <div class="ex-row"><span data-i18n="float.time">About 10 min</span><b class="whitespace-nowrap tabular-nums" data-i18n="d1.val">12 reviews · 4 new</b></div>
+        </div>
+      </div>
+      <div class="dcard in-view">
+        <span class="dic bg-blue-500"><svg><use href="#i-layers"/></svg></span>
+        <h3 data-i18n="d2.h">Learn the meaning you need</h3>
+        <p data-i18n="d2.p">One meaning at a time. Nail it, then unlock the next.</p>
+        <div class="ex" aria-hidden="true">
+          <b class="text-2xl font-extrabold tracking-[-.5px] text-white" lang="en">bass</b>
+          <div class="ex-row"><span><b lang="en" dir="ltr">/bæs/</b> <span data-i18n="d2.m1">a fish</span></span><span class="tag bg-green-50 text-green-700" data-i18n="tag.known">Known</span></div>
+          <div class="ex-row"><span><b lang="en" dir="ltr">/beɪs/</b> <span data-i18n="d2.m2">a low sound</span></span><span class="tag bg-blue-50 text-blue-700" data-i18n="tag.next">Up next</span></div>
+        </div>
+      </div>
+      <div class="dcard in-view">
+        <span class="dic bg-coral-500"><svg><use href="#i-repeat"/></svg></span>
+        <h3 data-i18n="d3.h">Never buried in reviews</h3>
+        <p data-i18n="d3.p">Busy for a few days? Your lessons stay bite-sized.</p>
+        <div class="ex" aria-hidden="true">
+          <div class="ex-row"><span data-i18n="d3.wait">Words waiting for review</span><b class="tabular-nums">86</b></div>
+          <div class="h-2 overflow-hidden rounded-full bg-white/[.14]"><i class="block h-full w-[23%] rounded-full bg-blue-500"></i></div>
+          <div class="ex-row"><span data-i18n="d3.today">Today’s lesson</span><b class="whitespace-nowrap tabular-nums" data-i18n="d3.val">20 words</b></div>
+        </div>
+      </div>
+      <div class="dcard in-view">
+        <span class="dic bg-green-500"><svg><use href="#i-plus"/></svg></span>
+        <h3 data-i18n="d4.h">Add words you come across</h3>
+        <p data-i18n="d4.p">Meaning, sound and example instantly, then into your reviews.</p>
+        <div class="ex" aria-hidden="true">
+          <div class="flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-[17px] font-bold text-white shadow-[inset_0_0_0_2px_theme(colors.blue.500)]"><span lang="en">serendipity</span><span class="tag bg-sun-50 text-sun-800" data-i18n="tag.mine">Your word</span></div>
+          <div class="ex-row"><span><span lang="en" dir="ltr">/ˌserənˈdɪpəti/</span> · <span data-i18n="d4.m">a happy accident</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="border-y border-ink-200 bg-ink-50 py-20 md:py-28" id="pricing">
+  <div class="wrap">
+    <div class="in-view mx-auto mb-10 max-w-[680px] text-center md:mb-14">
+      <h2 class="h2 mb-4" data-i18n="price.h2">Start free</h2>
+      <p class="lead" data-i18n-html="price.lead">Want no limits? Go <span class="premium-word">Premium</span>.</p>
+    </div>
+    <!-- Rows mirror PaywallView step 1; the free limits are set by the backend (FREE_MAX_TOPICS, FREE_MAX_NEW_WORDS). -->
+    <div class="card plans in-view mx-auto max-w-[720px] px-4 pb-4 pt-1 sm:px-7 sm:pb-6 sm:pt-2">
+      <table class="w-full border-collapse">
+        <thead><tr class="text-[11px] font-bold uppercase tracking-[.4px] text-ink-500 sm:text-[13px] sm:tracking-[1px]">
+          <th class="pb-3 pt-[18px] text-start font-bold" scope="col" data-i18n="th.benefit">What you get</th>
+          <th class="pr-cell pb-3 pt-[18px] font-bold" scope="col" data-i18n="th.free">Free</th>
+          <th class="pr-cell pr-col rounded-t-[14px] pb-3 pt-[18px] font-bold" scope="col">Premium</th>
+        </tr></thead>
+        <tbody>
+          <tr><td><b data-i18n="p1">Daily lessons and reviews</b></td><td class="pr-cell"><svg class="text-ink-800" data-i18n-aria="yes" aria-label="Yes"><use href="#i-check"/></svg></td><td class="pr-cell pr-col"><svg data-i18n-aria="yes" aria-label="Yes"><use href="#i-check"/></svg></td></tr>
+          <tr><td><b data-i18n="p2">Unlimited new words</b><small data-i18n="p2s">Free: a limited number</small></td><td class="pr-cell"><svg class="no" data-i18n-aria="no" aria-label="No"><use href="#i-x"/></svg></td><td class="pr-cell pr-col"><svg data-i18n-aria="yes" aria-label="Yes"><use href="#i-check"/></svg></td></tr>
+          <tr><td><b data-i18n="p3">Every collection and topic</b><small data-i18n="p3s">Free: 1 collection, some topics</small></td><td class="pr-cell"><svg class="no" data-i18n-aria="no" aria-label="No"><use href="#i-x"/></svg></td><td class="pr-cell pr-col"><svg data-i18n-aria="yes" aria-label="Yes"><use href="#i-check"/></svg></td></tr>
+          <tr><td><b data-i18n="p4">Pronunciation score</b><small data-i18n="p4s">For every syllable</small></td><td class="pr-cell"><svg class="no" data-i18n-aria="no" aria-label="No"><use href="#i-x"/></svg></td><td class="pr-cell pr-col"><svg data-i18n-aria="yes" aria-label="Yes"><use href="#i-check"/></svg></td></tr>
+          <tr><td><b data-i18n="p5">No ads</b></td><td class="pr-cell"><svg class="no" data-i18n-aria="no" aria-label="No"><use href="#i-x"/></svg></td><td class="pr-cell pr-col rounded-b-[14px]"><svg data-i18n-aria="yes" aria-label="Yes"><use href="#i-check"/></svg></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-5 text-center text-[15px] text-ink-500" data-i18n="price.foot">Monthly or yearly. Cancel anytime.</p>
   </div>
 </section>
 
 <!-- ============ FAQ ============ -->
-<section class="block" id="faq" style="padding-top:0">
+<section class="py-20 md:py-28" id="faq">
   <div class="wrap">
-    <div class="sec-head center reveal">
-      <span class="eyebrow">Câu hỏi</span>
-      <h2>Trước khi bắt đầu</h2>
-    </div>
-    <div class="faq reveal">
-      <details open><summary>VocabFlow dành cho ai?</summary><p>Người Việt muốn mở rộng vốn từ tiếng Anh, từ người mới bắt đầu đến người đã khá. Bài kiểm tra trình độ lúc đầu sẽ chọn từ vừa sức bạn.</p></details>
-      <details><summary>Mỗi ngày cần học bao lâu?</summary><p>Một phiên học khoảng năm phút. Bạn tự chọn số từ mới mỗi ngày và giờ nhắc học, và có thể đổi lại bất cứ lúc nào.</p></details>
-      <details><summary>Khác gì học bằng flashcard?</summary><p>Flashcard chỉ hỏi bạn có nhận ra từ không. VocabFlow bắt bạn dùng từ: chọn nghĩa trong ngữ cảnh, tự viết chính tả, sửa lỗi trong câu và nói to. Từ được ôn lại đúng lúc sắp quên.</p></details>
-      <details><summary>Tôi có thể thêm từ của mình không?</summary><p>Có. Thêm từ vào My Words và chúng sẽ được đưa vào các phiên học như những từ khác.</p></details>
-      <details><summary>App có trên Android không?</summary><p>Hiện VocabFlow có trên iPhone (iOS 17 trở lên).</p></details>
+    <h2 class="h2 in-view mb-10 text-center md:mb-14" data-i18n="faq.h2">Before you start</h2>
+    <div class="faq in-view mx-auto max-w-[760px] divide-y divide-ink-200 border-b border-ink-200">
+      <details open><summary><span data-i18n="q1">Can I choose what to learn?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a1">Yes. Pick a collection and topics, and add any word you come across.</p></details>
+      <details><summary><span data-i18n="q2">How long each day?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a2">5, 10 or 15 minutes, your choice. Change it anytime.</p></details>
+      <details><summary><span data-i18n="q3">What level is it for?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a3">A1 to C2. Not sure? Take the quick test.</p></details>
+      <details><summary><span data-i18n="q4">Is there a leaderboard?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a4">Yes, weekly. Your name only shows if you turn it on.</p></details>
+      <details><summary><span data-i18n="q5">Do I lose progress if I switch phones?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a5">No. Progress is saved to your account, on iPhone and Android.</p></details>
     </div>
   </div>
 </section>
 
-<!-- ============ FINAL CTA ============ -->
-<section class="final" id="tai">
-  <div class="wrap">
-    <img class="m" src="assets/syllie.png" alt="">
-    <h2>Từ mới hôm nay, nhớ đến tuần sau.</h2>
-    <p class="lead">Tải VocabFlow và làm phiên học đầu tiên trong năm phút.</p>
-    <!-- TEMP: thay href bằng link App Store; có thể thay cả nút bằng badge chính thức của Apple (assets/app-store-badge.svg) -->
-    <a class="btn store" href="#" aria-label="Tải trên App Store">
-      <svg viewBox="0 0 24 24" fill="currentColor" style="width:30px;height:30px"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.76 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.78.74 2.99.72 1.24-.02 2.02-1.12 2.77-2.23.88-1.28 1.24-2.52 1.26-2.59-.03-.01-2.4-.92-2.4-3.68zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.02.61-2.67 1.37-.58.67-1.1 1.76-.96 2.8 1.02.08 2.06-.52 2.69-1.28z"/></svg>
-      <span><small>Tải trên</small><b>App Store</b></span>
-    </a>
+<!-- ============ GET THE APP ============ -->
+<section class="bg-gradient-to-br from-blue-500 to-blue-700 py-24 text-center text-white md:py-[120px]" id="get">
+  <div class="wrap in-view">
+    <div id="finalPet" class="mx-auto mb-4 aspect-[520/430] w-[200px]"></div>
+    <h2 class="h2" data-i18n="final.h2">Start remembering words today.</h2>
+    <p class="lead mx-auto mb-8 mt-4 max-w-[32em] !text-white/80" data-i18n="final.lead">Free. Your first lesson takes a few minutes.</p>
+    <!-- TEMP: link App Store / Google Play -->
+    <div class="flex flex-wrap justify-center gap-3">
+      <a class="store store-apple" href="#" aria-label="App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small data-i18n="store.apple">Download on the</small><b>App Store</b></span></a>
+      <a class="store store-google" href="#" aria-label="Google Play"><svg aria-hidden="true"><use href="#i-gplay"/></svg><span><small data-i18n="store.google">Get it on</small><b>Google Play</b></span></a>
+    </div>
   </div>
 </section>
 
-<footer>
-  <div class="wrap">
-    <a class="brand" href="#" style="margin:0"><img src="assets/app-icon.png" alt="">VocabFlow</a>
-    <div>© 2026 VocabFlow<a href="#">Quyền riêng tư</a><a href="#">Điều khoản</a><a href="mailto:hello@example.com">Liên hệ</a></div>
+<footer class="border-t-[1.5px] border-ink-100 pb-12 pt-8 text-[15px] text-ink-500">
+  <div class="wrap flex flex-wrap items-center justify-between gap-4">
+    <a class="flex items-center gap-2 text-ink-950" href="#"><img class="h-[34px] w-[34px] rounded-[10px] ring-1 ring-ink-200" src="assets/brand-icon.png" alt=""><span class="text-xl font-extrabold tracking-[-.6px]">syll</span></a>
+    <nav class="flex flex-wrap gap-[22px]">
+      <span>© 2026 Syll</span>
+      <!-- TEMP: link thật -->
+      <a class="hover:text-ink-950" href="#" data-i18n="f.privacy">Privacy</a>
+      <a class="hover:text-ink-950" href="#" data-i18n="f.terms">Terms</a>
+      <a class="hover:text-ink-950" href="#" data-i18n="f.contact">Contact</a>
+    </nav>
   </div>
 </footer>
 
+<!-- Rive web runtime (Syllie). The .wasm is pointed at the same version in the script below. -->
+<script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.47.1/rive.js"></script>
+<script src="index-i18n.js"></script>
 <script>
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (s, r = document) => r.querySelector(s);
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-  const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-  const say = text => {
-    if (!('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = .9;
-    speechSynthesis.speak(u);
-  };
-  const speakerSVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>';
-  const mood = (node, cls) => { node.classList.remove('m-happy', 'm-oops', 'm-think'); void node.offsetWidth; if (cls) node.classList.add(cls); };
-  document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) say(b.dataset.say); });
+  const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 
-  /* nav border */
+  /* =========================================================
+     Language: ?lang= → saved choice → browser languages → English.
+     Strings live in index-i18n.js; English is the base every language falls back to.
+     ========================================================= */
+  const { LANGS, STRINGS, SCREEN } = window.SYLL_I18N;
+  const codes = LANGS.map(l => l.code);
+  function match(tag) {
+    if (!tag) return null;
+    const t = tag.toLowerCase();
+    if (t.startsWith('zh')) return /hant|tw|hk|mo/.test(t) ? 'zh-Hant' : null;
+    if (t.startsWith('pt')) return 'pt-BR';
+    if (t === 'in' || t.startsWith('in-')) return 'id';
+    return codes.find(c => c.toLowerCase() === t.split('-')[0]) || null;
+  }
+  function detect() {
+    const fromUrl = match(new URLSearchParams(location.search).get('lang'));
+    if (fromUrl) return fromUrl;
+    try { const saved = localStorage.getItem('syll-lang'); if (codes.includes(saved)) return saved; } catch (e) { /* storage blocked */ }
+    for (const l of navigator.languages || [navigator.language]) { const m = match(l); if (m) return m; }
+    return 'en';
+  }
+  let lang = detect(), T = {};
+  const t = (key, vars = {}) => (T[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+  const listeners = [];
+  function applyLang(code) {
+    lang = code;
+    T = { ...STRINGS.en, ...STRINGS[code] };
+    document.documentElement.lang = code;
+    document.documentElement.dir = LANGS.find(l => l.code === code).rtl ? 'rtl' : 'ltr';
+    document.title = t('title');
+    $('meta[name="description"]').content = t('desc');
+    document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n, { n: n.dataset.n }); });
+    document.querySelectorAll('[data-i18n-html]').forEach(n => { n.innerHTML = t(n.dataset.i18nHtml); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(n => n.setAttribute('aria-label', t(n.dataset.i18nAria)));
+    listeners.forEach(f => f());
+  }
+  const sel = $('#langSel');
+  LANGS.forEach(l => { const o = el('option'); o.value = l.code; o.textContent = l.name; o.lang = l.code; sel.append(o); });
+  sel.addEventListener('change', () => {
+    try { localStorage.setItem('syll-lang', sel.value); } catch (e) { /* storage blocked */ }
+    applyLang(sel.value);
+  });
+
+  /* =========================================================
+     Syllie, live from assets/syllie.riv (the file the app ships). Names mirror SyllieView.swift.
+     Falls back to the PNG when the runtime or file can't load, and under prefers-reduced-motion.
+     ========================================================= */
+  const RIVE = window.rive;
+  RIVE?.RuntimeLoader?.setWasmUrl('https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.47.1/rive.wasm');
+  let rivBytes;
+  const loadRiv = () => rivBytes ??= (RIVE && !reduce
+    ? fetch('assets/syllie.riv').then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null)
+    : Promise.resolve(null));
+  const onScreen = new IntersectionObserver(es => es.forEach(e => {
+    const r = e.target._rive;
+    if (r) e.isIntersecting ? r.startRendering() : r.stopRendering();
+  }));
+  function mountRive(host, { artboard, stateMachine, enumPath, value }) {
+    host.classList.add('rive');
+    const img = el('img', 'fallback'); img.src = 'assets/syllie.png'; img.alt = ''; host.append(img);
+    const canvas = el('canvas'); canvas.setAttribute('aria-hidden', 'true'); host.append(canvas);
+    let r, prop, current = value;
+    loadRiv().then(buf => {
+      if (!buf) return;
+      r = new RIVE.Rive({
+        buffer: buf.slice(0), canvas, artboard, stateMachines: stateMachine, autoplay: true, autoBind: true,
+        layout: new RIVE.Layout({ fit: RIVE.Fit.Contain, alignment: RIVE.Alignment.Center }),
+        onLoad: () => {
+          r.resizeDrawingSurfaceToCanvas();
+          prop = enumPath ? r.viewModelInstance?.enum(enumPath) : null;
+          if (prop && current) prop.value = current;
+          host.classList.add('ready');
+          canvas._rive = r; onScreen.observe(canvas);
+        },
+      });
+      new ResizeObserver(() => r.resizeDrawingSurfaceToCanvas()).observe(canvas);
+    });
+    return {
+      set(v) { current = v; if (prop) prop.value = v; },
+      fire(path) { r?.viewModelInstance?.trigger(path)?.trigger(); },
+      get value() { return current; },
+    };
+  }
+  const Syllie = host => mountRive(host, { artboard: 'Syllie', stateMachine: 'Syllie', enumPath: 'mood', value: 'idle' });
+
+  /* Nav + entrance */
   const nav = $('#nav');
   addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('shown'); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('.in-view').forEach(n => io.observe(n));
 
-  /* reveal on scroll */
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
-  document.querySelectorAll('.reveal').forEach(n => io.observe(n));
-
-  /* ================= HERO LESSON ================= */
-  const lesson = [
-    { label: 'Nghĩa của từ', title: 'Từ này nghĩa là gì?', word: 'appreciate',
-      options: ['trân trọng, đánh giá cao', 'xin lỗi', 'chấp nhận'], answer: 0,
-      why: '“appreciate” là trân trọng, đánh giá cao.' },
-    { label: 'Điền vào chỗ trống', title: 'Chọn từ hợp với câu.', sentence: 'Please ___ the options first.',
-      options: ['consider', 'apologize', 'arrive'], answer: 0,
-      why: '“consider” là cân nhắc: hãy cân nhắc các lựa chọn trước.' },
-    { label: 'Nghĩa ngược', title: 'Từ tiếng Anh nào có nghĩa này?', vi: 'xin lỗi',
-      options: ['appreciate', 'apologize', 'accept'], answer: 1,
-      why: '“apologize” là xin lỗi.' },
-  ];
-  const body = $('#lessonBody'), panel = $('#lessonPanel'), btn = $('#lessonBtn'), bar = $('#lessonProgress');
-  const lessonCard = $('#lesson');
-  let qi = 0, picked = null, state = 'answer', solved = 0, mascot;
-
-  function renderQ() {
-    const q = lesson[qi];
-    picked = null; state = 'answer';
-    panel.className = 'panel'; btn.className = 'btn'; btn.textContent = 'Kiểm tra'; btn.disabled = true;
-    body.innerHTML = '';
-    body.append(el('div', 'q-label', q.label), el('div', 'q-title', q.title));
-    const row = el('div', 'prompt-row');
-    mascot = el('img', 'mascot-mini m-think'); mascot.src = 'assets/syllie.png'; mascot.alt = '';
-    let bubble;
-    if (q.word) bubble = el('div', 'bubble', `${q.word} <button class="speak" data-say="${q.word}" aria-label="Nghe phát âm">${speakerSVG}</button>`);
-    else if (q.sentence) bubble = el('div', 'bubble sentence', q.sentence.replace('___', '<span class="blank" id="blank">&nbsp;</span>'));
-    else bubble = el('div', 'bubble', q.vi);
-    row.append(mascot, bubble); body.append(row);
-    const opts = el('div', 'options');
-    q.options.forEach((t, i) => {
-      const b = el('button', 'tile', `<span class="k">${i + 1}</span><span>${t}</span>`);
-      b.addEventListener('click', () => pick(i));
-      opts.append(b);
+  /* Hero screen: a still of the app at 390 pt wide, scaled to the phone frame; options and meaning follow the page language. */
+  (function heroScreen() {
+    const shot = $('#appShot'), screen = $('#appScreen'), opts = $('#scrOpts'), msg = $('#scrMsg');
+    new ResizeObserver(() => { screen.style.transform = `scale(${shot.clientWidth / 390})`; }).observe(shot);
+    listeners.push(() => {
+      const { opts: list, msg: meaning } = SCREEN[lang] || SCREEN.en;
+      // The first option is the answer: correct face; the rest are disabled (ChoiceOptionFace).
+      opts.innerHTML = list.map((o, i) => `<div class="opt ${i === 0 ? 'opt-ok' : 'opt-off'}">${o}</div>`).join('');
+      msg.textContent = meaning;
     });
-    body.append(opts);
-  }
-  function pick(i) {
-    if (state !== 'answer') return;
-    picked = i;
-    body.querySelectorAll('.options .tile').forEach((b, j) => b.classList.toggle('sel', j === i));
-    const blank = $('#blank'); if (blank) blank.textContent = lesson[qi].options[i];
-    btn.disabled = false;
-    const choice = lesson[qi].options[i];
-    if (/^[a-z ]+$/i.test(choice)) say(choice);
-  }
-  function check() {
-    const q = lesson[qi], tiles = body.querySelectorAll('.options .tile');
-    const right = picked === q.answer;
-    tiles.forEach(t => { t.disabled = true; t.classList.remove('sel'); });
-    tiles[picked].classList.add(right ? 'ok' : 'err');
-    if (!right) tiles[q.answer].classList.add('ok');
-    panel.className = 'panel ' + (right ? 'ok' : 'err');
-    $('#fbIcon').textContent = right ? '✓' : '!';
-    $('#fbTitle').textContent = right ? ['Chính xác!', 'Tuyệt!', 'Chuẩn luôn!'][qi % 3] : 'Chưa đúng';
-    $('#fbText').textContent = q.why;
-    btn.className = 'btn ' + (right ? 'ok' : 'err');
-    btn.textContent = 'Tiếp tục';
-    mood(mascot, right ? 'm-happy' : 'm-oops');
-    if (right) { solved++; if (q.options[q.answer].match(/^[a-z]+$/i)) say(q.options[q.answer]); }
-    bar.style.width = ((qi + 1) / lesson.length * 100) + '%';
-    state = 'feedback';
-  }
-  function finish() {
-    state = 'done';
-    body.innerHTML = '';
-    const d = el('div', 'done');
-    d.innerHTML = `<img src="assets/syllie.png" alt=""><h3>Xong bài đầu tiên!</h3><p>Bạn đúng ${solved}/${lesson.length} câu. Trong app, những từ này sẽ được gọi lại vào đúng lúc bạn sắp quên.</p>`;
-    body.append(d);
-    panel.className = 'panel'; btn.className = 'btn blue'; btn.textContent = 'Làm lại'; btn.disabled = false;
-    if (!reduce) confetti(lessonCard);
-  }
-  btn.addEventListener('click', () => {
-    if (state === 'answer' && picked != null) check();
-    else if (state === 'feedback') { qi++; qi < lesson.length ? renderQ() : finish(); }
-    else if (state === 'done') { qi = 0; solved = 0; bar.style.width = '0'; renderQ(); }
-  });
-  lessonCard.addEventListener('keydown', e => {
-    if (state === 'answer' && ['1', '2', '3'].includes(e.key)) pick(+e.key - 1);
-  });
-  renderQ();
+  })();
 
-  function confetti(host) {
-    const c = el('div', 'confetti'); host.append(c);
-    const colors = ['#FFD23F', '#4775F5', '#2BC86A', '#FF795D', '#171717'];
-    for (let i = 0; i < 70; i++) {
-      const p = el('i');
-      p.style.left = Math.random() * 100 + '%';
-      p.style.background = colors[i % colors.length];
-      p.style.animationDelay = Math.random() * .5 + 's';
-      p.style.animationDuration = 1.2 + Math.random() * 1.2 + 's';
-      c.append(p);
-    }
-    setTimeout(() => c.remove(), 3200);
-  }
+  /* Stamps: one per study day (StampCard), labelled with the weekday in the page's language. */
+  (function stamps() {
+    const box = $('#stamps');
+    const DAYS = [0, 1, 3, 4]; // Mon, Tue, Thu, Fri of the week of 30 Nov 2026
+    listeners.push(() => {
+      const fmt = new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' });
+      box.innerHTML = DAYS.map(d => `<span class="stamp">${fmt.format(new Date(Date.UTC(2026, 10, 30 + d)))}${icon('i-check')}</span>`).join('') + '<span class="stamp empty"></span>';
+    });
+  })();
 
-  /* ================= PLAYGROUND ================= */
-  const stage = $('#stage');
-  const foot = (msg = '', cls = '') => {
-    const f = el('div', 'stage-foot');
-    const m = el('span', 'stage-msg ' + cls, msg);
-    f.append(m); return { f, m };
-  };
-  const resetBtn = fn => { const b = el('button', 'btn ghost', 'Làm lại'); b.style.minHeight = '44px'; b.addEventListener('click', fn); return b; };
+  Syllie($('#finalPet'));
 
-  const kinds = {
-    match() {
-      const pairs = [['appreciate', 'trân trọng'], ['consider', 'cân nhắc'], ['accept', 'chấp nhận'], ['apologize', 'xin lỗi']];
-      stage.innerHTML = '<div class="q-label">Ghép cặp</div><div class="q-title">Nối mỗi từ với nghĩa của nó.</div>';
-      const grid = el('div', 'match'), L = el('div', 'col'), R = el('div', 'col');
-      let selL = null, selR = null, left = pairs.length;
-      const { f, m } = foot('Chọn một từ, rồi chọn nghĩa.');
-      const tryPair = () => {
-        if (selL == null || selR == null) return;
-        const a = selL, b = selR; selL = selR = null;
-        if (a.dataset.k === b.dataset.k) {
-          [a, b].forEach(x => { x.classList.remove('sel'); x.classList.add('ok'); x.disabled = true; });
-          say(a.textContent);
-          setTimeout(() => [a, b].forEach(x => x.classList.add('gone')), 500);
-          if (--left === 0) { m.className = 'stage-msg ok'; m.textContent = 'Ghép đúng hết! 🎉'; f.append(resetBtn(kinds.match)); }
-        } else {
-          [a, b].forEach(x => { x.classList.remove('sel'); x.classList.add('err'); });
-          setTimeout(() => [a, b].forEach(x => x.classList.remove('err')), 450);
-        }
-      };
-      const mk = (txt, k, side) => {
-        const t = el('button', 'tile', txt); t.dataset.k = k;
-        t.addEventListener('click', () => {
-          const col = side === 'L' ? L : R;
-          col.querySelectorAll('.sel').forEach(x => x.classList.remove('sel'));
-          t.classList.add('sel');
-          if (side === 'L') { selL = t; say(txt); } else selR = t;
-          tryPair();
-        });
-        return t;
-      };
-      shuffle(pairs).forEach(([en], i) => L.append(mk(en, en, 'L')));
-      shuffle(pairs).forEach(([en, vi]) => R.append(mk(vi, en, 'R')));
-      grid.append(L, R); stage.append(grid, f);
-    },
-
-    reorder() {
-      const target = 'consider';
-      stage.innerHTML = '<div class="q-label">Xếp chữ</div><div class="q-title">Viết từ có nghĩa “cân nhắc”.</div>';
-      const slots = el('div', 'slots'), letters = el('div', 'letters');
-      const filled = [];
-      const { f, m } = foot('Chạm chữ cái theo đúng thứ tự.');
-      const drawSlots = () => {
-        slots.innerHTML = '';
-        for (let i = 0; i < target.length; i++) {
-          const s = el('div', 'slot' + (filled[i] ? ' filled' : ''), filled[i] ? filled[i].ch : '');
-          if (filled[i]) s.addEventListener('click', () => { if (m.dataset.done) return; filled[i].btn.classList.remove('used'); filled.splice(i, 1); drawSlots(); });
-          slots.append(s);
-        }
-      };
-      shuffle(target.split('')).forEach(ch => {
-        const b = el('button', 'tile letter', ch);
-        b.addEventListener('click', () => {
-          if (filled.length >= target.length) return;
-          filled.push({ ch, btn: b }); b.classList.add('used'); drawSlots();
-          if (filled.length === target.length) {
-            const word = filled.map(x => x.ch).join(''), ok = word === target;
-            [...slots.children].forEach((s, i) => s.classList.add(s.textContent === target[i] ? 'ok' : 'err'));
-            if (ok) { m.className = 'stage-msg ok'; m.textContent = 'consider, chuẩn chính tả!'; m.dataset.done = 1; say(target); f.append(resetBtn(kinds.reorder)); }
-            else { m.className = 'stage-msg err'; m.textContent = 'Gần đúng rồi. Chạm ô đỏ để gỡ ra.'; }
-          } else { m.className = 'stage-msg'; m.textContent = 'Chạm chữ cái theo đúng thứ tự.'; }
-        });
-        letters.append(b);
-      });
-      drawSlots(); stage.append(slots, letters, f);
-    },
-
-    surgery() {
-      const words = ['I', 'really', 'apreciate', 'your', 'help', 'today.'];
-      const bad = 2;
-      stage.innerHTML = '<div class="q-label">Sửa lỗi</div><div class="q-title">Câu này có một từ viết sai. Tìm và sửa nó.</div>';
-      const s = el('div', 'sentence-words'), fixes = el('div', 'fixes');
-      const { f, m } = foot('<span class="hint">Chạm vào từ bạn nghĩ là sai.</span>');
-      let done = false;
-      words.forEach((w, i) => {
-        const b = el('button', 'word', w);
-        b.addEventListener('click', () => {
-          if (done) return;
-          if (i !== bad) { b.classList.remove('miss'); void b.offsetWidth; b.classList.add('miss'); setTimeout(() => b.classList.remove('miss'), 500); m.className = 'stage-msg err'; m.textContent = `“${w.replace('.', '')}” đúng chính tả rồi.`; return; }
-          b.classList.add('pick'); m.className = 'stage-msg'; m.innerHTML = '<span class="hint">Đúng từ đó. Giờ chọn cách viết đúng.</span>';
-          fixes.innerHTML = '';
-          shuffle(['appreciate', 'appriciate', 'apprechiate']).forEach(opt => {
-            const t = el('button', 'tile', opt);
-            t.addEventListener('click', () => {
-              if (done) return;
-              if (opt === 'appreciate') {
-                done = true; t.classList.add('ok'); b.classList.remove('pick'); b.classList.add('fixed'); b.textContent = 'appreciate';
-                m.className = 'stage-msg ok'; m.textContent = 'Đã sửa: hai chữ p.'; say('I really appreciate your help today.');
-                f.append(resetBtn(kinds.surgery));
-              } else { t.classList.remove('err'); void t.offsetWidth; t.classList.add('err'); }
-            });
-            fixes.append(t);
-          });
-        });
-        s.append(b);
-      });
-      stage.append(s, fixes, f);
-    },
-
-    typing() {
-      stage.innerHTML = '<div class="q-label">Gõ từ</div><div class="q-title">Gõ từ tiếng Anh có nghĩa “chấp nhận”.</div>';
-      const inp = el('input', 'type-input');
-      Object.assign(inp, { placeholder: 'Gõ ở đây…', autocomplete: 'off', autocapitalize: 'off', spellcheck: false });
-      inp.setAttribute('aria-label', 'Câu trả lời');
-      const { f, m } = foot('<span class="hint">Gợi ý: bắt đầu bằng “a”, 6 chữ cái.</span>');
-      const b = el('button', 'btn blue', 'Kiểm tra'); b.style.minHeight = '48px';
-      const check = () => {
-        const v = inp.value.trim().toLowerCase();
-        if (!v) return;
-        if (v === 'accept') { inp.className = 'type-input ok'; inp.disabled = true; m.className = 'stage-msg ok'; m.textContent = 'accept, chính xác!'; say('accept'); b.replaceWith(resetBtn(kinds.typing)); }
-        else { inp.className = 'type-input'; void inp.offsetWidth; inp.className = 'type-input err'; m.className = 'stage-msg err'; m.textContent = v.length !== 6 ? 'Từ này có 6 chữ cái.' : 'Chưa đúng, thử lại nhé.'; }
-      };
-      b.addEventListener('click', check);
-      inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
-      f.append(b); stage.append(inp, f);
-    },
-
-    recording() {
-      stage.innerHTML = '<div class="q-label">Nói to</div><div class="q-title">Đọc to câu này.</div>';
-      const r = el('div', 'rec');
-      r.innerHTML = `<div class="read">Please <em>consider</em> the options first.</div>`;
-      const listen = el('button', 'btn ghost', 'Nghe mẫu'); listen.style.minHeight = '44px';
-      listen.addEventListener('click', () => say('Please consider the options first.'));
-      const wave = el('div', 'wave'); for (let i = 0; i < 22; i++) wave.append(el('i'));
-      const mic = el('button', 'mic', '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2z"/></svg>');
-      mic.setAttribute('aria-label', 'Ghi âm');
-      const { f, m } = foot('<span class="hint">Chạm micro để bắt đầu. (Bản demo trên web không ghi âm.)</span>');
-      let timer, tick;
-      mic.addEventListener('click', () => {
-        if (mic.classList.contains('live')) return;
-        mic.classList.add('live'); wave.classList.add('live'); m.className = 'stage-msg'; m.textContent = 'Đang nghe…';
-        tick = setInterval(() => [...wave.children].forEach(i => i.style.height = (8 + Math.random() * 40) + 'px'), 120);
-        timer = setTimeout(() => {
-          clearInterval(tick); mic.classList.remove('live'); wave.classList.remove('live');
-          [...wave.children].forEach(i => i.style.height = '8px');
-          m.className = 'stage-msg ok'; m.textContent = 'Xong! Trong app bạn nghe lại được giọng mình.';
-        }, 2600);
-      });
-      r.append(mic, wave, listen); stage.append(r, f);
-      stage._cleanup = () => { clearTimeout(timer); clearInterval(tick); };
-    },
-  };
-
-  const tabs = document.querySelectorAll('.tab');
-  const show = k => {
-    if (stage._cleanup) { stage._cleanup(); stage._cleanup = null; }
-    tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.kind === k));
-    kinds[k]();
-  };
-  tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.kind)));
-  show('match');
-
-  /* ================= SYLLIE MOODS ================= */
-  const big = $('#syllieBig'), sStage = $('#syllieStage');
-  const setMood = k => {
-    document.querySelectorAll('[data-mood]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mood === k));
-    big.className = 'syllie-big'; void big.offsetWidth;
-    sStage.classList.toggle('sleepy-on', k === 'sleepy');
-    sStage.classList.toggle('think-on', k === 'think');
-    if (k !== 'idle') big.classList.add(k);
-    if (k === 'happy' && !reduce) confetti(sStage);
-  };
-  document.querySelectorAll('[data-mood]').forEach(b => b.addEventListener('click', () => setMood(b.dataset.mood)));
-  big.addEventListener('click', () => setMood('happy'));
-  big.addEventListener('animationend', () => { if (big.classList.contains('happy') || big.classList.contains('oops')) setMood('idle'); });
+  sel.value = lang;
+  applyLang(lang);
 })();
 </script>
 </body>

@@ -1,0 +1,330 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Syll illustration style</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday, a design review between two people
+   IDEA a style board: the same four subjects drawn three ways, on the app's own card surfaces
+   PICTURE each direction's row of real-size frames (spot in a Daily card, three scenes with Syllie)
+   COLOUR the app's ramps: ink neutrals, blue/green/coral/sun; white app surfaces on an ink-50 ground
+   TYPE system SF, heavy titles like the app
+   LAYOUT verdict on top, then one band per direction (4 frames, 2x2 on phone), then comparison and rules */
+:root{color-scheme:light dark;--bg:light-dark(#F7F7F9,#131217);--ink:light-dark(#131217,#F7F7F9);--mute:light-dark(#80808C,#A3A3AE);--line:light-dark(#E2E2E7,#34343C);--pick:light-dark(#3E68DB,#92AEEF)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;font-weight:800}
+h2{font-size:24px;letter-spacing:-.01em;margin:0;font-weight:800}
+.lead{font-size:17px;max-width:62ch;margin:0}
+.lead b{color:var(--pick)}
+.dir{border-top:2px solid var(--line)}
+.dhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-bottom:16px}
+.chip{font-weight:800;font-size:15px;width:30px;height:30px;border-radius:10px;display:inline-grid;place-items:center;background:var(--line);align-self:center}
+.dir.rec .chip{background:var(--pick);color:#fff}
+.rule{color:var(--mute);font-size:15px;flex-basis:100%;margin:0}
+.pill{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:#DCE6FB;color:#28449E;align-self:center}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.grid{grid-template-columns:minmax(0,1fr)}}
+.frame{background:#fff;color:#131217;border:2px solid #E2E2E7;border-radius:20px;padding:18px 16px 18px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.frame .tag{align-self:flex-start;font-size:13px;color:#80808C;margin-bottom:6px}
+.frame svg.scene{width:100%;max-width:240px;height:auto;display:block}
+.frame .t{font-weight:800;font-size:18px;letter-spacing:-.01em;margin-top:8px;line-height:1.2}
+.frame .s{font-size:14px;color:#80808C;margin-top:4px;line-height:1.35}
+.daily{width:100%;display:flex;gap:14px;align-items:center;justify-content:center;flex:1}
+.tile{width:72px;height:72px;border-radius:20px;background:#EAFBF1;display:grid;place-items:center}
+.num{font-weight:800;font-size:20px;line-height:1;margin-top:10px;font-variant-numeric:tabular-nums}
+.cap{font-size:13px;color:#80808C}
+.sizes{display:flex;align-items:flex-end;gap:12px;margin-top:14px;color:#A3A3AE;font-size:12px}
+.sizes span{display:block;flex:none}
+.sizes div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1.5px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:600;white-space:nowrap}
+th.rec,td.rec{background:color-mix(in srgb,var(--pick) 9%,transparent)}
+.good{color:#1FA857;font-weight:700}.bad{color:#E5432A;font-weight:700}.mid{color:#B47800;font-weight:700}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol,ul{padding-left:20px;margin:10px 0 0}
+li{margin-bottom:8px}
+code{font:14px ui-monospace,Menlo,monospace;background:var(--line);padding:1px 5px;border-radius:5px}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+</style>
+
+</head><body>
+<div class="band"><div class="wrap">
+  <h1>Chốt style illustration</h1>
+  <p class="lead">Các hướng đã thử cho illustration của Syll. <b>Đã chốt F</b>: vẽ tay từng vật, nhìn nghiêng 3/4, 3–4 tông mỗi chất liệu, có chi tiết nhỏ (xem cuối trang). Luật nằm ở <code>DESIGN_SYSTEM.md</code> §4.7; các hướng khác giữ để tham khảo.</p>
+</div></div>
+
+<div id="dirs"></div>
+<div id="detail"></div>
+
+<div class="band dir"><div class="wrap">
+  <h2 style="margin-bottom:14px">So sánh</h2>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>A · Phẳng</th><th>B · Bóng mềm</th><th class="rec">C · Cạnh dày</th></tr></thead>
+    <tbody>
+      <tr><td>Đứng cạnh Syllie</td><td><span class="mid">Hơi nhạt</span>: Syllie bóng bẩy, đồ vật lại dẹt</td><td><span class="good">Cùng chất liệu</span>, nhưng mọi vật đều bóng nên tranh chú ý với Syllie</td><td class="rec"><span class="good">Tách vai rõ</span>: đồ vật có độ dày, chỉ Syllie bóng</td></tr>
+      <tr><td>Hợp với UI</td><td><span class="good">Gọn</span>, giống icon phóng to</td><td><span class="mid">Lạ</span>: app không chỗ nào có bóng sáng</td><td class="rec"><span class="good">Cùng ngôn ngữ</span> với nút 3D, ô chữ, phím Match</td></tr>
+      <tr><td>Rõ ở 40–56pt</td><td><span class="good">Rõ</span></td><td><span class="bad">Bẩn</span>: viền bóng 4px nuốt chi tiết</td><td class="rec"><span class="good">Rõ</span>, cạnh 3pt vẫn đọc được</td></tr>
+      <tr><td>Vẽ đều tay</td><td><span class="good">Dễ nhất</span></td><td><span class="bad">Khó</span>: hướng sáng, độ bóng phải khớp từng hình</td><td class="rec"><span class="good">Dễ</span>: một quy tắc, đậm hơn 2 nấc ramp, lệch xuống 4pt</td></tr>
+      <tr><td>Rủi ro</td><td>Thành kiểu "corporate flat" chung chung</td><td>Nặng, tốn công, già đi nhanh</td><td class="rec">Trông "giống UI" quá. Gỡ bằng cách xoay nghiêng, chồng lớp, thêm tia Sun</td></tr>
+    </tbody>
+  </table></div>
+</div></div>
+
+<div class="band dir"><div class="wrap cols">
+  <div>
+    <h2>Luật style</h2>
+    <p>Đã chốt hướng E. Luật đầy đủ (chỗ dùng, kỹ thuật, màu, nội dung, Syllie, sản xuất) nằm ở <code>docs/DESIGN_SYSTEM.md</code> §4.7. Trang này chỉ để so sánh các hướng.</p>
+  </div>
+  <div>
+    <h2>Đã loại</h2>
+    <ul>
+      <li><b>Nét viền đen</b> (kiểu Duolingo/Notion): Syllie không có viền, lại kéo app về hướng giống người khác.</li>
+      <li><b>3D / clay render:</b> đẹp nhưng nặng, khó sửa, không đi được với card 2pt phẳng.</li>
+      <li><b>Ảnh stock hoặc AI tạo hàng loạt:</b> lệch style ngay từ hình thứ hai.</li>
+    </ul>
+    <p class="note">Đây là phác thảo để chốt hướng, chưa phải hình cuối. Syllie trong cảnh là ảnh tĩnh; ở app thật, Syllie chạy mood qua Rive.</p>
+  </div>
+</div></div>
+
+<script>
+{
+const C={i100:'#EFEFF2',i200:'#E2E2E7',i300:'#C8C8D0',i800:'#34343C',b100:'#DCE6FB',b200:'#BACCF6',b300:'#92AEEF',b400:'#6A8DE6',b500:'#3E68DB',b700:'#28449E',g200:'#A0EABE',g300:'#6BDC9A',g500:'#2BC86A',g700:'#188646',c400:'#FF7559',c600:'#E5432A',s300:'#FFD84A',s400:'#FFC81F',w:'#fff'};
+const SYL='../Syll/Resources/Assets.xcassets/LaunchSyllieV2.imageset/LaunchSyllieV2@2x.png';
+let S='A',uid=0;
+const rot=o=>o.rot?` transform="rotate(${o.rot} ${o.cx} ${o.cy})"`:'';
+function shape(el,fill,shade,o={}){
+  const r=rot(o),st=o.stroke?` stroke="${o.stroke}" stroke-width="2"`:'',e=o.e??6;
+  if(S==='A')return `<g${r}>${el(fill,st)}</g>`;
+  if(S==='F'){const id='f'+(++uid),src=el('#000',''),num=k=>{const m=src.match(new RegExp(' '+k+'="(-?[\\d.]+)"'));return m?+m[1]:null;};
+    let x0,y0,w,h;if(num('width')!=null){x0=num('x');y0=num('y');w=num('width');h=num('height');}else if(num('r')!=null){const r0=num('r');x0=num('cx')-r0;y0=num('cy')-r0;w=h=2*r0;}else{const q=(src.match(/d="([^"]+)"/)[1].match(/-?\d+(\.\d+)?/g)||[]).map(Number);const xs=q.filter((v,i)=>i%2===0),ys=q.filter((v,i)=>i%2===1);x0=Math.min(...xs);y0=Math.min(...ys);w=Math.max(...xs)-x0;h=Math.max(...ys)-y0;}
+    const sw=Math.max(2.2,Math.min(w,h)*.08),hl=(fill===C.w||w<12||h<10||o.noGlare)?'':`<path d="M${x0+w*.13} ${y0+h*.42}Q${x0+w*.14} ${y0+h*.15} ${x0+w*.4} ${y0+h*.13}" fill="none" stroke="#fff" stroke-width="${sw}" stroke-linecap="round" opacity=".6"/>`;
+    return `<g transform="translate(0 ${e})"><g${r}>${el(shade,'')}</g></g><g${r}><clipPath id="${id}">${src}</clipPath>${el(fill,st)}<g clip-path="url(#${id})">${hl}</g></g>`;}
+  if(S==='E'||S==='G'){const G=S==='G';const id='e'+(++uid);let cx=o.cx,cy=o.cy;if(cx==null){const n=el('#000','').match(/-?\d+(\.\d+)?/g).map(Number).filter((v,i,a)=>true);let xs=[],ys=[];const m=el('#000','').match(/d="([^"]+)"/);if(m){const q=m[1].match(/-?\d+(\.\d+)?/g).map(Number);for(let i=0;i+1<q.length;i+=2){xs.push(q[i]);ys.push(q[i+1]);}}cx=xs.length?(Math.min(...xs)+Math.max(...xs))/2:0;cy=ys.length?(Math.min(...ys)+Math.max(...ys))/2:0;}
+    const g=G?`<g transform="translate(${cx} ${cy}) rotate(-35)"><rect x="-9" y="-400" width="9" height="800" fill="#fff" opacity=".35"/></g>`:'';
+    return `<g transform="translate(${(G?1:-1)*e*.55} ${e*.75})"><g${r}>${el(shade,'')}</g></g><g${r}><clipPath id="${id}">${el('#000','')}</clipPath>${el(fill,st)}${o.noGlare||fill===C.w?'':`<g clip-path="url(#${id})">${g}</g>`}</g>`;}
+  if(S==='D'){const id='d'+(++uid);return `<g${r}><defs><linearGradient id="${id}" x1="0" y1="0" x2=".35" y2="1"><stop offset=".15" stop-color="${fill}"/><stop offset="1" stop-color="${shade}"/></linearGradient><clipPath id="${id}c">${el('#000','')}</clipPath></defs><g clip-path="url(#${id}c)">${el('#fff','')}<g transform="translate(0 2.5)">${el(`url(#${id})`,'')}</g></g>${o.stroke?el('none',' stroke="'+o.stroke+'" stroke-width="1" opacity=".6"'):''}</g>`;}
+  if(S==='C')return `<g transform="translate(0 ${e})"><g${r}>${el(shade,'')}</g></g><g${r}>${el(fill,st)}</g>`;
+  const id='k'+(++uid);
+  return `<g${r}><clipPath id="${id}">${el('#000','')}</clipPath><g clip-path="url(#${id})">${el(shade,'')}<g transform="translate(0 -${e})">${el(fill,'')}</g>${o.hl||''}</g>${o.stroke?el('none',st):''}</g>`;
+}
+const rect=(x,y,w,h,r,f,sh,o={})=>shape((c,a)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"${a}/>`,f,sh,{cx:x+w/2,cy:y+h/2,hl:f===C.w?'':`<rect x="${x+w*.12}" y="${y+h*.14}" width="${w*.32}" height="${Math.max(2.5,h*.08)}" rx="2" fill="#fff" opacity=".7"/>`,...o});
+const circ=(cx,cy,r,f,sh,o={})=>shape((c,a)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}"${a}/>`,f,sh,{hl:`<ellipse cx="${cx-r*.35}" cy="${cy-r*.45}" rx="${r*.32}" ry="${r*.16}" fill="#fff" opacity=".55" transform="rotate(-30 ${cx-r*.35} ${cy-r*.45})"/>`,...o});
+const path=(d,f,sh,o={})=>shape((c,a)=>`<path d="${d}" fill="${c}"${a} stroke-linejoin="round"/>`,f,sh,o);
+const ground=(cx,cy,rx)=>S==='A'||S==='E'||S==='F'||S==='G'?'':S==='D'?(()=>{const id='f'+(++uid);return `<filter id="${id}" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="${rx*.08}"/></filter><ellipse cx="${cx}" cy="${cy}" rx="${rx*.9}" ry="${rx*.14}" fill="#131217" opacity=".2" filter="url(#${id})"/>`;})():`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${rx*.12}" fill="${S==='B'?'#131217':C.i100}" opacity="${S==='B'?.08:1}"/>`;
+const spark=(x,y,k,c=C.s400)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0-10l2.6 7.4L10 0l-7.4 2.6L0 10l-2.6-7.4L-10 0l7.4-2.6z" fill="${c}"/>`;
+const card=(x,y,w,h,o={})=>{const g=`<g${rot({cx:x+w/2,cy:y+h/2,...o})}><rect x="${x+w*.16}" y="${y+h*.3}" width="${w*.48}" height="${Math.max(4,h*.13)}" rx="2" fill="${C.i800}"/><rect x="${x+w*.16}" y="${y+h*.56}" width="${w*.32}" height="${Math.max(3,h*.1)}" rx="1.5" fill="${C.i300}"/></g>`;return rect(x,y,w,h,o.r||7,C.w,C.i200,{stroke:C.i200,...o})+g;};
+const syl=(x,y,w)=>`<image href="${SYL}" x="${x}" y="${y}" width="${w}" height="${w*.74}"/>`;
+
+function spotReview(){return `<svg viewBox="0 0 64 64" width="100%" height="100%">
+  ${rect(13,13,36,26,6,C.g200,C.g300,{rot:-9,e:4})}${rect(13,16,36,26,6,C.g300,C.g500,{rot:5,e:4})}
+  ${card(11,20,38,27,{e:4,r:6})}
+  ${circ(47,45,11,C.g500,C.g700,{e:4})}
+  <path d="M42.5 45a4.5 4.5 0 1 0 1.6-3.4M42.5 40v4h4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><\/svg>`;}
+function sceneEmpty(){return `<svg class="scene" viewBox="0 0 240 170">
+  ${ground(96,160,66)}${ground(190,158,34)}
+  <rect x="70" y="26" width="50" height="38" rx="8" fill="none" stroke="${C.b300}" stroke-width="2.5" stroke-dasharray="6 5"/>
+  ${spark(95,45,.55,C.b200)}
+  ${rect(44,82,104,22,6,C.b700,C.b700,{e:0})}
+  ${rect(20,80,56,15,6,C.b400,C.b500,{rot:-20,cx:66,cy:88})}${rect(116,80,56,15,6,C.b400,C.b500,{rot:20,cx:126,cy:88})}
+  ${rect(40,96,112,58,10,C.b500,C.b700)}
+  ${rect(80,118,32,10,4,C.b400,C.b500,{e:2})}
+  ${syl(152,100,76)}<\/svg>`;}
+function sceneDone(){return `<svg class="scene" viewBox="0 0 240 170">
+  ${ground(80,160,66)}${ground(194,158,34)}
+  ${rect(26,90,104,62,9,C.b100,C.b300,{rot:-7})}${rect(26,88,104,62,9,C.g200,C.g300,{rot:4})}
+  ${card(26,84,104,64,{r:9})}
+  ${circ(126,82,20,C.g500,C.g700)}
+  <path d="M117 82l6 6 12-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  ${spark(52,50,1)}${spark(168,42,.6,C.s300)}${spark(22,72,.45,C.s300)}
+  ${syl(158,102,76)}<\/svg>`;}
+function sceneOffline(){return `<svg class="scene" viewBox="0 0 240 170">
+  ${ground(132,160,34)}${ground(194,158,34)}
+  <path d="M14 50C44 14 92 22 84 52C77 78 44 70 56 52C66 38 78 60 70 86" fill="none" stroke="${C.i300}" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>
+  <g transform="translate(0 16)">
+    ${path('M92 120L150 118L100 140Z',C.b500,C.b700,{rot:28,cx:105,cy:118,e:4})}
+    ${path('M92 120L100 140L84 128Z',C.b700,C.b700,{rot:28,cx:105,cy:118,e:4})}
+    ${path('M60 96L150 118L92 120Z',C.b300,C.b500,{rot:28,cx:105,cy:118,e:4})}
+  </g>
+  <g fill="none" stroke="${C.i300}" stroke-width="5" stroke-linecap="round">
+    <path d="M150 52a26 26 0 0 1 36 0"/><path d="M158 61a14 14 0 0 1 20 0"/></g>
+  <circle cx="168" cy="71" r="4" fill="${C.i300}"/>
+  ${S==='A'?'':`<path d="M152 40L186 80" stroke="${C.c600}" stroke-width="5" stroke-linecap="round" transform="translate(0 ${S==='C'?3:0})"/>`}
+  <path d="M152 40L186 80" stroke="${C.c400}" stroke-width="5" stroke-linecap="round"/>
+  ${syl(156,102,76)}<\/svg>`;}
+
+/* C2: the same depth-edge rule, but real objects instead of UI parts, 3/4 volume, a backdrop and a halftone shadow side. */
+Object.assign(C,{b50:'#EEF3FD',s50:'#FFFBEA',s200:'#FFE88A',s500:'#FFB800',s600:'#E09A00',c300:'#FF9883',c500:'#FF5A3C',g400:'#45D17E',i400:'#A3A3AE',i500:'#80808C'});
+const halftone=(id,c)=>`<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="${c}" opacity=".45"/></pattern>`;
+const backdrop=c=>S==='E'||S==='F'||S==='G'?'':`<path d="M26 118C16 70 58 30 114 38C166 28 222 60 218 110C214 152 164 160 120 158C74 160 32 150 26 118Z" fill="${c}"/>`;
+function spotReview2(){return `<svg viewBox="0 0 64 64" width="100%" height="100%">
+  ${rect(20,12,32,40,6,C.b300,C.b500,{rot:20,cx:24,cy:16,e:4})}
+  ${rect(18,12,32,40,6,C.s300,C.s500,{rot:8,cx:22,cy:16,e:4})}
+  ${rect(14,14,32,40,6,C.w,C.i200,{stroke:C.i200,rot:-6,cx:20,cy:18,e:4})}
+  <g transform="rotate(-6 20 18)"><circle cx="31" cy="37" r="6" fill="none" stroke="${C.b500}" stroke-width="3.6"/><path d="M37 31v12.5" stroke="${C.b500}" stroke-width="3.6" stroke-linecap="round"/></g>
+  <circle cx="20" cy="19" r="7" fill="none" stroke="${C.i500}" stroke-width="3.5" transform="translate(0 2)"/>
+  <circle cx="20" cy="19" r="7" fill="none" stroke="${C.i400}" stroke-width="3.5"/><\/svg>`;}
+function sceneEmpty2(){const id='h'+(++uid);return `<svg class="scene" viewBox="0 0 240 170"><defs>${halftone(id,C.s600)}</defs>
+  ${backdrop(C.s50)}${ground(95,160,62)}${ground(192,158,34)}
+  ${path('M44 92L104 80L92 58L32 70Z',C.s300,C.s500,{e:0})}${path('M104 80L146 92L162 72L120 60Z',C.s200,C.s400,{e:0})}
+  <path d="M44 92L104 80L146 92L86 104Z" fill="${C.s600}"/>
+  ${path('M44 92L86 104L86 152L44 140Z',C.s300,C.s600)}
+  ${path('M86 104L146 92L146 140L86 152Z',C.s400,C.s600)}${S==='D'||S==='E'||S==='F'||S==='G'?'':`<path d="M86 104L146 92L146 140L86 152Z" fill="url(#${id})"/>`}
+  ${path('M44 92L86 104L68 122L26 110Z',C.s200,C.s400,{e:3})}
+  ${syl(154,102,74)}<\/svg>`;}
+function sceneDone2(){const id='j'+(++uid);let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const cols=[[C.c300,C.c500],[C.s300,C.s500],[C.g300,C.g500],[C.w,C.i300],[C.b300,C.b500]];let tiles='';
+  for(let r=0;r<5;r++)for(let c=0;c<4;c++){if(r===0&&c%2)continue;const x=50+c*19+rnd()*3,y=136-r*15-rnd()*3,a=(rnd()-.5)*40,[f,s]=cols[Math.floor(rnd()*5)];
+    tiles+=`<g transform="rotate(${a.toFixed(1)} ${x+8} ${y+7})"><rect x="${x}" y="${y+2}" width="16" height="14" rx="3.5" fill="${s}"/><rect x="${x}" y="${y}" width="16" height="14" rx="3.5" fill="${f}"/></g>`;}
+  return `<svg class="scene" viewBox="0 0 240 170"><defs><clipPath id="${id}"><rect x="46" y="66" width="86" height="88" rx="18"/></clipPath></defs>
+  ${backdrop(C.b50)}${ground(89,160,56)}${ground(194,158,34)}
+  ${rect(42,58,94,100,22,C.b100,C.b300)}
+  <g clip-path="url(#${id})">${tiles}</g>
+  <rect x="52" y="72" width="7" height="58" rx="3.5" fill="#fff" opacity=".75"/>
+  ${rect(50,42,78,20,7,C.b500,C.b700,{e:5})}
+  ${spark(152,40,1)}${spark(30,58,.55,C.s300)}${spark(170,74,.45,C.s300)}
+  ${syl(158,102,74)}<\/svg>`;}
+function sceneOffline2(){return `<svg class="scene" viewBox="0 0 240 170">
+  ${backdrop(C.b50)}${ground(140,160,34)}${ground(194,158,34)}
+  <path d="M14 50C44 14 92 22 84 52C77 78 44 70 56 52C66 38 78 60 70 86" fill="none" stroke="${C.b300}" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>
+  <g transform="translate(0 16)">
+    ${path('M92 120L150 118L100 140Z',C.b500,C.b700,{rot:28,cx:105,cy:118,e:4})}
+    ${path('M92 120L100 140L84 128Z',C.b700,C.b700,{rot:28,cx:105,cy:118,e:4})}
+    ${path('M60 96L150 118L92 120Z',C.b300,C.b500,{rot:28,cx:105,cy:118,e:4})}
+  </g>
+  ${circ(156,150,6,C.i200,C.i300,{e:2})}${circ(130,152,4.5,C.i200,C.i300,{e:2})}${circ(165,140,3.5,C.i200,C.i300,{e:2})}
+  ${syl(170,102,62)}<\/svg>`;}
+
+const DIRS=[
+  {k:'A',name:'Phẳng',rule:'Khối phẳng bo tròn, không viền, không bóng. Giống hướng v3 đang có trong app-redesign-v1.'},
+  {k:'B',name:'Bóng mềm',rule:'Khối phẳng, thêm một dải tối ở đáy và một vệt sáng trên cùng, cùng chất liệu bóng với Syllie.'},
+  {k:'C',name:'Cạnh dày',rule:'Khối phẳng đặt trên một cạnh đậm hơn 2 nấc ramp, lệch xuống 4pt, giống nút 3D, ô chữ và phím Match của app. Vấn đề: trông giống UI quá.'},
+  {k:'C2',s:'C',name:'Cạnh dày, vẽ đồ vật',rule:'Giữ luật cạnh dày của C, đổi ba thứ: (1) vẽ đồ vật thật (chùm thẻ học có khoen, thùng giấy, hũ chữ, máy bay giấy), bỏ hẳn phần tử UI (dấu ✓ tròn, icon wifi, thẻ có thanh chữ); (2) khối có mặt nghiêng 3/4, mặt tối có chấm in halftone; (3) có nền mảng mềm phía sau và chồng lớp tự do.',f:[spotReview2,sceneEmpty2,sceneDone2,sceneOffline2]},
+  {k:'D',name:'Khối mềm (gradient)',rule:'Cùng đồ vật như C2, nhưng mỗi khối có độ chuyển sáng từ trên xuống (mặt sáng → tối hơn 2 nấc ramp), viền sáng mảnh ở mép trên và bóng đổ mờ dưới chân. Đây là hướng của Brilliant (vật thể như được render, tách hẳn khỏi UI phẳng), nhưng dùng màu và đồ vật của Syll. Bản thật làm trong một công cụ 3D (Spline/Blender) với một bộ đèn cố định.',f:[spotReview2,sceneEmpty2,sceneDone2,sceneOffline2]},
+  {k:'E',name:'Phẳng có khối',rule:'Vector phẳng hoàn toàn: không gradient, không bóng mờ, không nền. Khối đến từ ba thủ pháp: (1) mặt bên đùn chéo xuống trái, tối hơn 2 nấc ramp (ánh sáng từ trên phải); (2) bóng theo hình khối: vật phẳng một tông, vật tròn có lưỡi liềm tối, vật trụ có dải tối bên trái, hộp vẽ từng mặt; vệt loá chỉ trên vật bóng; (3) mỗi hình một ramp chính + một màu nhấn nhỏ. Đồ vật như C2, đứng lơ lửng trên nền trắng.',f:[spotReview2,sceneEmpty2,sceneDone2,sceneOffline2]},
+  {k:'E2',s:'F',name:'Phẳng có khối, giọng Syll',rule:'Giữ nguyên tắc chung của E (vector phẳng, không gradient, không bóng mờ, không nền, mỗi hình một ramp chính + một màu nhấn), thay hai dấu tay Brilliant bằng thứ của Syll: (1) mặt dày đùn thẳng xuống như nút 3D và ô chữ của app, thay cho đùn chéo; (2) vệt sáng là một nét cong bo tròn ở góc trên trái, giống vệt bóng trên đầu Syllie, thay cho vệt loá chéo. Thêm hai thứ Brilliant không có: Syllie trong mọi Scene và tia Sun 4 cánh của app. Vấn đề: mất khối, quay lại gần C2.',f:[spotReview2,sceneEmpty2,sceneDone2,sceneOffline2]},
+  {k:'E3',s:'G',name:'E, đổi dấu tay',rule:'Giữ toàn bộ kỹ thuật của E (mặt đùn chéo, vệt loá cứng mép, phẳng, không nền), chỉ đổi những chỗ là dấu tay riêng của Brilliant: (1) ánh sáng từ trên trái, mặt đùn chéo xuống phải; (2) một vệt loá duy nhất, không dùng cặp vệt rộng + mảnh; (3) màu tối là 2 nấc đậm hơn trong cùng ramp, không dùng nâu/xám đục như Brilliant; góc bo tròn, không cạnh sắc. Khác biệt lớn nhất nằm ở chủ đề: thẻ học, ô chữ, hũ chữ, máy bay giấy, Syllie trong mọi Scene, tia Sun của app.',f:[spotReview2,sceneEmpty2,sceneDone2,sceneOffline2]}];
+document.getElementById('dirs').innerHTML=DIRS.map(d=>{S=d.s||d.k;const [sp,em,dn,of]=d.f||[spotReview,sceneEmpty,sceneDone,sceneOffline];return `<section class="band dir ${d.rec?'rec':''}"><div class="wrap">
+  <div class="dhead"><span class="chip">${d.k}</span><h2>${d.name}</h2>${d.rec?'<span class="pill">Đã chốt</span>':''}<p class="rule">${d.rule}</p></div>
+  <div class="grid">
+    <div class="frame"><span class="tag">Spot · Daily card</span>
+      <div class="daily"><div style="display:flex;flex-direction:column;align-items:center"><span class="tile"><span style="width:56px;height:56px">${sp()}</span></span><span class="num">10</span><span class="cap">từ ôn</span></div></div>
+      <div class="sizes"><div><span style="width:40px;height:40px">${sp()}</span>40</div><div><span style="width:96px;height:96px">${sp()}</span>96</div></div></div>
+    <div class="frame"><span class="tag">Màn trống · My Words</span>${em()}<div class="t">Chưa có từ nào</div><div class="s">Từ bạn học sẽ nằm ở đây.</div></div>
+    <div class="frame"><span class="tag">Xong · hết từ trong phạm vi</span>${dn()}<div class="t">Đã học hết từ đã chọn</div><div class="s">Chọn thêm chủ đề để học tiếp.</div></div>
+    <div class="frame"><span class="tag">Lỗi · mất kết nối</span>${of()}<div class="t">Không kết nối được</div><div class="s">Kiểm tra mạng rồi thử lại.</div></div>
+  </div></div></section>`;}).join('');
+}
+</script>
+<script>
+{
+/* F: objects drawn by hand, the way an illustrator would: a 3/4 view with real faces, 3–4 tones per material from one
+   ramp, small parts (lid ridges, tape, label, grille), at most one glint. Light from the right. No global shading rule.
+   Spots keep two or three of the object's details so they never read as a plain shape. */
+const K={w:'#fff',i50:'#F7F7F9',i100:'#EFEFF2',i200:'#E2E2E7',i300:'#C8C8D0',i400:'#A3A3AE',i500:'#80808C',i800:'#34343C',
+  b100:'#DCE6FB',b200:'#BACCF6',b300:'#92AEEF',b400:'#6A8DE6',b500:'#3E68DB',b600:'#3053C2',b700:'#28449E',
+  g200:'#A0EABE',g300:'#6BDC9A',g400:'#45D17E',g500:'#2BC86A',g600:'#1FA857',g700:'#188646',
+  c200:'#FFBFB1',c300:'#FF9883',c400:'#FF7559',c500:'#FF5A3C',c600:'#E5432A',c700:'#BA3421',
+  s50:'#FFFBEA',s100:'#FFF4C5',s200:'#FFE88A',s300:'#FFD84A',s400:'#FFC81F',s500:'#FFB800',s600:'#E09A00'};
+const SYL='../Syll/Resources/Assets.xcassets/LaunchSyllieV2.imageset/LaunchSyllieV2@2x.png';
+const syl=(x,y,w)=>`<image href="${SYL}" x="${x}" y="${y}" width="${w}" height="${w*.74}"/>`;
+const spark=(x,y,s,c=K.s400)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-10l2.6 7.4L10 0l-7.4 2.6L0 10l-2.6-7.4L-10 0l7.4-2.6z" fill="${c}"/>`;
+let uid=0;
+
+/* ---------- letter cube and jar ---------- */
+const cube=(x,y,s,[front,top,side],ch,ink=K.i800)=>{const d=s*.32;
+  return `<path d="M${x} ${y}L${x+d} ${y-d}L${x+s+d} ${y-d}L${x+s} ${y}Z" fill="${top}"/>
+  <path d="M${x+s} ${y}L${x+s+d} ${y-d}L${x+s+d} ${y+s-d}L${x+s} ${y+s}Z" fill="${side}"/>
+  <rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${front}"/>
+  ${ch?`<text x="${x+s/2}" y="${y+s*.74}" text-anchor="middle" font-size="${s*.7}" font-weight="800" font-family="-apple-system,system-ui,sans-serif" fill="${ink}">${ch}</text>`:''}`;};
+const SUN=[K.s300,K.s200,K.s500],WHITE=[K.w,K.i50,K.i200],CORAL=[K.c300,K.c200,K.c500],GREEN=[K.g300,K.g200,K.g500];
+function jar(spot=false){
+  const id='jar'+(++uid);
+  const cubes=spot?[[82,126,SUN,''],[110,128,WHITE,''],[138,126,CORAL,''],[92,98,WHITE,''],[120,100,SUN,''],[104,74,GREEN,'']]
+    :[[84,134,SUN,'a'],[106,135,WHITE,'e'],[128,134,CORAL,'s'],[92,112,WHITE,'r'],[114,113,GREEN,'o'],[136,112,SUN,'t'],[86,90,SUN,''],[108,91,CORAL,'n'],[130,90,WHITE,'i'],[100,70,GREEN,'']];
+  const cs=spot?24:19;
+  return `<defs><clipPath id="${id}"><path d="M78 62L78 150A42 10 0 0 0 162 150L162 62Z"/></clipPath></defs>
+  <path d="M76 62L76 150A44 10 0 0 0 164 150L164 62Z" fill="${K.s100}"/>
+  <g clip-path="url(#${id})">${cubes.map(([x,y,c,ch])=>cube(x,y,cs,c,ch)).join('')}</g>
+  <path d="M76 62L76 150A44 10 0 0 0 164 150L164 62Z" fill="#fff" opacity=".18"/>
+  <path d="M76 64L76 150A44 10 0 0 0 96 158L96 70Q84 68 76 64Z" fill="${K.s400}" opacity=".4"/>
+  <path d="M150 74Q156 104 152 140" fill="none" stroke="#fff" stroke-width="${spot?7:4}" stroke-linecap="round" opacity=".9"/>
+  <path d="M76 62L76 150A44 10 0 0 0 164 150L164 62" fill="none" stroke="${K.s300}" stroke-width="${spot?4:2.5}"/>
+  <ellipse cx="120" cy="62" rx="44" ry="10" fill="${K.s200}"/><ellipse cx="120" cy="62" rx="36" ry="7" fill="${K.s100}"/>
+  <path d="M82 38L82 52A38 9 0 0 0 158 52L158 38Z" fill="${K.b500}"/>
+  <path d="M82 38L82 52A38 9 0 0 0 98 59L98 45Q88 43 82 38Z" fill="${K.b700}"/>
+  ${(spot?[110,124,138,150]:[104,114,124,134,144,152]).map(x=>`<path d="M${x} ${44+Math.abs(x-120)*.03}v${spot?11:12}" stroke="${K.b600}" stroke-width="${spot?4:2.4}" stroke-linecap="round"/>`).join('')}
+  <ellipse cx="120" cy="38" rx="38" ry="9" fill="${K.b300}"/><ellipse cx="120" cy="38" rx="28" ry="5.5" fill="${K.b400}"/>`;
+}
+
+/* ---------- cardboard box (Blue): flaps folded down flat against the outside ---------- */
+const card=(x,y,w,h,rot,{face=K.w,edge=K.i200,stroke=K.i200,r=7,t=3}={},inner='')=>`<g transform="rotate(${rot} ${x+w/2} ${y+h/2})"><rect x="${x-t*.8}" y="${y+t}" width="${w}" height="${h}" rx="${r}" fill="${edge}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${face}"${stroke?` stroke="${stroke}" stroke-width="2"`:''}/>${inner}</g>`;
+const bars=(x,y,w,c1=K.i800,c2=K.i300,h=5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="${c1}"/><rect x="${x}" y="${y+h*2}" width="${w*.62}" height="${h*.8}" rx="${h*.4}" fill="${c2}"/>`;
+K.b100=K.b100||'#DCE6FB';
+  /* Cardboard box (Blue), flaps folded down flat against the outside; card: a new word card pops out (S2). */
+function box(sp = false, withCard = false) {
+    const wave = (x1, x2, y) => `<path d="M${x1} ${y}${'q1.5 -2 3 0q1.5 2 3 0'.repeat(Math.round((x2 - x1) / 6))}" fill="none" stroke="${K.b500}" stroke-width="1.4"/>`;
+    return `<path d="M70 90L150 90L176 74L96 74Z" fill="${K.b700}"/>
+      <path d="M70 90L96 74L104 80L80 90Z" fill="${K.b600}"/><path d="M96 74L176 74L170 80L104 80Z" fill="${K.b600}"/>
+      ${withCard ? card(102, 36, 42, 54, 9, {}, bars(110, 48, 24, K.b500, K.b200, 5)) : ''}
+      <path d="M96 74L176 74" stroke="${K.b300}" stroke-width="2.5"/>
+      <rect x="70" y="90" width="80" height="60" fill="${K.b400}"/>
+      <rect x="70" y="90" width="80" height="22" fill="${K.b300}"/><path d="M70 90H150" stroke="${K.b200}" stroke-width="2.5"/>
+      ${sp ? `<path d="M70 112H150" stroke="${K.b500}" stroke-width="2.5"/>` : wave(70, 148, 112)}
+      <path d="M150 90L176 74L176 134L150 150Z" fill="${K.b300}"/>
+      <path d="M150 90L176 74L176 92L150 108Z" fill="${K.b200}"/><path d="M150 108L176 92" stroke="${K.b400}" stroke-width="2"/>
+      <path d="M103 88L119 88L119 128L116 125L113 128L110 125L107 128L103 125Z" fill="${K.b100}" opacity=".95"/>
+      <path d="M103 88V125M119 88V128" stroke="${K.b300}" stroke-width="1.4"/>
+      <rect x="76" y="124" width="${sp ? 22 : 24}" height="20" rx="3" fill="#fff"/><rect x="80" y="129" width="14" height="${sp ? 5 : 3.5}" rx="1.5" fill="${K.i800}"/>
+      ${sp ? '' : `<rect x="80" y="136" width="9" height="3" rx="1.5" fill="${K.i300}"/>${[124, 126.5, 128, 130.5, 132, 134.5, 136].map((x, i) => `<rect x="${x}" y="128" width="${i % 2 ? 1 : 1.6}" height="12" fill="${K.b700}"/>`).join('')}`}
+      ${withCard ? spark(168, 44, .8) + spark(88, 46, .5, K.s300) : ''}`;
+  }
+
+/* ---------- handheld microphone: grille head, collar, tapered handle, switch ---------- */
+const MIC={coral:{head:K.c300,mid:K.c400,shade:K.c500,deep:K.c600},green:{head:K.g300,mid:K.g400,shade:K.g500,deep:K.g600}};
+function mic(tone,cable=false,spot=false){
+  const T=MIC[tone],id='mic'+(++uid),step=spot?9:7;
+  const grid=[...Array.from({length:12},(_,i)=>`<path d="M${78+i*step} 30V100"/>`),...Array.from({length:12},(_,i)=>`<path d="M70 ${34+i*step}H150"/>`)].join('');
+  return `<defs><clipPath id="${id}"><circle cx="110" cy="64" r="30"/></clipPath></defs>
+  <circle cx="110" cy="64" r="30" fill="${T.head}"/>
+  <g clip-path="url(#${id})"><circle cx="110" cy="64" r="30" fill="${T.shade}" opacity=".55"/><circle cx="116" cy="58" r="30" fill="${T.head}"/>
+    <g stroke="${T.deep}" stroke-width="${spot?2.6:1.6}" opacity=".45">${grid}</g></g>
+  <path d="M80 66A30 7 0 0 0 140 66" fill="none" stroke="${T.deep}" stroke-width="${spot?4.5:3}"/>
+  <ellipse cx="123" cy="47" rx="6" ry="3.6" fill="#fff" opacity=".8" transform="rotate(-30 123 47)"/>
+  <rect x="97" y="92" width="26" height="11" fill="${K.i300}"/><ellipse cx="110" cy="92" rx="13" ry="3" fill="${K.i200}"/>
+  <path d="M97 96H123M97 99.5H123" stroke="${K.i400}" stroke-width="1.4"/>
+  <path d="M99 103L121 103L117 150Q110 155 103 150Z" fill="${T.mid}"/>
+  <path d="M99 103L106 103L105 152Q103 151.5 103 150Z" fill="${T.shade}"/>
+  <rect x="106.5" y="114" width="8" height="13" rx="3" fill="${K.i800}"/><rect x="108" y="115.5" width="5" height="4.5" rx="2" fill="${K.i400}"/>
+  <ellipse cx="110" cy="151" rx="7" ry="3" fill="${K.i300}"/>
+  ${cable?`<path d="M110 154C110 166 138 168 150 160" fill="none" stroke="${K.i400}" stroke-width="4" stroke-linecap="round"/>
+    <rect x="150" y="154" width="18" height="11" rx="3" fill="${K.i300}"/><rect x="150" y="161" width="18" height="4" rx="2" fill="${K.i400}"/>
+    <path d="M168 157h6M168 162h6" stroke="${K.i500}" stroke-width="2.4" stroke-linecap="round"/>`:''}`;
+}
+
+/* ---------- frames ---------- */
+const sceneSvg=(inner,vb='40 20 210 150')=>`<svg viewBox="${vb}" class="scene" style="max-width:260px">${inner}</svg>`;
+const spotSvg=(inner,vb)=>`<svg viewBox="${vb}" width="100%" height="100%">${inner}</svg>`;
+const spotFrame=(tag,inner,vb,tile)=>`<div class="frame"><span class="tag">${tag}</span><div class="daily"><span class="tile" style="background:${tile}"><span style="width:56px;height:56px;display:block">${spotSvg(inner,vb)}</span></span></div>
+  <div class="sizes"><div><span style="width:40px;height:40px">${spotSvg(inner,vb)}</span>40</div><div><span style="width:96px;height:96px">${spotSvg(inner,vb)}</span>96</div></div></div>`;
+const sceneFrame=(tag,svg,t,s)=>`<div class="frame"><span class="tag">${tag}</span>${svg}<div class="t">${t}</div><div class="s">${s}</div></div>`;
+document.getElementById('detail').innerHTML=`<section class="band dir rec"><div class="wrap">
+  <div class="dhead"><span class="chip">F</span><h2>Vẽ tay từng vật</h2><span class="pill">Đã chốt</span>
+  <p class="rule">Không có quy tắc tô bóng chung. Mỗi vật vẽ như một hoạ sĩ: nhìn nghiêng 3/4 nên thấy mặt trên, mặt trước, mặt bên; mỗi chất liệu 3–4 tông của cùng một ramp; có chi tiết nhỏ (gờ nắp, khối chữ, băng keo, nhãn, lưới micro, công tắc); tối đa một vệt bóng. Ánh sáng từ bên phải. Spot giữ lại 2–3 chi tiết đặc trưng của vật (nét to hơn) để không thành một khối trơn.</p></div>
+  <div class="grid">
+    ${sceneFrame('Scene · xong (C1)',sceneSvg(jar()+spark(168,44,1)+spark(60,58,.6,K.s300)+syl(170,112,68)),'Bạn đã học hết từ mới ở đây','Chọn chủ đề khác để học tiếp.')}
+    ${spotFrame('Spot · hết từ (S4)',jar(true),'58 26 124 140','#FFFBEA')}
+    ${sceneFrame('Scene · trống (E1)',sceneSvg(`<g transform="translate(-14 0)">${box()}</g>`+syl(182,112,62)),'Chưa có từ nào','Từ bạn học sẽ nằm ở đây.')}
+    ${spotFrame('Spot · từ mới (S2)',box(true,true),'56 26 136 132','#EEF3FD')}
+    ${sceneFrame('Scene · thiếu quyền micro (E3)',sceneSvg(mic('coral',true)+syl(172,112,62)),'Chưa có gì để luyện lúc này','Cho phép truy cập micro trong Cài đặt để luyện nói.')}
+    ${spotFrame('Spot · Luyện nói (S6)',`<g transform="rotate(24 110 92)">${mic('green',false,true)}</g>`,'52 28 116 128','#EAFBF1')}
+  </div></div></section>`;
+}
+</script>
+</body></html>

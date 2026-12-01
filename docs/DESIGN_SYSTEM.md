@@ -211,6 +211,59 @@ Khi nhấn, bề mặt lún xuống bằng đúng độ dày cạnh. Shadow mề
 
 SF Symbols, nét vừa. Luôn kèm nhãn hoặc mô tả cho VoiceOver. Icon trong card dùng ô vuông bo 12 với nền bậc 50 của màu mang nghĩa (Sun cho thử thách, Green cho ôn tập) hoặc ink-50.
 
+### 4.7 Illustration
+
+Style "vẽ tay từng vật" (bảng so sánh các hướng: [illustration-style.html](illustration-style.html), hướng F). Danh sách màn dùng Spot/Scene: [illustration-inventory.md](illustration-inventory.md). Illustration nói **thứ này là gì**, còn Syllie nói **cảm xúc**.
+
+**Dùng ở đâu:**
+
+| Cỡ    | Kích thước | Chỗ dùng                                                                                                                             |
+| ----- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Spot  | 40–72pt    | Trong card, trên ô bo 20 nền bậc 50 của ramp chính: các phần của Daily card, lối vào luyện tập ở Từ của tôi, bước Lịch học của onboarding           |
+| Scene | 160–220pt  | Màn trống, màn "xong" (hết từ trong phạm vi, đã ôn hết), lỗi (mất kết nối, server), xin quyền thông báo, giới thiệu bài kiểm tra trình độ |
+
+- Chỉ ở vùng sản phẩm. Vùng luyện tập (bài tập, giới thiệu từ, kết quả) chỉ có Syllie. Ngoại lệ: màn trạng thái toàn màn (`StatusScreen`: không có gì để luyện, đã học hết, lỗi) dùng Scene cả trong buổi học, vì không hỏi người học trả lời gì. Màn chờ (Syllie bay) giữ nguyên.
+- Mỗi màn tối đa một Scene, hoặc một hàng Spot trong cùng một card. Không đặt trong danh sách, chi tiết từ, Cài đặt hay sheet dữ liệu; riêng sheet trống hoàn toàn được một Scene nhỏ (160–180pt).
+- Paywall giữ `PremiumKeyVisual`, không thêm illustration.
+
+**Kỹ thuật:**
+
+- Vector phẳng, không gradient, không bóng mờ, không viền đen, không mặt đất hay mảng nền phía sau. Vật đứng lơ lửng trên nền trắng hoặc ô bậc 50.
+- **Không có quy tắc tô bóng chung.** Mỗi vật được vẽ như một hoạ sĩ vẽ, không ghép từ hình chữ nhật và hình tròn nhìn thẳng (đó là chất liệu của UI).
+- **Nhìn nghiêng 3/4:** mỗi vật lộ ít nhất hai mặt (trên và trước, hoặc trước và bên). Ánh sáng từ bên phải: mặt bên phải và mặt trên sáng hơn, mặt trái tối hơn.
+- **3–4 tông mỗi chất liệu**, lấy từ một ramp, đặt đúng vào các mặt thật: vật tròn có phần tối hình lưỡi liềm, vật trụ có dải tối bên trái, hộp có từng mặt riêng. Vật phẳng mỏng (thẻ, tem) một tông.
+- **Chi tiết nhỏ** làm nên chất vẽ tay: gờ nắp, miệng hũ, băng keo, nhãn có mã vạch, lưới và công tắc micro, khối chữ có chữ cái. Mỗi vật 2–4 chi tiết.
+- **Vệt bóng:** tối đa một, chỉ trên vật bóng (thuỷ tinh, kim loại).
+- **Spot** giữ 2–3 chi tiết đặc trưng của vật, nét to hơn bản Scene, để không thành một khối trơn. Vật dài (micro) đặt nghiêng cho đầy ô.
+- Thẻ và ô chữ: nền trắng, viền 2pt ink-200 như card. Chi tiết kim loại (khoen, đầu cắm) dùng Ink.
+
+**Màu:** chỉ 5 ramp của app. Mỗi hình có **một ramp chính** và **một màu nhấn nhỏ**. Ramp chính mang nghĩa như nền icon:
+
+| Ramp  | Nghĩa                                                     |
+| ----- | --------------------------------------------------------- |
+| Green | Ôn tập                                                    |
+| Blue  | Từ mới, học, kết nối                                      |
+| Sun   | Xong, thử thách; tia Sun 4 cánh là màu nhấn chung cho niềm vui |
+| Coral | Lỗi, thiếu                                                |
+| Ink   | Phụ tùng (khoen, nắp, kim loại), không làm ramp chính     |
+
+Grape chỉ dành cho Premium (4.1).
+
+**Nội dung:**
+
+- Vẽ **đồ vật của thế giới học từ**: thẻ học, chùm thẻ có khoen, ô chữ, hũ chữ, thùng, sổ, máy bay giấy, phong bì.
+- **Không vẽ đồ vật toán học hay khoa học** (cân, bánh răng, bóng đèn, sổ biểu đồ, hình khối hình học). Chủ đề là thứ giữ illustration khác Brilliant, vì kỹ thuật vẽ gần với họ.
+- Không vẽ phần tử UI: dấu ✓ tròn, icon wifi, thanh tiến độ, nút.
+- Không có chữ giao diện trong hình. Chỉ cho phép ký tự Latin đơn lẻ trên ô chữ hoặc thẻ học, vì đó là nội dung tiếng Anh.
+- Hình nói **loại**, không nói **số lượng**: 10 hay 1.284 từ ôn dùng cùng một hình. Màn trống và màn "xong" luôn là hai hình khác nhau.
+- Hình có hướng (máy bay, vệt bay, mũi tên) được lật khi dùng ngôn ngữ phải-sang-trái.
+
+**Syllie trong Scene:** Syllie đứng cạnh đồ vật và chạy mood qua Rive; không bao giờ được vẽ lại theo style phẳng. Syllie là nhân vật duy nhất: đồ vật không có mặt, mắt hay tay chân, và không thêm người hay con vật nào khác.
+
+**Chuyển động:** illustration tĩnh. Spot trong Daily card hiện lần lượt theo thứ tự buổi học (pop-in qua `MotionCoordinator`); Reduce Motion thì hiện ngay.
+
+**Sản xuất:** vẽ trong Figma, xuất PDF vector (Preserve Vector Data) vào `Assets.xcassets`. Spot vẽ riêng, đơn giản hơn, không thu nhỏ từ Scene. Illustration là trang trí, ẩn với VoiceOver; nghĩa nằm ở tiêu đề và dòng phụ bên dưới.
+
 ---
 
 ## 5. Thành phần
@@ -513,4 +566,5 @@ Mọi chuyển động đi qua `MotionCoordinator`. Khi bật Reduce Motion: chu
 **Vùng sản phẩm**
 
 - [ ] Một hành động chính?
+- [ ] Màn trống, xong hoặc lỗi có Scene theo 4.7? Illustration vẽ đồ vật học từ, đúng ramp mang nghĩa, không chữ giao diện?
 - [ ] Mũi tên › chỉ ở chỗ chạm được?

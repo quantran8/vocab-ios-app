@@ -1,0 +1,36 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Syll illustrations</title>
+<style>
+body{margin:0;background:#F7F7F9;color:#131217;font:15px/1.5 -apple-system,system-ui,sans-serif;padding:24px max(4vw,16px)}
+h1{font-size:28px;margin:0 0 4px}p.lead{color:#80808C;margin:0 0 24px;max-width:70ch}
+.obj{background:#fff;border:2px solid #E2E2E7;border-radius:20px;padding:20px;margin-bottom:20px}
+.obj h2{font-size:18px;margin:0 0 2px}.obj .f{color:#80808C;font:13px ui-monospace,Menlo,monospace;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end}
+.cell{display:flex;flex-direction:column;align-items:center;gap:6px;color:#A3A3AE;font-size:12px}
+.big img{width:300px;height:auto}
+.scene{position:relative;width:240px;height:170px;display:flex;align-items:flex-end;justify-content:center}
+.scene .o{max-height:150px;max-width:170px}.scene .s{width:62px;margin-left:-6px}
+.tile{width:72px;height:72px;border-radius:20px;display:grid;place-items:center}
+</style></head><body>
+<h1>Syll illustrations</h1>
+<p class="lead">Mỗi vật là một file SVG riêng (không có Syllie; trong app Syllie chạy bằng Rive, đặt cạnh hình). Style F: DESIGN_SYSTEM §4.7. Mỗi vật xem ở cỡ lớn để soi chi tiết, trong cảnh có Syllie, và Spot ở 40 / 56 / 96pt.</p>
+<div id="list"></div>
+<script>
+const SYL='../../Syll/Resources/Assets.xcassets/LaunchSyllieV2.imageset/LaunchSyllieV2@2x.png';
+const OBJ=[
+ {name:'Hũ chữ',file:'jar',spot:'jar-spot',tile:'#FFFBEA',use:'C1 Đã học hết · S4'},
+ {name:'Thùng giấy',file:'box',spot:'box-card-spot',tile:'#EEF3FD',use:'E1 Chưa có từ · S2 Từ mới (thẻ bật ra)'},
+ {name:'Micro',file:'mic-unplugged',spot:'mic-spot',tile:'#EAFBF1',use:'E3 Thiếu quyền micro (Coral) · S6 Luyện nói (Green)'},
+ {name:'Micro v2 (theo ảnh mẫu micro cầm tay)',file:'mic-v2-unplugged',spot:'mic-v2-spot',tile:'#EAFBF1',use:'Đề xuất thay Micro ở trên · E3 (Coral) · S6 (Green)'},
+ {name:'Micro v3 (micro thu âm để bàn)',file:'mic-v3-unplugged',spot:'mic-v3-spot',tile:'#EAFBF1',use:'Đề xuất: micro thu âm hợp với luyện nói · E3 (Coral, rút cáp USB, đèn tắt) · S6 (Green, đèn sáng)'},
+ {name:'Micro v4 (micro thu âm hai màu, không lỗ)',file:'mic-v4-unplugged',spot:'mic-v4-spot',tile:'#EAFBF1',use:'Đề xuất: vải màu ramp + vỏ trắng, đèn LED trên đường ráp · E3 (Coral, rút cáp, đèn tắt) · S6 (Green, chỉ thân)'},
+ {name:'Micro v5 (chân đế v3, thân hai màu v4)',file:'mic-v5-unplugged',spot:'mic-v5-spot',tile:'#EAFBF1',use:'Đề xuất: E3 (Coral, rút cáp, đèn tắt) · S6 (Green, đèn sáng)'},
+];
+document.getElementById('list').innerHTML=OBJ.map(o=>`<div class="obj"><h2>${o.name}</h2><div class="f">${o.file}.svg · ${o.spot}.svg — ${o.use}</div>
+ <div class="row">
+  <div class="cell big"><img src="${o.file}.svg" alt="">Scene, cỡ lớn</div>
+  <div class="cell"><div class="scene"><img class="o" src="${o.file}.svg" alt=""><img class="s" src="${SYL}" alt=""></div>Trong cảnh, 1x</div>
+  <div class="cell big"><img src="${o.spot}.svg" alt="" style="width:200px">Spot, cỡ lớn</div>
+  ${[40,56,96].map(n=>`<div class="cell"><div class="tile" style="background:${o.tile};width:${n+16}px;height:${n+16}px"><img src="${o.spot}.svg" style="width:${n}px;height:${n}px" alt=""></div>${n}</div>`).join('')}
+ </div></div>`).join('');
+</script></body></html>

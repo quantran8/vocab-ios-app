@@ -414,6 +414,8 @@ final class PracticeSessionStoreTests: XCTestCase {
         let reviewCommit = CommitResponse(sessionId: "s1", summary: CommitSummary(review: reviewed, newWords: NewWordSummary()))
         let newWordsCommit = CommitResponse(sessionId: "s2", summary: CommitSummary(review: ReviewSummary(), newWords: learned))
         api.commitResults = [.success(reviewCommit), .success(newWordsCommit)]
+        var commits = 0
+        store.onCommitted = { commits += 1 }
         await store.start(.daily)
         store.submitOption(3)
         api.plan = .success(SessionPlan(sessionID: "s2", mode: .daily, steps: learnAndChoice))
@@ -421,6 +423,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         await waitForStage(store) { $0 != .running && $0 != .committing }
         XCTAssertEqual(store.stage, .reviewFinished)
         XCTAssertEqual(store.pendingReviewSummary, reviewed)
+        XCTAssertEqual(commits, 1, "the review is saved even if the learner leaves here")
 
         store.continueToPractice()
         store.advance()
@@ -432,6 +435,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         XCTAssertEqual(summary.review, reviewed)
         XCTAssertEqual(summary.newWords, learned)
         XCTAssertNil(store.pendingReviewSummary)
+        XCTAssertEqual(commits, 2)
         XCTAssertEqual(store.result(for: summary).kind, .daily)
     }
 

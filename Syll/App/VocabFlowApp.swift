@@ -61,6 +61,7 @@ struct VocabFlowApp: App {
         challengeRun.onSettled = { [challengeMap] in await challengeMap.refresh() }
         let ranking = RankingStore(api: api)
         let journey = LearningJourneyStore(api: api)
+        practice.onCommitted = { [journey] in journey.invalidate() }
         let contentReports = ContentReportStore(api: api)
         ranking.onProfileChanged = { [learner] in await learner.reloadProfile() }
         auth.onSignedOut = { [learner, practice, onboarding, customWords, placement, challengeMap, challengeRun, ranking, journey, contentReports] in

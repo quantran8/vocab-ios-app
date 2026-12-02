@@ -226,6 +226,19 @@ final class LearningJourneyTests: XCTestCase {
         XCTAssertEqual(api.journeyPeriodsRequested, [.week, .week])
     }
 
+    func testACommitMakesAFreshPeriodReloadButKeepsItOnScreen() async throws {
+        let api = StubVocabAPI()
+        api.journeyResults[.month] = .success(try Self.journey())
+        let store = LearningJourneyStore(api: api)
+        await store.load(.month)
+        await store.load(.month)
+        XCTAssertEqual(api.journeyPeriodsRequested, [.month])
+        store.invalidate()
+        XCTAssertNotNil(store.periods[.month])
+        await store.load(.month)
+        XCTAssertEqual(api.journeyPeriodsRequested, [.month, .month])
+    }
+
     func testResetDropsEverythingForTheNextAccount() async throws {
         let api = StubVocabAPI()
         api.journeyResults[.month] = .success(try Self.journey())

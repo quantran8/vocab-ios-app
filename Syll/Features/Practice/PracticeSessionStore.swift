@@ -106,6 +106,8 @@ final class PracticeSessionStore {
     var onSpeechQuotaUsedUp: (@MainActor (SpeechAllowance?) -> Void)?
     /// A session was saved and its results are on screen (not the Lab). The ads count these.
     var onSessionFinished: (@MainActor () -> Void)?
+    /// Every saved commit, so a daily chain fires twice, and once if it is left after the review.
+    var onCommitted: (@MainActor () -> Void)?
 
     let audio: AudioClipPlaying
     let haptics: FeedbackProviding
@@ -735,6 +737,7 @@ final class PracticeSessionStore {
     }
 
     private func record(_ response: CommitResponse) {
+        onCommitted?()
         scopeEvents = response.scopeEvents
         guard let lp = response.lp else { return }
         var total = effort ?? SessionEffort()

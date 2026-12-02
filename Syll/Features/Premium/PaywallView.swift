@@ -141,81 +141,16 @@ extension [PremiumOffer] {
 
 // MARK: - Key visual
 
-/// A fan of vocabulary cards, no Syllie: three solid cards (Grape 500, Coral 400, Sun 400, each on its 700 edge) tilted
-/// behind a white word card ("unlimited", its IPA and meaning), with two small Sun sparkles. The cards spread out
-/// when the paywall opens; with Reduce Motion they are already spread.
-private struct PremiumKeyVisual: View {
+/// The Premium picture (DESIGN_SYSTEM §4.7, Grape only for Premium): the chest of word cards, its lid lifted and the
+/// cards peeking out. The Profile's upgrade card shows it closed and the redeemed screen thrown open, so every way into
+/// Premium looks like the paywall it opens. Decorative.
+private struct PaywallKeyVisual: View {
     var compact = false
-    @Environment(\.motion) private var motion
-    @State private var spread = false
 
     var body: some View {
-        ZStack {
-            backCard(.grape500, edge: .grape700, rotation: -16, x: -44, y: 6)
-            backCard(.coral400, edge: .coral700, rotation: 13, x: 46, y: 4)
-            backCard(.sun400, edge: .sun700, rotation: -5, x: -10, y: -10)
-            wordCard
-            Image(systemName: "sparkle")
-                .font(.system(size: 22, weight: .bold))
-                .foregroundStyle(Color.sun500)
-                .offset(x: 108, y: -66)
-            Image(systemName: "sparkle")
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(Color.sun500)
-                .offset(x: -104, y: 60)
-        }
-        .frame(width: 260, height: 170)
-        .scaleEffect(compact ? 0.72 : 0.8)
-        .frame(maxWidth: .infinity)
-        .frame(height: compact ? 132 : 150)
-        .accessibilityHidden(true)
-        .onAppear {
-            if motion.reduceMotion {
-                spread = true
-            } else {
-                motion.perform(.spring(response: 0.55, dampingFraction: 0.7).delay(0.1)) { spread = true }
-            }
-        }
-    }
-
-    private func backCard(_ face: Color, edge: Color, rotation: Double, x: CGFloat, y: CGFloat) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Radii.card, style: .continuous)
-        let amount: CGFloat = spread ? 1 : 0.15
-        return shape.fill(face)
-            .background(shape.fill(edge).offset(y: 5))
-            .frame(width: 168, height: 108)
-            .rotationEffect(.degrees(rotation * amount))
-            .offset(x: x * amount, y: y * amount)
-    }
-
-    private var wordCard: some View {
-        let shape = RoundedRectangle(cornerRadius: Radii.card, style: .continuous)
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: "unlimited")
-                .font(.system(size: 24, weight: .heavy))
-                .tracking(-0.6)
-                .foregroundStyle(Color.ink)
-            Text(verbatim: "/ʌnˈlɪmɪtɪd/")
-                .font(.system(size: 13))
-                .foregroundStyle(Color.mutedInk)
-                .padding(.top, Spacing.xxs)
-            CardDivider()
-                .padding(.top, Spacing.s - 2)
-            Text("without limits")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(Color.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .padding(.top, Spacing.xs)
-        }
-        .padding(.horizontal, Spacing.m)
-        .padding(.vertical, Spacing.s + 2)
-        .frame(width: 176, alignment: .leading)
-        .background(Color.surface, in: shape)
-        .overlay(shape.strokeBorder(Color.stroke, lineWidth: Borders.card))
-        .background(shape.fill(Color.stroke).offset(y: 5))
-        .rotationEffect(.degrees(3))
-        .offset(y: 6)
+        IllustrationImage(art: .premiumChestPeek)
+            .frame(height: compact ? 120 : 150)
+            .frame(maxWidth: .infinity)
     }
 }
 
@@ -250,7 +185,7 @@ private struct PaywallCompareStep: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                PremiumKeyVisual()
+                PaywallKeyVisual()
                 Text(verbatim: "Syll Premium")
                     .font(Typography.eyebrow)
                     .tracking(Typography.eyebrowTracking)
@@ -426,7 +361,7 @@ private struct PaywallPlansStep: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                PremiumKeyVisual(compact: true)
+                PaywallKeyVisual(compact: true)
                 Text("Choose your \(Text(verbatim: "Premium").foregroundStyle(PremiumGradient.accent)) plan")
                     .font(Typography.display)
                     .tracking(Typography.displayTracking)

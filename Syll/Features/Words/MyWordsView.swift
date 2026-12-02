@@ -150,8 +150,7 @@ struct MyWordsView: View {
         VStack(spacing: Spacing.s) {
             HStack(alignment: .top, spacing: Spacing.s) {
                 PracticeTile(
-                    systemImage: "scope",
-                    tone: .error,
+                    art: .weakWords,
                     title: "Weak Words",
                     subtitle: needPractice > 0 ? "Words you keep missing" : "No words need practice"
                 ) {
@@ -159,7 +158,7 @@ struct MyWordsView: View {
                         SmallButton(title: "Practice now", kind: .practice, fillsWidth: true) { startPractice(.weakWordsPractice) }
                     }
                 }
-                PracticeTile(systemImage: "mic.fill", tone: .success, title: "Speaking Practice", subtitle: "Say your words out loud") {
+                PracticeTile(art: .speaking, title: "Speaking Practice", subtitle: "Say your words out loud") {
                     SmallButton(title: "Speak now", systemImage: "mic.fill", kind: .practice, fillsWidth: true) {
                         startPractice(.speakingPractice)
                     }
@@ -218,8 +217,7 @@ struct MyWordsView: View {
 
     private var emptyState: some View {
         VStack(spacing: Spacing.s) {
-            IconBadge(systemImage: "book", tone: .accent, size: Spacing.xl * 2)
-                .rotationEffect(.degrees(-8))
+            IllustrationScene(art: .emptyBox)
             Text("No words yet")
                 .font(Typography.sectionTitle)
                 .foregroundStyle(Color.ink)
@@ -309,17 +307,16 @@ private struct LibraryStats: View {
     }
 }
 
-/// A practice that starts at once: icon, title and subtitle on top, its button pinned to the bottom so side-by-side tiles line up.
+/// A practice that starts at once: its Spot, title and subtitle on top, its button pinned to the bottom so side-by-side tiles line up.
 private struct PracticeTile<Action: View>: View {
-    let systemImage: String
-    let tone: IconBadge.Tone
+    let art: Illustration
     let title: LocalizedStringKey
     let subtitle: LocalizedStringKey
     @ViewBuilder let action: Action
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            IconBadge(systemImage: systemImage, tone: tone)
+            SpotTile(art: art, tile: 64, artSize: 50)
             VStack(alignment: .leading, spacing: Spacing.xxs / 2) {
                 Text(title)
                     .font(Typography.emphasis)

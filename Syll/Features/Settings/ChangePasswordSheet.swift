@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Changes the password of the signed-in account. The backend re-checks the current one.
 /// Built like the design's other sheets: ✕ in the corner, a 26 pt title, labelled fields with focus and error
-/// states, and the Ink action pinned at the bottom. Success shows Syllie with a green check.
+/// states, and the Ink action pinned at the bottom. Success shows a green check.
 struct ChangePasswordSheet: View {
     private enum Field {
         case current, new
@@ -106,19 +106,12 @@ struct ChangePasswordSheet: View {
     private var done: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
-            ZStack(alignment: .bottomTrailing) {
-                SyllieView(mood: .happy)
-                    .frame(width: 186, height: 154)
-                    .padding(.vertical, -Spacing.m)
-                Image(systemName: "checkmark")
-                    .font(.system(size: 18, weight: .heavy))
-                    .foregroundStyle(.white)
-                    .frame(width: Spacing.iconBadge, height: Spacing.iconBadge)
-                    .background(Color.success, in: Circle())
-                    .overlay(Circle().strokeBorder(Color.white, lineWidth: Borders.focusHalo))
-                    .offset(x: -Spacing.l, y: -Spacing.xxs)
-            }
-            .accessibilityHidden(true)
+            Image(systemName: "checkmark")
+                .font(.system(size: 30, weight: .heavy))
+                .foregroundStyle(.white)
+                .frame(width: 72, height: 72)
+                .background(Color.success, in: Circle())
+                .accessibilityHidden(true)
             Text("Your password has been changed.")
                 .font(Typography.screenTitle.weight(.heavy))
                 .tracking(Typography.tightTracking)

@@ -31,11 +31,11 @@ struct PlacementTestView: View {
                 SecondaryButton(title: "Cancel", action: leave)
             }
         case .noContent:
-            StatusScreen(title: "The test isn’t ready yet", message: Text("Choose the level that feels closest. You can change it any time.")) {
+            StatusScreen(title: "The test isn’t ready yet", message: Text("Choose the level that feels closest. You can change it any time."), art: .cardStack) {
                 PrimaryButton(title: "Choose my level") { onChooseLevel(nil) }
             }
         case .loadFailed(let message):
-            StatusScreen(title: "Couldn’t load the test", message: Text(verbatim: message)) {
+            StatusScreen(title: "Couldn’t load the test", message: Text(verbatim: message), art: .crashedPlane) {
                 PrimaryButton(title: "Try again") { store.start() }
                 SecondaryButton(title: "Choose my level") { onChooseLevel(nil) }
             }
@@ -46,7 +46,7 @@ struct PlacementTestView: View {
         case .submitting:
             StatusScreen(title: "Working out your level", isBusy: true, showsFlyingSyllie: true)
         case .submitFailed(let message, let canRetry):
-            StatusScreen(title: "Couldn’t get your result", message: Text(verbatim: message)) {
+            StatusScreen(title: "Couldn’t get your result", message: Text(verbatim: message), art: .crashedPlane) {
                 if canRetry {
                     PrimaryButton(title: "Try again") {
                         Task { await store.retrySubmit() }

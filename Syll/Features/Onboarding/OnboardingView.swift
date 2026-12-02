@@ -393,7 +393,11 @@ private struct RoutineStep: View {
         @Bindable var store = store
 
         StepPage {
-            OnboardingTitle(title: "Your routine")
+            // The only onboarding step with a Spot: the others already lead with lists of choices.
+            HStack(alignment: .bottom, spacing: Spacing.s) {
+                OnboardingTitle(title: "Your routine")
+                SpotTile(art: .calendar, tile: 64, artSize: 50)
+            }
 
             VStack(alignment: .leading, spacing: Spacing.l) {
                 // Asks for time, never a word count: the server splits each session (backend auto mode).

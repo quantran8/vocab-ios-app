@@ -60,7 +60,7 @@ struct LearningJourneyCard: View {
 
     private var empty: some View {
         HStack(spacing: Spacing.s) {
-            IconBadge(systemImage: "point.topleft.down.to.point.bottomright.curvepath", tone: .accent)
+            SpotTile(art: .stampBookSpot, tile: 64, artSize: 50)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("Your journey starts with one word")
                     .font(Typography.secondary.weight(.bold))
@@ -186,7 +186,7 @@ struct StampCard: View {
             WrapLayout(spacing: Spacing.s) {
                 ForEach(0..<slots, id: \.self) { index in
                     if index < studied.count {
-                        StampView(label: JourneyDate.stampLabel(studied[index].date), isBonus: index >= goal, index: index, width: stampWidth)
+                        StampView(label: JourneyDate.stampLabel(studied[index].date), isBonus: index >= goal, width: stampWidth)
                     } else {
                         EmptyStampSlot(width: stampWidth)
                     }
@@ -201,127 +201,174 @@ struct StampCard: View {
     }
 }
 
-/// One stamp: Home's stamp card, and small and unlabelled as the detail's "Days learned" art.
-struct StampView: View {
+/// One stamp, drawn like the illustrations' (`stamps-small`, gen.py): coloured paper with a punched edge, a dark panel
+/// with a sprig. Code rather than an asset because it carries the day.
+private struct StampView: View {
     let label: String
     let isBonus: Bool
-    let index: Int
     let width: CGFloat
-    /// Paints the perforations in the colour behind the stamp instead of cutting them out, so a stamp lying on
-    /// another one still reads as perforated (the detail's tinted tile). Nil cuts them out.
-    var holeColor: Color? = nil
-
-    private static let tilts: [Double] = [-4, 3, -2, 4, -3, 2, -1]
-    @Environment(\.motion) private var motion
 
     var body: some View {
-        let height = (width * 1.18).rounded()
-        let shape = PerforatedStamp(holeRadius: width / 18, step: width / 7)
-        ZStack {
-            if let holeColor {
-                Rectangle().fill(isBonus ? Color.green500 : Color.blue500)
-                PerforationHoles(holeRadius: width / 18, step: width / 7)
-                    .fill(holeColor)
-                    .clipped()
-            } else {
-                // Even-odd cuts the holes; clipping drops their halves outside the edge.
-                shape
-                    .fill(isBonus ? Color.green500 : Color.blue500, style: FillStyle(eoFill: true))
-                    .clipped()
-            }
+        let paper: Color = isBonus ? .green200 : .blue200
+        let unit = width / StampShape.designSize.width
+        ZStack(alignment: .bottom) {
+            StampShape().fill(paper)
             Rectangle()
-                .strokeBorder(Color.white.opacity(0.55), lineWidth: 1.2)
-                .padding(width / 9)
-            VStack(spacing: Spacing.xxs) {
-                if !label.isEmpty {
-                    Text(verbatim: label)
-                        .font(.system(size: width * 0.27, weight: .heavy))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                }
-                Image(systemName: "checkmark")
-                    .font(.system(size: width * 0.2, weight: .bold))
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, width / 7)
+                .fill(isBonus ? Color.green700 : Color.blue700)
+                .padding(6 * unit)
+            SprigShape().fill(paper)
+            Text(verbatim: label)
+                .font(.system(size: 12.5 * unit, weight: .heavy))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 8 * unit)
+                .frame(height: 16 * unit)
+                .padding(.bottom, 7 * unit)
         }
-        .frame(width: width, height: height)
-        // Pressed by hand: a slight alternating tilt. Upright with reduced motion.
-        .rotationEffect(.degrees(motion.reduceMotion ? 0 : Self.tilts[index % Self.tilts.count]))
+        .frame(width: width, height: StampShape.height(width: width))
         .accessibilityHidden(true)
     }
 }
 
-/// Only the perforations of `PerforatedStamp`, to paint them in a colour.
-private struct PerforationHoles: Shape {
-    let holeRadius: CGFloat
-    let step: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        PerforatedStamp.holes(in: rect, holeRadius: holeRadius, step: step)
-    }
-}
-
-/// A stamp's outline with half-circle perforations along every edge.
-private struct PerforatedStamp: Shape {
-    let holeRadius: CGFloat
-    let step: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path(rect)
-        path.addPath(Self.holes(in: rect, holeRadius: holeRadius, step: step))
-        return path
-    }
-
-    static func holes(in rect: CGRect, holeRadius: CGFloat, step: CGFloat) -> Path {
-        var path = Path()
-        var x = step / 2
-        while x < rect.width {
-            path.addEllipse(in: CGRect(x: x - holeRadius, y: -holeRadius, width: holeRadius * 2, height: holeRadius * 2))
-            path.addEllipse(in: CGRect(x: x - holeRadius, y: rect.height - holeRadius, width: holeRadius * 2, height: holeRadius * 2))
-            x += step
-        }
-        var y = step / 2
-        while y < rect.height {
-            path.addEllipse(in: CGRect(x: -holeRadius, y: y - holeRadius, width: holeRadius * 2, height: holeRadius * 2))
-            path.addEllipse(in: CGRect(x: rect.width - holeRadius, y: y - holeRadius, width: holeRadius * 2, height: holeRadius * 2))
-            y += step
-        }
-        return path
-    }
-}
-
+/// A day still to come: the stamp's own outline, pale, as printed on the stamp book's page (`stampbook`).
 private struct EmptyStampSlot: View {
     let width: CGFloat
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 4, style: .continuous)
-            .strokeBorder(Color.ink200, style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
-            .frame(width: width, height: (width * 1.18).rounded())
+        StampShape()
+            .fill(Color.ink100)
+            .frame(width: width, height: StampShape.height(width: width))
             .accessibilityHidden(true)
     }
 }
 
-/// The round "reached" postmark struck over the stamps.
-private struct Postmark: View {
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(verbatim: "SYLL")
-                .font(.system(size: 9, weight: .heavy))
-                .tracking(1.5)
-            Text("Reached")
-                .font(.system(size: 12, weight: .black))
-                .textCase(.uppercase)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+/// One closed outline with half-round holes bitten out. Teeth are equally wide and each corner is a whole tooth.
+private struct StampShape: Shape {
+    static let designSize = CGSize(width: 56, height: 66)
+
+    static func height(width: CGFloat) -> CGFloat {
+        (width * designSize.height / designSize.width).rounded()
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let radius = rect.width * 0.045
+        let corners = [CGPoint(x: rect.minX, y: rect.minY), CGPoint(x: rect.maxX, y: rect.minY),
+                       CGPoint(x: rect.maxX, y: rect.maxY), CGPoint(x: rect.minX, y: rect.maxY)]
+        var path = Path()
+        path.move(to: corners[0])
+        for side in 0..<4 {
+            let start = corners[side], end = corners[(side + 1) % 4]
+            let holes = side.isMultiple(of: 2) ? 6 : 7
+            let length = abs(end.x - start.x) + abs(end.y - start.y)
+            let tooth = (length - CGFloat(holes) * 2 * radius) / CGFloat(holes + 1)
+            let heading = Double(side) * 90
+            for hole in 0..<holes {
+                let along = (tooth + radius + CGFloat(hole) * (tooth + 2 * radius)) / length
+                let center = CGPoint(x: start.x + (end.x - start.x) * along, y: start.y + (end.y - start.y) * along)
+                path.addArc(center: center, radius: radius, startAngle: .degrees(heading + 180),
+                            endAngle: .degrees(heading), clockwise: true)
+            }
+            path.addLine(to: end)
         }
-        .foregroundStyle(Color.green700)
-        .padding(Spacing.xs)
-        .frame(width: 72, height: 72)
-        .overlay(Circle().strokeBorder(Color.green600, lineWidth: 2.5))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// The sprig, in the stamp's 56 × 66 design space (same numbers as `SPRIG` in gen.py).
+private struct SprigShape: Shape {
+    private static let leaves: [(y: CGFloat, length: CGFloat, angle: CGFloat, halfWidth: CGFloat)] = [
+        (21, 11, 0, 3.6), (28, 11, -48, 3.4), (28, 11, 48, 3.4), (36, 12.5, -56, 3.6), (36, 12.5, 56, 3.6),
+    ]
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path(roundedRect: CGRect(x: 27.25, y: 17.25, width: 1.5, height: 24.5), cornerRadius: 0.75)
+        for (y, length, angle, half) in Self.leaves {
+            var leaf = Path()
+            let tip = CGPoint(x: 0, y: -length)
+            leaf.move(to: .zero)
+            leaf.addCurve(to: tip, control1: CGPoint(x: -half, y: -length * 0.35), control2: CGPoint(x: -half * 0.8, y: -length * 0.75))
+            leaf.addCurve(to: .zero, control1: CGPoint(x: half * 0.8, y: -length * 0.75), control2: CGPoint(x: half, y: -length * 0.35))
+            leaf.closeSubpath()
+            path.addPath(leaf, transform: CGAffineTransform(translationX: 28, y: y).rotated(by: angle * .pi / 180))
+        }
+        let scale = rect.width / StampShape.designSize.width
+        return path.applying(CGAffineTransform(translationX: rect.minX, y: rect.minY).scaledBy(x: scale, y: scale))
+    }
+}
+
+/// The "reached" postmark: a double ring cut by a bridge that carries the word, and cancelling waves towards the stamps.
+/// The bridge runs the full width of the ring because "Reached" is long in some languages.
+private struct Postmark: View {
+    private static let ring: CGFloat = 76
+
+    var body: some View {
+        ZStack(alignment: .trailing) {
+            PostmarkWaves(ring: Self.ring)
+                .stroke(Color.green600, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                .flipsForRightToLeftLayoutDirection(true)
+            ZStack {
+                Circle().strokeBorder(Color.green600, lineWidth: 2)
+                PostmarkInnerRing().stroke(Color.green600, lineWidth: 1)
+                Text(verbatim: "SYLL")
+                    .font(.system(size: 10, weight: .heavy))
+                    .tracking(1.5)
+                    .offset(x: 0.75, y: -19)
+                SprigShape()
+                    .frame(width: 28, height: 33)
+                    .offset(y: 24)
+                Text("Reached")
+                    .font(.system(size: 13, weight: .black))
+                    .textCase(.uppercase)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .frame(width: 60)
+            }
+            .foregroundStyle(Color.green700)
+            .frame(width: Self.ring, height: Self.ring)
+        }
+        .frame(width: Self.ring + 22, height: Self.ring)
         .rotationEffect(.degrees(-12))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Weekly goal reached"))
+    }
+}
+
+/// The thin inner ring, open where the bridge crosses it, and the bridge's two edges.
+private struct PostmarkInnerRing: Shape {
+    func path(in rect: CGRect) -> Path {
+        let outer = rect.width / 2 - 1, inner = rect.width / 2 - 5, bridge: CGFloat = 10
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let open = Angle(radians: asin(bridge / inner))
+        let reach = (outer * outer - bridge * bridge).squareRoot()
+        var path = Path()
+        for (side, start) in [(CGFloat(1), Angle.zero), (-1, .degrees(180))] {
+            let from = start + open
+            path.move(to: CGPoint(x: center.x + inner * cos(from.radians), y: center.y + inner * sin(from.radians)))
+            path.addArc(center: center, radius: inner, startAngle: from, endAngle: start + .degrees(180) - open, clockwise: false)
+            path.move(to: CGPoint(x: center.x - reach, y: center.y + side * bridge))
+            path.addLine(to: CGPoint(x: center.x + reach, y: center.y + side * bridge))
+        }
+        return path
+    }
+}
+
+/// Four waves from the left edge, each ending on the ring.
+private struct PostmarkWaves: Shape {
+    let ring: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let radius = ring / 2 - 1, centerX = rect.maxX - ring / 2
+        var path = Path()
+        for offset in [CGFloat(-18), -6, 6, 18] {
+            let end = centerX - (radius * radius - offset * offset).squareRoot()
+            path.move(to: CGPoint(x: rect.minX, y: rect.midY + offset))
+            for x in stride(from: CGFloat(1), through: end - rect.minX, by: 1) {
+                path.addLine(to: CGPoint(x: rect.minX + x, y: rect.midY + offset + 2 * sin(x / 14 * 2 * .pi)))
+            }
+        }
+        return path
     }
 }
 

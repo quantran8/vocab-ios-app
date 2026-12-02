@@ -218,9 +218,12 @@ struct LearningJourneyView: View {
 
     // MARK: Empty
 
+    /// A learner with no history yet (E5): the stamp book, its places still empty. A period that is empty for a learner
+    /// who has history keeps every block at zero instead (7.8).
     private var emptyState: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            IconBadge(systemImage: "point.topleft.down.to.point.bottomright.curvepath", tone: .accent)
+        VStack(spacing: Spacing.s) {
+            IllustrationScene(art: .stampBook)
+                .padding(.bottom, Spacing.xs)
             Text("Your journey starts with one word")
                 .font(Typography.emphasis)
                 .foregroundStyle(Color.ink)
@@ -228,9 +231,9 @@ struct LearningJourneyView: View {
                 .font(Typography.secondary)
                 .foregroundStyle(Color.mutedInk)
         }
-        .padding(Spacing.m)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
+        .multilineTextAlignment(.center)
+        .padding(.vertical, Spacing.l)
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -397,15 +400,15 @@ private struct JourneyActivityCard: View {
         let p = data.period
         var rows: [Row] = []
         if let days = p.activeDays, days > 0 {
-            rows.append(Row(art: AnyView(DaysArt()), title: Text("\(days) days learned"), detail: goalLine))
+            rows.append(Row(art: AnyView(IllustrationImage(art: .stamps)), title: Text("\(days) days learned"), detail: goalLine))
         }
         if let peak = p.peakDay, let typical = p.typicalDaySessions, peak.sessions > typical {
-            rows.append(Row(art: AnyView(TrophyArt()), title: Text("Busiest day: \(peak.sessions) sessions"),
+            rows.append(Row(art: AnyView(IllustrationImage(art: .trophy)), title: Text("Busiest day: \(peak.sessions) sessions"),
                             detail: Text(verbatim: JourneyDate.long(peak.date))))
         }
         if let words = p.reviewedWords, words > 0 {
             let sessions = p.studySessions ?? p.completedSessions
-            rows.append(Row(art: AnyView(ReviewArt()), title: Text("Reviewed \(words) words"),
+            rows.append(Row(art: AnyView(IllustrationImage(art: .reviewCards)), title: Text("Reviewed \(words) words"),
                             detail: sessions.map { Text("in \($0) sessions") }))
         }
         return rows
@@ -426,65 +429,6 @@ private struct JourneyActivityCard: View {
         case .week: "No sessions this week yet. Finish one and your activity shows here."
         case .month: "No sessions this month yet. Finish one and your activity shows here."
         case .all: "No sessions yet. Finish one and your activity shows here."
-        }
-    }
-}
-
-/// Days learned: Home's stamp, two of them, small and tilted, on white.
-private struct DaysArt: View {
-    var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            StampView(label: "", isBonus: false, index: 1, width: 26, holeColor: .surface)
-                .opacity(0.5)
-            StampView(label: "", isBonus: false, index: 0, width: 30, holeColor: .surface)
-                .offset(x: 16, y: -3)
-        }
-        .frame(width: 48, height: 44, alignment: .bottomLeading)
-    }
-}
-
-/// Busiest day: a cup in Sun.
-private struct TrophyArt: View {
-    var body: some View {
-        Image(systemName: "trophy.fill")
-            .font(.system(size: 30, weight: .semibold))
-            .foregroundStyle(Color.sun400)
-            .overlay {
-                Image(systemName: "trophy")
-                    .font(.system(size: 30, weight: .semibold))
-                    .foregroundStyle(Color.sun700)
-            }
-    }
-}
-
-/// Reviews: a meaning card on a loop of two arrows, in Green (drawn on a 50 × 44 grid).
-private struct ReviewArt: View {
-    var body: some View {
-        let stroke = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
-        let card = RoundedRectangle(cornerRadius: 3, style: .continuous).path(in: CGRect(x: 17, y: 14, width: 16, height: 17))
-        ZStack {
-            LoopArrows().stroke(Color.green400, style: stroke)
-            card.fill(Color.green50)
-            card.stroke(Color.green700, lineWidth: 2)
-            Path { path in
-                path.move(to: CGPoint(x: 21, y: 20)); path.addLine(to: CGPoint(x: 29, y: 20))
-                path.move(to: CGPoint(x: 21, y: 25)); path.addLine(to: CGPoint(x: 26, y: 25))
-            }
-            .stroke(Color.green700, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-        }
-        .frame(width: 50, height: 44)
-    }
-
-    /// Two arcs of radius 17 round the card, each ending in an arrowhead.
-    private struct LoopArrows: Shape {
-        func path(in rect: CGRect) -> Path {
-            var path = Path()
-            path.addArc(center: CGPoint(x: 25, y: 24.6), radius: 17, startAngle: .degrees(182), endAngle: .degrees(325.6), clockwise: false)
-            path.move(to: CGPoint(x: 33, y: 13)); path.addLine(to: CGPoint(x: 40, y: 15)); path.addLine(to: CGPoint(x: 41, y: 8))
-            path.move(to: CGPoint(x: 42, y: 22))
-            path.addArc(center: CGPoint(x: 25, y: 21.4), radius: 17, startAngle: .degrees(2), endAngle: .degrees(145.6), clockwise: false)
-            path.move(to: CGPoint(x: 17, y: 33)); path.addLine(to: CGPoint(x: 10, y: 31)); path.addLine(to: CGPoint(x: 9, y: 38))
-            return path
         }
     }
 }

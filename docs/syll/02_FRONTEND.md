@@ -5,7 +5,7 @@ Client iOS của Syll: tính năng theo từng màn hình (phần A) và cách c
 | | |
 |---|---|
 | Nền tảng | iOS 17+, SwiftUI, Swift 5 mode |
-| Project | `Syll.xcodeproj`, scheme `VocabFlow`, target app `Syll` (display name **Syll**), target test `VocabFlowTests` |
+| Project | `Syll.xcodeproj`, scheme `Syll`, target app `Syll` (display name **Syll**), target test `VocabFlowTests` |
 | Dependency (SPM) | `lottie-ios` (confetti), `rive-ios` / `RiveRuntime` (mascot Syllie). `GoogleMobileAds` tùy chọn, chưa thêm vào project (xem mục 12) |
 | Backend | Simulator: backend local. Máy thật: `https://moneytogether.dpdns.org/service/vocab/`. Ghi đè bằng biến môi trường `VOCABFLOW_API_URL` của scheme |
 | Ngôn ngữ UI | 11 ngôn ngữ, bắt buộc đủ cả 11 (mục 21) |
@@ -526,11 +526,11 @@ Còn trong code, **không truy cập được từ UI**:
 
 ```sh
 # Build
-xcodebuild -project Syll.xcodeproj -scheme VocabFlow \
+xcodebuild -project Syll.xcodeproj -scheme Syll \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
 
 # Toàn bộ test (XCTest)
-xcodebuild -project Syll.xcodeproj -scheme VocabFlow \
+xcodebuild -project Syll.xcodeproj -scheme Syll \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
 
 # Một class

@@ -84,23 +84,11 @@ struct SignUpView: View {
         .onChange(of: email) { if auth.errorMessage != nil { auth.clearError() } }
     }
 
-    /// Syllie with a mail badge, the address in bold so it can be checked, and the way back to log in.
+    /// The flying envelope (O1), the address in bold so it can be checked, and the way back to log in.
     private func checkEmail(_ address: String) -> some View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
-            ZStack(alignment: .bottomTrailing) {
-                SyllieView(mood: .happy)
-                    .frame(width: 186, height: 154)
-                    .padding(.vertical, -Spacing.m)
-                Image(systemName: "envelope")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: Spacing.minTouchTarget, height: Spacing.minTouchTarget)
-                    .background(Color.interactive, in: Circle())
-                    .overlay(Circle().strokeBorder(Color.white, lineWidth: Borders.focusHalo))
-                    .offset(x: -Spacing.l, y: -Spacing.xxs)
-            }
-            .accessibilityHidden(true)
+            IllustrationScene(art: .flyingEnvelope, height: 180)
 
             Text("Check your email")
                 .font(Typography.sheetTitle)

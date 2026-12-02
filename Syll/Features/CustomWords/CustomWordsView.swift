@@ -93,9 +93,16 @@ struct CustomWordsView: View {
                         .padding(.bottom, Spacing.s)
                 }
                 if groups.isEmpty {
-                    Text("Words you add will collect here.")
-                        .font(Typography.secondary)
-                        .foregroundStyle(Color.mutedInk)
+                    // A sheet that is wholly empty gets a small Scene (E4, docs/DESIGN_SYSTEM.md §4.7).
+                    VStack(spacing: Spacing.s) {
+                        IllustrationScene(art: .openEnvelope, height: 160)
+                        Text("Words you add will collect here.")
+                            .font(Typography.secondary)
+                            .foregroundStyle(Color.mutedInk)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, Spacing.m)
                 } else {
                     LazyVStack(spacing: 0) {
                         ForEach(groups) { group in

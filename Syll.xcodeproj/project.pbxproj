@@ -28,12 +28,12 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A10000000000000000000040 /* VocabFlow */ = {
+		A10000000000000000000040 /* Syll */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Syll;
 			sourceTree = "<group>";
 		};
-		A10000000000000000000041 /* VocabFlowTests */ = {
+		A10000000000000000000041 /* SyllTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = SyllTests;
 			sourceTree = "<group>";
@@ -64,8 +64,8 @@
 			isa = PBXGroup;
 			children = (
 				6FF8A58A30B580A900ACDD11 /* Syll.storekit */,
-				A10000000000000000000040 /* VocabFlow */,
-				A10000000000000000000041 /* VocabFlowTests */,
+				A10000000000000000000040 /* Syll */,
+				A10000000000000000000041 /* SyllTests */,
 				A10000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -95,7 +95,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				A10000000000000000000040 /* VocabFlow */,
+				A10000000000000000000040 /* Syll */,
 			);
 			name = Syll;
 			packageProductDependencies = (
@@ -120,7 +120,7 @@
 				A10000000000000000000021 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				A10000000000000000000041 /* VocabFlowTests */,
+				A10000000000000000000041 /* SyllTests */,
 			);
 			name = VocabFlowTests;
 			productName = VocabFlowTests;
@@ -146,7 +146,7 @@
 					};
 				};
 			};
-			buildConfigurationList = A10000000000000000000070 /* Build configuration list for PBXProject "VocabFlow" */;
+			buildConfigurationList = A10000000000000000000070 /* Build configuration list for PBXProject "Syll" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -437,7 +437,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A10000000000000000000070 /* Build configuration list for PBXProject "VocabFlow" */ = {
+		A10000000000000000000070 /* Build configuration list for PBXProject "Syll" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A10000000000000000000080 /* Debug */,

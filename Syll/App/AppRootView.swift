@@ -133,7 +133,7 @@ struct AppRootView: View {
                 OnboardingView()
             }
         } else if case .failed(let message) = learner.phase {
-            StatusScreen(title: "Couldn’t load your account", message: Text(verbatim: message)) {
+            StatusScreen(title: "Couldn’t load your account", message: Text(verbatim: message), art: .crashedPlane) {
                 PrimaryButton(title: "Try again") {
                     Task { await learner.load() }
                 }

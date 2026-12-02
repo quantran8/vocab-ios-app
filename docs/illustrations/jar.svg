@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 6 106 160">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 166">
 <defs><clipPath id="jarIn"><path d="M25 50V150A45 8.0 0 0 0 115 150V50Z"/></clipPath></defs>
 <path d="M22 50V150A48 10.5 0 0 0 118 150V50Z" fill="#FFFBEA"/>
 <ellipse cx="70" cy="150" rx="45" ry="8.0" fill="#FFF4C5"/>
@@ -20,5 +20,5 @@
 <path d="M28 34A42 8.5 0 0 0 112 34V37A42 8.5 0 0 1 28 37Z" fill="#28449E"/>
 <ellipse cx="70" cy="20" rx="42" ry="8.5" fill="#92AEEF"/>
 <ellipse cx="70" cy="20.8" rx="33" ry="5.9" fill="#6A8DE6"/>
-<path d="M84 13.9A39 7.3 0 0 1 108 19" fill="none" stroke="#BACCF6" stroke-width="2" stroke-linecap="round"/>
+<path d="M84 13.9A39 7.3 0 0 1 108 19" fill="none" stroke="#BACCF6" stroke-width="2" stroke-linecap="round"/><path transform="translate(124 22) scale(0.8)" d="M0-10C.8-3.5 3.5-.8 10 0C3.5.8.8 3.5 0 10C-.8 3.5-3.5.8-10 0C-3.5-.8-.8-3.5 0-10Z" fill="#FFC81F"/><path transform="translate(10 62) scale(0.5)" d="M0-10C.8-3.5 3.5-.8 10 0C3.5.8.8 3.5 0 10C-.8 3.5-3.5.8-10 0C-3.5-.8-.8-3.5 0-10Z" fill="#FFD84A"/>
 </svg>

@@ -18,7 +18,8 @@ before it is shown. The user can judge a drawing but cannot fix one.
 | The art (generated SVGs) and the gallery | `docs/illustrations/*.svg`, `docs/illustrations/index.html` |
 | The generator (single source of the art) | `.claude/skills/syll-illustration/gen.py` |
 | Render helper | `.claude/skills/syll-illustration/render.sh` |
-| Proposal frames on real screens | `docs/app-redesign-v1.html` (frames marked "Đề xuất") |
+| The art on real screens | `docs/app-redesign-v1.html` (frames load `docs/illustrations/*.svg` through `svgArt`) |
+| What is still to draw | `docs/illustrations/CHECKLIST.md` (tick an item once it is chosen and wired into the frames) |
 
 Read §4.7 and the inventory before drawing. The SVGs are output: never edit one by hand, change `gen.py` and regenerate.
 
@@ -28,13 +29,14 @@ Read §4.7 and the inventory before drawing. The SVGs are output: never edit one
    Spot, and what state it shows (e.g. LED off when the mic is not allowed).
 2. **Draw** a function in `gen.py` (`def thing(..., spot=False)`) that returns SVG markup, then register the files:
    `svg('thing', '<viewBox>', thing())` and `svg('thing-spot', '<viewBox>', thing(spot=True))`. The viewBox is tight
-   round the object with a little air; no Syllie, no backdrop.
+   round the object with a little air; no Syllie (not in the app either: a Scene is the object alone, §4.7), no backdrop.
 3. **Generate**: `python3 -I .claude/skills/syll-illustration/gen.py`
 4. **Inspect** (always, before showing anything):
    `RENDER_W=1400 RENDER_H=560 .claude/skills/syll-illustration/render.sh <scratchpad>/r.png thing thing-spot`
    then Read the PNG. Look at the large render for joins, overlaps and draw order, and at 56/40 pt for legibility.
    Go through the checklist below; fix and re-render until it passes.
 5. **Gallery**: add the object to the `OBJ` list in `docs/illustrations/index.html` (name, file, spot, tile colour, use).
+   When the user picks a drawing and it is wired into the frames, tick it in `docs/illustrations/CHECKLIST.md`.
 6. **Report** what was drawn, what was checked, and anything still rough. Wait for the user's verdict.
 
 **Variants**: when the user asks for a different take ("vẽ bản v2"), add a new function and new files (`thing-v2`,
@@ -56,7 +58,8 @@ the frames and leave the others for reference unless the user asks to delete the
 - Objects from the world of learning words (cards, letter cubes, jars, boxes, envelopes, notebooks, mics…).
   Never math or science objects, never UI elements (✓ badge, wifi icon, progress bar, buttons).
 - No interface text in pictures. Single Latin letters on cubes/cards are allowed (English content).
-- **Spots**: the same object with fewer, bolder details (strokes ~1.6×); tall objects crop to their main body.
+- **Spots**: the same object with fewer, bolder details (strokes ~1.6×). Keep the whole silhouette when a part alone
+  doesn't say what it is (a desk mic's body without its stand reads as a phone).
 
 ## Construction rules (learned the hard way)
 
@@ -95,7 +98,11 @@ the frames and leave the others for reference unless the user asks to delete the
 
 ## Using the art in the app
 
-SVGs go into `Syll/Resources/Assets.xcassets` as image sets with **Preserve Vector Data** on. Asset-catalog SVG
-support is a subset of SVG: after the first import, check in the simulator that `clipPath`, `fill-opacity` and arcs
-render; if one does not, flatten that feature in `gen.py` rather than editing the exported file. The pictures are
-decorative: hide them from VoiceOver; the meaning is in the title and line under them.
+Running `gen.py` with no argument also copies every SVG into `Syll/Resources/Assets.xcassets/Illustrations/`
+(one image set each, Preserve Vector Data on; the folder is rebuilt every run, never edit it). The app names them
+through `Illustration` in `Syll/DesignSystem/Components/Illustration.swift`: `SpotTile` (tile in the ramp's 50 step),
+`IllustrationScene` (the object alone, centred), `IllustrationImage` (bare). A new or renamed file needs its case there;
+`IllustrationAssetTests` fails otherwise. Directional art (plane, flying envelope) is mirrored in RTL by the enum.
+CoreSVG renders every feature gen.py uses (clipPath, fill-opacity, arcs, dash patterns): to compare with the browser,
+run `TEST_RUNNER_ILLUSTRATION_DUMP=<folder> xcodebuild … test -only-testing:VocabFlowTests/IllustrationAssetTests`.
+The pictures are decorative: hidden from VoiceOver; the meaning is in the title and line under them.

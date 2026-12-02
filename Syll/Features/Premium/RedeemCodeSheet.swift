@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Enter a Syll redeem code (not an App Store offer code). Shown only while the server allows redeeming
-/// (`features.redeemEnabled`). Success shows Syllie with a green check and the new end date.
+/// (`features.redeemEnabled`). Success shows the paywall's chest thrown open and the new end date.
 struct RedeemCodeSheet: View {
     @Environment(LearnerStore.self) private var learner
     @Environment(\.dismiss) private var dismiss
@@ -72,9 +72,9 @@ struct RedeemCodeSheet: View {
     private var done: some View {
         VStack(spacing: Spacing.s) {
             Spacer(minLength: 0)
-            SyllieView(mood: .happy)
-                .frame(width: 186, height: 154)
-                .accessibilityHidden(true)
+            // The paywall's chest, thrown open: the learner now has what it promised (6.7a).
+            IllustrationImage(art: .premiumChestOpen)
+                .frame(height: 170)
             SheetTitle("You’re Premium!")
                 .multilineTextAlignment(.center)
             if let until = learner.profile?.plan?.premiumUntil {

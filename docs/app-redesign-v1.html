@@ -30,7 +30,7 @@ tailwind.config = {
 };
 </script>
 <style type="text/tailwindcss">
-/* 1.1 v3: the spot illustrations pop in, in session order. Reduce Motion: shown at once. */
+/* 1.1: the lesson card's Spots pop in, in session order. Reduce Motion: shown at once. */
 @keyframes spotIn { 0% { transform: translateY(8px) scale(.85); opacity: 0; } 70% { transform: translateY(-1px) scale(1.03); opacity: 1; } 100% { transform: none; opacity: 1; } }
 .spot-in { animation: spotIn .4s cubic-bezier(.3,.7,.4,1) both; }
 @media (prefers-reduced-motion: reduce) { .spot-in { animation: none; } }
@@ -359,265 +359,51 @@ const ILLO = (() => {
     c50: '#FFF1EE', c100: '#FFDFD8', c200: '#FFBFB1', c300: '#FF9883', c400: '#FF7559', c500: '#FF5A3C', c600: '#E5432A', c700: '#BA3421',
     s50: '#FFFBEA', s100: '#FFF4C5', s200: '#FFE88A', s300: '#FFD84A', s400: '#FFC81F', s500: '#FFB800', s600: '#E09A00', s700: '#B47800',
   };
-  const SYL = '../Syll/Resources/Assets.xcassets/LaunchSyllieV2.imageset/LaunchSyllieV2@2x.png';
-  let uid = 0;
-  const nid = p => p + (++uid);
-  const syl = (x, y, w, rot = 0) => `<image href="${SYL}" x="${x}" y="${y}" width="${w}" height="${w * .74}"${rot ? ` transform="rotate(${rot} ${x + w / 2} ${y + w * .37})"` : ''}/>`;
-  const spark = (x, y, s, c = K.s400) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-10l2.6 7.4L10 0l-7.4 2.6L0 10l-2.6-7.4L-10 0l7.4-2.6z" fill="${c}"/>`;
-  const txt = (x, y, size, ch, c, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="800" font-family="-apple-system,system-ui,sans-serif" fill="${c}"${extra}>${ch}</text>`;
-  const bars = (x, y, w, c1 = K.i800, c2 = K.i300, h = 5) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${c1}"/><rect x="${x}" y="${y + h * 2}" width="${w * .62}" height="${h * .8}" rx="${h * .4}" fill="${c2}"/>`;
-  /* A study card: face plus its thickness on the shadow side (down-left); `inner` is drawn in the card's own frame. */
-  const card = (x, y, w, h, rot, { face = K.w, edge = K.i200, stroke = K.i200, r = 7, t = 3 } = {}, inner = '') =>
-    `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x - t * .8}" y="${y + t}" width="${w}" height="${h}" rx="${r}" fill="${edge}"/>
-     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${face}"${stroke ? ` stroke="${stroke}" stroke-width="2"` : ''}/>${inner}</g>`;
-  /* A letter cube seen from the front-right: front, lit top, right side. */
-  const cube = (x, y, s, [front, top, side], ch, ink = K.i800) => { const d = s * .32;
-    return `<path d="M${x} ${y}L${x + d} ${y - d}L${x + s + d} ${y - d}L${x + s} ${y}Z" fill="${top}"/>
-      <path d="M${x + s} ${y}L${x + s + d} ${y - d}L${x + s + d} ${y + s - d}L${x + s} ${y + s}Z" fill="${side}"/>
-      <rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${front}"/>${ch ? txt(x + s / 2, y + s * .74, s * .7, ch, ink) : ''}`; };
-  const SUN = [K.s300, K.s200, K.s500], WHITE = [K.w, K.i50, K.i200], CORAL = [K.c300, K.c200, K.c500], GREEN = [K.g300, K.g200, K.g500];
-  /* A 3/4 block: front face, lit top, right side; d = depth up-right. */
-  const block = (x, y, w, h, d, [front, top, side]) => `<path d="M${x} ${y}L${x + d} ${y - d}L${x + w + d} ${y - d}L${x + w} ${y}Z" fill="${top}"/>
-    <path d="M${x + w} ${y}L${x + w + d} ${y - d}L${x + w + d} ${y + h - d}L${x + w} ${y + h}Z" fill="${side}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${front}"/>`;
-  const rp = (x, y, deg, cx, cy) => { const a = deg * Math.PI / 180, dx = x - cx, dy = y - cy; return [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a)]; };
 
   /* ---------- objects ---------- */
-  /* Study cards on a metal ring (review). neat: a tidy closed stack (nothing to practise). */
-  function ringCards(sp = false, neat = false) {
-    const X = 40, Y = 52, W = 104, H = 72, rots = neat ? [4, 1, -3] : [16, 6, -6];
-    const hole = (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="${K.i300}"/><circle cx="${x + 1}" cy="${y + 1}" r="3.4" fill="${K.i400}"/>`;
-    const [rx, ry] = rp(X + 15, Y + 15, rots[2], X + W / 2, Y + H / 2);
-    return card(X + 10, Y - 6, W, H, rots[0], { face: K.g300, edge: K.g500, stroke: null }, hole(X + 25, Y + 9))
-      + card(X + 5, Y - 3, W, H, rots[1], { face: K.g200, edge: K.g400, stroke: null }, hole(X + 20, Y + 12))
-      + card(X, Y, W, H, rots[2], {}, hole(X + 15, Y + 15) + txt(X + W * .56, Y + H * .66, sp ? 46 : 38, 'a', K.g600) + (sp ? '' : `<rect x="${X + W * .38}" y="${Y + H * .76}" width="${W * .36}" height="4" rx="2" fill="${K.i300}"/>`))
-      + `<g transform="rotate(-24 ${rx} ${ry - 6})"><ellipse cx="${rx}" cy="${ry - 6}" rx="10" ry="15" fill="none" stroke="${K.i500}" stroke-width="${sp ? 7 : 5}"/>
-         <path d="M${rx + 10} ${ry - 6}A10 15 0 0 0 ${rx} ${ry - 21}" fill="none" stroke="${K.i300}" stroke-width="${sp ? 7 : 5}" stroke-linecap="round"/>
-         <path d="M${rx + 7} ${ry - 16}A10 15 0 0 0 ${rx + 2} ${ry - 20.6}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>`;
-  }
-  /* Cardboard box (Blue), flaps folded down flat against the outside; card: a new word card pops out (S2). */
-  function box(sp = false, withCard = false) {
-    const wave = (x1, x2, y) => `<path d="M${x1} ${y}${'q1.5 -2 3 0q1.5 2 3 0'.repeat(Math.round((x2 - x1) / 6))}" fill="none" stroke="${K.b500}" stroke-width="1.4"/>`;
-    return `<path d="M70 90L150 90L176 74L96 74Z" fill="${K.b700}"/>
-      <path d="M70 90L96 74L104 80L80 90Z" fill="${K.b600}"/><path d="M96 74L176 74L170 80L104 80Z" fill="${K.b600}"/>
-      ${withCard ? card(102, 36, 42, 54, 9, {}, bars(110, 48, 24, K.b500, K.b200, 5)) : ''}
-      <path d="M96 74L176 74" stroke="${K.b300}" stroke-width="2.5"/>
-      <rect x="70" y="90" width="80" height="60" fill="${K.b400}"/>
-      <rect x="70" y="90" width="80" height="22" fill="${K.b300}"/><path d="M70 90H150" stroke="${K.b200}" stroke-width="2.5"/>
-      ${sp ? `<path d="M70 112H150" stroke="${K.b500}" stroke-width="2.5"/>` : wave(70, 148, 112)}
-      <path d="M150 90L176 74L176 134L150 150Z" fill="${K.b300}"/>
-      <path d="M150 90L176 74L176 92L150 108Z" fill="${K.b200}"/><path d="M150 108L176 92" stroke="${K.b400}" stroke-width="2"/>
-      <path d="M103 88L119 88L119 128L116 125L113 128L110 125L107 128L103 125Z" fill="${K.b100}" opacity=".95"/>
-      <path d="M103 88V125M119 88V128" stroke="${K.b300}" stroke-width="1.4"/>
-      <rect x="76" y="124" width="${sp ? 22 : 24}" height="20" rx="3" fill="#fff"/><rect x="80" y="129" width="14" height="${sp ? 5 : 3.5}" rx="1.5" fill="${K.i800}"/>
-      ${sp ? '' : `<rect x="80" y="136" width="9" height="3" rx="1.5" fill="${K.i300}"/>${[124, 126.5, 128, 130.5, 132, 134.5, 136].map((x, i) => `<rect x="${x}" y="128" width="${i % 2 ? 1 : 1.6}" height="12" fill="${K.b700}"/>`).join('')}`}
-      ${withCard ? spark(168, 44, .8) + spark(88, 46, .5, K.s300) : ''}`;
-  }
-  /* Glass jar of letter cubes (Sun), Blue ridged lid; one glint on the glass. */
-  function jar(sp = false) {
-    const id = nid('jar');
-    const cubes = sp ? [[82, 126, SUN], [110, 128, WHITE], [138, 126, CORAL], [92, 98, WHITE], [120, 100, SUN], [104, 74, GREEN]]
-      : [[84, 134, SUN, 'a'], [106, 135, WHITE, 'e'], [128, 134, CORAL, 's'], [92, 112, WHITE, 'r'], [114, 113, GREEN, 'o'], [136, 112, SUN, 't'], [86, 90, SUN, ''], [108, 91, CORAL, 'n'], [130, 90, WHITE, 'i'], [100, 70, GREEN, '']];
-    return `<defs><clipPath id="${id}"><path d="M78 62L78 150A42 10 0 0 0 162 150L162 62Z"/></clipPath></defs>
-      <path d="M76 62L76 150A44 10 0 0 0 164 150L164 62Z" fill="${K.s100}"/>
-      <g clip-path="url(#${id})">${cubes.map(([x, y, c, ch]) => cube(x, y, sp ? 24 : 19, c, ch)).join('')}</g>
-      <path d="M76 62L76 150A44 10 0 0 0 164 150L164 62Z" fill="#fff" opacity=".18"/>
-      <path d="M76 64L76 150A44 10 0 0 0 96 158L96 70Q84 68 76 64Z" fill="${K.s400}" opacity=".4"/>
-      <path d="M150 74Q156 104 152 140" fill="none" stroke="#fff" stroke-width="${sp ? 7 : 4}" stroke-linecap="round" opacity=".9"/>
-      <path d="M76 62L76 150A44 10 0 0 0 164 150L164 62" fill="none" stroke="${K.s300}" stroke-width="${sp ? 4 : 2.5}"/>
-      <ellipse cx="120" cy="62" rx="44" ry="10" fill="${K.s200}"/><ellipse cx="120" cy="62" rx="36" ry="7" fill="${K.s100}"/>
-      <path d="M82 38L82 52A38 9 0 0 0 158 52L158 38Z" fill="${K.b500}"/>
-      <path d="M82 38L82 52A38 9 0 0 0 98 59L98 45Q88 43 82 38Z" fill="${K.b700}"/>
-      ${(sp ? [110, 124, 138, 150] : [104, 114, 124, 134, 144, 152]).map(x => `<path d="M${x} ${44 + Math.abs(x - 120) * .03}v${sp ? 11 : 12}" stroke="${K.b600}" stroke-width="${sp ? 4 : 2.4}" stroke-linecap="round"/>`).join('')}
-      <ellipse cx="120" cy="38" rx="38" ry="9" fill="${K.b300}"/><ellipse cx="120" cy="38" rx="28" ry="5.5" fill="${K.b400}"/>`;
-  }
-  /* Handheld microphone: grille head with a seam, ridged metal collar, tapered handle with a switch. */
-  const MIC = { coral: { head: K.c300, mid: K.c400, shade: K.c500, deep: K.c600 }, green: { head: K.g300, mid: K.g400, shade: K.g500, deep: K.g600 } };
-  function mic(tone, cable = false, sp = false) {
-    const T = MIC[tone], id = nid('mic'), step = sp ? 9 : 7;
-    const grid = [...Array.from({ length: 12 }, (_, i) => `<path d="M${78 + i * step} 30V100"/>`), ...Array.from({ length: 12 }, (_, i) => `<path d="M70 ${34 + i * step}H150"/>`)].join('');
-    return `<defs><clipPath id="${id}"><circle cx="110" cy="64" r="30"/></clipPath></defs>
-      <circle cx="110" cy="64" r="30" fill="${T.head}"/>
-      <g clip-path="url(#${id})"><circle cx="110" cy="64" r="30" fill="${T.shade}" opacity=".55"/><circle cx="116" cy="58" r="30" fill="${T.head}"/>
-        <g stroke="${T.deep}" stroke-width="${sp ? 2.6 : 1.6}" opacity=".45">${grid}</g></g>
-      <path d="M80 66A30 7 0 0 0 140 66" fill="none" stroke="${T.deep}" stroke-width="${sp ? 4.5 : 3}"/>
-      <ellipse cx="123" cy="47" rx="6" ry="3.6" fill="#fff" opacity=".8" transform="rotate(-30 123 47)"/>
-      <rect x="97" y="92" width="26" height="11" fill="${K.i300}"/><ellipse cx="110" cy="92" rx="13" ry="3" fill="${K.i200}"/>
-      <path d="M97 96H123M97 99.5H123" stroke="${K.i400}" stroke-width="1.4"/>
-      <path d="M99 103L121 103L117 150Q110 155 103 150Z" fill="${T.mid}"/>
-      <path d="M99 103L106 103L105 152Q103 151.5 103 150Z" fill="${T.shade}"/>
-      <rect x="106.5" y="114" width="8" height="13" rx="3" fill="${K.i800}"/><rect x="108" y="115.5" width="5" height="4.5" rx="2" fill="${K.i400}"/>
-      <ellipse cx="110" cy="151" rx="7" ry="3" fill="${K.i300}"/>
-      ${cable ? `<path d="M110 154C110 166 138 168 150 160" fill="none" stroke="${K.i400}" stroke-width="4" stroke-linecap="round"/>
-        <rect x="150" y="154" width="18" height="11" rx="3" fill="${K.i300}"/><rect x="150" y="161" width="18" height="4" rx="2" fill="${K.i400}"/>
-        <path d="M168 157h6M168 162h6" stroke="${K.i500}" stroke-width="2.4" stroke-linecap="round"/>` : ''}`;
-  }
-  /* A known card and its new meaning (Blue), held by a paperclip. */
-  function meanings(sp = false) {
-    return card(34, 62, 70, 90, -8, {}, txt(69, 112, sp ? 40 : 32, 'a', K.i800) + (sp ? '' : `<rect x="50" y="124" width="36" height="4" rx="2" fill="${K.i300}"/>`))
-      + card(84, 50, 68, 88, 12, { face: K.b300, edge: K.b500, stroke: null }, bars(96, 70, 40, '#fff', K.b100, sp ? 7 : 5) + `<path d="M84 50h68v12h-68z" fill="${K.b400}" opacity=".5"/>`)
-      + `<path d="M98 34v40a7 7 0 0 0 14 0V40a4.5 4.5 0 0 0-9 0v30" fill="none" stroke="${K.i400}" stroke-width="${sp ? 5 : 3.4}" stroke-linecap="round" transform="rotate(8 104 52)"/>
-         <path d="M98 34v14" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".8" transform="rotate(8 104 52)"/>
-         ${spark(156, 44, sp ? .9 : .7)}`;
-  }
-  /* A card with a dog-ear and a Coral correction scribble, a pencil lying across it. */
-  function weak(sp = false) {
-    const id = nid('wk'), X = 40, Y = 36, W = 88, H = 112;
-    const body = `M${X} ${Y + 7}Q${X} ${Y} ${X + 7} ${Y}L${X + W - 22} ${Y}L${X + W} ${Y + 22}L${X + W} ${Y + H - 7}Q${X + W} ${Y + H} ${X + W - 7} ${Y + H}L${X + 7} ${Y + H}Q${X} ${Y + H} ${X} ${Y + H - 7}Z`;
-    const pencil = `<rect x="0" y="-7" width="12" height="14" rx="5" fill="${K.c200}"/><rect x="10" y="-7" width="13" height="14" fill="${K.i300}"/>
-      <path d="M14 -7v14M18 -7v14" stroke="${K.i400}" stroke-width="1.4"/>
-      <rect x="23" y="-7" width="64" height="4.7" fill="${K.c300}"/><rect x="23" y="-2.3" width="64" height="4.6" fill="${K.c400}"/><rect x="23" y="2.3" width="64" height="4.7" fill="${K.c500}"/>
-      <path d="M87 -7L105 0L87 0Z" fill="${K.s100}"/><path d="M87 0L105 0L87 7Z" fill="${K.s200}"/><path d="M99 -2.3L105 0L99 2.3Z" fill="${K.i800}"/>`;
-    return `<g transform="rotate(-6 ${X + W / 2} ${Y + H / 2})"><path d="${body}" fill="${K.i200}" transform="translate(-2.4 3)"/>
-        <path d="${body}" fill="#fff" stroke="${K.i200}" stroke-width="2"/>
-        <path d="M${X + W - 22} ${Y}L${X + W - 22} ${Y + 18}Q${X + W - 22} ${Y + 22} ${X + W - 18} ${Y + 22}L${X + W} ${Y + 22}Z" fill="${K.i200}"/>
-        ${bars(X + 14, Y + 26, 44, K.i800, K.i300, sp ? 7 : 5)}
-        <path d="M${X + 14} ${Y + 62}c5-6 9 6 14 0s9 6 14 0s9 6 14 0" fill="none" stroke="${K.c500}" stroke-width="${sp ? 5 : 3}" stroke-linecap="round"/>
-        ${sp ? '' : `<rect x="${X + 14}" y="${Y + 76}" width="30" height="4" rx="2" fill="${K.i300}"/>`}</g>
-      <g transform="translate(70 150) rotate(-36) scale(${sp ? 1.1 : 1})">${pencil}</g>`;
-  }
-  /* An open stamp book (Sun cover), its slots still empty. */
-  function stampBook(sp = false) {
-    const slots = (x0) => [[x0, 10], [x0 + 32, 10], [x0, 46], [x0 + 32, 46]].map(([x, y]) => `<rect x="${x}" y="${y}" width="24" height="30" rx="3" fill="none" stroke="${K.i300}" stroke-width="${sp ? 3 : 2}" stroke-dasharray="4 3.5"/>`).join('');
-    return `<path d="M34 68L118 58L118 150L34 158Z" fill="${K.s400}"/><path d="M118 58L202 68L202 158L118 150Z" fill="${K.s300}"/>
-      <path d="M40 74L118 66L118 144L40 152Z" fill="${K.i200}"/><path d="M118 66L196 74L196 152L118 144Z" fill="${K.i200}"/>
-      <path d="M40 70L118 62L118 140L40 148Z" fill="#fff"/><path d="M118 62L196 70L196 148L118 140Z" fill="#fff"/>
-      <path d="M108 63L118 62L118 140L108 141Z" fill="${K.i100}"/><path d="M118 62L128 63L128 141L118 140Z" fill="${K.i100}"/>
-      <path d="M114 150L118 146L122 150Z" fill="${K.s600}"/>
-      <g transform="translate(40 70) skewY(-5.86)">${slots(10)}</g><g transform="translate(118 62) skewY(5.86)">${slots(14)}</g>`;
-  }
-  /* A blank medal on a folded ribbon (no Tier yet). */
-  function medal(sp = false) {
-    return `<path d="M96 8L112 8L124 54L108 54Z" fill="${K.b500}"/><path d="M144 8L128 8L116 54L132 54Z" fill="${K.b400}"/>
-      <path d="M104 8L116 54M136 8L124 54" stroke="${K.b300}" stroke-width="${sp ? 3 : 2}"/>
-      <rect x="113" y="50" width="14" height="9" rx="2" fill="${K.s500}"/>
-      <circle cx="123" cy="86" r="30" fill="${K.s500}"/><circle cx="120" cy="86" r="30" fill="${K.s300}"/>
-      <path d="M100 64A30 30 0 0 0 108 113A30 30 0 0 1 100 64Z" fill="${K.s400}"/>
-      <circle cx="120" cy="86" r="19" fill="none" stroke="${K.s200}" stroke-width="${sp ? 6 : 4}"/>
-      <path d="M103 80A19 19 0 0 1 112 69" fill="none" stroke="${K.s500}" stroke-width="${sp ? 4 : 2.5}" stroke-linecap="round"/>
-      <path d="M134 66A24 24 0 0 1 142 78" fill="none" stroke="#fff" stroke-width="${sp ? 5 : 3}" stroke-linecap="round" opacity=".85"/>`;
-  }
-  /* A desk calendar on its stand (routine), today in Sun. */
-  function calendar(sp = false) {
-    return `<path d="M156 50L176 150L160 146Z" fill="${K.b700}"/>
-      <path d="M150 56L160 50L160 140L150 146Z" fill="${K.b400}"/><rect x="54" y="56" width="96" height="90" rx="6" fill="${K.b500}"/>
-      <rect x="60" y="66" width="84" height="74" rx="4" fill="#fff"/><rect x="60" y="66" width="84" height="16" rx="4" fill="${K.b200}"/>
-      ${sp ? '' : `<rect x="68" y="71" width="30" height="5" rx="2.5" fill="${K.b500}"/>`}
-      ${Array.from({ length: 12 }, (_, i) => { const x = 72 + (i % 4) * 20, y = 96 + Math.floor(i / 4) * 14; return i === 6 ? `<circle cx="${x}" cy="${y}" r="${sp ? 8 : 6}" fill="${K.s200}"/><circle cx="${x}" cy="${y}" r="${sp ? 4.5 : 3}" fill="${K.s500}"/>` : `<circle cx="${x}" cy="${y}" r="${sp ? 3.6 : 2.6}" fill="${K.i300}"/>`; }).join('')}
-      ${[70, 90, 110, 130].map(x => `<rect x="${x}" y="48" width="${sp ? 6 : 5}" height="16" rx="3" fill="${K.i500}"/><rect x="${x + 1.4}" y="49.5" width="2" height="8" rx="1" fill="${K.i300}"/>`).join('')}`;
-  }
-  /* Two postage stamps (journey highlight: days learned). */
-  function stamps() {
-    const st = (x, y, w, h, f, motif, rot) => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>
-      ${[0, 1, 2, 3, 4].map(i => `<circle cx="${x + 2 + i * (w - 4) / 4}" cy="${y}" r="1.8" fill="#fff"/><circle cx="${x + 2 + i * (w - 4) / 4}" cy="${y + h}" r="1.8" fill="#fff"/>`).join('')}
-      ${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${x}" cy="${y + 2 + i * (h - 4) / 5}" r="1.8" fill="#fff"/><circle cx="${x + w}" cy="${y + 2 + i * (h - 4) / 5}" r="1.8" fill="#fff"/>`).join('')}
-      <rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.3"/>${motif}</g>`;
-    return st(6, 12, 28, 34, K.b200, '', -9) + st(24, 8, 30, 38, K.b400, `<path d="M28 38L35 28L40 34L44 30L50 38Z" fill="${K.b700}"/><circle cx="45" cy="18" r="3.5" fill="${K.s400}"/>`, 6);
-  }
-  /* A trophy cup (journey highlight: busiest day). */
-  function cup() {
-    return `<g fill="none" stroke-linecap="round"><path d="M18 16C8 16 8 30 21 31" stroke="${K.s500}" stroke-width="4"/><path d="M46 16C56 16 56 30 43 31" stroke="${K.s500}" stroke-width="4"/>
-        <path d="M47 18C52 19 52 26 46 28" stroke="${K.s300}" stroke-width="1.4"/></g>
-      <path d="M18 12Q18 40 32 44Q46 40 46 12Z" fill="${K.s300}"/><path d="M18 12Q18 40 32 44L27 42Q22 32 23 12Z" fill="${K.s400}"/>
-      <ellipse cx="32" cy="12" rx="14" ry="4" fill="${K.s200}"/><ellipse cx="32" cy="12.5" rx="10.5" ry="2.6" fill="${K.s500}"/>
-      <path d="M40 18Q41 28 38 34" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".85"/>
-      <rect x="29" y="44" width="6" height="6" fill="${K.s500}"/>${block(21, 50, 20, 7, 3, [K.s400, K.s200, K.s300])}`;
-  }
-  /* An open envelope (Blue) with a blank card standing in it. */
-  function envelopeOpen() {
-    return `<rect x="30" y="80" width="124" height="72" rx="5" fill="${K.b500}"/>
-      <path d="M30 82L92 36L154 82Z" fill="${K.b300}"/><path d="M36 80L92 40L148 80" fill="none" stroke="${K.b200}" stroke-width="2"/>
-      ${card(56, 54, 72, 58, -4, {}, bars(66, 66, 34, K.i800, K.i300, 5))}
-      <path d="M30 84L92 120L30 152Z" fill="${K.b400}"/><path d="M154 84L92 120L154 152Z" fill="${K.b200}"/>
-      <path d="M30 152L92 112L154 152Z" fill="${K.b300}"/><path d="M30 152L92 112L154 152" fill="none" stroke="${K.b400}" stroke-width="1.6"/>
-      <rect x="30" y="150" width="124" height="5" rx="2" fill="${K.b600}"/>`;
-  }
-  /* A sealed envelope in flight, Sun wax seal, address side away. */
-  function envelopeFly() {
-    return `<g stroke="${K.i300}" stroke-width="3" stroke-linecap="round"><path d="M12 72H40M20 88H44M8 104H34"/></g>
-      <g transform="rotate(-12 106 92)"><rect x="48" y="56" width="116" height="74" rx="5" fill="${K.b500}"/>
-        <path d="M48 60L106 96L48 130Z" fill="${K.b400}"/><path d="M164 60L106 96L164 130Z" fill="${K.b200}"/>
-        <path d="M48 130L106 92L164 130Z" fill="${K.b300}"/><path d="M48 58L106 100L164 58Z" fill="${K.b400}"/><path d="M50 58L106 98L162 58" fill="none" stroke="${K.b600}" stroke-width="1.6"/>
-        <circle cx="106" cy="98" r="11" fill="${K.s500}"/><circle cx="105" cy="97" r="11" fill="${K.s400}"/><circle cx="105" cy="97" r="6" fill="none" stroke="${K.s200}" stroke-width="2"/></g>
-      ${spark(172, 40, .8)}`;
-  }
-  /* A three-step podium (Sun) with its numbers; `covered`: a white cloth over it (leaderboard not open yet). */
-  function podium(covered = false) {
-    const T = [K.s400, K.s200, K.s300];
-    const b = (x, y, w, h, n) => block(x, y, w, h, 10, T) + `<path d="M${x} ${y + 4}H${x + w}" stroke="${K.s300}" stroke-width="2"/>` + txt(x + w / 2, y + Math.min(h - 10, 32), 20, n, K.s600);
-    const base = b(34, 108, 52, 46, '2') + b(86, 82, 52, 72, '1') + b(138, 118, 52, 36, '3');
-    if (!covered) return base + spark(118, 60, .9);
-    const hem = 'Q200 140 186 146Q170 139 154 146Q138 139 122 146Q106 139 90 146Q74 139 58 146Q42 139 24 146';
-    return base + `<path d="M24 146L24 104Q24 94 34 94L80 94Q82 68 96 66L140 66Q152 66 152 80L152 100L198 100Q210 100 210 112L212 146${hem}Z" fill="#fff" stroke="${K.i200}" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M24 146L24 104Q24 94 34 94L44 94L40 146Z" fill="${K.i100}"/>
-      <path d="M58 98Q54 120 56 143L64 141Q62 120 66 98ZM108 70Q104 106 108 142L116 141Q112 106 116 70ZM168 104Q164 124 166 143L174 142Q172 124 176 104Z" fill="${K.i100}"/>
-      <path d="M212 146${hem}" fill="none" stroke="${K.i200}" stroke-width="2.5"/>
-      <path d="M196 104L200 118" stroke="${K.i400}" stroke-width="1.6"/><rect x="193" y="116" width="14" height="10" rx="2.5" fill="${K.s300}" transform="rotate(14 200 121)"/><circle cx="198" cy="119" r="1.6" fill="#fff"/>`;
-  }
-  /* A paper plane nose-down in the ground, its trail broken (Coral). */
-  function plane() {
-    const g = 'transform="rotate(28 105 118)"';
-    return `<path d="M14 50C44 14 92 22 84 52C77 78 44 70 56 52C66 38 78 60 70 86" fill="none" stroke="${K.i300}" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>
-      <g transform="translate(0 16)"><g ${g}><path d="M92 120L150 118L100 140Z" fill="${K.c500}"/><path d="M92 120L100 140L84 128Z" fill="${K.c700}"/>
-        <path d="M60 96L150 118L92 120Z" fill="${K.c300}"/><path d="M68 99L148 118" stroke="#fff" stroke-width="1.4" opacity=".6"/></g></g>
-      ${[[156, 150, 6], [130, 152, 4.5], [165, 140, 3.5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${K.i200}"/><circle cx="${x + r * .25}" cy="${y - r * .25}" r="${r * .7}" fill="${K.i100}"/>`).join('')}`;
-  }
-  /* Letter cubes tumbled, one Coral cube with a "?": the letters typed don't make a word. */
-  function tumble() {
-    return [[30, 120, -16, 's'], [60, 128, 10, 'r'], [92, 122, -4, 'n'], [52, 92, 22, 'd'], [84, 90, -12, 'p']]
-      .map(([x, y, a, ch]) => `<g transform="rotate(${a} ${x + 12} ${y + 12})">${cube(x, y, 24, WHITE, ch)}</g>`).join('')
-      + `<g transform="rotate(10 132 110)">${cube(118, 96, 28, CORAL, '?', '#fff')}</g>`;
-  }
-  /* A closed planner (Blue): spine, page block, elastic band, label, Sun bookmark. */
-  function planner() {
-    return `<path d="M88 150L88 170L94 164L100 170L100 150Z" fill="${K.s400}"/><path d="M94 150L94 167L100 170L100 150Z" fill="${K.s500}"/>
-      <path d="M148 36L158 40L158 150L148 154Z" fill="#fff"/>${[48, 66, 84, 102, 120, 138].map(y => `<path d="M149 ${y}L157 ${y + 2}" stroke="${K.i200}" stroke-width="1.4"/>`).join('')}
-      <rect x="58" y="30" width="90" height="124" rx="9" fill="${K.b500}"/><rect x="58" y="30" width="14" height="124" rx="6" fill="${K.b700}"/>
-      <path d="M68 38V146" stroke="${K.b500}" stroke-width="1.4" stroke-dasharray="4 4"/>
-      <rect x="82" y="54" width="48" height="28" rx="5" fill="#fff"/>${bars(89, 61, 26, K.i800, K.i300, 4.5)}
-      <rect x="128" y="30" width="7" height="124" fill="${K.b700}"/><path d="M133 30V154" stroke="${K.b600}" stroke-width="1.4"/>
-      <path d="M134 30H148V44Z" fill="${K.i300}"/><path d="M134 154H148V140Z" fill="${K.i300}"/>`;
-  }
+  /* Every illustration is loaded from docs/illustrations/*.svg, generated by .claude/skills/syll-illustration/gen.py. */
+  const svgArt = (file, x, y, w, h) => `<image href="illustrations/${file}.svg" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 
   /* ---------- Spots: [art, viewBox] ---------- */
   const SPOTS = {
-    review: () => [ringCards(true), '28 24 136 124'],
-    newWords: () => [box(true, true), '56 26 136 132'],
-    meanings: () => [meanings(true), '24 26 140 140'],
-    done: () => [jar(true), '58 26 124 140'],
-    weak: () => [weak(true), '30 26 136 136'],
-    speaking: () => [`<g transform="rotate(24 110 92)">${mic('green', false, true)}</g>`, '52 28 116 128'],
-    journey: () => [stampBook(true), '30 40 176 124'],
-    tier: () => [medal(true), '72 4 100 116'],
-    routine: () => [calendar(true), '46 40 136 120'],
-    stamps: () => [stamps(), '0 0 60 56'],
-    cup: () => [cup(), '4 4 56 56'],
+    review: () => [svgArt('ringcards-spot', -6, 12, 148, 148), '-6 12 148 148'],
+    newWords: () => [svgArt('box-card-spot', 4, -2, 156, 144), '4 -2 156 144'],
+    meanings: () => [svgArt('newmeaning-spot', 6, 8, 174, 142), '6 8 174 142'],
+    done: () => [svgArt('jar-spot', 14, 4, 112, 162), '14 4 112 162'],
+    weak: () => [svgArt('weakcard-spot', 14, -12, 172, 168), '14 -12 172 168'],
+    speaking: () => [svgArt('mic-spot', 40, 6, 100, 182), '40 6 100 182'],
+    journey: () => [svgArt('stampbook-spot', 12, 38, 176, 126), '12 38 176 126'],
+    tier: () => [svgArt('medal-spot', 50, -2, 100, 172), '50 -2 100 172'],
+    routine: () => [svgArt('calendar-spot', 44, 32, 118, 124), '44 32 118 124'],
+    stamps: () => [svgArt('stamps-small', 0, 2, 60, 52), '0 2 60 52'],
+    cup: () => [svgArt('trophy-small', 4, 4, 56, 52), '4 4 56 52'],
   };
   const spotSvg = name => { const [art, vb] = SPOTS[name](); return `<svg viewBox="${vb}" width="100%" height="100%">${art}<\/svg>`; };
   /* A Spot on its 20-radius tile in the 50 step of its ramp. */
   const TILE = { review: 'bg-green-50', newWords: 'bg-blue-50', meanings: 'bg-blue-50', done: 'bg-sun-50', weak: 'bg-coral-50', speaking: 'bg-green-50', journey: 'bg-sun-50', tier: 'bg-sun-50', routine: 'bg-blue-50' };
   const spot = (name, tile = 72, art = 56) => `<span class="grid place-items-center shrink-0 rounded-[20px] ${TILE[name]}" style="width:${tile}px;height:${tile}px"><span class="block" style="width:${art}px;height:${art}px">${spotSvg(name)}</span></span>`;
 
-  /* ---------- Scenes (240 × 170, Syllie beside the object) ---------- */
+  /* ---------- Scenes (240 × 172, the object alone, centred) ---------- */
   const SCENES = {
-    wordsEmpty: () => `<g transform="translate(-16 0)">${box()}</g>` + syl(176, 110, 62),
-    nothingNow: () => ringCards(false, true) + syl(170, 110, 64),
-    micOff: () => mic('coral', true) + syl(172, 110, 62),
-    addedEmpty: () => envelopeOpen() + syl(166, 110, 64),
-    journeyEmpty: () => `<g transform="translate(4 10) scale(.8)">${stampBook()}</g>` + syl(172, 110, 62),
-    rankingJoin: () => `<g transform="translate(-16 0)">${podium()}</g>` + syl(186, 114, 52),
-    rankingSoon: () => `<g transform="translate(-16 0)">${podium(true)}</g>` + syl(190, 116, 48),
-    allLearned: () => jar() + spark(168, 44, 1) + spark(60, 58, .6, K.s300) + syl(170, 112, 64),
-    error: () => plane() + syl(174, 106, 60),
-    mailSent: () => envelopeFly() + syl(170, 112, 60),
-    notAWord: () => tumble() + syl(166, 104, 64, -10),
-    planSave: () => planner() + syl(164, 108, 64),
+    wordsEmpty: () => svgArt('box', 44, 40, 152, 109),
+    nothingNow: () => svgArt('ringcards-neat', 50, 30, 140, 124),
+    micOff: () => svgArt('mic-off', 55, 3, 129, 160),
+    addedEmpty: () => svgArt('envelope-open', 49, 28, 142, 127),
+    journeyEmpty: () => svgArt('stampbook', 44, 40, 152, 109),
+    rankingJoin: () => svgArt('podium', 38, 50, 164, 102),
+    rankingSoon: () => svgArt('podium-covered', 38, 50, 164, 102),
+    allLearned: () => svgArt('jar', 53, 6, 133, 160),
+    error: () => svgArt('plane', 47, 14, 146, 138),
+    mailSent: () => svgArt('envelope-fly', 45, 28, 150, 122),
+    notAWord: () => svgArt('tumble', 44, 46, 152, 103),
+    planSave: () => svgArt('planner', 58, 6, 124, 155),
   };
   const scene = (name, cls = 'w-[240px]') => `<svg viewBox="0 0 240 172" class="${cls} h-auto block mx-auto">${SCENES[name]()}<\/svg>`;
   return { spot, spotSvg, scene, K };
 })();
 
-/* ---------- Illustration frames (proposal; originals untouched) ---------- */
-/* Daily card with E-style Spots: same layout as v3 (lessonSpots), new art. */
+/* ---------- Illustrations in the screens ---------- */
+/* Daily card: one column per part of the session, each with its Spot. */
 function lessonCardV4({ review = 0, newWords = 0, meanings = 0, minutes = 0, backlog = 0, loading = false }) {
   const cap = { review: 'từ ôn', newWords: 'từ mới', meanings: 'nghĩa mới' };
   const n = { review, newWords, meanings };
@@ -651,10 +437,6 @@ const lessonDoneV4 = (reviews = 10) => `<div class="card p-5">
 /* S7: Home's journey card before the first session. */
 const journeyCardEmptyV2 = () => `<div class="card p-4 flex items-center gap-4">${ILLO.spot('journey', 64, 50)}
     <div class="flex-1 min-w-0"><div class="font-bold text-[16px] leading-snug">Hành trình bắt đầu từ một từ</div><p class="mt-0.5 text-[14px] text-ink-500 leading-snug">Hoàn thành buổi học đầu tiên để bắt đầu.</p></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>`;
-function homeV4() {
-  const args = { review: 10, newWords: 5, meanings: 2, minutes: 10, backlog: 24 };
-  return home(false, false, true).replace(lessonCardV3(args), lessonCardV4(args));
-}
 const lessonCardV4Cases = () => `${status()}<div class="flex-1 overflow-hidden px-5 pt-3 space-y-6">
   ${[['Mặc định', lessonCardV4({ review: 10, newWords: 5, meanings: 2, minutes: 10, backlog: 24 })],
      ['Số rất lớn', lessonCardV4({ review: 1284, newWords: 40, meanings: 15, minutes: 15, backlog: 3200 })],
@@ -747,21 +529,16 @@ function journeyDetailV2() {
   return journeyDetail('Tháng').replace(hlDays, hlArt('stamps')).replace(hlPeak, hlArt('cup')).replace(hlReviews, hlArt('review'));
 }
 /* 6.6: the upgrade card leads with a small copy of the paywall's key visual instead of the crown badge. */
-const pwKeyMini = () => `<div class="relative w-[84px] h-[60px] shrink-0">
-    <span class="absolute left-[10px] top-[10px] w-[50px] h-[34px] rounded-[9px]" style="background:#7C4FF0;box-shadow:0 3px 0 #5329AE;transform:rotate(-16deg)"></span>
-    <span class="absolute left-[30px] top-[10px] w-[50px] h-[34px] rounded-[9px]" style="background:#FF7559;box-shadow:0 3px 0 #BA3421;transform:rotate(13deg)"></span>
-    <span class="absolute left-[18px] top-[4px] w-[50px] h-[34px] rounded-[9px]" style="background:#FFC81F;box-shadow:0 3px 0 #B47800;transform:rotate(-5deg)"></span>
-    <span class="absolute left-[20px] top-[14px] w-[54px] h-[38px] rounded-[9px] bg-white border-2 border-ink-200 shadow-[0_3px_0_#E2E2E7] px-2 pt-1.5" style="transform:rotate(3deg)">
-      <i class="block h-[5px] w-[30px] rounded bg-ink-800"></i><i class="block mt-1 h-[4px] w-[20px] rounded bg-ink-300"></i></span>
-    <span class="absolute right-0 top-0 text-sun-500">${ic('sparkles', 'w-4 h-4')}</span></div>`;
+/* 6.6: the chest, closed (gen.py: chest-spot). */
+const pwKeyMini = () => `<img src="illustrations/chest-spot.svg" alt="" class="w-[84px] h-[60px] shrink-0 object-contain">`;
 function profileV2() {
   const card = profileUpgradeCard();
   const head = /<div class="flex items-center gap-2\.5 text-\[18px\][\s\S]*?Nâng cấp Premium<\/div>/;
   return profile('free').replace(card, card.replace(head, `<div class="flex items-center gap-3"><div class="flex-1 text-[18px] font-extrabold tracking-tight leading-tight">Nâng cấp Premium</div>${pwKeyMini()}</div>`));
 }
-/* 6.7a: the paywall's key visual replaces Syllie: the learner now has what that picture promised. */
+/* 6.7a: the paywall's chest, thrown open, replaces Syllie: the learner now has what that picture promised. */
 function redeemDoneV2() {
-  return redeemSheet(true).replace(`<img src="${SYLLIE}" alt="" class="w-[150px]">`, pwKeyVisual());
+  return redeemSheet(true).replace(`<img src="${SYLLIE}" alt="" class="w-[150px]">`, `<img src="illustrations/chest-open.svg" alt="" class="h-[170px]">`);
 }
 /* 3.7 */
 function addInvalidV2() {
@@ -1251,86 +1028,12 @@ function recordingScored(overall, syl, open = false) {
 
 /* ===================== PRODUCT SCREENS (inspired by Brilliant) ===================== */
 /* done: every new word of the collection is learned (scope exhausted, all topics chosen, no added words left). */
-/* 1.1 v3 (proposal, not in the app): one spot illustration per part of the next session, in session order.
-   Sketches only: flat rounded shapes from the app's ramps, no black outlines, the same family as Syllie. The real art is drawn in Rive/Figma.
-   The picture names the kind of part, never the amount: 10 or 1,284 reviews use the same picture. */
-const SPOT = {
-  // Review: a stack of learned word cards coming back, with the ↻ of "N more to review".
-  review: `<svg viewBox="0 0 64 64" class="w-14 h-14">
-    <rect x="13" y="13" width="36" height="26" rx="6" fill="#A0EABE" transform="rotate(-9 31 26)"/>
-    <rect x="13" y="16" width="36" height="26" rx="6" fill="#6BDC9A" transform="rotate(5 31 29)"/>
-    <rect x="11" y="23" width="38" height="27" rx="6" fill="#E2E2E7"/>
-    <rect x="11" y="20" width="38" height="27" rx="6" fill="#fff" stroke="#E2E2E7" stroke-width="2"/>
-    <rect x="17" y="28" width="18" height="4" rx="2" fill="#34343C"/><rect x="17" y="36" width="12" height="3" rx="1.5" fill="#C8C8D0"/>
-    <circle cx="47" cy="46" r="11" fill="#2BC86A"/>
-    <path d="M42.5 46a4.5 4.5 0 1 0 1.6-3.4M42.5 41v4h4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  // New words: a box just opened, a new word card pops out with a Sun spark.
-  newWords: `<svg viewBox="0 0 64 64" class="w-14 h-14">
-    <rect x="21" y="9" width="24" height="29" rx="5" fill="#fff" stroke="#E2E2E7" stroke-width="2" transform="rotate(8 33 23)"/>
-    <rect x="26" y="17" width="13" height="4" rx="2" fill="#3E68DB" transform="rotate(8 33 23)"/><rect x="26" y="24" width="9" height="3" rx="1.5" fill="#BACCF6" transform="rotate(8 33 23)"/>
-    <rect x="6" y="27" width="22" height="8" rx="3" fill="#6A8DE6" transform="rotate(-24 17 31)"/>
-    <rect x="12" y="34" width="40" height="22" rx="5" fill="#3E68DB"/>
-    <rect x="12" y="34" width="40" height="7" rx="3" fill="#28449E"/>
-    <path d="M51 8l1.6 4.4L57 14l-4.4 1.6L51 20l-1.6-4.4L45 14l4.4-1.6z" fill="#FFC81F"/>
-    <path d="M10 13l1 2.6 2.6 1-2.6 1L10 20l-1-2.4-2.6-1 2.6-1z" fill="#FFD84A"/></svg>`,
-  // New meanings: a word card you know, with a second card (its new meaning) peeling off it.
-  meanings: `<svg viewBox="0 0 64 64" class="w-14 h-14">
-    <rect x="9" y="20" width="30" height="34" rx="6" fill="#E2E2E7"/>
-    <rect x="9" y="17" width="30" height="34" rx="6" fill="#fff" stroke="#E2E2E7" stroke-width="2"/>
-    <rect x="15" y="25" width="16" height="4" rx="2" fill="#34343C"/><rect x="15" y="33" width="11" height="3" rx="1.5" fill="#C8C8D0"/>
-    <rect x="29" y="12" width="26" height="30" rx="6" fill="#DCE6FB" stroke="#92AEEF" stroke-width="2" transform="rotate(14 42 27)"/>
-    <rect x="35" y="20" width="12" height="3" rx="1.5" fill="#6A8DE6" transform="rotate(14 42 27)"/>
-    <circle cx="46" cy="45" r="10" fill="#3E68DB"/><path d="M46 40.5v9M41.5 45h9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`,
-};
-const SPOT_PART = {
-  review:   { tile: 'bg-green-50', cap: 'từ ôn' },
-  newWords: { tile: 'bg-blue-50',  cap: 'từ mới' },
-  meanings: { tile: 'bg-ink-50',   cap: 'nghĩa mới' },
-};
-function lessonSpots(counts, loading = false) {
-  if (loading) return `<div class="grid grid-cols-3 gap-2">${[0, 1, 2].map(() => `<div class="flex flex-col items-center">
-    <span class="w-[72px] h-[72px] rounded-[20px] bg-ink-100"></span><span class="mt-2.5 h-5 w-8 rounded bg-ink-100"></span><span class="mt-1.5 h-3 w-12 rounded bg-ink-100"></span></div>`).join('')}</div>`;
-  const parts = ['review', 'newWords', 'meanings'].filter(k => counts[k] > 0);
-  return `<div class="grid grid-cols-3 gap-2">${parts.map((k, i) => `<div class="flex flex-col items-center text-center min-w-0">
-      <span class="spot-in w-[72px] h-[72px] rounded-[20px] ${SPOT_PART[k].tile} grid place-items-center" style="animation-delay:${i * 110}ms">${SPOT[k]}</span>
-      <span class="mt-2.5 text-[20px] font-extrabold tracking-tight leading-none tabular-nums">${counts[k].toLocaleString('vi-VN')}</span>
-      <span class="mt-1 text-[13px] text-ink-500 leading-tight">${SPOT_PART[k].cap}</span></div>`).join('')}</div>`;
-}
-function lessonCardV3({ review = 0, newWords = 0, meanings = 0, minutes = 0, backlog = 0, loading = false }) {
-  return `<div class="card">
-    <div class="p-5">
-      <div class="flex items-center gap-1"><span class="eyebrow">Bài học hôm nay</span><span class="text-ink-400">${ic('info', 'w-4 h-4')}</span>
-        ${loading ? '<span class="ml-auto h-3.5 w-20 rounded bg-ink-100"></span>' : minutes ? `<span class="ml-auto text-[13px] text-ink-500 tabular-nums">Khoảng ${minutes} phút</span>` : ''}</div>
-      <div class="mt-4">${lessonSpots({ review, newWords, meanings }, loading)}</div>
-      <button class="btn btn-blue mt-5 ${loading ? 'opacity-50' : ''}">Bắt đầu</button>
-    </div>
-    ${backlog ? `<div class="flex items-center gap-3 px-5 py-4 border-t-[1.5px] border-ink-100"><span class="ico bg-green-50 text-green-700">${ic('rotate')}</span>
-      <div class="flex-1 min-w-0"><div class="font-bold text-[15px]">Còn ${backlog.toLocaleString('vi-VN')} từ khác chờ ôn</div><div class="text-[13px] text-ink-500">Ôn riêng ${review} từ, không có từ mới</div></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>` : ''}
-  </div>`;
-}
-/* 1.1 v3b: the v3 card with no, little and very much data. */
-const lessonCardV3Cases = () => `${status()}<div class="flex-1 overflow-hidden px-5 pt-3 space-y-6">
-  ${[['Mặc định', { review: 10, newWords: 5, meanings: 2, minutes: 10, backlog: 24 }],
-     ['Số rất lớn', { review: 1284, newWords: 40, meanings: 15, minutes: 15, backlog: 3200 }],
-     ['Người học mới: chỉ có từ mới', { newWords: 5, minutes: 6 }],
-     ['Ít dữ liệu: 1 từ ôn, 1 nghĩa mới', { review: 1, meanings: 1, minutes: 3 }],
-     ['Đang tải', { loading: true }]]
-    .map(([t, o]) => `<div><div class="mb-2 text-[12px] font-semibold text-ink-500">${t}</div>${lessonCardV3(o)}</div>`).join('')}
-</div>`;
-
-function home(done = false, free = false, v3 = false) {
+function home(done = false, free = false) {
   // No wordmark, no greeting: Syllie is the warmth, LP is the only number up top.
   const top = `<div class="flex items-center justify-between pt-2"><img src="${SYLLIE}" alt="" class="w-[104px]">
       <span class="pill h-8 px-3 text-[14px] bg-sun-50 text-sun-800">${ic('zap', 'w-4 h-4 text-sun-500', true)}1.240</span></div>`;
   const topics = done ? [['bubble', 'Daily conversation', 40, 40], ['cart', 'Shopping', 30, 30], ['plane', 'Travel', 30, 30]] : [['bubble', 'Daily conversation', 24, 40], ['cart', 'Shopping', 30, 30], ['plane', 'Travel', 5, 30]];
-  const daily = done ? `<div class="mt-7 card p-5">
-      <div class="eyebrow">Bài học hôm nay</div>
-      <div class="mt-3 flex items-start gap-3"><span class="ico bg-sun-50 text-sun-600">${ic('trophy', 'w-5 h-5')}</span>
-        <div class="flex-1 min-w-0"><div class="text-[21px] font-extrabold tracking-tight leading-tight">Bạn đã học hết Everyday</div>
-          <p class="mt-1.5 text-[15px] text-ink-600 leading-snug">Từ đã học vẫn được ôn đều. Chọn bộ từ khác để học thêm từ mới.</p></div></div>
-      <button class="btn btn-blue mt-5">Ôn 10 từ</button>
-      <button class="btn btn-line mt-3">Chọn bộ từ khác</button>
-    </div>` : free ? `<div class="mt-7 card p-5">
+  const daily = done ? `<div class="mt-7">${lessonDoneV4()}</div>` : free ? `<div class="mt-7 card p-5">
       <div class="eyebrow">Bài học hôm nay</div>
       <div class="mt-3 flex items-start gap-3"><span class="ico bg-grape-50 text-grape-600">${ic('crown', 'w-5 h-5')}</span>
         <div class="flex-1 min-w-0"><div class="text-[21px] font-extrabold tracking-tight leading-tight">Bạn đã học hết 150 từ miễn phí</div>
@@ -1338,16 +1041,7 @@ function home(done = false, free = false, v3 = false) {
       <div class="mt-4 text-[15px] font-semibold text-ink-700 tabular-nums">10 từ ôn · 2 nghĩa mới · khoảng 7 phút</div>
       <button class="btn btn-blue mt-3">Bắt đầu</button>
       <button class="btn btn-premium mt-3">${ic('crown', 'w-4 h-4')}Dùng Premium</button>
-    </div>` : v3 ? `<div class="mt-7">${lessonCardV3({ review: 10, newWords: 5, meanings: 2, minutes: 10, backlog: 24 })}</div>` : `<div class="mt-7 card">
-      <div class="p-5">
-        <div class="eyebrow">Bài học hôm nay</div>
-        <div class="mt-1 text-[21px] font-extrabold tracking-tight">10 từ ôn · 5 từ mới</div>
-        <div class="mt-1 text-[15px] text-ink-500 tabular-nums">Khoảng 10 phút · thêm 2 nghĩa mới</div>
-        <button class="btn btn-blue mt-5">Bắt đầu</button>
-      </div>
-      <div class="flex items-center gap-3 px-5 py-4 border-t-[1.5px] border-ink-100"><span class="ico bg-green-50 text-green-700">${ic('rotate')}</span>
-        <div class="flex-1 min-w-0"><div class="font-bold text-[15px]">Còn 24 từ khác chờ ôn</div><div class="text-[13px] text-ink-500">Ôn riêng 10 từ, không có từ mới</div></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>
-    </div>`;
+    </div>` : `<div class="mt-7">${lessonCardV4({ review: 10, newWords: 5, meanings: 2, minutes: 10, backlog: 24 })}</div>`;
   return `${status()}
   <div class="flex-1 overflow-hidden px-5">
     ${top}
@@ -1372,26 +1066,34 @@ function home(done = false, free = false, v3 = false) {
 /* ---------- learning journey (history only) ---------- */
 /* Weekly postcard: one card per week, one stamp per day learned. Slots = the learner's goal (study days they chose),
    never the seven weekdays, so a day off is never drawn as a miss. A stamp names the day it was earned. */
-const STAMP_TILT = [-4, 3, -2, 4, -3, 2, -1];
-/* hole: the colour behind the stamp, so the perforation reads as cut out (white on cards, the tile's tint elsewhere). */
-const stamp = (label, i, bonus = false, size = 56, hole = '#fff') => {
-  const w = size, h = Math.round(size * 1.18), r = size / 18, step = size / 7;
-  const holes = [];
-  for (let x = step / 2; x < w; x += step) holes.push([x, 0], [x, h]);
-  for (let y = step / 2; y < h; y += step) holes.push([0, y], [w, y]);
-  const fill = bonus ? '#2BC86A' : '#2F9BF4';
-  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="transform:rotate(${STAMP_TILT[i % 7]}deg)" class="shrink-0 drop-shadow-[0_1px_0_rgba(18,17,24,0.12)]">
-    <rect width="${w}" height="${h}" fill="${fill}"/>
-    <rect x="${size / 9}" y="${size / 9}" width="${w - 2 * size / 9}" height="${h - 2 * size / 9}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
-    ${holes.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${hole}"/>`).join('')}
-    <text x="${w / 2}" y="${h / 2 + size / 14}" text-anchor="middle" font-size="${size * 0.32}" font-weight="800" fill="#fff">${label}</text>
-    <path d="M${w / 2 - size / 9} ${h * 0.72} l${size / 16} ${size / 16} l${size / 7} -${size / 7}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+/* Same drawing as the illustrations' stamps (postage() in gen.py): coloured paper with one punched outline, a dark panel
+   with a one-colour sprig and the day under it, standing upright. Every tooth has the same width and each corner is a whole tooth. */
+const stampOutline = (w, h, cols = 6, rows = 7) => {
+  const r = w * 0.045, tx = (w - cols * 2 * r) / (cols + 1), ty = (h - rows * 2 * r) / (rows + 1);
+  const side = (n, cmd, t, sign, dx, dy) => `${cmd}${sign * t}${`a${r} ${r} 0 0 0 ${dx} ${dy}${cmd}${sign * t}`.repeat(n)}`;
+  return `M0 0${side(cols, 'h', tx, 1, 2 * r, 0)}${side(rows, 'v', ty, 1, 0, 2 * r)}${side(cols, 'h', tx, -1, -2 * r, 0)}${side(rows, 'v', ty, -1, 0, -2 * r)}Z`;
+};
+const SPRIG = [[21, 11, 0, 3.6], [28, 11, -48, 3.4], [28, 11, 48, 3.4], [36, 12.5, -56, 3.6], [36, 12.5, 56, 3.6]]
+  .map(([y, l, a, g]) => `<path transform="translate(28 ${y}) rotate(${a})" d="M0 0C${-g} ${-l * 0.35} ${-g * 0.8} ${-l * 0.75} 0 ${-l}C${g * 0.8} ${-l * 0.75} ${g} ${-l * 0.35} 0 0Z"/>`).join('');
+const stamp = (label, bonus = false, size = 56) => {
+  const [paper, panel] = bonus ? ['#A0EABE', '#188646'] : ['#BACCF6', '#28449E'];
+  return `<svg viewBox="0 0 56 66" width="${size}" height="${Math.round(size * 66 / 56)}" class="shrink-0">
+    <path d="${stampOutline(56, 66)}" fill="${paper}"/><rect x="6" y="6" width="44" height="54" fill="${panel}"/>
+    <g fill="${paper}" transform="translate(0 ${label ? 0 : 7.5})"><path d="M28 41V18" stroke="${paper}" stroke-width="1.5" stroke-linecap="round"/>${SPRIG}</g>
+    <text x="28" y="55" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">${label}</text>
   </svg>`;
 };
-const emptySlot = (size = 56) => `<span class="shrink-0 rounded-[4px] border-2 border-dashed border-ink-200" style="width:${size}px;height:${Math.round(size * 1.18)}px"></span>`;
-/* Round postmark, struck over the card once the goal is met. */
-const postmark = `<span class="absolute -top-3 right-3 w-[74px] h-[74px] rounded-full border-[2.5px] border-green-600 text-green-700 grid place-items-center rotate-[-12deg] bg-white/70">
-  <span class="text-center leading-tight"><span class="block text-[10px] font-extrabold tracking-[1.5px]">SYLL</span><span class="block text-[13px] font-black">ĐÃ ĐẠT</span></span></span>`;
+/* A day still to come: the stamp's own outline, pale, as printed on the stamp book's page. */
+const emptySlot = (size = 56) => { const h = Math.round(size * 66 / 56);
+  return `<svg viewBox="0 0 ${size} ${h}" width="${size}" height="${h}" class="shrink-0"><path d="${stampOutline(size, h)}" fill="#EFEFF2"/></svg>`; };
+/* Postmark, struck beside the stamps once the goal is met: a double ring cut by a bridge with the word, waves towards the stamps. */
+const postmark = `<svg viewBox="0 0 98 76" width="98" height="76" class="absolute top-6 right-3 rotate-[-12deg]">
+  <g fill="none" stroke="#1FA857"><circle cx="60" cy="38" r="37" stroke-width="2"/>
+    <path d="M28.55 28A33 33 0 0 1 91.45 28M28.55 48A33 33 0 0 0 91.45 48M24.38 28H95.62M24.38 48H95.62"/>
+    <path stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M0 20.0 1 20.9 2 21.6 3 21.9 4 21.9 5 21.6 6 20.9 7 20.0 8 19.1 9 18.4 10 18.1 11 18.1 12 18.4 13 19.1 14 20.0 15 20.9 16 21.6 17 21.9 18 21.9 19 21.6 20 20.9 21 20.0 22 19.1 23 18.4 24 18.1 25 18.1 26 18.4 27 19.1M0 32.0 1 32.9 2 33.6 3 33.9 4 33.9 5 33.6 6 32.9 7 32.0 8 31.1 9 30.4 10 30.1 11 30.1 12 30.4 13 31.1 14 32.0 15 32.9 16 33.6 17 33.9 18 33.9 19 33.6 20 32.9 21 32.0 22 31.1 23 30.4M0 44.0 1 44.9 2 45.6 3 45.9 4 45.9 5 45.6 6 44.9 7 44.0 8 43.1 9 42.4 10 42.1 11 42.1 12 42.4 13 43.1 14 44.0 15 44.9 16 45.6 17 45.9 18 45.9 19 45.6 20 44.9 21 44.0 22 43.1 23 42.4M0 56.0 1 56.9 2 57.6 3 57.9 4 57.9 5 57.6 6 56.9 7 56.0 8 55.1 9 54.4 10 54.1 11 54.1 12 54.4 13 55.1 14 56.0 15 56.9 16 57.6 17 57.9 18 57.9 19 57.6 20 56.9 21 56.0 22 55.1 23 54.4 24 54.1 25 54.1 26 54.4 27 55.1"/></g>
+  <g fill="#188646" text-anchor="middle"><text x="60.75" y="22.6" font-size="10" font-weight="800" letter-spacing="1.5">SYLL</text>
+    <text x="60" y="42.7" font-size="13" font-weight="900">ĐÃ ĐẠT</text>
+    <g transform="translate(46 45.5) scale(.5)"><path d="M28 41V18" stroke="#188646" stroke-width="1.5" stroke-linecap="round"/>${SPRIG}</g></g></svg>`;
 /* stamps: weekday of each day learned, in order; goal: the learner's study days per week. */
 function postcard({ week = '23–29/11', stamps = ['T2', 'T4'], goal = 3, size = 56, framed = false, count = true } = {}) {
   const slots = Math.max(goal, stamps.length);
@@ -1399,7 +1101,7 @@ function postcard({ week = '23–29/11', stamps = ['T2', 'T4'], goal = 3, size =
   return `<div class="relative ${framed ? 'card p-4' : ''}">
     <div class="flex items-baseline gap-2 ${reached ? 'pr-20' : ''}"><span class="flex-1 text-[13px] font-bold tracking-[1.2px] uppercase text-ink-500">Tuần ${week}</span>
       ${count ? `<span class="text-[15px] font-bold tabular-nums">${stamps.length}/${goal} ngày</span>` : ''}</div>
-    <div class="mt-3 flex flex-wrap gap-2.5">${Array.from({ length: slots }, (_, i) => i < stamps.length ? stamp(stamps[i], i, i >= goal, size) : emptySlot(size)).join('')}</div>
+    <div class="mt-3 flex flex-wrap gap-2.5">${Array.from({ length: slots }, (_, i) => i < stamps.length ? stamp(stamps[i], i >= goal, size) : emptySlot(size)).join('')}</div>
     ${reached ? postmark : ''}
   </div>`;
 }
@@ -1414,7 +1116,7 @@ function journeyCard() {
     <div class="p-4 border-t-[1.5px] border-ink-100">
       <div class="flex items-start"><div class="flex-1"><div class="${number}">2/3</div><div class="${label}">Ngày học tuần này</div></div>
         <span class="text-[12px] font-bold tracking-[1.2px] uppercase text-ink-400">23–29/11</span></div>
-      <div class="mt-3 flex flex-wrap gap-2.5">${['T2', 'T4'].map((d, i) => stamp(d, i)).join('')}${emptySlot()}</div>
+      <div class="mt-3 flex flex-wrap gap-2.5">${['T2', 'T4'].map(d => stamp(d)).join('')}${emptySlot()}</div>
     </div>
   </div>`;
 }
@@ -1876,15 +1578,6 @@ function signUp() {
   <div class="pb-12 text-center text-[15px] text-ink-600">Đã có tài khoản? <span class="link">Đăng nhập</span></div>`;
 }
 
-function checkEmail() {
-  return `${status()}${backHeader}
-  <div class="flex-1 flex flex-col items-center justify-center px-8 text-center -mt-16">
-    <div class="relative"><img src="${SYLLIE}" alt="" class="w-28"><span class="absolute -right-3 -bottom-1 w-11 h-11 rounded-full bg-blue-500 text-white grid place-items-center ring-4 ring-white">${ic('mail', 'w-5 h-5')}</span></div>
-    <h1 class="mt-7 text-[26px] font-extrabold tracking-tight">Kiểm tra email của bạn</h1>
-    <p class="mt-2 text-[16px] text-ink-600 leading-snug">Chúng tôi đã gửi liên kết xác nhận tới <b class="text-ink-950">linh.nguyen@gmail.com</b>. Hãy mở liên kết rồi đăng nhập.</p>
-  </div>
-  <div class="px-6 pb-12"><button class="btn btn-ink">Quay lại đăng nhập</button></div>`;
-}
 
 function resetEmail() {
   return `${status()}${backHeader}
@@ -1915,17 +1608,9 @@ function resetCode() {
    a soft diagonal colour blend and a key visual of its own. No serif, no gradient text, no promo pill, no Syllie. */
 /* Key visual: a fan of vocabulary cards. Three solid cards (Grape 500, Coral 400, Sun 400, 3D edge in their 700 tone)
    behind a white word card: "unlimited", its IPA, the Vietnamese meaning. Two small Sun sparkles. A grown-up, word-led image. */
+/* The Premium picture: the chest of word cards (Grape, Sun trim), lid lifted, cards peeking out (gen.py: chest-peek). */
 function pwKeyVisual(compact = false) {
-  const back = (bg, edge, rot, x, y) => `<span class="absolute left-1/2 top-1/2 w-[168px] h-[108px] rounded-[20px]" style="background:${bg};box-shadow:0 5px 0 ${edge};transform:translate(-50%,-50%) translate(${x}px,${y}px) rotate(${rot}deg)"></span>`;
-  return `<div class="relative shrink-0" style="height:${compact ? 132 : 150}px">
-    <div class="absolute left-1/2 top-1/2 w-[260px] h-[170px]" style="transform:translate(-50%,-50%) scale(${compact ? .72 : .8})">
-      ${back('#7C4FF0', '#5329AE', -16, -44, 6)}${back('#FF7559', '#BA3421', 13, 46, 4)}${back('#FFC81F', '#B47800', -5, -10, -10)}
-      <div class="absolute left-1/2 top-1/2 w-[176px] rounded-[20px] bg-white border-2 border-ink-200 shadow-[0_5px_0_#E2E2E7] px-4 py-3.5" style="transform:translate(-50%,-44%) rotate(3deg)">
-        <div class="text-[24px] font-extrabold tracking-[-0.6px] leading-none">unlimited</div>
-        <div class="mt-1 text-[13px] text-ink-500">/ʌnˈlɪmɪtɪd/</div>
-        <div class="mt-2.5 pt-2 border-t-[1.5px] border-ink-100 text-[14px] font-semibold">không giới hạn</div></div>
-      <span class="absolute right-2 top-1 text-sun-500">${ic('sparkles', 'w-6 h-6')}</span><span class="absolute left-3 bottom-2 text-sun-500">${ic('sparkles', 'w-4 h-4')}</span>
-    </div></div>`;
+  return `<div class="shrink-0 flex justify-center" style="height:${compact ? 120 : 150}px"><img src="illustrations/chest-peek.svg" alt="" class="h-full"></div>`;
 }
 /* "Premium" in a headline: the word in the signature gradient Grape 500 → Coral 400 (the key visual's two outer cards), no background. */
 const pwMark = w => `<span class="premium-word">${w}</span>`;
@@ -2290,8 +1975,8 @@ const JOURNEY = {
 JOURNEY['Tuần · ít'] = { seg: 'Tuần', span: 'tuần này', spanIn: 'trong tuần này', total: '3', words: ['harbor', 'ferry', 'dock'],
   days: ['1 ngày học', '1/5 ngày mục tiêu'], peak: null, rev: null };
 JOURNEY['Tuần · trống'] = { seg: 'Tuần', span: 'tuần này', spanIn: 'trong tuần này', total: '0', words: [], days: null, peak: null, rev: null };
-/* Highlight art, 48 × 44, drawn on white (the stamp's perforation is white too). */
-const hlDays = `<div class="relative w-[48px] h-[44px]"><span class="absolute left-0 bottom-0 opacity-50">${stamp('', 1, false, 26)}</span><span class="absolute left-[16px] bottom-[3px]">${stamp('', 0, false, 30)}</span></div>`;
+/* Highlight art, 48 × 44. */
+const hlDays = `<div class="relative w-[48px] h-[44px]"><span class="absolute left-0 bottom-0 opacity-50">${stamp('', false, 26)}</span><span class="absolute left-[16px] bottom-[3px]">${stamp('', false, 30)}</span></div>`;
 const hlPeak = `<svg viewBox="0 0 48 44" width="48" height="44">
   <path d="M15 6h18v10a9 9 0 0 1-18 0z" fill="#FFC81F" stroke="#B47800" stroke-width="2" stroke-linejoin="round"/>
   <path d="M15 9H9.5a1.5 1.5 0 0 0-1.5 1.7C8.6 15 11 18 15.5 18.5M33 9h5.5a1.5 1.5 0 0 1 1.5 1.7C39.4 15 37 18 32.5 18.5" fill="none" stroke="#B47800" stroke-width="2" stroke-linecap="round"/>
@@ -2408,14 +2093,12 @@ document.getElementById('flows').innerHTML = [
       'Nút "Đăng ký" mờ đến khi đủ điều kiện.',
     ]),
     go('Chạm Đăng ký'),
-    frame('0.4', 'Kiểm tra email', checkEmail(), ['Syllie kèm icon thư; email được in đậm để người dùng kiểm tra lại địa chỉ.']),
-    go('Từ 0.1: Quên mật khẩu?'),
-    frame('0.4 v2', 'Kiểm tra email · đề xuất: illustration', checkEmailV2(), [
-      '<b>Đề xuất, chưa có trong app.</b> Bản gốc là 0.4 bên trái. Hình là bản phác theo DESIGN_SYSTEM §4.7 (style F, vẽ tay từng vật); hình thật vẽ trong Figma.',
-      'Scene O1: phong bì đang bay (Blue), Syllie nhìn theo. Thay Syllie + icon thư: icon thư là phần tử UI, phong bì là đồ vật.',
-      'Email rất dài (như trong frame): xuống dòng ở bất kỳ ký tự nào, không đè lên hình; hình không co.',
+    frame('0.4', 'Kiểm tra email', checkEmailV2(), [
+      'Scene O1: phong bì dán sáp Sun đang bay (Blue). Không dùng icon thư: icon thư là phần tử UI, phong bì là đồ vật.',
+      'Email được in đậm để người dùng kiểm tra lại địa chỉ. Email rất dài (như trong frame): xuống dòng ở bất kỳ ký tự nào, không đè lên hình; hình không co.',
       'Hình là trang trí, ẩn với VoiceOver.',
     ]),
+    go('Từ 0.1: Quên mật khẩu?'),
     frame('0.5', 'Đặt lại mật khẩu · nhập email', resetEmail(), ['Mỗi bước là một trang con có nút quay lại, thay link "Quay lại đăng nhập".']),
     go('Chạm Gửi mã'),
     frame('0.6', 'Đặt lại mật khẩu · nhập mã', resetCode(), [
@@ -2459,42 +2142,39 @@ document.getElementById('flows').innerHTML = [
       'Chưa chọn chủ đề nào thì nút vô hiệu.',
     ]),
     go('Tiếp tục'),
-    frame('0b.6', 'Lịch học', obRoutine(), [
+    frame('0b.6', 'Lịch học', obRoutineV2(), [
       '<b>Hỏi thời lượng, không hỏi số từ</b> (backend chế độ Tự động, FRONTEND_FLOW §3): "Mỗi buổi bạn muốn học khoảng bao lâu?" với ba ô lớn 5 / 10 / 15 phút (mặc định 10), mỗi ô một nhãn cảm giác (Nhẹ nhàng / Vừa sức / Chăm chỉ) để người mới chọn được mà không cần biết bao nhiêu từ là vừa. Ô chọn: viền 2pt Blue 500, nền Blue 50. Lưu bằng <code>PUT /me/settings {sessionMinutes}</code>. Bỏ stepper "Từ mới / ngày" và "Từ ôn / buổi": server tự chia thời lượng. Không hỏi toggle nghĩa mở rộng (mặc định bật).',
       'Cùng thành phần với Lịch học của bạn ở Hồ sơ (ô thời lượng, ô ngày, Toggle + giờ của iOS).',
       '"Luyện nói" (Toggle iOS, mặc định tắt) bật bài đọc to trong Daily. Không có dòng phụ: ⓘ cạnh nhãn mở popover "Đọc to từ trong các bài học. Đúng hay sai đều không ảnh hưởng tiến độ học của bạn.", như ⓘ của Bài học hôm nay.',
       'Nút "Tạo kế hoạch học" thay "Create my flow". Lỗi lưu hiện dưới nội dung, nút giữ nguyên để thử lại.',
-    ]),
-    go('Tạo kế hoạch học'),
-    frame('0b.6 v2', 'Lịch học · đề xuất: Spot', obRoutineV2(), [
-      '<b>Đề xuất, chưa có trong app.</b> Bản gốc là 0b.6 bên trái. Hình là bản phác theo DESIGN_SYSTEM §4.7 (style F, vẽ tay từng vật); hình thật vẽ trong Figma.',
       'Spot lịch bàn (Blue, chấm hôm nay Sun) bên phải tiêu đề, ô 64pt nền Blue 50. Đây là bước onboarding duy nhất có Spot: Trình độ, Bộ từ, Chủ đề đã có danh sách lựa chọn kèm icon, thêm hình sẽ đẩy lựa chọn xuống.',
       'Tiêu đề dài (ngôn ngữ khác) xuống dòng bên trái Spot; Spot giữ cỡ.',
     ]),
+    go('Tạo kế hoạch học'),
     frame('0b.7', 'Sẵn sàng', obReady(), [
       'Syllie thay ô "sparkles". Tóm tắt là các dòng nhãn trái / giá trị đậm phải trong một card (thay các pill rời).',
       'Dòng "Mỗi buổi: Khoảng 10 phút" thay "Mỗi ngày: 10 từ mới" (số từ cũ là mỗi buổi chứ không phải mỗi ngày, và không còn do người học đặt). Dòng phụ "Bài đầu tiên khoảng 10 phút."',
       'Nút Blue "Học bài đầu tiên" mở thẳng buổi học đầu tiên (đổi hành vi: hiện app chỉ về Trang chủ). Một dòng nhỏ cho biết đổi lại ở Hồ sơ.',
     ]),
     go('Học bài đầu tiên (chưa đăng nhập)'),
-    frame('0b.8', 'Tạo tài khoản', obAccount(), [
-      'Ngay sau Sẵn sàng: kế hoạch vừa hiện xong, màn này chỉ nói một lợi ích: giữ kế hoạch và tiến độ trên mọi thiết bị. Không lặp Syllie của 0b.7. Nút quay lại tròn về Sẵn sàng.',
+    frame('0b.8', 'Tạo tài khoản', obAccountV2(), [
+      'Ngay sau Sẵn sàng: kế hoạch vừa hiện xong, màn này chỉ nói một lợi ích: giữ kế hoạch và tiến độ trên mọi thiết bị. Nút quay lại tròn về Sẵn sàng.',
       '"Đăng ký bằng email" (Ink) mở 0.3; Apple và Google dưới chữ "hoặc", như 0.1. "Đã có tài khoản? Đăng nhập" ghim ở đáy, mở 0.1 là trang con.',
       'Có tài khoản rồi thì màn này thành trạng thái "Đang lưu kế hoạch học", lưu xong vào thẳng bài đầu tiên (đúng lời hứa của nút ở 0b.7). Lỗi: "Thử lại" + "Đăng xuất". Tài khoản đã có kế hoạch thì giữ kế hoạch đó, về Trang chủ.',
       'Thoát app ở bước này (hoặc chờ xác nhận email) thì lần mở sau quay lại đúng bước này.',
-    ]),
-    frame('0b.8 v2', 'Tạo tài khoản · đề xuất: Scene', obAccountV2(), [
-      '<b>Đề xuất, chưa có trong app.</b> Bản gốc là 0b.8.',
-      'Scene: sổ kế hoạch có dây buộc và dải đánh dấu Sun (Blue), Syllie bên cạnh. Nói đúng lợi ích của màn: giữ kế hoạch vừa soạn.',
+      'Scene: sổ kế hoạch có dây buộc và dải đánh dấu Sun (Blue). Nói đúng lợi ích của màn: giữ kế hoạch vừa soạn.',
       'Scene 200pt (nhỏ hơn thường lệ) để ba nút đăng ký vẫn nằm trên nửa màn hình.',
     ]),
   ]),
   flow('flow-daily', 'Luồng 1 · Bài học hôm nay', 'Trang chủ → ôn từ đã học → bài ôn → đã ôn xong → từ mới → kết quả. Trong buổi học lấy cảm hứng Duolingo ở nguyên tắc (nút và thẻ đáp án có cạnh dày, phản hồi rõ màu), mọi chi tiết khác là của Syll.', [
     frame('1.1', 'Trang chủ', home(), [
       'Tạm bỏ card Thử thách.',
-      'Card Bài học hôm nay chỉ nói buổi học kế tiếp có gì: "10 từ ôn · 5 từ mới" và nút "Bắt đầu". Bỏ thanh tiến độ.',
-      'Dòng phụ 15pt Ink 500 "Khoảng 10 phút · thêm 2 nghĩa mới". Thời lượng lấy <code>learn-home.sessionSize.estimatedMinutes</code> ở <b>cả hai chế độ</b> (không dùng <code>sessionMinutes</code> đã chọn: khi hết nội dung, buổi ngắn hơn và con số phải nói thật); 0 thì bỏ phần thời lượng. "Khoảng", không bao giờ "≈" hay đồng hồ: app không đếm giờ, không cắt buổi. Nghĩa mới (mở rộng) chỉ là phần phụ của dòng này, không vào tiêu đề: tiêu đề giữ đơn vị "từ" (Word), và ba nhóm số trên một dòng 21pt sẽ tràn. Chưa có số mở rộng (xem ghi chú backend) thì dòng chỉ còn thời lượng.',
-      '<b>Cần backend</b>: <code>learn-home.sessionSize</code> trả thêm số nghĩa mở rộng dự kiến (server đã tính trong <code>estimateMinutes</code> nhưng không trả ra). Thiếu số này, Trang chủ nói "5 từ mới" rồi buổi học có thêm 2 nghĩa mới không báo trước.',
+      'Card Bài học hôm nay chỉ nói buổi học kế tiếp có gì: <b>một cột cho mỗi phần</b> theo thứ tự trong buổi (từ ôn, từ mới, nghĩa mới) và nút "Bắt đầu". Bỏ thanh tiến độ.',
+      'Mỗi cột: Spot trên ô 72pt bo 20pt nền bậc 50 của ramp chính, dưới là số 20pt ExtraBold (tabular) và nhãn 13pt Ink 500. S1 từ ôn: chùm thẻ học trắng xòe quanh khoen, mép giấy xanh (Green). S2 từ mới: thùng giấy nắp gập xuống, thẻ từ bật ra, tia Sun (Blue). S3 nghĩa mới: thẻ quen và thẻ nghĩa mới rút ra từ phía sau, tia Sun (Blue). Ba cột chia đều; nhãn dài (ngôn ngữ khác) xuống dòng trong cột, không đẩy cột khác.',
+      'Hình chỉ nói <b>loại</b> phần, không nói số lượng: 10 hay 1.284 từ ôn vẫn cùng một hình. Phần bằng 0: bỏ cả cột, các cột còn lại giữ chỗ từ bên trái (leading). Hình không lật theo RTL.',
+      '"Khoảng 10 phút" ở bên phải dòng eyebrow. Thời lượng lấy <code>learn-home.sessionSize.estimatedMinutes</code> ở <b>cả hai chế độ</b> (không dùng <code>sessionMinutes</code> đã chọn: khi hết nội dung, buổi ngắn hơn và con số phải nói thật); 0 thì bỏ. "Khoảng", không bao giờ "≈" hay đồng hồ: app không đếm giờ, không cắt buổi.',
+      '<b>Cần backend</b>: <code>learn-home.sessionSize</code> trả thêm số nghĩa mở rộng dự kiến (server đã tính trong <code>estimateMinutes</code> nhưng không trả ra). Thiếu số này thì không có cột Nghĩa mới, và buổi học có thêm nghĩa mới không báo trước.',
+      'Chuyển động: các ô bật vào theo thứ tự buổi học, lệch nhau 110ms (<code>MotionCoordinator</code>); Reduce Motion: hiện sẵn. Hình là trang trí, ẩn với VoiceOver; cả hàng đọc là một phần tử: "10 từ ôn, 5 từ mới, 2 nghĩa mới, khoảng 10 phút". Không bấm được: hành động duy nhất là "Bắt đầu".',
       'Bỏ card "Ôn thêm" đứng riêng (không đọc được mục đích). Thay bằng một dòng trong chính card Bài học hôm nay, nói rõ lý do và việc sẽ xảy ra: "Còn 24 từ khác chờ ôn" / "Ôn riêng 10 từ, không có từ mới". 24 = số từ đến hạn trừ phần bài học đã lấy (backlog − dueCap); 10 = dueCap.',
       'Dòng này chỉ hiện khi số từ chờ ôn vượt ngưỡng (> 10, <code>ReviewLoad.statusThreshold</code>). Chạm: bắt đầu buổi chỉ ôn (<code>reviewOnly</code>).',
       'Thêm khối "Đang học": tiến độ Collection và các Topic đang học, mọi thanh tiến độ dùng màu dấu của Collection (Everyday = xanh trời).',
@@ -2509,36 +2189,15 @@ document.getElementById('flows').innerHTML = [
       'Khối "Hành trình của bạn" ở cuối, sau Đang học: chỉ là lịch sử. Lối vào là link "Xem chi tiết" bên phải tiêu đề, cùng mẫu với "Đổi" của Đang học; cả card cũng bấm được và mở 7.1. Card không có dấu ›: link ở tiêu đề đã là hành động.',
       'Thẻ tuần (postcard) là phần chính của khối, mỗi tuần một thẻ. Số ô tem = số ngày học người học đã chọn (<code>weeklySessionGoal</code>), không phải 7 ngày, nên ngày nghỉ theo kế hoạch không bao giờ trông như bị bỏ lỡ và thẻ không giống streak. Mỗi <b>ngày</b> có học (<code>week.activeDays</code>) đóng một tem Blue 500, tem ghi thứ của ngày đó (dữ liệu tích cực, không phải lịch); ô chưa có tem viền đứt Ink 200. Đếm ngày chứ không đếm buổi: Daily tách hai buổi không được tính đôi.',
       'Hai số chính cùng cỡ, cùng kiểu nhãn: "+24 Từ mới tuần này" (số từ, không phải nghĩa, học lần đầu trong tuần) ở trên, kèm một dòng các từ vừa học gần nhất: tối đa 3 lemma (Semibold Ink 800, nối bằng dấu phẩy) rồi "và 21 từ khác" (Ink 500), tối đa 2 dòng; chỉ để đọc, không bấm. Dùng chữ thay vì chip để từ dài không làm vỡ dòng. Tuần chưa có từ mới: "0" và không có dòng này. Dữ liệu: <code>week.recentWords</code> (tối đa 3 <code>{wordId, lemma}</code>, mới nhất trước), "21 từ khác" = <code>week.newWords</code> − số từ đã nêu; "2/3 Ngày học tuần này" ở dưới, với các tem ngay bên dưới nó trong cùng một khối (không kẻ chia), vì tem chính là 2/3 đó. Ngày của tuần ở góc phải dòng này. Không có sparkline: một đường cộng dồn không trục chỉ lặp lại con số, và đầu tuần chỉ là một chấm. Biểu đồ nằm ở 7.1, có trục và kỳ so sánh.',
-      'Đủ mục tiêu: dấu bưu điện tròn Green "ĐÃ ĐẠT" nghiêng đè góc thẻ. Vượt mục tiêu: tem thêm màu Green, số thật (4/3), không thêm áp lực. Tem nghiêng nhẹ xen kẽ cho cảm giác đóng tay; Reduce Motion: tem hiện thẳng, không hiệu ứng đóng dấu. Thẻ chỉ đọc là "2 trên 3 ngày học tuần này, đã học Thứ Hai, Thứ Tư".',
+      'Đủ mục tiêu: dấu bưu điện Green "ĐÃ ĐẠT" (hai vòng, dải ngang mang chữ, nhành lá, vạch sóng về phía tem) đóng cạnh tem, không đè lên tem. Vượt mục tiêu: tem thêm màu Green, số thật (4/3), không thêm áp lực. Tem đặt thẳng. Thẻ chỉ đọc là "2 trên 3 ngày học tuần này, đã học Thứ Hai, Thứ Tư".',
       'Chưa học bao giờ: card chỉ có "Hành trình bắt đầu từ một từ" / "Hoàn thành buổi học đầu tiên để bắt đầu." kèm ›, vẫn mở trang Hành trình (7.2). Đang tải: khung xám. Lỗi: một dòng "Chưa tải được hành trình · Thử lại", không hiện số 0 giả, không chặn Bài học hôm nay. Có dữ liệu cũ mà tải lại lỗi: giữ card, thêm "Chưa cập nhật".',
-    ], 1320),
-    frame('1.1 v3', 'Trang chủ · đề xuất: minh hoạ buổi học', home(false, false, true), [
-      '<b>Đề xuất, chưa có trong app.</b> Bản gốc là 1.1 bên trái; chỉ card Bài học hôm nay khác. Hình trong doc là bản phác, hình thật vẽ lại trong Rive/Figma.',
-      'Thay dòng chữ "10 từ ôn · 5 từ mới" bằng <b>một hình minh hoạ cho mỗi phần</b> của buổi học, theo thứ tự trong buổi: <b>từ ôn</b> (chồng thẻ từ đã học quay lại, dấu ↻ Green), <b>từ mới</b> (hộp vừa mở, thẻ từ mới bật ra, tia Sun), <b>nghĩa mới</b> (thẻ từ đã biết, một thẻ nghĩa mới tách ra, dấu + Blue). Đây là những hình đầu tiên của app ngoài Syllie.',
-      'Hình nằm trên ô 72pt bo 20pt, nền nhạt: Green 50 / Blue 50 / Ink 50. Dưới hình: số 20pt ExtraBold (tabular), nhãn 13pt Ink 500. Ba cột chia đều; nhãn dài (ngôn ngữ khác) xuống dòng trong cột, không đẩy cột khác.',
-      'Hình chỉ nói <b>loại</b> phần, không nói số lượng: 10 hay 1.284 từ ôn vẫn cùng một hình, nên không bao giờ vỡ bố cục. Phần bằng 0: bỏ cả cột, các cột còn lại giữ chỗ từ bên trái (leading).',
-      'Phong cách cùng họ với Syllie: khối phẳng, bo tròn, màu từ các ramp của app, không viền đen, không bóng đổ, không ảnh chụp. Thẻ từ trong hình có cạnh dày như ô từ thật. Grape không xuất hiện (chỉ Premium); Sun chỉ là tia nhỏ.',
-      '"Khoảng 10 phút" lên bên phải dòng eyebrow để card chỉ cao thêm khoảng 60pt.',
-      'Chuyển động: các ô bật vào theo thứ tự buổi học, lệch nhau 110ms (<code>MotionCoordinator</code>); Reduce Motion: hiện sẵn. Làm trong Rive thì về sau mỗi hình có thể có một nhịp nhỏ (thẻ ôn lật, nắp hộp bật), chỉ chạy một lần khi Trang chủ hiện.',
-      'Hình là trang trí: ẩn với VoiceOver. Cả hàng đọc là một phần tử: "10 từ ôn, 5 từ mới, 2 nghĩa mới, khoảng 10 phút". Không bấm được: hành động duy nhất là "Bắt đầu".',
-      'Hình không lật theo RTL (Ả Rập): thứ tự cột theo leading, hình giữ nguyên.',
     ], 1380),
-    frame('1.1 v3b', 'Minh hoạ buổi học · các trường hợp dữ liệu', lessonCardV3Cases(), [
-      'Số rất lớn (1.284 / 40 / 15): chỉ số dài ra, số 5 chữ số vẫn vừa cột 1/3; hình không đổi.',
-      'Người học mới: một cột (từ mới), đứng ở leading. Ít dữ liệu: hai cột, không có cột từ mới.',
-      'Đang tải: ô xám, số và nhãn xám, nút mờ; không hiện số 0 giả.',
-    ], 1220),
-    frame('1.1 v4', 'Trang chủ · đề xuất: Spot style F', homeV4(), [
-      '<b>Đề xuất, chưa có trong app.</b> Cùng bố cục với 1.1 v3, chỉ đổi hình sang style đã chốt (DESIGN_SYSTEM §4.7, hướng F). Hình là bản phác theo DESIGN_SYSTEM §4.7 (style F, vẽ tay từng vật); hình thật vẽ trong Figma.',
-      'S1 từ ôn: chùm thẻ học xâu khoen (Green). S2 từ mới: thùng giấy nắp gập xuống, thẻ từ bật ra, tia Sun (Blue). S3 nghĩa mới: thẻ quen và thẻ nghĩa mới kẹp bằng kẹp giấy (Blue). Ô 72pt nền bậc 50 của ramp chính.',
-      'Mỗi vật vẽ tay, nhìn nghiêng 3/4, 3–4 tông mỗi chất liệu, 2–3 chi tiết nét to (khoen, chữ cái, băng keo, kẹp giấy). Không gradient, không bóng mờ, không dấu ✓ hay ↻ (phần tử UI).',
-      'Các quy tắc khác giữ như v3: phần bằng 0 bỏ cả cột, hình không nói số lượng, ẩn với VoiceOver, hiện lần lượt (Reduce Motion: hiện ngay).',
-    ], 1380),
-    frame('1.1 v4b', 'Spot style F · các trường hợp dữ liệu', lessonCardV4Cases(), [
+    frame('1.1b', 'Trang chủ · Bài học hôm nay, các trường hợp dữ liệu', lessonCardV4Cases(), [
       'Số rất lớn: 1.284 vừa cột 1/3; hình không đổi.',
+      'Người học mới: một cột (từ mới), đứng ở leading. Ít dữ liệu: hai cột, không có cột từ mới.',
       'Hết từ trong phạm vi (S4): hũ chữ đầy (Sun) thay icon cúp. Còn 1.284 từ ôn: con số chỉ nằm ở nút, hình không đổi.',
-      'Thẻ Hành trình khi chưa có ngày học (S7): sổ tem trống (Sun) thay icon đường đi. Từ ngày học đầu tiên là thẻ tem như 1.1, không còn Spot.',
-      'Đang tải: ô xám, không hình.',
+      'Thẻ Hành trình khi chưa có ngày học (S7): sổ tem mở, ô tem răng cưa còn trống, con tem đầu tiên nằm trên trang (Sun) thay icon đường đi. Từ ngày học đầu tiên là thẻ tem như 1.1, không còn Spot.',
+      'Đang tải: ô xám, số và nhãn xám, nút mờ; không hình, không hiện số 0 giả.',
     ], 1900),
     go('Chạm Bắt đầu'),
     frame('1.2', 'Ôn từ bạn đã học', reviewPreview(), [
@@ -2617,20 +2276,17 @@ document.getElementById('flows').innerHTML = [
       'Giọng văn bình tĩnh ("Làm tốt lắm", không "!"): phần ăn mừng nằm ở chuyển động, âm thanh và rung.',
     ]),
     go('Chạm Tiếp tục'),
-    frame('1.12b', 'Tổng kết', results(), [
+    frame('1.12b', 'Tổng kết', resultsV2(), [
       'Số liệu chuyển sang màn thứ hai, tiêu đề "Tổng kết"; Syllie và chip "Hoàn thành buổi học" bỏ khỏi đây vì 1.12 đã nói điều đó.',
       'Tile Ôn tập (nhớ chắc) và <b>Học mới</b> (nắm ngay); tile trống thì ẩn. Tile đổi tên từ "Từ mới" vì số của nó đếm cả nghĩa mở rộng (<code>newWords.total</code>), mà "từ" trong app luôn là Word; tách từ mới / nghĩa mới nằm ở dòng phụ 1.12 và đầu khối trong sheet, không chia tile (ba tile đã kín hàng). Có ghi âm được chấm (Daily bật nói, Ngẫu nhiên, Luyện nói) thì thêm tile Nói: số "nói đúng" trên số từ đã ghi âm. Từ còn yếu có tile Còn phải luyện; không còn tile Kỹ năng.',
       'Tile chỉ có tiêu đề, số và chú thích, <b>không có link riêng</b>: mọi tile mở cùng một sheet, nên link lặp ở từng tile khiến mỗi tile trông như mở một nội dung khác.',
       'Một hàng "Xem chi tiết buổi học ›" (link Blue 600, 15 Semibold, căn giữa, cao 44) dưới hàng tile mở sheet từ đầu. Chạm vào tile vẫn mở sheet đó, cuộn tới khối của tile.',
       'Card LP có chip chia theo nguồn.',
-    ]),
-    go('Chạm Xem chi tiết buổi học'),
-    frame('1.12b v2', 'Tổng kết · đề xuất: Spot trong ô', resultsV2(), [
-      '<b>Đề xuất, chưa có trong app.</b> Bản gốc là 1.12b.',
-      'Mỗi ô đứng đầu bằng Spot của phần đó, đúng hình đã dùng ở Daily card (từ ôn, từ mới) và ô Luyện nói: buổi học mở và đóng bằng cùng một hình. 40pt, không nền ô. Ngoại lệ của vùng luyện tập, cần ghi vào §4.7 nếu duyệt.',
+      'Mỗi ô đứng đầu bằng Spot của phần đó, đúng hình đã dùng ở Daily card (từ ôn, từ mới) và ô Luyện nói: buổi học mở và đóng bằng cùng một hình. 40pt, không nền ô. Ngoại lệ của vùng luyện tập, ghi ở §4.7.',
       'Ô nào bị bỏ (không có phần đó) thì Spot đi theo ô. Không vẽ hình mới cho kết quả.',
       'Card LP giữ icon tia: LP là điểm số, không phải đồ vật; vẽ một vật cho nó (đồng xu, huy chương) sẽ thêm một ẩn dụ mới mà Trang chủ và Xếp hạng không dùng.',
     ]),
+    go('Chạm Xem chi tiết buổi học'),
     frame('1.13', 'Chi tiết buổi học (sheet)', resultDetail(), [
       'Mỗi khối có thanh tỷ lệ 3 mức (Blue 600 / Blue 300 / sọc) và các nhóm có ô màu tương ứng.',
       'Nhóm mạnh (Nhớ chắc, Nắm ngay) thu gọn sẵn; mỗi từ có nguyên nhân (Blue 700) và kỹ năng/ngày học.',
@@ -2723,25 +2379,22 @@ document.getElementById('flows').innerHTML = [
     frame('T7b', 'Đọc to · lỗi chấm điểm', recordingScoreFailed(), ['Mạng, server lỗi hoặc quá thời gian khi đang chấm: từ về Ink (hết vệt sáng), IPA giữ nguyên; micro ở trạng thái off; dòng trạng thái "Chưa chấm được bản ghi."', 'Panel info Blue 50 (không phải lỗi của người học): "Không kết nối được" + "Bản ghi của bạn vẫn còn. Thử gửi lại nhé." Syllie idle.', '"Thử lại" (Ink) gửi lại đúng bản ghi cũ và quay về đang chấm; "Bỏ qua" (phụ) sang bài tiếp. Không có nút ghi lại.']),
   ]),
   flow('flow-words', 'Luồng 2 · Từ của tôi', 'Thư viện từ, chi tiết từ, luyện ngẫu nhiên (chọn nguồn từ), từ còn yếu và luyện nói (bắt đầu ngay), quản lý từ đã thêm.', [
-    frame('2.1', 'Từ của tôi', myWords(), [
+    frame('2.1', 'Từ của tôi', myWordsV2(), [
       'Card thống kê có thứ bậc: "Từ đã học" là số chính bên trái (30pt); "Cần luyện thêm" và "Nói thành thạo" là tập con của nó nên nhỏ hơn (19pt), xếp chồng bên phải, cột số rộng bằng số dài hơn để chữ thẳng hàng. Cột trái chỉ rộng vừa nội dung, phần còn lại cho cột phải; nhãn dài thì xuống dòng, không cắt "…". Chỉ để xem, không chạm được. "Nói thành thạo" chỉ hiện khi server gửi fluentWords.',
       'Luyện tập: Từ còn yếu và Luyện nói bấm là vào luyện ngay, nên là hai ô cạnh nhau, cao bằng nhau, nút Blue nằm sát đáy ô để hai nút luôn thẳng hàng dù chữ dài ngắn. Nút của Luyện nói có icon micro và chữ "Nói ngay" để khác "Luyện ngay". Luyện tập ngẫu nhiên là một dòng có › bên dưới, vì nó mở màn chọn nguồn từ (câu phụ nói rõ bước đó). Từ còn yếu là từ trả lời sai gần đây (lần gần nhất vẫn sai); Luyện nói là mỗi từ một bài ghi âm, từ nói trượt lần trước lên đầu.',
       'IPA nằm dưới từ, chỉ khi mọi nghĩa của từ (kể cả nghĩa chưa học) đọc giống nhau; đọc khác nhau thì dòng từ không có IPA.',
-    ], 1130),
+      'Hai ô luyện tập dùng Spot thay icon: S5 Từ còn yếu là trang vở kẻ dòng gấp góc, vết sửa Coral và cây bút chì đang viết; S6 Luyện nói là micro để bàn đủ giá và đế, viền nút Green (đang bật). Ô 64pt nền bậc 50.',
+      'Dòng Luyện tập ngẫu nhiên giữ icon vì là dòng danh sách (§4.6).',
+    ], 1180),
     go('Không còn từ yếu'),
-    frame('2.1a', 'Từ của tôi · không có từ yếu', myWords(true), [
+    frame('2.1a', 'Từ của tôi · không có từ yếu', myWordsV2(true), [
       'Cần luyện thêm = 0: số chuyển Ink 400; ô Từ còn yếu ghi "Không có từ nào cần luyện" và không có nút (vẫn cao bằng ô bên cạnh), chạm vào không làm gì (không mở phiên rỗng).',
       'Luyện nói luôn có nút: chưa học từ nào thì cả khối Luyện tập ẩn (Từ của tôi hiện màn trống).',
-    ], 1130),
-    frame('2.1 v2', 'Từ của tôi · đề xuất: Spot', myWordsV2(), [
-      '<b>Đề xuất, chưa có trong app.</b> Bản gốc là 2.1. Hình là bản phác theo DESIGN_SYSTEM §4.7 (style F, vẽ tay từng vật); hình thật vẽ trong Figma.',
-      'Hai ô luyện tập dùng Spot thay icon: S5 Từ còn yếu là thẻ gấp mép có vết sửa Coral và cây bút chì; S6 Luyện nói là micro cầm tay (Green). Ô 64pt nền bậc 50.',
-      'Dòng Luyện tập ngẫu nhiên giữ icon vì là dòng danh sách (§4.6).',
-      'Không có từ yếu (2.1a): Spot giữ nguyên, ô không có nút.',
+      'Spot giữ nguyên khi không có từ yếu.',
     ], 1180),
     frame('2.1b', 'Từ của tôi · chưa có từ', myWordsEmpty(), [
-      '<b>Đề xuất, chưa có trong app.</b> Màn trống chưa có frame; app hiện dùng IconBadge sách. Hình là bản phác theo DESIGN_SYSTEM §4.7 (style F, vẽ tay từng vật); hình thật vẽ trong Figma.',
-      'Scene E1: thùng giấy mở, nắp gập xuống áp thành ngoài, bên trong trống (Blue); Syllie bên cạnh. Ẩn thống kê và khối Luyện tập; nút Thêm từ vẫn ở góc.',
+      'App hiện dùng IconBadge sách.',
+      'Scene E1: thùng giấy mở, nắp gập xuống áp thành ngoài, bên trong trống (Blue). Ẩn thống kê và khối Luyện tập; nút Thêm từ vẫn ở góc.',
       'Có từ đầu tiên: Scene biến mất, hiện 2.1. Tìm kiếm không có kết quả không dùng Scene, chỉ một dòng chữ.',
     ]),
     go('Chạm một từ'),
@@ -2789,7 +2442,6 @@ document.getElementById('flows').innerHTML = [
     ]),
     go('Chạm ⋯ ở từ nhiều nghĩa'),
     frame('2.5b', 'Từ bạn đã thêm · trống', sheetOver(blankUnder, customWordListEmpty()), [
-      '<b>Đề xuất, chưa có trong app.</b> Hình là bản phác theo DESIGN_SYSTEM §4.7 (style F, vẽ tay từng vật); hình thật vẽ trong Figma.',
       'Scene nhỏ E4 (180pt): phong bì mở, một thẻ trắng (Blue). Chỉ khi sheet trống hoàn toàn (ngoại lệ ở §4.7); có 1 từ là danh sách như 2.5.',
     ]),
     frame('2.5a', 'Hành động (sheet)', customWordActions(), [
@@ -2842,11 +2494,9 @@ document.getElementById('flows').innerHTML = [
     go('Từ 3.3: Tìm nghĩa khác'),
     frame('3.6', 'Tìm nghĩa khác', addOtherMeaning(), ['Một ô nhập mô tả nghĩa cần tìm, nút "Tìm nghĩa" trên bàn phím.']),
     go('Từ 3.2: không phải từ'),
-    frame('3.7', 'Không phải từ', addInvalid(), ['Syllie nghiêng đầu và hiện lại chữ đã nhập để người dùng thấy lỗi chính tả.']),
-    frame('3.7 v2', 'Không phải từ · đề xuất: Scene', addInvalidV2(), [
-      '<b>Đề xuất, chưa có trong app.</b> Bản gốc là 3.7.',
-      'Scene nhỏ 200pt trong sheet: các ô chữ đổ lộn xộn, một ô Coral có dấu "?", Syllie nghiêng đầu. Chữ đã nhập vẫn hiện ngay dưới hình.',
-      'Đây là sheet đang ở giữa luồng, không phải sheet trống: cần ghi thêm ngoại lệ này vào §4.7 nếu duyệt.',
+    frame('3.7', 'Không phải từ', addInvalidV2(), [
+      'Scene nhỏ 200pt trong sheet: các ô chữ đổ lộn xộn, một ô Coral có dấu "?". Chữ đã nhập vẫn hiện ngay dưới hình.',
+      'Sheet đang ở giữa luồng, không phải sheet trống: ngoại lệ ghi ở §4.7.',
     ]),
   ]),
   flow('flow-profile', 'Luồng 4 · Hồ sơ & cài đặt', 'Ngoài luyện tập lấy cảm hứng Brilliant: gọn, nhiều khoảng trống. Nút chính Ink có cạnh dày như nút Blue.', [
@@ -2882,13 +2532,12 @@ document.getElementById('flows').innerHTML = [
   flow('flow-ranking', 'Luồng 5 · Xếp hạng', 'Một màn chính; báo cáo người chơi chuyển từ nhấn giữ sang nút ⋯ (chưa vẽ).', [
     frame('5.1', 'Xếp hạng tuần', ranking(), ['Segmented control gốc của iOS.', 'Top 1 số hạng màu Sun; dòng của bạn nền Blue 50.', 'Chưa có báo cáo người chơi: dòng không có nút ⋯.']),
     frame('5.2', 'Xếp hạng · chưa tham gia', rankingEmpty(), [
-      '<b>Đề xuất, chưa có trong app.</b> Hình là bản phác theo DESIGN_SYSTEM §4.7 (style F, vẽ tay từng vật); hình thật vẽ trong Figma.',
-      'Scene E6: bục ba bậc còn trống (Sun), Syllie đứng cạnh; nút Ink "Tham gia bảng xếp hạng".',
+      'Scene E6: bục ba bậc còn trống (Sun); nút Ink "Tham gia bảng xếp hạng".',
       'S8 trong thẻ Tier: huy hiệu trống chưa khắc (Sun), "Chưa có Tier". Có Tier: thay bằng huy hiệu Tier thật.',
       'Một mình trên bảng: không Scene, hiện bảng 1 dòng. 10.000 người: không Scene.',
     ]),
     frame('5.3', 'Xếp hạng · bảng chưa mở', rankingEmpty(true), [
-      '<b>Đề xuất, chưa có trong app.</b> Khi backend tắt <code>RANKING_ENABLED</code>.',
+      'Khi backend tắt <code>RANKING_ENABLED</code>.',
       'Scene E7: bục phủ khăn trắng (cùng bục của E6), không có nút.',
     ]),
   ]),
@@ -2935,15 +2584,12 @@ document.getElementById('flows').innerHTML = [
       'Không có link Premium (người học đã là Premium). Dưới micro là dòng trạng thái Ink 600 "Bạn đã dùng hết thời lượng chấm phát âm đến &lt;ngày reset&gt;. Lượt đọc này được kiểm tra trên máy."; server không gửi ngày thì bỏ phần ngày.',
       'Hết giữa buổi (server trả <code>429 SPEECH_QUOTA_EXCEEDED</code>) thì lượt đó và các lượt sau chấm trên máy; buổi sau chấm trên máy ngay tới ngày reset.',
     ]),
-    frame('6.6', 'Hồ sơ · gói miễn phí', profile('free'), [
+    frame('6.6', 'Hồ sơ · gói miễn phí', profileV2(), [
       'Khối tài khoản chỉ có tên và "Sửa" (không có pill gói). Ngay dưới nó luôn là khối về gói, mỗi thông tin chỉ hiện một lần.',
-      'Chưa Premium thì luôn có card "Nâng cấp Premium" ngay dưới khối tài khoản, trên mọi phần khác, nền là wash của paywall (Grape 100 → Grape 50 → Coral 100, chéo), viền 2pt Grape 200, huy hiệu tròn Grape 500 có vương miện Sun 400 trước tiêu đề Ink, một dòng quyền lợi Ink 700, số từ miễn phí đã dùng với thanh Grape 500 trên rãnh trắng, nút Premium Sun "Nâng cấp Premium" mở 6.1. Không dùng khối Grape đặc (quá gắt cho Hồ sơ): nền mềm để nút vàng là điểm nổi nhất, và chạm vào thì paywall mở ra cùng dải màu.',
+      'Chưa Premium thì luôn có card "Nâng cấp Premium" ngay dưới khối tài khoản, trên mọi phần khác, nền là wash của paywall (Grape 100 → Grape 50 → Coral 100, chéo), viền 2pt Grape 200, rương thẻ từ đóng (Grape, viền Sun) bên phải tiêu đề Ink, một dòng quyền lợi Ink 700, số từ miễn phí đã dùng với thanh Grape 500 trên rãnh trắng, nút Premium Sun "Nâng cấp Premium" mở 6.1. Không dùng khối Grape đặc (quá gắt cho Hồ sơ): nền mềm để nút vàng là điểm nổi nhất, và chạm vào thì paywall mở ra cùng dải màu.',
       'Card chỉ có một thao tác là nút "Nâng cấp Premium" (mở 6.1). Khôi phục giao dịch và nhập mã nằm cuối paywall 6.2, không nhét vào card. Không có nút đóng: card chỉ mất khi server xác nhận Premium.',
       'Premium không nằm trong Cài đặt: Cài đặt chỉ giữ thiết lập của app.',
-    ]),
-    frame('6.6 v2', 'Hồ sơ · gói miễn phí · đề xuất', profileV2(), [
-      '<b>Đề xuất, chưa có trong app.</b> Bản gốc là 6.6.',
-      'Card Nâng cấp dùng bản nhỏ của key visual paywall (quạt thẻ từ Grape, Coral, Sun) thay huy hiệu vương miện. Không vẽ hình style E mới: lối vào Premium phải trông giống paywall mà nó mở ra.',
+      'Card Nâng cấp dùng rương thẻ từ đóng (Spot Grape, ổ khóa Sun) thay huy hiệu vương miện: cùng vật với paywall, nên lối vào Premium trông giống paywall mà nó mở ra.',
       'Nút Premium vẫn có vương miện; hình chỉ ở đầu card.',
     ], 1100),
     frame('6.6a', 'Hồ sơ · Premium', profile('premium'), [
@@ -2961,10 +2607,9 @@ document.getElementById('flows').innerHTML = [
     go('"Có mã?" ở 6.2 hoặc "Nhập mã" ở 6.6b'),
     frame('6.7', 'Nhập mã (sheet)', redeemSheet(), ['Sheet vừa nội dung: tiêu đề, một dòng, ô "Mã" (chữ in hoa, không tự sửa), nút "Đổi mã". Lỗi (sai, hết hạn, hết lượt, đã dùng) hiện ngay dưới ô.']),
     go('Đổi mã thành công'),
-    frame('6.7a', 'Đã đổi mã', redeemSheet(true), ['Syllie vui, "Bạn đã là Premium!", ngày hết hạn; nút "Xong".']),
-    frame('6.7a v2', 'Đã đổi mã · đề xuất', redeemDoneV2(), [
-      '<b>Đề xuất, chưa có trong app.</b> Bản gốc là 6.7a.',
-      'Key visual của paywall thay Syllie: người học vừa nhận đúng thứ hình đó hứa. Không thêm hình style E cho Premium.',
+    frame('6.7a', 'Đã đổi mã', redeemDoneV2(), [
+      'Rương của paywall, mở hẳn, thẻ từ dựng lên và tia Sun, thay Syllie: người học vừa nhận đúng thứ hình đó hứa.',
+      '"Bạn đã là Premium!", ngày hết hạn; nút "Xong".',
     ]),
     go('Sau buổi học thứ 3'),
     frame('6.8', 'Quảng cáo', adInterstitial(), [
@@ -2974,7 +2619,7 @@ document.getElementById('flows').innerHTML = [
     ]),
   ]),
   flow('flow-journey', 'Luồng 7 · Hành trình học tập', 'Chỉ là lịch sử, đặt sau "Bài học hôm nay" và "Đang học" trên Trang chủ: Trang chủ trả lời "Hôm nay học gì?" trước, rồi mới tới "Mình đã đi được bao xa?". Khối trên Trang chủ và các trạng thái của nó ở 1.1; luồng này bắt đầu khi chạm khối đó. Không thêm tab, không lặp số liệu hiện tại của Từ của tôi. Mọi số đến từ các buổi học đã commit (<code>GET /me/learning-journey</code>, FRONTEND_FLOW §17).', [
-    frame('7.1', 'Hành trình học tập', journeyDetail('Tháng'), [
+    frame('7.1', 'Hành trình học tập', journeyDetailV2(), [
       'Trang con của Trang chủ, nút quay lại của iOS, tiêu đề lớn trong nội dung. Không có nút luyện tập: màn này không bắt đầu gì.',
       'Segmented Tuần / Tháng / Tất cả (mặc định Tháng) ngay dưới tiêu đề, ngoài mọi card: bộ lọc của cả trang. Mỗi tiêu đề phần ghi rõ kỳ. Thẻ tem tuần chỉ có ở Trang chủ.',
       '<b>Nghĩa mới</b>: dòng của kỳ thêm " · <b>+13</b> nghĩa mới" = <code>newMeanings − newWords</code> (nghĩa học trong kỳ mà không phải nghĩa đầu tiên của một từ, tức đúng các nghĩa mở rộng). Bằng 0 thì bỏ phần này. Không hiện <code>newMeanings</code> thô: "141 nghĩa" cạnh "128 từ" khiến người học phải tự trừ.',
@@ -2985,7 +2630,7 @@ document.getElementById('flows').innerHTML = [
       'Mọi từ đã nằm trên card (≤ 11): không có ô "+N", link là "Xem nghĩa ›": ô chỉ có từ, nghĩa nằm trong sheet. Không có từ: một dòng chữ, không ô, không link.',
       'Bỏ hẳn thanh ghép, màu chủ đề, nhóm "khác": không còn gì vụn theo số chủ đề. Khác Từ của tôi: Từ của tôi là trạng thái hiện tại của mọi từ (ôn, tìm, tiến độ); đây chỉ là lịch sử của một khoảng thời gian, chỉ đọc.',
       'Dữ liệu: trang đầu của <code>GET /me/learning-journey/words?period=…&amp;limit=11</code> (không gửi <code>topicId</code>). <code>total</code> = <code>period.newWords</code>, nên ô "+N" = <code>total</code> − số ô đang hiện và số trên link khớp tiêu đề phần.',
-      '<b>Hoạt động</b>: ba điểm nhấn trong một card, mỗi dòng một hình 48×44 (tem, cúp, thẻ trên vòng lặp; chỉ trang trí, VoiceOver bỏ qua) và một câu: dòng chính 17pt Bold, dòng phụ 14pt Ink 500. Câu chứ không phải "số + nhãn": đọc như việc người học đã làm, không như dashboard. Số nằm trong câu trên một dòng rộng, nên 4–5 chữ số không tràn.',
+      '<b>Hoạt động</b>: ba điểm nhấn trong một card, mỗi dòng một hình 48×44 (hai con tem răng cưa Blue, cúp có quai Sun, chùm thẻ xòe quanh khoen Green như từ ôn ở Daily card; chỉ trang trí, VoiceOver bỏ qua; dòng nào ẩn thì hình ẩn theo) và một câu: dòng chính 17pt Bold, dòng phụ 14pt Ink 500. Câu chứ không phải "số + nhãn": đọc như việc người học đã làm, không như dashboard. Số nằm trong câu trên một dòng rộng, nên 4–5 chữ số không tràn.',
       '<b>Scale</b>: mọi khối giữ nguyên hình dạng ở Tuần / Tháng / Tất cả, chỉ đổi giá trị (xem 7.6). Không vẽ gì theo từng ngày hay từng tuần: dòng thời gian là việc của biểu đồ, vốn đã gom theo ngày / tháng / quý.',
       '<b>Ngày học</b>: "13 ngày học", phụ: tuần đạt mục tiêu ngày/tuần (Tuần: "4/5 ngày mục tiêu"; chưa có tuần nào để chấm: không có dòng phụ, không bao giờ "0/0"). <b>Ngày chăm nhất</b>: "Ngày chăm nhất: 5 buổi", phụ là ngày (hòa thì ngày gần nhất). Chỉ hiện khi ngày đó thật sự nổi bật: số buổi của nó lớn hơn số buổi thường gặp nhất (mode) của các ngày học trong kỳ. Người học đều đặn 1 buổi mỗi ngày, hay ngày nào cũng 2 buổi, thì không có dòng này: kỷ lục bằng ngày thường thì không phải kỷ lục. <b>Ôn lại</b>: số từ khác nhau đã ôn, phụ "trong 26 buổi học" (tổng số buổi thành ngữ cảnh, không thành chỉ số riêng). Một buổi = một lần tới Tổng kết; chuỗi Daily là 1.',
       '"Theo dõi từ …" ngay dưới segmented: nói về cả trang. Bỏ dòng giải thích cách đếm buổi.',
@@ -2993,11 +2638,6 @@ document.getElementById('flows').innerHTML = [
       '<code>goalWeeks</code> chấm mọi tuần cũ theo mục tiêu <em>hiện tại</em> (backend không lưu mục tiêu cũ): đổi mục tiêu từ 3 lên 5 ngày thì số tuần đạt của quá khứ có thể giảm. Chấp nhận được vì chỉ là dòng phụ; không thêm giải thích trên màn.',
     ], 1400),
     go('Chạm "Xem tất cả 128 từ"'),
-    frame('7.1 v2', 'Hành trình · đề xuất: hình hoạt động', journeyDetailV2(), [
-      '<b>Đề xuất, chưa có trong app.</b> Bản gốc là 7.1; chỉ ba hình của khối Hoạt động khác.',
-      'Ba hình 48×44 vẽ lại theo style F: tem (Blue, cùng màu thẻ tem), cúp (Sun), chùm thẻ có khoen (Green, cùng hình từ ôn ở Daily card). Vẫn là trang trí, VoiceOver bỏ qua.',
-      'Áp cho mọi kỳ (Tuần, Tháng, Tất cả) và mọi lượng dữ liệu; dòng nào ẩn thì hình ẩn theo.',
-    ], 1400),
     frame('7.3', 'Mọi từ mới trong kỳ', journeyWordsSheet(), [
       'Sheet detent lớn. Đầu sheet: "Từ mới tháng này", "128 từ", nút đóng.',
       'Hàng chip lọc cuộn ngang: "Tất cả 128" trước, rồi các chủ đề của kỳ, nhiều từ trước. Bao nhiêu chủ đề cũng chỉ là một hàng. Chip chủ đề: icon chủ đề (<code>iosIcon</code>) tô màu chủ đề (<code>topics.color</code> đậm thêm 25% để màu sáng như Sun đọc được trên nền trắng), tên Ink 950, số từ Ink 500; nền trắng, viền chip thường. Màu chỉ nằm ở icon, không tô cả chip: một hàng toàn chip màu sẽ thành dải cầu vồng. Chip chọn (một tại một thời điểm) dùng kiểu chọn chung của app (<code>.chip.on</code>: viền 2pt Blue 500, nền Blue 50, chữ Blue 700), giống nhau cho mọi chủ đề và cho "Tất cả"; icon giữ màu chủ đề. "Tất cả" không có icon. Chủ đề chưa có màu và "Từ của bạn": icon Ink 600.',
@@ -3030,30 +2670,29 @@ document.getElementById('flows').innerHTML = [
       'Từ mới: một dòng "Chưa có từ mới tuần này.", không có ô hay link. Hoạt động: một dòng "Chưa học buổi nào tuần này. Học xong một buổi, hoạt động sẽ hiện ở đây." Không có nút học: trang này không bắt đầu gì, Trang chủ làm việc đó. Không trách móc, không số 0 to.',
       'Tháng / Tất cả trống theo cùng quy tắc (Tất cả không thể trống khi đã có lịch sử).',
     ], 1100),
-    frame('7.2', 'Hành trình · người học mới', journeyEmpty(), ['Người học chưa có lịch sử: một card giải thích, không vẽ cột hay số 0. Khác 7.8: kỳ trống của người đã có lịch sử.']),
-    frame('7.2 v2', 'Hành trình · người học mới · đề xuất', journeyEmptyV2(), [
-      '<b>Đề xuất, chưa có trong app.</b> Bản gốc là 7.2. Hình là bản phác theo DESIGN_SYSTEM §4.7 (style F, vẽ tay từng vật); hình thật vẽ trong Figma.',
-      'Scene E5: sổ tem mở, các ô tem còn trống (Sun), thay card có icon. Chỉ cho tài khoản chưa có gì; một kỳ trống khi đã có dữ liệu (7.8) không có Scene.',
+    frame('7.2', 'Hành trình · người học mới', journeyEmptyV2(), [
+      'Scene E5: sổ tem mở, các ô tem răng cưa còn trống và con tem đầu tiên (Sun), thay card có icon. Chỉ cho tài khoản chưa có gì; một kỳ trống khi đã có dữ liệu (7.8) không có Scene.',
+      'Người học chưa có lịch sử: không vẽ cột hay số 0. Khác 7.8: kỳ trống của người đã có lịch sử.',
     ]),
   ]),
-  flow('flow-status', 'Luồng 9 · Màn trạng thái · đề xuất illustration', '<b>Đề xuất, chưa có trong app.</b> Các màn trạng thái toàn màn (<code>StatusScreen</code>) hiện chỉ có chữ. Mỗi màn một Scene theo DESIGN_SYSTEM §4.7; màn trong buổi học cũng dùng Scene vì không hỏi người học trả lời gì (ngoại lệ ở §4.7). Màn chờ (Syllie bay) giữ nguyên. Hình là bản phác theo DESIGN_SYSTEM §4.7 (style F, vẽ tay từng vật); hình thật vẽ trong Figma.', [
+  flow('flow-status', 'Luồng 9 · Màn trạng thái', 'Các màn trạng thái toàn màn (<code>StatusScreen</code>) hiện chỉ có chữ. Mỗi màn một Scene theo DESIGN_SYSTEM §4.7; màn trong buổi học cũng dùng Scene vì không hỏi người học trả lời gì (ngoại lệ ở §4.7). Màn chờ (Syllie bay) giữ nguyên.', [
     frame('9.1', 'Không có gì để luyện', statusScene('nothingNow', 'Chưa có gì để luyện lúc này', 'Những từ bạn hay sai sẽ hiện ở đây.', btnClose), [
-      'Scene E2: chùm thẻ nằm gọn, khoen đóng (Green). Một hình cho mọi loại (Từ còn yếu, chỉ ôn, nguồn đã lọc, Daily); câu đổi theo loại như app hiện tại.',
+      'Scene E2: xấp thẻ trắng xếp gọn trên khoen, mép xấp xanh (Green). Một hình cho mọi loại (Từ còn yếu, chỉ ôn, nguồn đã lọc, Daily); câu đổi theo loại như app hiện tại.',
     ]),
     frame('9.1a', 'Luyện nói · chưa cho phép micro', statusScene('micOff', 'Chưa có gì để luyện lúc này', 'Cho phép truy cập micro trong Cài đặt để luyện nói.', btnClose), [
-      'Scene E3: micro cầm tay rời dây (Coral). Riêng trường hợp thiếu quyền micro.',
+      'Scene E3: micro để bàn không dây, nút tắt tiếng bị nhấn lún, viền Coral. Riêng trường hợp thiếu quyền micro.',
     ]),
     frame('9.1b', 'Bài kiểm tra chưa sẵn sàng', statusScene('nothingNow', 'Bài kiểm tra chưa sẵn sàng', 'Chọn trình độ gần nhất với bạn. Bạn đổi được bất cứ lúc nào.', '<button class="btn btn-ink">Chọn trình độ</button>'), [
       'E8 dùng lại hình E2.',
     ]),
     frame('9.2', 'Đã học hết từ mới', statusScene('allLearned', 'Bạn đã học hết từ mới ở đây', 'Bạn vẫn ôn và luyện các từ đã học. Chọn chủ đề hoặc bộ từ khác để học từ mới.', `<button class="btn btn-blue">Chọn chủ đề</button>${btnClose}`), [
-      'Scene C1: hũ chữ đầy, nắp đóng (Sun). Không phụ thuộc số lượng; tên chủ đề dài chỉ nằm ở chữ.',
+      'Scene C1: hũ chữ đầy, nắp đóng, hai tia Sun (Sun). Không phụ thuộc số lượng; tên chủ đề dài chỉ nằm ở chữ.',
     ]),
     frame('9.2a', 'Đã dùng hết từ miễn phí', statusScene('allLearned', 'Bạn đã học hết 150 từ miễn phí', 'Nâng cấp Premium để học tiếp từ mới. Bạn vẫn luyện được các từ đã học.', `<button class="btn btn-premium">${ic('crown', 'w-4 h-4')}Dùng Premium</button>${btnClose}`), [
       'C2 dùng lại C1 ("đã gom đủ"). Hình không có Grape; Premium chỉ ở nút.',
     ]),
     frame('9.3', 'Lỗi · không bắt đầu được buổi học', statusScene('error', 'Không bắt đầu được buổi học', 'Không kết nối được máy chủ của Syll. Kiểm tra Wi-Fi hoặc dữ liệu di động của bạn rồi thử lại sau ít phút.', `<button class="btn btn-ink">Thử lại</button>${btnClose}`), [
-      'Scene X1: máy bay giấy cắm đầu xuống đất (Coral), vệt bay đứt, bụi Ink. Một hình cho mọi lỗi toàn màn: không tải được tài khoản, không bắt đầu được buổi học, lỗi bài kiểm tra, không lưu được kế hoạch.',
+      'Scene X1: máy bay giấy (Coral, gấp từ trang vở kẻ dòng) cắm đầu vào đám bụi xám, vệt bay đứt. Một hình cho mọi lỗi toàn màn: không tải được tài khoản, không bắt đầu được buổi học, lỗi bài kiểm tra, không lưu được kế hoạch.',
       'Lời nhắn từ server có thể dài: chữ xuống dòng, hình giữ nguyên cỡ.',
     ]),
     frame('9.3a', 'Lỗi · tiến độ chưa được lưu', statusScene('error', 'Tiến độ của bạn chưa được lưu', 'Kết quả vẫn còn trên máy. Thử lưu lại khi có mạng.', '<button class="btn btn-ink">Thử lưu lại</button>'), [

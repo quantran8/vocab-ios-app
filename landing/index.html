@@ -28,7 +28,7 @@ tailwind.config = {
         blue:  { 50:'#EEF3FD',100:'#DCE6FB',200:'#BACCF6',300:'#92AEEF',400:'#6A8DE6',500:'#3E68DB',600:'#3053C2',700:'#28449E',800:'#22387D',900:'#1A2A5B',950:'#0E1733' },
         green: { 50:'#EAFBF1',100:'#CFF5DE',200:'#A0EABE',300:'#6BDC9A',400:'#45D17E',500:'#2BC86A',600:'#1FA857',700:'#188646',800:'#12673A',900:'#0E4A2A',950:'#062615' },
         coral: { 50:'#FFF1EE',100:'#FFDFD8',200:'#FFBFB1',300:'#FF9883',400:'#FF7559',500:'#FF5A3C',600:'#E5432A',700:'#BA3421',800:'#8C2A1D',900:'#5E1E16',950:'#320E09' },
-        /* Grape: Premium only (pricing). */
+        /* Grape: Premium only (the pronunciation score's tag). */
         grape: { 50:'#F4F0FF',100:'#E8DFFF',200:'#D2C0FF',300:'#B497FF',400:'#9670FA',500:'#7C4FF0',600:'#6838D6',700:'#5329AE',800:'#3F2085',900:'#2C175C',950:'#1A0D38' },
         sun:   { 50:'#FFFBEA',100:'#FFF4C5',200:'#FFE88A',300:'#FFD84A',400:'#FFC81F',500:'#FFB800',600:'#E09A00',700:'#B47800',800:'#875A06',900:'#5C3E08',950:'#301F03' },
         mark:  { everyday:'#2F9BF4', ielts:'#F0458A', toeic:'#FF8A1F', business:'#14B8A6' },
@@ -100,15 +100,6 @@ tailwind.config = {
   .ex-row { @apply flex items-center justify-between gap-2.5 text-[15px]; }
   .ex-row b { @apply font-bold text-white; }
 
-  /* Pricing table */
-  .pr-cell { @apply w-[60px] sm:w-[92px] text-center; }
-  .pr-col { @apply bg-grape-500 text-white; }
-  .plans td { @apply py-3.5 border-t-[1.5px] border-ink-100 align-middle; }
-  .plans td.pr-col { @apply border-white/20; }
-  .plans small { @apply block text-[13px] sm:text-sm text-ink-500; }
-  .plans svg { @apply inline w-5 h-5; }
-  .plans svg.no { @apply w-4 h-4 text-ink-300; }
-
   .faq summary { @apply flex cursor-pointer list-none justify-between gap-4 py-[22px] text-[19px] font-bold tracking-[-.3px]; }
   .faq summary::-webkit-details-marker { display: none; }
   .faq summary svg { @apply w-5 h-5 mt-[3px] flex-none text-ink-500 transition-transform; }
@@ -121,7 +112,6 @@ tailwind.config = {
 /* What utilities can't express: highlight, hero wash, SVG chart, score ring, stamps, Rive host, entrance. */
 /* Behind the line above, so its descenders stay visible. */
 .hl { position: relative; z-index: -1; background: #FFD84A; padding: 0 .14em; margin: 0 -.08em; border-radius: .14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.premium-word { background: linear-gradient(90deg, #7C4FF0, #FF7559); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero-bg { background:
   radial-gradient(600px 420px at 82% 32%, #DCE6FB, transparent 70%),
   radial-gradient(520px 360px at 62% 96%, #FFF4C5, transparent 70%),
@@ -210,12 +200,10 @@ tailwind.config = {
 
 <nav id="nav" class="sticky top-0 z-50 border-b border-transparent bg-white/90 backdrop-blur-md transition-colors">
   <div class="wrap flex h-16 items-center justify-between gap-4">
-    <a class="flex items-center gap-2" href="#" aria-label="Syll"><img class="h-[34px] w-[34px] rounded-[10px] ring-1 ring-ink-200" src="assets/brand-icon.png" alt=""><span class="text-xl font-extrabold tracking-[-.6px]">syll</span></a>
+    <a class="flex items-center gap-2" href="#" aria-label="Syll"><img class="h-[34px] w-[34px] rounded-[10px] ring-1 ring-ink-200" src="assets/brand-icon.png" alt=""><span class="text-xl font-extrabold tracking-[-.6px]">Syll</span></a>
     <div class="hidden gap-7 text-[15px] font-semibold text-ink-500 lg:flex">
       <a class="hover:text-ink-950" href="#how" data-i18n="nav.how">How it works</a>
-      <a class="hover:text-ink-950" href="#benefits" data-i18n="nav.benefits">Benefits</a>
-      <a class="hover:text-ink-950" href="#why" data-i18n="nav.diff">Why Syll</a>
-      <a class="hover:text-ink-950" href="#pricing" data-i18n="nav.pricing">Pricing</a>
+      <a class="hover:text-ink-950" href="#benefits" data-i18n="nav.diff">Why Syll</a>
       <a class="hover:text-ink-950" href="#faq" data-i18n="nav.faq">FAQ</a>
     </div>
     <div class="flex items-center gap-2.5">
@@ -263,7 +251,7 @@ tailwind.config = {
                 <div class="flex-1 text-[22px] font-bold leading-tight tracking-[-.4px]" data-i18n="scr.q">What does this word mean?</div>
                 <svg class="mt-0.5 h-5 w-5 flex-none text-ink-400"><use href="#i-flag"/></svg>
               </div>
-              <div class="grid min-h-[96px] place-items-center text-center text-[36px] font-extrabold tracking-[-1.2px]" lang="en" dir="ltr">resilient</div>
+              <div class="grid min-h-[96px] place-items-center text-center text-[36px] font-extrabold tracking-[-1.2px]" lang="en" dir="ltr">unforgettable</div>
               <div class="grid gap-3" id="scrOpts"></div>
             </div>
             <div class="flex-none rounded-t-[24px] bg-green-50 px-6 pb-[38px] pt-5">
@@ -320,9 +308,9 @@ tailwind.config = {
             <h3 class="mb-1.5 mt-5 text-[22px] font-extrabold leading-tight tracking-[-.6px]" data-i18n="how.2h">Review before you forget</h3>
             <p class="text-[15px] text-ink-500" data-i18n="how.2p">Words come back right on time.</p>
             <div class="mt-auto pt-[22px]"><div class="grid gap-2 border-t-[1.5px] border-ink-100 pt-5 text-[15px]">
-              <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2.5"><b lang="en">consider</b><span class="text-[13px] font-bold text-coral-600" data-i18n="due.forget">Fading</span></div>
-              <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2.5"><b lang="en">negotiate</b><span class="text-[13px] font-bold text-coral-600" data-i18n="due.miss">Often missed</span></div>
-              <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2.5"><b lang="en">appreciate</b><span class="text-[13px] font-bold text-green-700" data-i18n="due.solid">Got it</span></div>
+              <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2.5"><b lang="en">memory</b><span class="text-[13px] font-bold text-coral-600" data-i18n="due.forget">Fading</span></div>
+              <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2.5"><b lang="en">mistake</b><span class="text-[13px] font-bold text-coral-600" data-i18n="due.miss">Often missed</span></div>
+              <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2.5"><b lang="en">master</b><span class="text-[13px] font-bold text-green-700" data-i18n="due.solid">Got it</span></div>
             </div></div>
           </div>
           <div class="card flex flex-col p-5 text-ink-950 shadow-none">
@@ -352,7 +340,7 @@ tailwind.config = {
 
     <div class="grid items-center gap-9 lg:grid-cols-2 lg:gap-[72px]">
       <div class="in-view">
-        <h3 class="h3 mb-3.5" data-i18n="b1.h">No more learn, then forget.</h3>
+        <h3 class="h3 mb-3.5" data-i18n="b1.h">Forget less of what you learn.</h3>
         <p class="lead" data-i18n="b1.p">Words come back just before you’d forget them.</p>
         <ul class="mt-6 grid gap-3">
           <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b1.c1">Missed it? You’ll see it again sooner</span></li>
@@ -387,19 +375,21 @@ tailwind.config = {
           <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b2.c2">Mistakes never cost you progress</span></li>
         </ul>
       </div>
-      <div class="in-view flex flex-col items-center rounded-[32px] bg-green-50 p-6 text-center sm:p-9" role="img" data-i18n-aria="pron.aria" aria-label="Example: resilient scored 82, the syllable “ient” needs work">
-        <div class="pron-word text-[40px] font-extrabold tracking-[-.8px]" lang="en" dir="ltr" aria-hidden="true"><span class="ok" style="animation-delay:600ms">re</span><span class="ok" style="animation-delay:760ms">sil</span><span class="bad" style="animation-delay:920ms">ient</span></div>
-        <div class="mt-0.5 text-[17px] text-ink-500" dir="ltr" aria-hidden="true">/rɪˈzɪliənt/</div>
+      <div class="in-view flex flex-col items-center rounded-[32px] bg-green-50 p-6 text-center sm:p-9" role="img" data-i18n-aria="pron.aria" aria-label="Example: confident scored 82, the syllable “dent” needs work (Premium)">
+        <!-- The score is a Premium feature; free takes are only checked as right or wrong. -->
+        <span class="tag -mt-2 mb-1 self-end bg-grape-100 text-grape-700 sm:-me-3 sm:-mt-3" aria-hidden="true">Premium</span>
+        <div class="pron-word text-[40px] font-extrabold tracking-[-.8px]" lang="en" dir="ltr" aria-hidden="true"><span class="ok" style="animation-delay:600ms">con</span><span class="ok" style="animation-delay:760ms">fi</span><span class="bad" style="animation-delay:920ms">dent</span></div>
+        <div class="mt-0.5 text-[17px] text-ink-500" dir="ltr" aria-hidden="true">/ˈkɑːnfədənt/</div>
         <div class="score-ring relative mt-5 grid h-[104px] w-[104px] place-items-center" aria-hidden="true">
           <svg class="absolute inset-0 h-full w-full" viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="52"/><circle class="val" pathLength="100" cx="60" cy="60" r="52" style="--v:82"/></svg>
           <b class="text-[32px] font-extrabold tabular-nums tracking-[-.6px]">82</b>
         </div>
         <div class="mt-2.5 text-[22px] font-extrabold tracking-[-.6px] text-green-700" aria-hidden="true" data-i18n="pron.band">Great job</div>
         <div class="mt-5 self-stretch rounded-[20px] bg-white px-[18px] pb-2.5 pt-3.5 text-start text-[15px] text-green-800" aria-hidden="true">
-          <div class="border-b-[1.5px] border-green-100 pb-2.5 font-bold"><span data-i18n="pron.need">Needs work:</span> <span lang="en">ient</span></div>
-          <div class="srow grid min-h-9 grid-cols-[56px_1fr_auto] items-center" dir="ltr" style="animation-delay:900ms"><b class="text-green-700">re</b><span class="text-ink-500">/rɪ/</span><b class="text-green-700">95</b></div>
-          <div class="srow grid min-h-9 grid-cols-[56px_1fr_auto] items-center" dir="ltr" style="animation-delay:1020ms"><b class="text-green-700">sil</b><span class="text-ink-500">/ˈzɪl/</span><b class="text-green-700">88</b></div>
-          <div class="srow grid min-h-9 grid-cols-[56px_1fr_auto] items-center" dir="ltr" style="animation-delay:1140ms"><b class="text-coral-600">ient</b><span class="text-ink-500">/iənt/</span><b class="text-coral-600">52</b></div>
+          <div class="border-b-[1.5px] border-green-100 pb-2.5 font-bold"><span data-i18n="pron.need">Needs work:</span> <span lang="en">dent</span></div>
+          <div class="srow grid min-h-9 grid-cols-[56px_1fr_auto] items-center" dir="ltr" style="animation-delay:900ms"><b class="text-green-700">con</b><span class="text-ink-500">/ˈkɑːn/</span><b class="text-green-700">95</b></div>
+          <div class="srow grid min-h-9 grid-cols-[56px_1fr_auto] items-center" dir="ltr" style="animation-delay:1020ms"><b class="text-green-700">fi</b><span class="text-ink-500">/fə/</span><b class="text-green-700">88</b></div>
+          <div class="srow grid min-h-9 grid-cols-[56px_1fr_auto] items-center" dir="ltr" style="animation-delay:1140ms"><b class="text-coral-600">dent</b><span class="text-ink-500">/dənt/</span><b class="text-coral-600">52</b></div>
         </div>
       </div>
     </div>
@@ -410,14 +400,14 @@ tailwind.config = {
         <p class="lead" data-i18n="b3.p">5, 10 or 15 minutes. Your call.</p>
         <ul class="mt-6 grid gap-3">
           <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b3.c1">Reminders at the time you pick</span></li>
-          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b3.c2">Busy for a few days? One review lesson catches you up</span></li>
+          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b3.c2">Busy for a few days? Pick up where you left off, no cramming</span></li>
           <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b3.c3">Watch your vocabulary grow every week</span></li>
         </ul>
       </div>
       <div class="in-view rounded-[32px] bg-sun-100 p-6 sm:p-9">
         <div class="mx-auto grid max-w-[440px] gap-4 rounded-[20px] bg-white p-4 sm:p-5" aria-hidden="true">
           <div class="flex items-baseline justify-between font-bold"><span data-i18n="j.title">Learning journey</span><span class="text-[13px] font-semibold text-ink-500" data-i18n="j.week">This week</span></div>
-          <div><b class="block text-[26px] font-extrabold tabular-nums tracking-[-.6px]" dir="ltr">+24</b><small class="block text-[13px] font-semibold text-ink-500" data-i18n="j.new">New words this week</small><p class="mt-1.5 text-[15px] text-ink-500"><b class="font-semibold text-ink-800" lang="en">resilient, meticulous, ambiguous</b> <span data-i18n="j.more">and 21 more</span></p></div>
+          <div><b class="block text-[26px] font-extrabold tabular-nums tracking-[-.6px]" dir="ltr">+24</b><small class="block text-[13px] font-semibold text-ink-500" data-i18n="j.new">New words this week</small><p class="mt-1.5 text-[15px] text-ink-500"><b class="font-semibold text-ink-800" lang="en">persist, progress, flourish</b> <span data-i18n="j.more">and 21 more</span></p></div>
           <hr class="border-t-[1.5px] border-ink-100">
           <div><b class="block text-[26px] font-extrabold tabular-nums tracking-[-.6px]" dir="ltr">4/5</b><small class="block text-[13px] font-semibold text-ink-500" data-i18n="j.days">Study days this week</small>
             <div class="mt-2.5 flex flex-wrap gap-2 sm:gap-2.5" id="stamps"></div>
@@ -431,7 +421,7 @@ tailwind.config = {
 <!-- ============ WHY SYLL ============ -->
 <section class="bg-ink-950 py-20 text-white md:py-28" id="why">
   <div class="wrap">
-    <h2 class="h2 in-view mb-10 text-center md:mb-14" data-i18n="diff.h2">A different way to learn words.</h2>
+    <h2 class="h2 in-view mb-10 text-center md:mb-14" data-i18n="diff.h2">Learn it your way.</h2>
     <div class="grid gap-5 md:grid-cols-2">
       <div class="dcard in-view">
         <span class="dic bg-sun-400 !text-ink-950"><svg><use href="#i-clock"/></svg></span>
@@ -451,14 +441,14 @@ tailwind.config = {
         <h3 data-i18n="d2.h">Learn the meaning you need</h3>
         <p data-i18n="d2.p">One meaning at a time. Nail it, then unlock the next.</p>
         <div class="ex" aria-hidden="true">
-          <b class="text-2xl font-extrabold tracking-[-.5px] text-white" lang="en">bass</b>
-          <div class="ex-row"><span><b lang="en" dir="ltr">/bæs/</b> <span data-i18n="d2.m1">a fish</span></span><span class="tag bg-green-50 text-green-700" data-i18n="tag.known">Known</span></div>
-          <div class="ex-row"><span><b lang="en" dir="ltr">/beɪs/</b> <span data-i18n="d2.m2">a low sound</span></span><span class="tag bg-blue-50 text-blue-700" data-i18n="tag.next">Up next</span></div>
+          <div class="flex items-baseline gap-2.5"><b class="text-2xl font-extrabold tracking-[-.5px] text-white" lang="en">grasp</b><span lang="en" dir="ltr">/ɡræsp/</span></div>
+          <div class="ex-row"><span data-i18n="d2.m1">hold tightly</span><span class="tag bg-green-50 text-green-700" data-i18n="tag.known">Known</span></div>
+          <div class="ex-row"><span data-i18n="d2.m2">understand fully</span><span class="tag bg-blue-50 text-blue-700" data-i18n="tag.next">Up next</span></div>
         </div>
       </div>
       <div class="dcard in-view">
         <span class="dic bg-coral-500"><svg><use href="#i-repeat"/></svg></span>
-        <h3 data-i18n="d3.h">Never buried in reviews</h3>
+        <h3 data-i18n="d3.h">No pile of reviews to dread</h3>
         <p data-i18n="d3.p">Busy for a few days? Your lessons stay bite-sized.</p>
         <div class="ex" aria-hidden="true">
           <div class="ex-row"><span data-i18n="d3.wait">Words waiting for review</span><b class="tabular-nums">86</b></div>
@@ -479,44 +469,16 @@ tailwind.config = {
   </div>
 </section>
 
-<!-- ============ PRICING ============ -->
-<section class="border-y border-ink-200 bg-ink-50 py-20 md:py-28" id="pricing">
-  <div class="wrap">
-    <div class="in-view mx-auto mb-10 max-w-[680px] text-center md:mb-14">
-      <h2 class="h2 mb-4" data-i18n="price.h2">Start free</h2>
-      <p class="lead" data-i18n-html="price.lead">Want no limits? Go <span class="premium-word">Premium</span>.</p>
-    </div>
-    <!-- Rows mirror PaywallView step 1; the free limits are set by the backend (FREE_MAX_TOPICS, FREE_MAX_NEW_WORDS). -->
-    <div class="card plans in-view mx-auto max-w-[720px] px-4 pb-4 pt-1 sm:px-7 sm:pb-6 sm:pt-2">
-      <table class="w-full border-collapse">
-        <thead><tr class="text-[11px] font-bold uppercase tracking-[.4px] text-ink-500 sm:text-[13px] sm:tracking-[1px]">
-          <th class="pb-3 pt-[18px] text-start font-bold" scope="col" data-i18n="th.benefit">What you get</th>
-          <th class="pr-cell pb-3 pt-[18px] font-bold" scope="col" data-i18n="th.free">Free</th>
-          <th class="pr-cell pr-col rounded-t-[14px] pb-3 pt-[18px] font-bold" scope="col">Premium</th>
-        </tr></thead>
-        <tbody>
-          <tr><td><b data-i18n="p1">Daily lessons and reviews</b></td><td class="pr-cell"><svg class="text-ink-800" data-i18n-aria="yes" aria-label="Yes"><use href="#i-check"/></svg></td><td class="pr-cell pr-col"><svg data-i18n-aria="yes" aria-label="Yes"><use href="#i-check"/></svg></td></tr>
-          <tr><td><b data-i18n="p2">Unlimited new words</b><small data-i18n="p2s">Free: a limited number</small></td><td class="pr-cell"><svg class="no" data-i18n-aria="no" aria-label="No"><use href="#i-x"/></svg></td><td class="pr-cell pr-col"><svg data-i18n-aria="yes" aria-label="Yes"><use href="#i-check"/></svg></td></tr>
-          <tr><td><b data-i18n="p3">Every collection and topic</b><small data-i18n="p3s">Free: 1 collection, some topics</small></td><td class="pr-cell"><svg class="no" data-i18n-aria="no" aria-label="No"><use href="#i-x"/></svg></td><td class="pr-cell pr-col"><svg data-i18n-aria="yes" aria-label="Yes"><use href="#i-check"/></svg></td></tr>
-          <tr><td><b data-i18n="p4">Pronunciation score</b><small data-i18n="p4s">For every syllable</small></td><td class="pr-cell"><svg class="no" data-i18n-aria="no" aria-label="No"><use href="#i-x"/></svg></td><td class="pr-cell pr-col"><svg data-i18n-aria="yes" aria-label="Yes"><use href="#i-check"/></svg></td></tr>
-          <tr><td><b data-i18n="p5">No ads</b></td><td class="pr-cell"><svg class="no" data-i18n-aria="no" aria-label="No"><use href="#i-x"/></svg></td><td class="pr-cell pr-col rounded-b-[14px]"><svg data-i18n-aria="yes" aria-label="Yes"><use href="#i-check"/></svg></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="mt-5 text-center text-[15px] text-ink-500" data-i18n="price.foot">Monthly or yearly. Cancel anytime.</p>
-  </div>
-</section>
-
 <!-- ============ FAQ ============ -->
 <section class="py-20 md:py-28" id="faq">
   <div class="wrap">
-    <h2 class="h2 in-view mb-10 text-center md:mb-14" data-i18n="faq.h2">Before you start</h2>
+    <h2 class="h2 in-view mb-10 text-center md:mb-14" data-i18n="faq.h2">Still wondering?</h2>
     <div class="faq in-view mx-auto max-w-[760px] divide-y divide-ink-200 border-b border-ink-200">
-      <details open><summary><span data-i18n="q1">Can I choose what to learn?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a1">Yes. Pick a collection and topics, and add any word you come across.</p></details>
-      <details><summary><span data-i18n="q2">How long each day?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a2">5, 10 or 15 minutes, your choice. Change it anytime.</p></details>
-      <details><summary><span data-i18n="q3">What level is it for?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a3">A1 to C2. Not sure? Take the quick test.</p></details>
-      <details><summary><span data-i18n="q4">Is there a leaderboard?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a4">Yes, weekly. Your name only shows if you turn it on.</p></details>
-      <details><summary><span data-i18n="q5">Do I lose progress if I switch phones?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a5">No. Progress is saved to your account, on iPhone and Android.</p></details>
+      <details open><summary><span data-i18n="q1">I always forget the words I learn. Will Syll help?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a1">Forgetting is normal when you never review. Syll picks the words you’re about to forget and brings them back in time: the ones you miss come back sooner, the ones you know well less often. You just open today’s lesson.</p></details>
+      <details><summary><span data-i18n="q2">I tend to give up. What if I miss a few days?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a2">Your progress stays. Words waiting for review are spread over your next lessons, so you never have to catch up on everything in one day.</p></details>
+      <details><summary><span data-i18n="q3">I’m a beginner, or I already know a lot of words. Is it for me?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a3">Yes. Syll has words from A1 to C2, and a short test helps you start in the right place. See a word you already know? Tap “I know this word” to skip it.</p></details>
+      <details><summary><span data-i18n="q4">I’m preparing for IELTS or TOEIC. Is it useful?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a4">Yes, each exam has its own collection. Syll takes care of the vocabulary. It doesn’t replace practice tests, so use it alongside them every day.</p></details>
+      <details><summary><span data-i18n="q5">Can I learn without limits?</span><svg><use href="#i-chev"/></svg></summary><p data-i18n="a5">Yes, with Premium, right in the app: unlimited new words, every collection, pronunciation scores and no ads. It’s monthly or yearly, renews automatically, and you can cancel anytime. If you cancel, you keep your progress.</p></details>
     </div>
   </div>
 </section>
@@ -537,7 +499,7 @@ tailwind.config = {
 
 <footer class="border-t-[1.5px] border-ink-100 pb-12 pt-8 text-[15px] text-ink-500">
   <div class="wrap flex flex-wrap items-center justify-between gap-4">
-    <a class="flex items-center gap-2 text-ink-950" href="#"><img class="h-[34px] w-[34px] rounded-[10px] ring-1 ring-ink-200" src="assets/brand-icon.png" alt=""><span class="text-xl font-extrabold tracking-[-.6px]">syll</span></a>
+    <a class="flex items-center gap-2 text-ink-950" href="#"><img class="h-[34px] w-[34px] rounded-[10px] ring-1 ring-ink-200" src="assets/brand-icon.png" alt=""><span class="text-xl font-extrabold tracking-[-.6px]">Syll</span></a>
     <nav class="flex flex-wrap gap-[22px]">
       <span>© 2026 Syll</span>
       <!-- TEMP: link thật -->

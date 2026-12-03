@@ -13,7 +13,7 @@ struct BrandBar: View {
                     RoundedRectangle(cornerRadius: Radii.chip, style: .continuous)
                         .strokeBorder(Color.stroke, lineWidth: 1)
                 )
-            Text(verbatim: "syll")
+            Text(verbatim: "Syll")
                 .font(Typography.wordmark)
                 .tracking(-0.6)
                 .foregroundStyle(Color.ink)

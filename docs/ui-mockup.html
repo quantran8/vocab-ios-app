@@ -35,10 +35,14 @@ tailwind.config = {
 };
 </script>
 <style type="text/tailwindcss">
-/* 1.1: the lesson card's Spots pop in, in session order. Reduce Motion: shown at once. */
-@keyframes spotIn { 0% { transform: translateY(8px) scale(.85); opacity: 0; } 70% { transform: translateY(-1px) scale(1.03); opacity: 1; } 100% { transform: none; opacity: 1; } }
-.spot-in { animation: spotIn .4s cubic-bezier(.3,.7,.4,1) both; }
-@media (prefers-reduced-motion: reduce) { .spot-in { animation: none; } }
+/* 1.2, 1.8, 1.9: the word tiles pop in one by one. Reduce Motion: shown at once. */
+@keyframes tileIn { 0% { transform: translateY(8px) scale(.85); opacity: 0; } 70% { transform: translateY(-1px) scale(1.03); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.tile-in { animation: tileIn .4s cubic-bezier(.3,.7,.4,1) both; }
+@media (prefers-reduced-motion: reduce) { .tile-in { animation: none; } }
+/* 1.10: the word's letters rise one by one (the app picks one of five recipes per word; this is Letter Cascade). */
+@keyframes letterIn { from { transform: translateY(26px); opacity: 0; } to { transform: none; opacity: 1; } }
+.letter-in { display: inline-block; animation: letterIn .38s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .letter-in { animation: none; } }
 /* Speaker playing: waves 1 → 2 → 3 → 1 … (280 ms a step, MotionTokens.speakerWaveStep). Reduce Motion: all three stay. */
 @keyframes wave2 { 0%, 33.3% { opacity: 0; } 33.4%, 100% { opacity: 1; } }
 @keyframes wave3 { 0%, 66.6% { opacity: 0; } 66.7%, 100% { opacity: 1; } }
@@ -451,8 +455,8 @@ function lessonCardV4({ review = 0, newWords = 0, meanings = 0, minutes = 0, bac
   const parts = ['review', 'newWords', 'meanings'].filter(k => n[k] > 0);
   const spots = loading ? `<div class="grid grid-cols-3 gap-2">${[0, 1, 2].map(() => `<div class="flex flex-col items-center">
       <span class="w-[72px] h-[72px] rounded-[20px] bg-ink-100"></span><span class="mt-2 h-5 w-8 rounded bg-ink-100"></span><span class="mt-2 h-3 w-12 rounded bg-ink-100"></span></div>`).join('')}</div>`
-    : `<div class="grid grid-cols-3 gap-2">${parts.map((k, i) => `<div class="flex flex-col items-center text-center min-w-0">
-      <span class="spot-in" style="animation-delay:${i * 110}ms">${ILLO.spot(k)}</span>
+    : `<div class="grid grid-cols-3 gap-2">${parts.map(k => `<div class="flex flex-col items-center text-center min-w-0">
+      <span>${ILLO.spot(k)}</span>
       <span class="mt-2 text-[20px] font-extrabold tracking-tight leading-none tabular-nums">${n[k].toLocaleString('vi-VN')}</span>
       <span class="mt-1 text-[13px] text-ink-500 leading-tight">${cap[k]}</span></div>`).join('')}</div>`;
   return `<div class="card">
@@ -627,7 +631,7 @@ function wordIntro(expansion = false, v2 = null) {
   return `${status()}${practiceHeader(expansion ? 10 : 6)}
   <div class="flex-1 overflow-hidden px-4">
     <div class="text-center pt-4">
-      <div class="text-[44px] font-extrabold tracking-[-1.6px] leading-none">${W.w}</div>
+      <div class="text-[44px] font-extrabold tracking-[-1.6px] leading-none">${[...W.w].map((c, i) => `<span class="letter-in" style="animation-delay:${360 + i * 55}ms">${c}</span>`).join('')}</div>
       <div class="mt-2 text-[15px] italic text-ink-500">${W.pos}</div>
       <div class="mt-3 flex items-center justify-center gap-3 text-[17px] text-ink-600">${W.ipa}
         ${soundInline('l')}</div>
@@ -772,10 +776,12 @@ function partIntro(part, { done = '', items } = {}) {
     words: { art: 'newWords', title: 'Học từ mới', say: n => `${n} từ bạn chưa học.`,
       items: [['symptom'], ['recover'], ['immune'], ['fatigue'], ['resilient']] },
     meanings: { art: 'meanings', title: 'Học nghĩa mới', say: n => n === 1 ? 'Bạn đã biết từ này. Giờ học thêm một nghĩa nữa.' : `Bạn đã biết ${n} từ này. Giờ học thêm cho mỗi từ một nghĩa nữa.`,
-      items: [['get', '+1 nghĩa mới'], ['run', '+1 nghĩa mới']] },
+      items: [['get'], ['run']] },
   }[part];
   const list = items ?? P.items;
-  const tile = ([w, t]) => `<div class="min-h-[56px] px-4 py-2 flex flex-col justify-center rounded-2xl border-2 border-ink-200 bg-white shadow-[0_3px_0_#E2E2E7]"><div class="text-[18px] font-bold leading-tight">${w}</div>${t ? `<div class="text-[11px] font-semibold ${part === 'meanings' ? 'text-blue-700' : 'text-ink-500'}">${t}</div>` : ''}</div>`;
+  /* Tiles pop in once the screen has slid in (360 ms), 60 ms apart, the last at most 500 ms after the first. */
+  const gap = Math.min(60, 500 / Math.max(list.length - 1, 1));
+  const tile = ([w, t], i) => `<div style="animation-delay:${Math.round(360 + i * gap)}ms" class="tile-in min-h-[56px] px-4 py-2 flex flex-col justify-center rounded-2xl border-2 border-ink-200 bg-white shadow-[0_3px_0_#E2E2E7]"><div class="text-[18px] font-bold leading-tight">${w}</div>${t ? `<div class="text-[11px] font-semibold text-ink-500">${t}</div>` : ''}</div>`;
   return `${status()}${practiceHeader(0)}
   <div class="flex-1 min-h-0 overflow-hidden px-4 pt-4">
     <div class="text-center">
@@ -797,7 +803,7 @@ const LONG_MEANING = { w: 'get', pos: 'động từ', ipa: '/ɡet/', m: 'hiểu 
    and `perfect`; firing `play` restarts it. The copy pops in when he lands. */
 function replayCel(btn) {
   const f = btn.closest('.shrink-0').querySelector('.frame');
-  f.querySelectorAll('.cel-pop').forEach(n => { n.style.animationName = 'none'; void n.offsetWidth; n.style.animationName = ''; });
+  f.querySelectorAll('.cel-pop, .tile-in, .letter-in').forEach(n => { n.style.animationName = 'none'; void n.offsetWidth; n.style.animationName = ''; });
   const r = f.querySelector('canvas.cel-rive')?._rive;
   r?.viewModelInstance?.trigger('play')?.trigger();
 }
@@ -2212,7 +2218,7 @@ document.getElementById('flows').innerHTML = [
       'Hình chỉ nói <b>loại</b> phần, không nói số lượng: 10 hay 1.284 từ ôn vẫn cùng một hình. Phần bằng 0: bỏ cả cột, các cột còn lại giữ chỗ từ bên trái (leading). Hình không lật theo RTL.',
       '"Khoảng 10 phút" ở bên phải dòng eyebrow. Thời lượng lấy <code>learn-home.sessionSize.estimatedMinutes</code> ở <b>cả hai chế độ</b> (không dùng <code>sessionMinutes</code> đã chọn: khi hết nội dung, buổi ngắn hơn và con số phải nói thật); 0 thì bỏ. "Khoảng", không bao giờ "≈" hay đồng hồ: app không đếm giờ, không cắt buổi.',
       '<b>Cần backend</b>: <code>learn-home.sessionSize</code> trả thêm số nghĩa mở rộng dự kiến (server đã tính trong <code>estimateMinutes</code> nhưng không trả ra). Thiếu số này thì không có cột Nghĩa mới, và buổi học có thêm nghĩa mới không báo trước.',
-      'Chuyển động: các ô bật vào theo thứ tự buổi học, lệch nhau 110ms (<code>MotionCoordinator</code>); Reduce Motion: hiện sẵn. Hình là trang trí, ẩn với VoiceOver; cả hàng đọc là một phần tử: "10 từ ôn, 5 từ mới, 2 nghĩa mới, khoảng 10 phút". Không bấm được: hành động duy nhất là "Bắt đầu".',
+      'Các hình đứng yên: Trang chủ được mở nhiều lần mỗi ngày và đã có Syllie chuyển động. Hình là trang trí, ẩn với VoiceOver; cả hàng đọc là một phần tử: "10 từ ôn, 5 từ mới, 2 nghĩa mới, khoảng 10 phút". Không bấm được: hành động duy nhất là "Bắt đầu".',
       'Bỏ card "Ôn thêm" đứng riêng (không đọc được mục đích). Thay bằng một dòng trong chính card Bài học hôm nay, nói rõ lý do và việc sẽ xảy ra: "Còn 24 từ khác chờ ôn" / "Ôn riêng 10 từ, không có từ mới". 24 = số từ đến hạn trừ phần bài học đã lấy (backlog − dueCap); 10 = dueCap.',
       'Dòng này chỉ hiện khi số từ chờ ôn vượt ngưỡng (> 10, <code>ReviewLoad.statusThreshold</code>). Chạm: bắt đầu buổi chỉ ôn (<code>reviewOnly</code>).',
       'Thêm khối "Đang học": tiến độ Collection và các Topic đang học, mọi thanh tiến độ dùng màu dấu của Collection (Everyday = xanh trời).',
@@ -2239,6 +2245,8 @@ document.getElementById('flows').innerHTML = [
     ], 2660),
     go('Chạm Bắt đầu'),
     frame('1.2', 'Mở đầu phần Ôn', partIntro('review'), [
+      replay,
+      'Chuyển động, giống nhau ở 1.2, 1.8 và 1.9: màn trượt vào xong thì các ô từ nảy nhẹ vào chỗ lần lượt, cách nhau 60ms, ô cuối không quá 500ms sau ô đầu. Ô giữ sẵn chỗ; tiêu đề, câu, hình và nút đứng yên. Reduce Motion: hiện ngay.',
       'Khung chung của cả ba phần, từ trên xuống: dòng "đã xong" (nếu có), tên phần, một câu nói rõ sắp làm gì, hình của phần, các ô từ của riêng phần này, một nút. Khung giống nhau để dễ đoán; <b>hình và ô từ khác nhau</b> để che tiêu đề vẫn biết đang ở phần nào.',
       'Hình là đúng Spot của phần này trên card Bài học hôm nay (1.1) và Tổng kết (1.12b): chùm thẻ (Green), 136pt, không nền ô, hiện sẵn, ẩn với VoiceOver. Không có Syllie: đám mây đen ở cùng một chỗ làm ba màn giống hệt nhau, và không đặt hình cạnh Syllie (§4.7).',
       'Đầu màn là ✕ và thanh tiến độ như mọi màn trong buổi học; ✕ là lối thoát duy nhất. Chưa làm gì thì ✕ thoát luôn.',
@@ -2265,6 +2273,7 @@ document.getElementById('flows').innerHTML = [
     frame('1.7', 'Bài ôn · nghe và chọn nghĩa', selectTask('sel', true), ['Chỉ một nút loa lớn ở giữa, không hiện chữ của từ.', 'Loa đề dùng đúng nút giữa bài tập của micro (T7): 128pt Blue 500 có cạnh dày, không có quầng nền. Không tự phát.']),
     go('Hết phần ôn'),
     frame('1.8', 'Mở đầu phần Từ mới', partIntro('words', { done: 'Đã ôn xong' }), [
+      replay,
       'Tiêu đề nói việc <b>sắp làm</b>; việc vừa xong là dòng nhỏ Green có ✓ phía trên.',
       'Hình: thùng mở, thẻ từ bật ra (Blue). Ô chỉ có từ, không có dòng phụ.',
       'Chỉ có từ mới. Nghĩa mới có màn riêng (1.9), nên không màn nào trộn hai loại.',
@@ -2274,12 +2283,15 @@ document.getElementById('flows').innerHTML = [
     ]),
     go('Chạm Bắt đầu'),
     frame('1.10', 'Thẻ từ mới', wordIntro(false, {}), [
+      replay,
+      'Chuyển động: chỉ từ lớn, theo một trong năm kiểu hiện chữ (ở đây là chữ trồi lên lần lượt), mỗi từ luôn một kiểu. Nghĩa, ví dụ và nút đứng yên để đọc được ngay. Reduce Motion: hiện ngay.',
       'Nhãn "Từ mới" (eyebrow, Blue 700) trên nghĩa. Hai loại thẻ đều có nhãn ở cùng một chỗ, để người học không phải suy ra "không có nhãn nghĩa là từ mới".',
     ]),
     go('Làm hết bài từ mới'),
     frame('1.9', 'Mở đầu phần Nghĩa mới', partIntro('meanings', { done: 'Đã xong từ mới' }), [
+      replay,
       'Câu dưới tiêu đề giải thích trọn "nghĩa mới" là gì, không cần ⓘ. Mỗi buổi một từ chỉ học thêm một nghĩa, nên câu luôn đúng.',
-      'Hình: thẻ quen, thẻ nghĩa mới rút ra từ phía sau (Blue). Dưới mỗi từ là "+1 nghĩa mới" (Blue 700), luôn là 1 nên không dài thêm. Cùng Blue với Từ mới: hai màn khác nhau ở hình và chữ, không dựa vào màu.',
+      'Hình: thẻ quen, thẻ nghĩa mới rút ra từ phía sau (Blue). Ô chỉ có từ, như 1.8: không ghi "+1 nghĩa mới" vì số luôn là 1 và câu dưới tiêu đề đã nói. Cùng Blue với Từ mới: hai màn khác nhau ở hình và chữ, không dựa vào màu.',
       'Cũng không hiện nghĩa, cùng lý do với 1.8. Câu dưới tiêu đề đã đủ rõ; nghĩa mới là gì thì thẻ trả lời.',
       'Cũng là một nhịp nghỉ ngắn sau phần từ mới.',
       'Người học bấm "Tôi biết từ này" cho mọi từ mới: màn vẫn hiện như thường.',
@@ -2369,10 +2381,11 @@ document.getElementById('flows').innerHTML = [
       'Màn đầu tiên sau "Bắt đầu" ở Trang chủ. Không có dòng "đã xong"; chỗ của nó vẫn giữ nên tiêu đề không nhảy vị trí.',
       'Phần nào không có trong buổi thì không có màn của phần đó. Số phần luôn khớp số cột trên card Bài học hôm nay (1.1).',
     ]),
-    frame('1.9 · a', 'Chỉ có 1 nghĩa mới', partIntro('meanings', { items: [['get', '+1 nghĩa mới']] }), [
+    frame('1.9 · a', 'Chỉ có 1 nghĩa mới', partIntro('meanings', { items: [['get']] }), [
       'Phần chỉ có 1 mục vẫn có màn mở đầu: cùng luật, câu chữ đổi theo số ít.',
     ]),
     frame('1.8 · b', '20 từ mới', partIntro('words', { done: 'Đã ôn xong', items: MANY_WORDS }), [
+      replay,
       '20 là số từ mới tối đa của một buổi theo thời gian. Các ô từ xuống hàng; quá chiều cao màn thì phần trên cuộn, nút ghim ở đáy. Còn nội dung bên dưới thì mép dưới mờ dần vào nền trắng, để không tưởng danh sách đã hết; cuộn tới cuối thì hết mờ.',
     ]),
     frame('1.10b · a', 'Đã học 18 nghĩa, nghĩa dài', wordIntro(true, { word: LONG_MEANING }), [

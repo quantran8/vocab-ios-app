@@ -9,6 +9,7 @@ struct PartOpeningView: View {
     /// Global y of the last word's end and of the pinned bar's top: words run under the bar while the first is lower.
     @State private var wordsBottom: CGFloat = 0
     @State private var barTop: CGFloat = .infinity
+    @State private var hasAppeared = false
     @Environment(\.motion) private var motion
 
     private static let artSize: CGFloat = 136
@@ -37,7 +38,7 @@ struct PartOpeningView: View {
                 IllustrationImage(art: art)
                     .frame(width: Self.artSize, height: Self.artSize)
                     .padding(.top, Spacing.m)
-                ForEach(Array(opening.groups.enumerated()), id: \.offset) { _, group in
+                ForEach(Array(opening.groups.enumerated()), id: \.offset) { groupIndex, group in
                     if opening.groups.count > 1 {
                         groupTitle(group)
                             .font(Typography.wordClass.weight(.bold))
@@ -46,8 +47,13 @@ struct PartOpeningView: View {
                             .padding(.top, Spacing.l)
                     }
                     FlowLayout(spacing: Spacing.xs, lineSpacing: Spacing.xs, alignment: .center) {
-                        ForEach(Array(group.words.enumerated()), id: \.offset) { _, word in
-                            tile(word, kind: group.kind)
+                        ForEach(Array(group.words.enumerated()), id: \.offset) { index, word in
+                            tile(word)
+                                .animation(motion.travel(MotionTokens.partTile.delay(tileDelay(index, inGroup: groupIndex)))) {
+                                    $0.scaleEffect(showsTiles ? 1 : MotionTokens.partTileScale)
+                                        .offset(y: showsTiles ? 0 : Spacing.xs)
+                                        .opacity(showsTiles ? 1 : 0)
+                                }
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -62,6 +68,7 @@ struct PartOpeningView: View {
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY - Spacing.l } action: { wordsBottom = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
+        .onAppear { hasAppeared = true }
         .stepActionBar {
             PinnedActionBar(gutter: Spacing.practiceGutter) {
                 PrimaryButton(title: "Start", action: onStart)
@@ -77,6 +84,17 @@ struct PartOpeningView: View {
                     .accessibilityHidden(true)
             }
         }
+    }
+
+    private var showsTiles: Bool { hasAppeared || motion.reduceMotion }
+
+    /// Tiles pop in one by one in reading order, across groups, once the screen has slid in.
+    private func tileDelay(_ index: Int, inGroup groupIndex: Int) -> Double {
+        let counts = opening.groups.map(\.words.count)
+        let position = counts.prefix(groupIndex).reduce(0, +) + index
+        let gaps = max(counts.reduce(0, +) - 1, 1)
+        let stagger = min(MotionTokens.partTileStagger, MotionTokens.partTileStaggerLimit / Double(gaps))
+        return MotionTokens.transitionDuration + Double(position) * stagger
     }
 
     /// Keeps its height when nothing came before, so the title never moves between parts.
@@ -130,7 +148,7 @@ struct PartOpeningView: View {
             : Text("\(group.words.count) new words")
     }
 
-    private func tile(_ word: PartOpening.Word, kind: SessionPart.Kind) -> some View {
+    private func tile(_ word: PartOpening.Word) -> some View {
         let shape = RoundedRectangle(cornerRadius: Radii.tile, style: .continuous)
         return VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: word.text)
@@ -140,10 +158,6 @@ struct PartOpeningView: View {
                 Text(verbatim: topic)
                     .font(Typography.tab)
                     .foregroundStyle(Color.mutedInk)
-            } else if kind == .newMeanings {
-                Text("+1 new meaning")
-                    .font(Typography.tab)
-                    .foregroundStyle(Color.selectedInk)
             }
         }
         .multilineTextAlignment(.leading)

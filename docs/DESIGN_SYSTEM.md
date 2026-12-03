@@ -295,7 +295,7 @@ Grape chỉ dành cho Premium (4.1): chỉ rương thẻ từ của Premium dùn
 
 Màn mới mặc định không có Syllie. Muốn thêm thì phải trả lời được Syllie đang phản ứng với điều gì người học vừa làm; "cho đỡ trống" không phải lý do. Không đặt Scene và Syllie trên cùng một màn. Syllie không bao giờ được vẽ lại theo style phẳng. Đồ vật không có mặt, mắt hay tay chân, và không vẽ thêm người hay con vật nào.
 
-**Chuyển động:** illustration tĩnh. Spot trong Daily card hiện lần lượt theo thứ tự buổi học (pop-in qua `MotionCoordinator`); Reduce Motion thì hiện ngay.
+**Chuyển động:** illustration luôn tĩnh, kể cả Spot trong Daily card: Trang chủ được mở nhiều lần mỗi ngày và đã có Syllie chuyển động.
 
 **Sản xuất:** vẽ trong Figma, xuất PDF vector (Preserve Vector Data) vào `Assets.xcassets`. Spot vẽ riêng, đơn giản hơn, không thu nhỏ từ Scene. Illustration là trang trí, ẩn với VoiceOver; nghĩa nằm ở tiêu đề và dòng phụ bên dưới.
 
@@ -408,10 +408,11 @@ Icon loa có 3 vạch sóng. Gợn sóng quanh nút chỉ dành cho ghi âm, vì
 | Tên phần   | Ôn từ đã học                                   | Học từ mới          | Học nghĩa mới                                                   |
 | Một câu    | 9 từ bạn đã học, giờ ôn lại để nhớ lâu hơn.    | 5 từ bạn chưa học.  | Bạn đã biết 2 từ này. Giờ học thêm cho mỗi từ một nghĩa nữa.    |
 | Spot 136pt | Chùm thẻ                                       | Thùng và thẻ từ     | Thẻ nghĩa mới                                                   |
-| Ô từ       | Từ + Topic                                     | Chỉ có từ           | Từ + "+1 nghĩa mới" (Blue 700)                                  |
+| Ô từ       | Từ + Topic                                     | Chỉ có từ           | Chỉ có từ (không ghi "+1": luôn là 1, câu trên đã nói)          |
 
 - Dòng "đã xong" cao 24 và giữ chỗ khi trống, nên tiêu đề không nhảy vị trí. Buổi không có phần trước đó thì để trống.
 - **Không có Syllie, không hiện nghĩa.** Nghĩa học ở thẻ ngay sau đó; đọc trước vài giây dễ tưởng mình đã biết và bấm "Tôi biết từ này".
+- **Chuyển động:** chỉ các ô từ, giống nhau ở cả ba màn. Màn trượt vào xong (360ms) thì từng ô nảy nhẹ vào chỗ theo thứ tự đọc: mờ thành rõ, lên 8pt, phóng từ 0,85. Mỗi ô cách nhau 60ms, ô cuối bắt đầu không quá 500ms sau ô đầu, nên 20 từ không lâu hơn 9 từ. Ô giữ sẵn chỗ, bố cục không nhảy; tiêu đề, câu, hình và nút đứng yên. Reduce Motion: hiện ngay.
 - Một nút "Bắt đầu", bấm được ngay. ✕ là lối thoát duy nhất: chưa có gì chưa lưu thì thoát luôn, có rồi thì hỏi như mọi lúc trong buổi học.
 - Danh sách dài thì cuộn, mép dưới mờ dần trên nút ghim.
 - Random, Weak, Luyện nói chỉ có một phần nên không có màn này. Không biết được các từ ôn (backend cũ và tải thư viện lỗi) thì vào thẳng bài.
@@ -444,6 +445,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 ### 6.4 Giới thiệu từ
 
 - Từ lớn ở giữa; ngay dưới là loại từ (chữ nghiêng 15, ink-500: loại từ thuộc về từ, không phải tiêu đề của nghĩa), rồi IPA kèm nút loa tròn blue-50.
+- **Chuyển động:** chỉ từ lớn, theo một trong các kiểu hiện chữ (`IntroMotionHost`), mỗi từ luôn một kiểu; chạm vào từ để bỏ qua hoặc xem lại. Nghĩa, ví dụ và nút đứng yên để đọc được ngay. Reduce Motion: từ hiện ngay.
 - **Một card duy nhất, gọn:** nhãn loại thẻ (eyebrow Blue 700: "Từ mới" hoặc "Nghĩa mới của từ đã biết"; nhãn dài thì xuống dòng), Nghĩa (thông tin chính, 26 Heavy), đường kẻ, câu ví dụ kèm bản dịch. Trong câu ví dụ, từ đang học được tô nền blue-100.
 - Định nghĩa tiếng Anh ẩn sau hàng "Xem chi tiết ⌄" (ink-500) ở đáy card; chạm thì card mở rộng tại chỗ, hiện khối Định nghĩa (có eyebrow), hàng đổi thành "Thu gọn ⌃". Chỉ là trình bày, không đổi tiến độ buổi học.
 - Buổi học thật: cờ báo lỗi ở mép phải hàng đáy card, cùng hàng với "Xem chi tiết" (chữ và chevron dồn trái, cờ một vùng chạm 44pt riêng). Luôn thấy, không phải mở chi tiết; không đặt cạnh nghĩa (quá nổi) và không lơ lửng ở góc màn. Thẻ không có định nghĩa: hàng đáy chỉ có cờ.
@@ -597,6 +599,7 @@ Mọi chuyển động đi qua `MotionCoordinator`. Khi bật Reduce Motion: chu
 | Từ hoặc chữ bay vào ô          | khoảng 220ms                                   |
 | Panel phản hồi xuất hiện       | khoảng 360ms, từ dưới lên                      |
 | Chuyển bước                    | 360ms                                          |
+| Ô từ ở màn mở đầu phần         | cách nhau 60ms, ô cuối không quá 500ms (6.1)   |
 | Thanh tiến độ                  | 400ms                                          |
 | Lắc khi sai                    | 400ms, chỉ ở Chọn đáp án và Nối cặp            |
 | Ăn mừng cuối buổi              | Syllie bay vào, pháo giấy theo nhịp của Syllie |

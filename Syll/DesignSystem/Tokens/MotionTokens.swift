@@ -55,6 +55,13 @@ enum MotionTokens {
     static let introChunkStagger: Double = 0.22
     static let introChunkHold: Double = 0.45
 
+    // Word tiles of a part's opening screen (visual only — "Start" works from the first frame)
+    static let partTile = Animation.spring(response: 0.36, dampingFraction: 0.74)
+    static let partTileStagger: Double = 0.06
+    /// The last tile starts at most this long after the first, however many words there are.
+    static let partTileStaggerLimit: Double = 0.5
+    static let partTileScale: CGFloat = 0.85
+
     // Scored read-aloud (visual only)
     /// The score ring filling and its number counting up.
     static let scoreRingFill = Animation.easeOut(duration: scoreRingFillDuration)

@@ -106,7 +106,7 @@ struct SegmentedResultBar: View {
             let total = max(segments.reduce(0, +), 1)
             let parts = segments.enumerated().filter { $0.element > 0 }
             let gaps = CGFloat(max(parts.count - 1, 0)) * 2
-            HStack(spacing: 2) {
+            HStack(spacing: Spacing.xxs) {
                 ForEach(parts, id: \.offset) { index, count in
                     ResultSwatch.fill(index)
                         .frame(width: max((proxy.size.width - gaps) * CGFloat(count) / CGFloat(total), 0))

@@ -113,7 +113,7 @@ struct TopicChip: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: Spacing.xs - 2) {
+            HStack(spacing: Spacing.xxs) {
                 if isFinished {
                     Image(systemName: "checkmark.seal")
                         .font(.footnote.weight(.semibold))
@@ -185,7 +185,7 @@ struct SearchField: View {
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        HStack(spacing: Spacing.s - 2) {
+        HStack(spacing: Spacing.xs) {
             Image(systemName: "magnifyingglass")
                 .font(.body.weight(.medium))
                 .foregroundStyle(Color.ink400)

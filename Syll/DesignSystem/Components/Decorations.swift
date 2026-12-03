@@ -63,8 +63,8 @@ struct Chip: View {
             .tracking(0.4)
             .textCase(.uppercase)
             .foregroundStyle(foreground)
-            .padding(.horizontal, Spacing.s - 2)
-            .padding(.vertical, Spacing.xxs + 1)
+            .padding(.horizontal, Spacing.xs)
+            .padding(.vertical, Spacing.xxs)
             .background(fill, in: Capsule())
     }
 }

@@ -57,7 +57,9 @@ struct SecondaryButton: View {
 
     var body: some View {
         Button(action: action) {
-            ActionButtonLabel(title: title, systemImage: systemImage, iconLeading: true)
+            // `.plain` has no face to size: a row of text as tall as a touch target.
+            ActionButtonLabel(title: title, systemImage: systemImage, iconLeading: true,
+                              minHeight: kind == .plain ? Spacing.minTouchTarget : Spacing.buttonHeight)
         }
         .buttonStyle(ActionButtonStyle(kind: kind ?? (context == .practice ? .outline3D : .outline)))
     }
@@ -99,7 +101,7 @@ struct SmallButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: Spacing.xs - 2) {
+            HStack(spacing: Spacing.xxs) {
                 if let systemImage {
                     Image(systemName: systemImage)
                         .font(.footnote.weight(.bold))
@@ -125,6 +127,7 @@ struct ActionButtonLabel: View {
     let title: LocalizedStringKey
     var systemImage: String?
     var iconLeading = false
+    var minHeight = Spacing.buttonHeight
 
     var body: some View {
         HStack(spacing: Spacing.xs) {
@@ -134,8 +137,8 @@ struct ActionButtonLabel: View {
         }
         .font(Typography.action)
         .multilineTextAlignment(.center)
-        .padding(.horizontal, Spacing.screenGutter)
-        .frame(maxWidth: .infinity, minHeight: Spacing.buttonHeight)
+        .padding(.horizontal, Spacing.m)
+        .frame(maxWidth: .infinity, minHeight: minHeight)
     }
 
     private func icon(_ name: String) -> some View {
@@ -273,27 +276,30 @@ struct ShimmerSweep: View {
 }
 
 struct PinnedActionBar<Content: View>: View {
+    /// The bar ends with a text action, whose touch target already leaves room under the words.
+    var endsWithText = false
+    var gutter: CGFloat = Spacing.screenGutter
     @ViewBuilder let content: Content
 
     var body: some View {
         content
-            .padding(.horizontal, Spacing.screenGutter)
-            .padding(.top, Spacing.s)
-            .padding(.bottom, PinnedBarInset.bottom)
+            .padding(.horizontal, gutter)
+            .padding(.top, Spacing.m)
+            .padding(.bottom, endsWithText ? 0 : PinnedBarInset.bottom)
             .background(Color.canvas)
     }
 }
 
 /// Space under a pinned bottom bar (`PinnedActionBar`, `FeedbackActionPanel`). The home indicator's safe area
-/// already leaves room, so only a little is added (the button ends about 38 pt above the screen edge, the
-/// design's pb-10); a phone without one (iPhone SE) gets more, or the button would sit on the edge.
+/// already leaves room, so only a little is added; a phone without one (iPhone SE) gets more, or the button would
+/// sit on the edge.
 @MainActor
 enum PinnedBarInset {
     static var bottom: CGFloat {
         let windowInset = UIApplication.shared.connectedScenes
             .compactMap { ($0 as? UIWindowScene)?.keyWindow }
             .first?.safeAreaInsets.bottom ?? 0
-        return windowInset > 0 ? Spacing.xxs : Spacing.m
+        return windowInset > 0 ? Spacing.xs : Spacing.m
     }
 }
 

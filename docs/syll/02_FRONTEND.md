@@ -112,13 +112,13 @@ Mọi lượt học thật đều là một **session backend**: plan → làm t
 ```text
 planning ──► empty (không có gì để học/ôn)
    │
-   ├─► reviewPreview  "Words to review": danh sách từ sắp ôn (kèm nhãn Topic) bay vào, Syllie dõi theo rồi gật đầu
+   ├─► opening        (daily) màn mở đầu mỗi phần: ôn, từ mới, nghĩa mới; cùng một khung, nút "Bắt đầu" (DESIGN_SYSTEM 6.1)
    │
    ├─► running        từng step theo đúng thứ tự backend trả về
    │      ├─ learn     thẻ giới thiệu từ
    │      └─ practice  một task (1 trong 7 template)
    │
-   ├─► reviewFinished (chỉ daily) ôn xong, chuyển sang từ mới; Syllie "review_to_learn"
+   │   hết một phần → opening của phần kế; hết buổi → committing
    │
    ├─► committing
    │
@@ -457,7 +457,7 @@ Mỗi task có một `TaskAttempt` (struct, không phụ thuộc UI) giữ statu
 
 ## 20. Design system và motion
 
-Quy tắc đầy đủ: `docs/DESIGN_SYSTEM.md`; màn hình theo flow: `docs/app-redesign-v1.html`. App, hai tài liệu này phải đồng bộ: sửa UI thì sửa tài liệu trong cùng thay đổi; khi lệch thì app đúng.
+Quy tắc đầy đủ: `docs/DESIGN_SYSTEM.md`; màn hình theo flow: `docs/ui-mockup.html`. App, hai tài liệu này phải đồng bộ: sửa UI thì sửa tài liệu trong cùng thay đổi; khi lệch thì app đúng.
 
 - **Token** trong `DesignSystem/Tokens/` (năm dải màu Ink, Blue, Green, Coral, Sun; dải Grape chỉ cho Premium). Dùng token, không dùng giá trị literal.
 - **Thiết kế cho dữ liệu thật:** mỗi màn dữ liệu phải ổn khi không có, ít, và rất nhiều dữ liệu, ở mọi kỳ của bộ lọc.
@@ -471,7 +471,7 @@ Quy tắc đầy đủ: `docs/DESIGN_SYSTEM.md`; màn hình theo flow: `docs/app
 
 | Artboard / state machine | Dùng ở | View |
 |---|---|---|
-| `Syllie` / `Syllie` (+ layer `Snore`) | Trong task, review preview, review finished, thẻ ăn mừng phụ | `SyllieView`, `SyllieReactionView` |
+| `Syllie` / `Syllie` (+ layer `Snore`) | Trong task, thẻ ăn mừng phụ | `SyllieView`, `SyllieReactionView` |
 | `Syllie`, timeline `loading_blink` | Splash | `SplashView` |
 | `Loading` (nested `Syllie` / `LoadingFly`) | Màn chờ | `SyllieLoadingView` |
 | `CelebrateV2` | Ăn mừng cuối session | `SessionCelebrationView` |

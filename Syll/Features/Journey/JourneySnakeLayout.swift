@@ -145,7 +145,7 @@ struct JourneySegmentLabel: View {
             .textCase(.uppercase)
             .foregroundStyle(segment.status == .active ? Color.ink : Color.mutedInk)
             .padding(.horizontal, Spacing.s)
-            .padding(.vertical, Spacing.xxs + 2)
+            .padding(.vertical, Spacing.xxs)
             .background(Color.quietSurface, in: Capsule())
             .overlay(Capsule().strokeBorder(Color.stroke, lineWidth: 1))
             .fixedSize()

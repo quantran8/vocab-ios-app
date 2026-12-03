@@ -5,7 +5,7 @@ Tài liệu thiết kế của Syll (repo VocabFlow), app iOS học từ vựng 
 Bản trực quan đi kèm:
 
 - [color-palette-v2.html](color-palette-v2.html): các dải màu và quy tắc 60 · 30 · 10.
-- [app-redesign-v1.html](app-redesign-v1.html): token, component và toàn bộ màn hình xếp theo luồng.
+- [ui-mockup.html](ui-mockup.html): token, component và toàn bộ màn hình xếp theo luồng, trên grid 4.3. Góc dưới bên trái bật/tắt lưới cột (G), khoảng cách (S) và ghi chú (N).
 
 ---
 
@@ -62,11 +62,17 @@ Màn hình đang yêu cầu người học trả lời, hoặc đang mở đầu
    - Text dài một dòng thì tự thu nhỏ tới 80% rồi cắt "…" ở cuối, không được làm vỡ bố cục.
 9. **Luôn có phương án giảm chuyển động** khi người dùng bật Reduce Motion.
 10. **Chỉ có giao diện sáng.**
-11. **Thiết kế cho dữ liệu thật, không chỉ cho mẫu đẹp.** Mọi màn hiển thị dữ liệu phải có phương án cho cả ba trường hợp, và bản thiết kế (frame trong `app-redesign-v1.html` hoặc ghi chú) phải nói rõ từng trường hợp:
+11. **Thiết kế cho dữ liệu thật, không chỉ cho mẫu đẹp.** Mọi màn hiển thị dữ liệu phải có phương án cho cả ba trường hợp, và bản thiết kế (frame trong `ui-mockup.html` hoặc ghi chú) phải nói rõ từng trường hợp:
     - **Không có dữ liệu:** kỳ trống, người học mới, danh sách rỗng. Một dòng chữ nhẹ nói điều gì đang thiếu, không hiện số 0 to, không vẽ phần tử rỗng, không trách móc.
     - **Ít dữ liệu:** một vài mục, số 1. Phần nào không có gì để nói thì ẩn (không hiện "0 buổi", không hiện kỷ lục khi mọi ngày như nhau); lối vào chi tiết vẫn phải còn.
     - **Dữ liệu cực lớn:** hàng chục nhóm hay chủ đề, hàng nghìn mục, số 4–5 chữ số, lịch sử nhiều năm, nhãn dài ở mọi ngôn ngữ. Khối giữ nguyên hình dạng: phần xem trước có giới hạn trên trang, phần đầy đủ nằm trong sheet; không vẽ một phần tử cho mỗi ngày, mỗi tuần hay mỗi chủ đề.
     - Khi có bộ lọc kỳ (Tuần / Tháng / Tất cả), kiểm tra từng kỳ: mọi khối phải giữ cùng cấu trúc, chỉ đổi giá trị.
+12. **Tường minh cho người học là trên hết.** Người học đến để tập trung vào việc học, không phải để hiểu app vận hành ra sao. Đừng bắt họ quan sát, suy luận hay nhớ quy luật. Khi nguyên tắc này mâu thuẫn với sự gọn gàng hay việc bớt một lần chạm, chọn tường minh.
+    - **Nói thẳng.** Điều người học cần biết được viết bằng chữ dễ hiểu, đúng chỗ họ đang nhìn. Một pill nhỏ, một màu hay một độ đậm khác đi không được là tín hiệu duy nhất.
+    - **Không nói bằng sự vắng mặt.** Hai loại nội dung khác nhau thì cả hai đều có nhãn, ở cùng một chỗ; không để người học suy ra "không có nhãn nghĩa là loại kia".
+    - **Một luật, không ngưỡng ẩn.** Cùng một tình huống luôn cho cùng một màn, cùng vị trí, cùng tên nút. Không ẩn hay hiện màn theo điều kiện người học không nhìn thấy (ví dụ "từ 3 từ trở lên mới có màn nghỉ").
+    - **Cùng khung, khác nội dung.** Các màn cùng loại dùng chung khung, nhưng che tiêu đề đi vẫn phải phân biệt được nhờ hình và nội dung, vì người học lướt chứ không đọc.
+    - **Không phải thêm chữ cho nhiều.** Một câu rõ là đủ (xem 3.3); màn cần một đoạn giải thích thì sửa thiết kế, không thêm chữ.
 
 ---
 
@@ -164,18 +170,38 @@ Font San Francisco của hệ thống. Bản sắc đến từ độ đậm, kh�
 
 Tiêu đề dùng giãn chữ âm: khoảng -0.6 cho tiêu đề thường, -1.2 cho Display.
 
-### 4.3 Khoảng cách
+### 4.3 Grid và khoảng cách
 
-Thang: **4 · 8 · 12 · 16 · 24 · 32 · 40**.
+**Grid của màn** (để đặt các khối lớn: card, thẻ đáp án, nút, ô luyện tập):
 
-| Thông số                | pt                    |
-| ----------------------- | --------------------- |
-| Lề ngang màn hình       | 20 (24 trong bài tập) |
-| Khoảng giữa hai section | 32–40                 |
-| Vùng chạm tối thiểu     | 44                    |
-| Chiều cao nút           | 50                    |
-| Chiều cao thẻ đáp án    | 60                    |
-| Chiều cao thẻ nối cặp   | 84                    |
+| Thông số      | Giá trị                                                          |
+| ------------- | ---------------------------------------------------------------- |
+| Số cột        | 4, giãn theo máy                                                 |
+| Lề hai bên    | 24, mọi màn và sheet (`Spacing.screenGutter`)                    |
+| Lề luyện tập  | 16, màn có thanh tiến độ luyện tập (`Spacing.practiceGutter`)    |
+| Khe giữa cột  | 16 (`Spacing.gridGutter`)                                        |
+
+- Một khối rộng 4 cột, 2 cột (cặp nút, card hai cột, hai bên của bài nối cặp) hoặc 1 + 3 (Syllie và nút trong panel bài tập).
+- **Lề 16 hay 24:** màn nằm dưới thanh ✕ và tiến độ (mở đầu phần, thẻ học từ, mọi dạng bài, câu hỏi kiểm tra trình độ, bàn Match Madness, Practice Lab) dùng 16, kể cả panel dưới cùng, vì câu ví dụ, nghĩa và ô từ cần bề ngang. Mọi màn khác dùng 24: tab, trang con, onboarding, màn chờ và lỗi, ăn mừng, tổng kết, và sheet, kể cả sheet mở từ buổi học.
+- Viền card vẽ vào trong, nên lề trong tính từ mép card.
+- Đầu màn bám lề: nút quay lại bắt đầu từ lề trái, thanh tiến độ kéo tới lề phải, không có ô trống đối xứng.
+
+**Bên trong khối** không bám cột của màn. Hàng 3 ô (Bài học hôm nay, 5/10/15 phút, Tổng kết) là một khối 4 cột chia ba phần bằng nhau, khe 8. Ô từ và chip xếp theo độ dài chữ, xuống hàng khi hết chỗ, khe 8. Khoảng trống lớn (giữa từ đang hỏi và đáp án, màn trống) là phần còn lại của màn, tự giãn theo máy.
+
+**Thang khoảng cách**, sáu bậc:
+
+| Token | pt | Dùng cho                                                                                   |
+| ----- | -- | ------------------------------------------------------------------------------------------ |
+| `xxs` | 4  | Hai dòng chữ đi liền nhau, icon sát chữ, ô chữ cái                                         |
+| `xs`  | 8  | Giữa các ô cùng nhóm: đáp án, ô từ, chip, hai nút xếp dọc (chưa kể cạnh dày 3–4)            |
+| `s`   | 12 | Chỉ bên trong thành phần (icon, chữ, mũi tên trong một hàng)                                |
+| `m`   | 16 | Lề trong card, giữa hai card, tiêu đề section đến nội dung                                 |
+| `l`   | 24 | Giữa hai nhóm, nhóm dưới không có tiêu đề riêng                                            |
+| `xl`  | 32 | Trước một section có tiêu đề riêng                                                         |
+
+Không dùng 6, 10, 14, 20, 40 và không cộng trừ token để ra một khoảng cách. Phép trừ chỉ dành cho căn quang học và vùng chạm tràn ra ngoài.
+
+**Kích thước thành phần** không theo thang này: vùng chạm tối thiểu 44, nút 50, thẻ đáp án 60, thẻ nối cặp 84, cạnh dày 3–4, viền 2. Phần của iOS (thanh trạng thái, tab bar, thanh điều hướng, vùng an toàn) giữ nguyên.
 
 ### 4.4 Bo góc
 
@@ -200,7 +226,7 @@ Dùng bo góc liên tục (continuous corner).
 | Bề mặt                                     | Cạnh dày                                                          |
 | ------------------------------------------ | ----------------------------------------------------------------- |
 | Nút Ink, Blue, Green, Coral                | 4pt, màu bậc 700 của dải (Ink dùng 950)                           |
-| Nút viền trong luyện tập ("Đóng")          | 3pt ink-200 ("Tôi biết từ này" là nút viền phẳng, không cạnh dày) |
+| Nút viền trong luyện tập ("Bỏ qua")        | 3pt ink-200 ("Tôi biết từ này" là nút chữ, không viền, không cạnh dày) |
 | Thẻ đáp án lúc bình thường                 | 3pt ink-200                                                       |
 | Thẻ đáp án đang chọn / đúng / sai          | 3pt blue-200 / green-200 / coral-200                              |
 | Card, dòng danh sách, ô thống kê, nền icon | Không có                                                          |
@@ -225,6 +251,7 @@ Style "vẽ tay từng vật" (bảng so sánh các hướng: [illustration-styl
 - Chỉ ở vùng sản phẩm. Vùng luyện tập (bài tập, giới thiệu từ, kết quả) chỉ có Syllie. Ngoại lệ:
   - Màn trạng thái toàn màn (`StatusScreen`: không có gì để luyện, đã học hết, lỗi) dùng Scene cả trong buổi học, vì không hỏi người học trả lời gì. Màn chờ (Syllie bay) giữ nguyên.
   - Tổng kết (1.12b): mỗi ô kết quả đứng đầu bằng Spot 40pt (không nền ô) của đúng phần đó, cùng hình ở Daily card và ô Luyện nói, để buổi học mở và đóng bằng một hình. Không vẽ hình mới cho kết quả; LP giữ icon tia.
+  - Màn mở đầu mỗi phần của buổi học (Ôn, Từ mới, Nghĩa mới; 6.1) dùng đúng Spot của phần đó ở Daily card, cỡ 136pt, không nền ô, không có Syllie.
 - Mỗi màn tối đa một Scene, hoặc một hàng Spot trong cùng một card. Không đặt trong danh sách, chi tiết từ, Cài đặt hay sheet dữ liệu. Ngoại lệ Scene nhỏ (160–200pt): sheet trống hoàn toàn (Từ đã thêm), sheet "Không phải từ" khi thêm từ (3.7, chữ đã nhập ngay dưới hình), và bước Tạo tài khoản của onboarding (0b.8, nhỏ để ba nút đăng ký vẫn ở nửa trên màn).
 - Premium có một vật riêng, **rương thẻ từ** (Grape, viền và ổ khóa Sun; chỉ Premium được dùng Grape, 4.1): nắp hé, thẻ nhô ra ở paywall; đóng (Spot) ở card Nâng cấp trên Hồ sơ; mở hẳn, có tia Sun ở màn Đã đổi mã. Cùng một vật ở cả ba chỗ để lối vào Premium trông giống paywall mà nó mở ra. Paywall không có Syllie.
 
@@ -292,6 +319,19 @@ Cao **50pt**, bo tròn hoàn toàn, chữ 16 bold, rộng hết chiều ngang.
 
 Mặt nút Ink dùng ink-800 trên cạnh ink-950 (đổi từ ink-700 ngày 14/11/2026 theo yêu cầu).
 
+**Thứ tự nút ở đáy màn:**
+
+- **Hành động phụ luôn nằm dưới nút chính, không bao giờ đứng trước.** "Tiếp tục" rồi "Tôi biết từ này" (nút chữ cao 44, cách nút chính 8, dưới nó chỉ còn vùng an toàn); trong panel chấm điểm là "Thử lại" rồi "Tiếp tục" hoặc "Bỏ qua" (nút viền cao 50).
+- **Trợ giúp cho bài đang làm nằm trên nút chính**, vì nó phục vụ câu trả lời chứ không phải lối đi khác: "Xem đáp án", "Hiện gợi ý 1/2". Hàng chữ cao 44, cách nút 8. "Xem đáp án" căn phải theo mép nút.
+- Không có hành động phụ thì nút chính ở sát đáy (8pt trên vùng an toàn), cùng một độ cao ở màn mở đầu và bài tập.
+- Hai nút cạnh nhau (sheet xác nhận, Bỏ qua / Tiếp của bài kiểm tra trình độ) chia 2 + 2 cột, khe 16.
+
+| Màn         | Trợ giúp (trên) | Nút chính | Hành động phụ (dưới) |
+| ----------- | --------------- | --------- | -------------------- |
+| Mở đầu phần | không có        | Bắt đầu   | không có             |
+| Thẻ từ      | không có        | Tiếp tục  | Tôi biết từ này      |
+| Bài tập     | Xem đáp án      | Kiểm tra  | không có             |
+
 ### 5.2 Card và danh sách
 
 - **Card:** nền trắng, viền 2pt ink-200, bo 20, không shadow.
@@ -304,7 +344,7 @@ Mặt nút Ink dùng ink-800 trên cạnh ink-950 (đổi từ ink-700 ngày 14/
 - **Trang con (push):** thanh điều hướng của iOS chỉ có nút quay lại; iOS 26 vẽ nút này thành vòng tròn kính, dưới iOS 26 giữ mũi tên của hệ thống. Nút ✕ và nút quay lại tự vẽ (màn không có thanh điều hướng) thì dưới iOS 26 là vòng tròn ink-100 36pt. Không đặt tiêu đề trên thanh. Tiêu đề lớn nằm trong nội dung, mỗi màn một tiêu đề.
 - **Sheet:** grabber của hệ thống, nút đóng ✕ ở góc phải (bước trong sheet có thêm ‹ ở góc trái), vẽ như nút trên thanh điều hướng: vòng tròn kính trên iOS 26, icon ink trơn trước đó (`SystemBarButtonLabel`, giống nút bánh răng ở Hồ sơ). Một luồng nhiều bước (ví dụ Thêm từ) nằm trong **một sheet**, chuyển bước bên trong sheet. Không chồng nhiều sheet lên nhau, trừ sheet Báo lỗi nội dung mở từ Chi tiết từ: nó mở chồng lên để sheet cha giữ nguyên nghĩa đang mở.
 - **Tab bar:** tab bar của iOS, bốn mục Trang chủ, Từ của tôi, Xếp hạng, Hồ sơ. Tint blue-500.
-- **Buổi học:** nút ✕ trơn (icon ink-400, không vòng tròn, vùng chạm 44pt; `FlowHeader`) và thanh tiến độ cao 10pt màu blue-500, không có vệt sáng. Ô ✕ rộng 24pt (vùng chạm 44pt tràn ra hai bên), bên phải thanh là ô 24pt đối xứng, luôn trống. Thanh luôn nằm giữa màn hình. Cờ báo lỗi nội dung không bao giờ nằm ở header: ở cuối thanh tiến độ nó đọc như vạch đích (xem 6.2 và 6.4).
+- **Buổi học:** nút ✕ trơn (icon ink-400, không vòng tròn, vùng chạm 44pt; `FlowHeader`) và thanh tiến độ cao 10pt màu blue-500, không có vệt sáng. Ô ✕ rộng 24pt bắt đầu từ lề (vùng chạm 44pt tràn ra hai bên), thanh kéo tới lề phải. Thanh đếm riêng từng phần của buổi học, nên trống ở màn mở đầu phần. ✕ là lối thoát duy nhất của buổi học, không có nút "Đóng". Cờ báo lỗi nội dung không bao giờ nằm ở header: ở cuối thanh tiến độ nó đọc như vạch đích (xem 6.2 và 6.4).
 
 ### 5.4 Điều khiển
 
@@ -354,12 +394,28 @@ Icon loa có 3 vạch sóng. Gợn sóng quanh nút chỉ dành cho ghi âm, vì
 ### 6.1 Thứ tự một buổi học
 
 1. Đang chuẩn bị (Syllie bay).
-2. **Ôn từ bạn đã học:** thẻ từ kèm tên Topic, Syllie đứng giữa lời mở đầu và danh sách. Hai nút: Tiếp tục (Ink), Đóng (viền).
-3. Các bài ôn.
-4. **Đã ôn xong:** Syllie, dòng "Giờ đến từ mới của …" (chỉ khi Focus có 1–2 chủ đề; Focus dài hơn thì bỏ dòng, không bao giờ liệt kê cả danh sách), danh sách học mới sắp tới: card "4 từ mới" rồi card "2 nghĩa mới của từ đã biết" (tiêu đề 17pt Bold kèm số đếm, ngoài card; không pill từng dòng; loại nào không có thì bỏ cả card), nút "Học tiếp".
-5. Giới thiệu từ mới / nghĩa mở rộng và các bài tập.
-6. Đang lưu tiến độ.
-7. Kết quả.
+2. **Mở đầu phần Ôn**, rồi các bài ôn.
+3. **Mở đầu phần Từ mới**, rồi thẻ từ mới và bài tập của chúng.
+4. **Mở đầu phần Nghĩa mới**, rồi thẻ nghĩa mới và bài tập của chúng.
+5. Đang lưu tiến độ (với buổi chỉ có từ ôn, bước lưu diễn ra trước khi sang từ mới).
+6. Ăn mừng, rồi Tổng kết.
+
+**Màn mở đầu phần** (`PartOpeningView`). Phần nào có trong buổi thì luôn có màn của phần đó, không ngưỡng, kể cả phần chỉ có 1 mục hay người học đã bấm "Tôi biết từ này" cho mọi từ mới. Ba màn cùng khung, từ trên xuống:
+
+| Khối       | Ôn                                             | Từ mới              | Nghĩa mới                                                       |
+| ---------- | ---------------------------------------------- | ------------------- | --------------------------------------------------------------- |
+| Đã xong    | (trống)                                        | "✓ Đã ôn xong"      | "✓ Đã xong từ mới"                                              |
+| Tên phần   | Ôn từ đã học                                   | Học từ mới          | Học nghĩa mới                                                   |
+| Một câu    | 9 từ bạn đã học, giờ ôn lại để nhớ lâu hơn.    | 5 từ bạn chưa học.  | Bạn đã biết 2 từ này. Giờ học thêm cho mỗi từ một nghĩa nữa.    |
+| Spot 136pt | Chùm thẻ                                       | Thùng và thẻ từ     | Thẻ nghĩa mới                                                   |
+| Ô từ       | Từ + Topic                                     | Chỉ có từ           | Từ + "+1 nghĩa mới" (Blue 700)                                  |
+
+- Dòng "đã xong" cao 24 và giữ chỗ khi trống, nên tiêu đề không nhảy vị trí. Buổi không có phần trước đó thì để trống.
+- **Không có Syllie, không hiện nghĩa.** Nghĩa học ở thẻ ngay sau đó; đọc trước vài giây dễ tưởng mình đã biết và bấm "Tôi biết từ này".
+- Một nút "Bắt đầu", bấm được ngay. ✕ là lối thoát duy nhất: chưa có gì chưa lưu thì thoát luôn, có rồi thì hỏi như mọi lúc trong buổi học.
+- Danh sách dài thì cuộn, mép dưới mờ dần trên nút ghim.
+- Random, Weak, Luyện nói chỉ có một phần nên không có màn này. Không biết được các từ ôn (backend cũ và tải thư viện lỗi) thì vào thẳng bài.
+- Backend cũ trộn từ mới và nghĩa mới trong một cụm bài: không chèn màn giữa cụm. Màn Từ mới có cả hai nhóm ô từ, mỗi nhóm một tiêu đề ("5 từ mới", "2 nghĩa mới của từ đã biết").
 
 ### 6.2 Khung chung của mọi bài tập
 
@@ -369,14 +425,14 @@ Icon loa có 3 vạch sóng. Gợn sóng quanh nút chỉ dành cho ghi âm, vì
 | Câu hỏi       | Căn trái, Screen Title. Buổi học thật: cờ báo lỗi (`ContentReportButton`, icon `flag` ink-400, vùng chạm 44pt) ở cuối dòng đầu của câu hỏi; câu dài xuống dòng trong phần còn lại, cờ ở lại dòng đầu. Bài không có dòng câu hỏi: cờ ở góc phải trên vùng nội dung. Đang ghi âm/gửi bản ghi: cờ ink-200, không chạm được. Không có trong Practice Lab, Thử thách, kiểm tra trình độ. |
 | Đề            | **Hoặc** chữ căn giữa, **hoặc** một nút loa giữa bài tập (5.6), cùng nút với micro của Đọc to. Không có dạng vừa chữ vừa loa. Câu nghe không hiện chữ. |
 | Nội dung      | Thẻ đáp án, câu có chỗ trống, chữ cái…                                                                                                                 |
-| Panel đáy     | Syllie bên trái, hành động bên phải                                                                                                                    |
+| Panel đáy     | Syllie 1 cột bên trái, hành động 3 cột bên phải (4.3)                                                                                                  |
 
 ### 6.3 Panel đáy
 
 | Trạng thái                | Panel                                             | Hành động                                                                                            |
 | ------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Đang trả lời              | Nền trắng                                         | Link "Xem đáp án" phía trên, nút Ink "Kiểm tra"                                                      |
-| Có gợi ý (Gõ từ, Xếp chữ) | Nền trắng                                         | Hàng "Hiện gợi ý 1/2" (blue-700) và "Xem đáp án"; gợi ý hiện thành chip "a \_ \_ \_"; nút "Kiểm tra" |
+| Đang trả lời              | Nền trắng                                         | Link "Xem đáp án" phía trên, căn phải; nút Ink "Kiểm tra"                                                      |
+| Có gợi ý (Gõ từ, Xếp chữ) | Nền trắng                                         | Chip gợi ý "a \_ \_ \_" (khi đã mở), rồi hàng "Hiện gợi ý 1/2" (blue-700) và "Xem đáp án", rồi nút "Kiểm tra" |
 | Đúng                      | green-50, "Chính xác!" + đáp án                   | Nút Green "Tiếp tục"                                                                                 |
 | Sai, còn lượt             | coral-50, "Chưa đúng / Thử lại, hoặc xem đáp án." | Link "Xem đáp án", nút Coral "Thử lại"                                                               |
 | Đã xem đáp án             | blue-50, "Đáp án đây" + đáp án                    | Nút Ink "Tiếp tục"                                                                                   |
@@ -388,14 +444,14 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 ### 6.4 Giới thiệu từ
 
 - Từ lớn ở giữa; ngay dưới là loại từ (chữ nghiêng 15, ink-500: loại từ thuộc về từ, không phải tiêu đề của nghĩa), rồi IPA kèm nút loa tròn blue-50.
-- **Một card duy nhất, gọn, không eyebrow:** Nghĩa (thông tin chính, 26 Heavy), đường kẻ, câu ví dụ kèm bản dịch. Trong câu ví dụ, từ đang học được tô nền blue-100.
+- **Một card duy nhất, gọn:** nhãn loại thẻ (eyebrow Blue 700: "Từ mới" hoặc "Nghĩa mới của từ đã biết"; nhãn dài thì xuống dòng), Nghĩa (thông tin chính, 26 Heavy), đường kẻ, câu ví dụ kèm bản dịch. Trong câu ví dụ, từ đang học được tô nền blue-100.
 - Định nghĩa tiếng Anh ẩn sau hàng "Xem chi tiết ⌄" (ink-500) ở đáy card; chạm thì card mở rộng tại chỗ, hiện khối Định nghĩa (có eyebrow), hàng đổi thành "Thu gọn ⌃". Chỉ là trình bày, không đổi tiến độ buổi học.
 - Buổi học thật: cờ báo lỗi ở mép phải hàng đáy card, cùng hàng với "Xem chi tiết" (chữ và chevron dồn trái, cờ một vùng chạm 44pt riêng). Luôn thấy, không phải mở chi tiết; không đặt cạnh nghĩa (quá nổi) và không lơ lửng ở góc màn. Thẻ không có định nghĩa: hàng đáy chỉ có cờ.
-- Link "Nghĩa khác (N)" nằm **ngoài** card, ngay dưới: card là nghĩa đang học, còn nghĩa khác chỉ để tham khảo, không thuộc bài học. Chỉ hiện khi từ có nghĩa khác.
-- Hai nút: "Tiếp tục" (Ink) và "Tôi biết từ này" (nút chữ ink, không nền, không viền). Buổi học hằng ngày luôn có bước kiểm tra đã biết, nên đây là màn giới thiệu từ duy nhất.
-- **Nghĩa mở rộng** (`newItemKind: "expansion"`, nghĩa chưa học của từ đã biết): cùng màn, cùng card với từ mới, nghĩa đang học luôn đứng đầu card. Không hiện nghĩa đã biết ("Nghĩa khác" đã cho xem nghĩa nào đã học). Pill số của hàng "Nghĩa khác" luôn đổi thành "✓ Đã học 1/4" (kiểu pill "Đã học": Green 50, chữ Green 800; hàng vẫn một dòng), vì buổi không có phần ôn thì không có màn "Đã ôn xong" để báo trước, và kể cả có thì nó đã cách vài từ mới. Không đặt gì trước từ (từ là thông tin chính), không thêm dòng vào card. Ngoài pill này, khác biệt duy nhất là nút chữ "Tôi biết nghĩa này". Không pill hay màu riêng trên card; thẻ từ mới giữ pill số Blue.
+- Link "Nghĩa khác (N)" nằm **ngoài** card, ngay dưới: card là nghĩa đang học, còn nghĩa khác chỉ để tham khảo, không thuộc bài học. Chỉ hiện khi từ có nghĩa khác. Pill luôn là số đếm thường (Blue), kể cả khi đã học vài nghĩa.
+- Hai nút: "Tiếp tục" (Ink), rồi "Tôi biết từ này" bên dưới (nút chữ ink, không nền, không viền; nghĩa mới là "Tôi biết nghĩa này"; 5.1). Buổi học hằng ngày luôn có bước kiểm tra đã biết, nên đây là màn giới thiệu từ duy nhất.
+- **Nghĩa mới** (`newItemKind: "expansion"`, nghĩa chưa học của từ đã biết): cùng màn, cùng card với từ mới; khác nhãn trên card và nút "Tôi biết nghĩa này". Không liệt kê nghĩa đã biết: số nghĩa tăng mãi theo thời gian. Muốn xem thì mở "Nghĩa khác".
 - **Không có nhãn "thành thạo" cho từ** (đã cân nhắc và bỏ): nhãn khẳng định quá mức (vài tuần nhớ chắc chưa phải thành thạo) và cần giải thích mới hiểu. `masteredWords` / `mastered` của backend không hiện ở đâu. "Thành thạo" chỉ dùng cho phát âm, luôn kèm chữ "Nói".
-- **Từ mới và nghĩa mới** (mọi nơi liệt kê cả hai): nhận diện bằng chỗ nhấn và ngữ cảnh, không bằng nhãn, màu hay nghĩa đã biết. Từ mới nhấn vào *từ* (từ đậm, nghĩa Ink 500). Nghĩa mới nhấn vào *nghĩa* (nghĩa đậm Ink 950, từ Semibold Ink 600). Ngữ cảnh: tiêu đề nhóm ("2 nghĩa mới của từ đã biết"); nơi không có nhóm theo loại thì thêm chữ "· nghĩa mới" sau nghĩa.
+- **Từ mới và nghĩa mới** (mọi nơi liệt kê cả hai): trong danh sách (Tổng kết), nhận diện bằng chỗ nhấn và ngữ cảnh, không bằng màu hay nghĩa đã biết. Trong buổi học thì luôn có nhãn (màn mở đầu phần và nhãn trên thẻ). Từ mới nhấn vào *từ* (từ đậm, nghĩa Ink 500). Nghĩa mới nhấn vào *nghĩa* (nghĩa đậm Ink 950, từ Semibold Ink 600). Ngữ cảnh: tiêu đề nhóm ("2 nghĩa mới của từ đã biết"); nơi không có nhóm theo loại thì thêm chữ "· nghĩa mới" sau nghĩa.
 - **Từ ngữ:** "từ" luôn là Word, "nghĩa" luôn là Meaning. Một con số đếm cả hai thì dùng nhãn trung tính ("Học mới"), không gọi là "từ mới".
 
 ### 6.5 Các dạng bài tập
@@ -504,7 +560,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - IPA và loa theo quy tắc của Chi tiết từ: mọi nghĩa đọc giống nhau thì nằm dưới từ, một lần; đọc khác nhau thì mỗi card có dòng IPA + loa riêng dưới nghĩa (loa nền trắng trên card đang chọn).
   - Sửa: từ được tô trong câu ví dụ luôn là từ đang thêm, tự tô, không có bước chọn từ. Câu ví dụ không còn từ đó thì báo lỗi ngay dưới ô và chưa cho lưu.
 
-- **Premium và gói miễn phí** (Luồng 6 trong `app-redesign-v1.html`):
+- **Premium và gói miễn phí** (Luồng 6 trong `ui-mockup.html`):
   - **Màu nhận diện Premium:** khối Grape (ramp riêng, chỉ dùng cho Premium), Sun 400 làm điểm lấp lánh (vương miện, nút Premium), một gradient chữ ký Grape 500 → Coral 400 (`PremiumGradient.accent`) cho chữ "Premium". Nền pha màu (`PremiumGradient.wash`): Grape 100 → Grape 50 → Coral 100, chéo, ở độ đậm đầy đủ.
   - **Nút Premium** (`ActionButtonStyle.Kind.premium`): Sun 400, nhãn một màu Sun 900 (chữ và vương miện đứng trước), cạnh dày Sun 600, không gradient, không lấp lánh. Chỉ dùng cho Premium: lối vào (Trang chủ hết từ miễn phí, card nâng cấp trên Hồ sơ) và nút ghim đáy của paywall. Không nút nào khác màu Sun. Link mở paywall (đọc to, Trọng tâm) là chữ Grape 600 kèm vương miện.
   - **Paywall là màn duy nhất trong app được nhiều màu sắc** (bố cục paywall của Brilliant, chất liệu của Syll: chữ SF, card 2pt). Không serif, không Syllie, không pill khuyến mãi tối. Sheet lớn, hai bước; trên cùng là wash Premium mờ dần về trắng trước bảng/gói. Chỉ nút Premium ghim đáy.
@@ -557,6 +613,8 @@ Mọi chuyển động đi qua `MotionCoordinator`. Khi bật Reduce Motion: chu
 - [ ] Thuộc vùng nào? Đã lấy cảm hứng đúng nguồn mà không sao chép?
 - [ ] Thành phần hệ thống có đang dùng bản iOS gốc không?
 - [ ] Tỷ lệ 60 trắng · 30 Ink · 10 nhấn? Card có nền trắng (không nền Ink, không pastel tràn lan)?
+- [ ] Khối bám grid 4 cột, lề 24 (màn luyện tập 16); khoảng cách chỉ dùng 4 · 8 · 12 · 16 · 24 · 32 (xem 4.3)?
+- [ ] Hành động phụ nằm dưới nút chính, trợ giúp cho bài nằm trên (xem 5.1)?
 - [ ] Card viền 2pt, không shadow? Cạnh dày chỉ có ở nút và thẻ đáp án?
 - [ ] Mọi dòng chữ đều có nghĩa, không lặp thông tin?
 - [ ] Đủ khoảng thở, không nhồi nhét?
@@ -564,6 +622,7 @@ Mọi chuyển động đi qua `MotionCoordinator`. Khi bật Reduce Motion: chu
 - [ ] Không có dấu "." xanh cuối tiêu đề?
 - [ ] Có phương án Reduce Motion? Vùng chạm từ 44pt?
 - [ ] Đã xem với không có dữ liệu, ít dữ liệu và dữ liệu cực lớn (xem 3.11), ở mọi kỳ của bộ lọc?
+- [ ] Người học lần đầu thấy màn này có hiểu ngay mà không phải đoán, so sánh hay nhớ quy luật nào không (xem 3.12)?
 
 **Vùng luyện tập**
 

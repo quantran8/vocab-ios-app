@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Every new word of the period (docs/app-redesign-v1.html, 7.3–7.5), opened from the journey's word card.
+/// Every new word of the period (docs/ui-mockup.html, 7.3–7.5), opened from the journey's word card.
 /// Filter chips scroll sideways ("All N", then the period's topics, most words first; the topic's symbol in its
 /// colour is the only colour on a chip, the selected chip is the shared selection style). The glossary is grouped by
 /// time (Week → day, Month → week, All → month): each group a card under its own pinned label, open by default; a
@@ -54,7 +54,7 @@ struct JourneyWordsSheet: View {
 
     private var header: some View {
         HStack(alignment: .top, spacing: Spacing.s) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(JourneyCopy.newWordsTitle(period))
                     .font(Typography.screenTitle.weight(.heavy))
                     .tracking(Typography.tightTracking)
@@ -98,7 +98,7 @@ struct JourneyWordsSheet: View {
 
     private func chip<Label: View>(isSelected: Bool, count: Int, action: @escaping () -> Void, @ViewBuilder label: () -> Label) -> some View {
         Button(action: action) {
-            HStack(spacing: Spacing.xs - 2) {
+            HStack(spacing: Spacing.xxs) {
                 label()
                     .lineLimit(1)
                 Text(count, format: .number.locale(AppLanguage.active.locale))

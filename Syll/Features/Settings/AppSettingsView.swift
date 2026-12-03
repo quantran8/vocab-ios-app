@@ -95,7 +95,7 @@ struct AppSettingsView: View {
                         .buttonStyle(.plain)
                     }
 
-                    VStack(spacing: Spacing.screenGutter) {
+                    VStack(spacing: Spacing.m) {
                         SecondaryButton(title: "Log out") {
                             Task { await auth.signOut() }
                         }
@@ -179,7 +179,7 @@ struct AppSettingsView: View {
 
     /// An eyebrow header above one card of rows.
     private func group<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.s - 2) {
+        VStack(alignment: .leading, spacing: Spacing.m) {
             Eyebrow(text: title)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
@@ -187,7 +187,7 @@ struct AppSettingsView: View {
             }
             .cardSurface()
         }
-        .padding(.top, Spacing.l + Spacing.xxs)
+        .padding(.top, Spacing.xl)
     }
 
     private func toggleRow(systemImage: String, title: LocalizedStringKey, subtitle: LocalizedStringKey? = nil,
@@ -203,7 +203,7 @@ struct AppSettingsView: View {
 
     /// A value (optional) and a chevron, trailing a row that opens something.
     private func chevron(_ value: Text?) -> some View {
-        HStack(spacing: Spacing.xs - 2) {
+        HStack(spacing: Spacing.xxs) {
             if let value {
                 value
                     .font(Typography.secondary)
@@ -232,9 +232,9 @@ private struct SettingLabel: View {
             Image(systemName: systemImage)
                 .font(Typography.body.weight(.medium))
                 .foregroundStyle(Color.ink700)
-                .frame(width: Spacing.screenGutter + Spacing.xxs)
+                .frame(width: Spacing.l)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(title)
                     .font(Typography.body.weight(.semibold))
                     .foregroundStyle(Color.ink)

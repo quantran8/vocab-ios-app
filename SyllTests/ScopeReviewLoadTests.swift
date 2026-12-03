@@ -166,7 +166,7 @@ final class ScopeReviewLoadTests: XCTestCase {
         await store.startReviewOnly()
         XCTAssertEqual(api.planRequests.last?.reviewOnly, true)
         XCTAssertNil(api.planRequests.last?.knownCheck)
-        store.continueToPractice()
+        store.startPart()
         store.submitOption(3)
         store.advance()
         await waitForStage(store) { $0 != .running && $0 != .committing }
@@ -186,7 +186,7 @@ final class ScopeReviewLoadTests: XCTestCase {
         let store = makeStore(SessionPlan(sessionID: "s1", mode: .randomPractice, steps: review))
         api.commitResults = [.success(CommitResponse(sessionId: "s1", summary: summary, scopeEvents: events))]
         await store.startPractice()
-        store.continueToPractice()
+        store.startPart()
         store.submitOption(3)
         store.advance()
         await waitForStage(store) { $0 != .running && $0 != .committing }
@@ -211,6 +211,7 @@ final class ScopeReviewLoadTests: XCTestCase {
     func testDailyAlwaysAsksForKnownChecks() async {
         let store = makeStore(knownCheckPlan)
         await store.start(.daily)
+        store.startPart()
         XCTAssertEqual(api.planRequests.last?.knownCheck, true)
         XCTAssertEqual(store.knownCheckOffer?.word, PracticeFixtures.card.word)
     }
@@ -219,6 +220,7 @@ final class ScopeReviewLoadTests: XCTestCase {
         let store = makeStore(knownCheckPlan)
         api.commitResults = [.success(CommitResponse(sessionId: "s1", summary: summary))]
         await store.start(.daily)
+        store.startPart()
         store.markKnown()
 
         XCTAssertEqual(store.knownWordCount, 1)
@@ -240,6 +242,7 @@ final class ScopeReviewLoadTests: XCTestCase {
         let store = makeStore(knownCheckPlan)
         api.commitResults = [.success(CommitResponse(sessionId: "s1", summary: summary))]
         await store.start(.daily)
+        store.startPart()
         store.declineKnownCheck()
         guard case .practice(_, let task)? = store.currentStep else { return XCTFail("Expected the word's first task") }
         XCTAssertEqual(task.id, "n1", "The card was already shown with the offer")

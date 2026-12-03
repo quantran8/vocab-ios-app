@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Log in with email and password, Apple or Google (docs/app-redesign-v1.html, 0.1–0.2), opened from
+/// Log in with email and password, Apple or Google (docs/ui-mockup.html, 0.1–0.2), opened from
 /// onboarding's Welcome ("I already have an account"), which `onBack` returns to.
 struct AuthView: View {
     var onBack: (() -> Void)?
@@ -76,7 +76,7 @@ struct LogInPage: View {
                     .padding(.top, Spacing.s)
 
                 PrimaryButton(title: "Log in", isEnabled: canSubmit, action: submit)
-                    .padding(.top, Spacing.l - Spacing.xxs)
+                    .padding(.top, Spacing.l)
 
                 if auth.isSubmitting && !isSigningUp && !isResetting {
                     ProgressView()
@@ -87,7 +87,7 @@ struct LogInPage: View {
                 SocialSignInButtons()
                     .padding(.top, Spacing.l)
             }
-            .padding(.horizontal, Spacing.practiceGutter)
+            .padding(.horizontal, Spacing.screenGutter)
             .padding(.bottom, Spacing.l)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -170,7 +170,7 @@ struct ResetPasswordView: View {
 
                 PrimaryButton(title: auth.passwordResetEmail == nil ? "Send code" : "Set new password",
                               isEnabled: canSubmit, action: submit)
-                    .padding(.top, Spacing.l + Spacing.xxs)
+                    .padding(.top, Spacing.l)
 
                 if auth.isSubmitting {
                     ProgressView()
@@ -178,7 +178,7 @@ struct ResetPasswordView: View {
                         .padding(.top, Spacing.s)
                 }
             }
-            .padding(.horizontal, Spacing.practiceGutter)
+            .padding(.horizontal, Spacing.screenGutter)
             .padding(.bottom, Spacing.l)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -199,7 +199,7 @@ struct ResetPasswordView: View {
             .padding(.top, Spacing.s)
         AuthEmailField(email: $email, focus: $focus, field: .email, isError: auth.errorMessage != nil,
                        submitLabel: .send, onSubmit: submit)
-            .padding(.top, Spacing.l + Spacing.xxs)
+            .padding(.top, Spacing.l)
     }
 
     @ViewBuilder
@@ -236,7 +236,7 @@ struct ResetPasswordView: View {
                 PasswordRuleList(password: password)
             }
         }
-        .padding(.top, Spacing.l + Spacing.xxs)
+        .padding(.top, Spacing.l)
     }
 
     private var trimmedEmail: String {

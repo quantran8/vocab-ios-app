@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Creating an account with email and password (docs/app-redesign-v1.html, 0.3), pushed from the log-in screen
+/// Creating an account with email and password (docs/ui-mockup.html, 0.3), pushed from the log-in screen
 /// with the system back button. Once sent, the page turns into "Check your email" (0.4).
 struct SignUpView: View {
     private enum Field {
@@ -66,7 +66,7 @@ struct SignUpView: View {
 
                 // Faded until every rule is met.
                 PrimaryButton(title: "Sign up", isEnabled: canSubmit, action: submit)
-                    .padding(.top, Spacing.l + Spacing.xxs)
+                    .padding(.top, Spacing.l)
 
                 if auth.isSubmitting {
                     ProgressView()
@@ -74,7 +74,7 @@ struct SignUpView: View {
                         .padding(.top, Spacing.s)
                 }
             }
-            .padding(.horizontal, Spacing.practiceGutter)
+            .padding(.horizontal, Spacing.screenGutter)
             .padding(.bottom, Spacing.l)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -95,7 +95,7 @@ struct SignUpView: View {
                 .tracking(Typography.tightTracking)
                 .foregroundStyle(Color.ink)
                 .multilineTextAlignment(.center)
-                .padding(.top, Spacing.l + Spacing.xxs)
+                .padding(.top, Spacing.l)
                 .accessibilityAddTraits(.isHeader)
             AuthMessage(text: Text("We sent a confirmation link to \(AuthMessage.address(address)). Open it, then log in."))
                 .multilineTextAlignment(.center)
@@ -106,7 +106,7 @@ struct SignUpView: View {
         .frame(maxWidth: .infinity)
         .safeAreaInset(edge: .bottom) {
             PrimaryButton(title: "Back to log in", action: logIn)
-                .padding(.horizontal, Spacing.practiceGutter)
+                .padding(.horizontal, Spacing.screenGutter)
                 .padding(.bottom, Spacing.s)
         }
     }

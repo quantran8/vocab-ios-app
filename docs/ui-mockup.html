@@ -3,16 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Syll App Redesign</title>
+<title>Syll UI mockup</title>
 <script src="https://cdn.tailwindcss.com/3.4.16"></script>
 <!-- Rive web runtime: the celebration frames play the real CelebrateV2 artboard of syllie.riv. -->
 <script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.48.0/rive.js"></script>
 <!-- syllie.riv as base64, for opening this file straight from disk (file:// cannot fetch). Regenerate after exporting:
-     printf 'window.SYLLIE_RIV="%s";\n' "$(base64 -i VocabFlow/Resources/Animations/syllie.riv)" > docs/syllie-riv.js -->
+     printf 'window.SYLLIE_RIV="%s";\n' "$(base64 -i Syll/Resources/Animations/syllie.riv)" > docs/syllie-riv.js -->
 <script src="syllie-riv.js"></script>
 <script>
+/* Grid (docs/DESIGN_SYSTEM.md 4.3): padding, margin and gaps only know 4 · 8 · 12 · 16 · 24 · 32, so an off-grid class does
+   nothing. d3/d4 = 8 clear of a tile's 3 pt or a button's 4 pt depth edge. Arbitrary values are iOS chrome, optical
+   nudges or leftover room. */
+const STEPS = { 0: '0px', px: '1px', 1: '4px', 2: '8px', 3: '12px', 4: '16px', 6: '24px', 8: '32px', d3: '11px', d4: '12px' };
 tailwind.config = {
   theme: {
+    padding: STEPS, margin: { ...STEPS, auto: 'auto' }, gap: STEPS, space: STEPS,
     extend: {
       fontFamily: { sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Segoe UI"', 'Roboto', 'sans-serif'] },
       colors: {
@@ -62,9 +67,29 @@ tailwind.config = {
 @layer components {
   /* Frames */
   .frame { @apply relative w-[390px] h-[844px] bg-white overflow-hidden flex flex-col text-ink-950 shrink-0; }
-  .frame-label { @apply text-[12px] font-medium text-ink-500 mb-2 flex items-center gap-1.5; }
+  .cols { @apply absolute inset-y-0 inset-x-6 z-40 pointer-events-none hidden grid-cols-4 gap-4; }
+  /* Practice margin is 16; a sheet over a practice screen keeps 24. */
+  .frame:has([data-practice]):not(:has(.scrim)) .cols { left: 16px; right: 16px; }
+  .cols i { background: rgba(255,90,60,.10); box-shadow: inset 1px 0 rgba(255,90,60,.45), inset -1px 0 rgba(255,90,60,.45); }
+  .show-cols .cols { display: grid; }
+  body:not(.show-notes) .note { display: none; }
+  .spacing { @apply absolute inset-0 z-40 pointer-events-none hidden; }
+  .show-spacing .spacing { display: block; }
+  .spacing i { @apply absolute grid place-items-center not-italic; }
+  .spacing .pad { background: rgba(31,168,87,.20); color: #12673A; }
+  .spacing .gap { background: rgba(124,79,240,.22); color: #5329AE; }
+  .spacing .off { background: rgba(255,185,0,.28); color: #8A5A00; }
+  .spacing b { font: 700 9px/10px -apple-system, sans-serif; padding: 0 2px; border-radius: 3px; background: rgba(255,255,255,.92); white-space: nowrap; }
+  .layer { @apply h-8 px-3 rounded-md flex items-center gap-2 text-ink-300 hover:bg-ink-800; }
+  .layer::before { content: ""; width: 12px; height: 12px; border-radius: 4px; border: 1.5px solid #80808C; }
+  .layer[aria-pressed="true"] { @apply bg-ink-800 text-white; }
+  .layer[aria-pressed="true"]::before { background: #3E68DB; border-color: #3E68DB; }
+  .layer kbd { @apply font-sans text-[11px] text-ink-400; }
+  .legend { display: none; }
+  .show-spacing .legend { display: flex; }
+  .frame-label { @apply text-[12px] font-medium text-ink-500 mb-2 flex items-center gap-[6px]; }
   .note { @apply w-[250px] shrink-0 self-start bg-sun-100 text-ink-900 text-[13px] leading-[1.5] rounded-md p-4; }
-  .note b { @apply block text-[13px] mb-1; }
+  .note > b { @apply block text-[13px] mb-1; }
   .note li { @apply ml-4 list-disc; }
 
   /* Type */
@@ -73,12 +98,16 @@ tailwind.config = {
   .h-sheet { @apply text-[26px] font-extrabold tracking-[-0.8px] leading-[1.15]; }
 
   /* Cards & rows (2pt border, no shadow) */
-  .card { @apply bg-white border-2 border-ink-200 rounded-[20px]; }
+  /* The border is drawn inside (SwiftUI strokeBorder), so padding is measured from the card's edge. */
+  .card { @apply bg-white rounded-[20px]; outline: 2px solid #E2E2E7; outline-offset: -2px; }
+  .grid4 { @apply grid grid-cols-4 gap-4; }
+  /* Bottom bar: 8 + the button's 4 pt edge + the 34 pt home-indicator safe area. */
+  .pb-safe { padding-bottom: 46px; }
   .row { @apply flex items-center gap-3 px-4 min-h-[56px]; }
   .row + .row { @apply border-t-[1.5px] border-ink-100; }
 
   /* Buttons: practice = depth, product = flat */
-  .btn { @apply h-[50px] w-full rounded-full px-5 flex items-center justify-center gap-2 text-[16px] font-bold transition-transform select-none cursor-pointer; }
+  .btn { @apply h-[50px] w-full rounded-full px-4 flex items-center justify-center gap-2 text-[16px] font-bold transition-transform select-none cursor-pointer; }
   .btn-blue { @apply bg-blue-500 text-white shadow-[0_4px_0_#28449E] active:translate-y-1 active:shadow-none; }
   .btn-green { @apply bg-green-600 text-white shadow-[0_4px_0_#12673A] active:translate-y-1 active:shadow-none; }
   .btn-coral { @apply bg-coral-600 text-white shadow-[0_4px_0_#8C2A1D] active:translate-y-1 active:shadow-none; }
@@ -102,10 +131,10 @@ tailwind.config = {
   .seg > span { @apply flex-1 h-7 rounded-[7px] grid place-items-center text-[13px] font-medium text-ink-950 cursor-pointer; }
   .seg > span.on { @apply bg-white font-semibold shadow-[0_3px_8px_rgba(0,0,0,.12),0_3px_1px_rgba(0,0,0,.04)]; }
   .datepill { @apply inline-flex items-center h-[34px] px-3 rounded-[8px] bg-[rgba(118,118,128,.12)] text-[17px] tabular-nums; }
-  .chip { @apply inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border-[1.5px] border-ink-200 text-[14px] font-semibold; }
+  .chip { @apply inline-flex items-center gap-1 h-9 px-3 rounded-full border-[1.5px] border-ink-200 text-[14px] font-semibold; }
   .chip.on { @apply border-2 border-blue-500 bg-blue-50 text-blue-700; }
-  .pill { @apply inline-flex items-center gap-1 h-6 px-2.5 rounded-full text-[12px] font-bold; }
-  .field { @apply h-12 w-full rounded-2xl border-2 border-ink-200 px-4 flex items-center gap-2.5 text-[16px]; }
+  .pill { @apply inline-flex items-center gap-1 h-6 px-2 rounded-full text-[12px] font-bold; }
+  .field { @apply h-12 w-full rounded-2xl border-2 border-ink-200 px-4 flex items-center gap-2 text-[16px]; }
   .field.focus { @apply border-blue-500 ring-4 ring-blue-100; }
   .icon-btn { @apply w-9 h-9 rounded-full bg-ink-100 grid place-items-center text-ink-800 shrink-0; }
   .ico { @apply w-10 h-10 rounded-xl grid place-items-center shrink-0; }
@@ -113,10 +142,10 @@ tailwind.config = {
   .day.on { @apply border-blue-500 bg-blue-50 text-blue-700; }
 
   /* Chrome */
-  .status { @apply h-[50px] shrink-0 px-8 flex items-end justify-between pb-2.5 text-[16px] font-semibold; }
+  .status { @apply h-[50px] shrink-0 px-8 flex items-end justify-between pb-[10px] text-[16px] font-semibold; }
   .home-ind { @apply absolute bottom-2 left-1/2 -translate-x-1/2 w-[134px] h-[5px] rounded-full bg-ink-950 z-30; }
   /* Native UITabBar: hairline top, 10pt labels, system gray when unselected, app tint when selected. */
-  .tabbar { @apply shrink-0 h-[83px] border-t-[0.5px] border-black/30 bg-white/95 flex justify-around pt-1.5; }
+  .tabbar { @apply shrink-0 h-[83px] border-t-[0.5px] border-black/30 bg-white/95 flex justify-around pt-[6px]; }
   .tab { @apply flex flex-col items-center gap-[3px] text-[10px] font-medium text-[#999999] w-20; }
   .tab.on { @apply text-blue-500; }
   .scrim { @apply absolute inset-0 bg-ink-950/40 z-10; }
@@ -131,39 +160,39 @@ tailwind.config = {
 <!-- Figma-like top bar -->
 <header class="fixed inset-x-0 top-0 z-50 h-12 bg-ink-950 text-white flex items-center gap-4 px-4 text-[13px]">
   <span class="font-extrabold tracking-tight">Syll</span>
-  <span class="text-ink-400">/</span><span>App redesign v1</span>
+  <span class="text-ink-400">/</span><span>UI mockup</span>
   <nav class="ml-auto flex gap-1 overflow-x-auto">
-    <a href="#foundations" class="px-3 py-1.5 rounded-md hover:bg-ink-800">Nền tảng</a>
-    <a href="#flow-auth" class="px-3 py-1.5 rounded-md hover:bg-ink-800">0 · Đăng nhập</a>
-    <a href="#flow-onboarding" class="px-3 py-1.5 rounded-md hover:bg-ink-800">0b · Onboarding</a>
-    <a href="#flow-daily" class="px-3 py-1.5 rounded-md hover:bg-ink-800">1 · Bài học</a>
-    <a href="#flow-celebrate" class="px-3 py-1.5 rounded-md hover:bg-ink-800">Syllie ăn mừng</a>
-    <a href="#flow-templates" class="px-3 py-1.5 rounded-md hover:bg-ink-800">Dạng bài</a>
-    <a href="#flow-words" class="px-3 py-1.5 rounded-md hover:bg-ink-800">2 · Từ của tôi</a>
-    <a href="#flow-addword" class="px-3 py-1.5 rounded-md hover:bg-ink-800">3 · Thêm từ</a>
-    <a href="#flow-profile" class="px-3 py-1.5 rounded-md hover:bg-ink-800">4 · Hồ sơ</a>
-    <a href="#flow-ranking" class="px-3 py-1.5 rounded-md hover:bg-ink-800">5 · Xếp hạng</a>
-    <a href="#flow-premium" class="px-3 py-1.5 rounded-md hover:bg-ink-800">6 · Premium</a>
-    <a href="#flow-journey" class="px-3 py-1.5 rounded-md hover:bg-ink-800">7 · Hành trình</a>
-    <a href="#flow-report" class="px-3 py-1.5 rounded-md hover:bg-ink-800">8 · Báo lỗi</a>
+    <a href="#foundations" class="px-3 py-[6px] rounded-md hover:bg-ink-800">Nền tảng</a>
+    <a href="#flow-auth" class="px-3 py-[6px] rounded-md hover:bg-ink-800">0 · Đăng nhập</a>
+    <a href="#flow-onboarding" class="px-3 py-[6px] rounded-md hover:bg-ink-800">0b · Onboarding</a>
+    <a href="#flow-daily" class="px-3 py-[6px] rounded-md hover:bg-ink-800">1 · Bài học</a>
+    <a href="#flow-celebrate" class="px-3 py-[6px] rounded-md hover:bg-ink-800">Syllie ăn mừng</a>
+    <a href="#flow-templates" class="px-3 py-[6px] rounded-md hover:bg-ink-800">Dạng bài</a>
+    <a href="#flow-words" class="px-3 py-[6px] rounded-md hover:bg-ink-800">2 · Từ của tôi</a>
+    <a href="#flow-addword" class="px-3 py-[6px] rounded-md hover:bg-ink-800">3 · Thêm từ</a>
+    <a href="#flow-profile" class="px-3 py-[6px] rounded-md hover:bg-ink-800">4 · Hồ sơ</a>
+    <a href="#flow-ranking" class="px-3 py-[6px] rounded-md hover:bg-ink-800">5 · Xếp hạng</a>
+    <a href="#flow-premium" class="px-3 py-[6px] rounded-md hover:bg-ink-800">6 · Premium</a>
+    <a href="#flow-journey" class="px-3 py-[6px] rounded-md hover:bg-ink-800">7 · Hành trình</a>
+    <a href="#flow-report" class="px-3 py-[6px] rounded-md hover:bg-ink-800">8 · Báo lỗi</a>
   </nav>
 </header>
 
 <!-- Canvas: drag to pan, ⌘/Ctrl + wheel or pinch to zoom (script at the end). -->
 <div id="viewport" class="fixed inset-x-0 top-12 bottom-0 overflow-hidden">
-<main id="board" class="absolute left-0 top-0 px-10 py-12 space-y-24 w-max">
+<main id="board" class="absolute left-0 top-0 px-[40px] py-[48px] space-y-[96px] w-max">
 
 
   <!-- Page intro -->
   <section class="max-w-[780px]">
-    <h1 class="text-[40px] font-extrabold tracking-[-1.4px]">App redesign v1</h1>
-    <p class="mt-3 text-[16px] leading-relaxed text-ink-600">Thiết kế lại các màn còn mang kiểu iOS mặc định, theo bộ màu đã chốt (60 trắng · 30 Ink · 10 nhấn). Trong luyện tập lấy cảm hứng Duolingo (chỉ nguyên tắc: nút có cạnh dày, phản hồi rõ màu), không sao chép giao diện của họ. Ngoài luyện tập lấy cảm hứng Brilliant: gọn, nhiều khoảng trống. Nút Blue và nút Ink đều có cạnh dày. Các màn được xếp theo luồng, mũi tên xanh là thao tác dẫn sang màn kế. Ghi chú vàng dưới mỗi frame là những gì thay đổi so với app hiện tại. Frame ghi "cuộn" là màn dài, vẽ đủ chiều cao.</p>
+    <h1 class="text-[40px] font-extrabold tracking-[-1.4px]">UI mockup</h1>
+    <p class="mt-3 text-[16px] leading-relaxed text-ink-600">Mọi màn của app, xếp theo luồng, trên grid 4 cột (lề 24, màn luyện tập 16, khe 16, thang 4 · 8 · 12 · 16 · 24 · 32). Quy tắc nằm ở <a class="link" href="DESIGN_SYSTEM.md">DESIGN_SYSTEM.md</a>; sửa UI thì sửa cả app, file này và tài liệu đó trong cùng một thay đổi. Góc dưới bên trái bật/tắt lưới cột (G), khoảng cách (S) và ghi chú (N).</p>
   </section>
 
   <!-- ===================== FOUNDATIONS ===================== -->
   <section id="foundations">
     <div class="frame-label"><span data-i="frame" class="w-3.5 h-3.5"></span>Nền tảng / Token &amp; component</div>
-    <div class="bg-white w-[1200px] p-12 grid grid-cols-2 gap-x-16 gap-y-14">
+    <div class="bg-white w-[1200px] p-[48px] grid grid-cols-2 gap-x-[64px] gap-y-[56px]">
 
       <div class="col-span-2">
         <div class="eyebrow mb-4">Màu</div>
@@ -194,14 +223,14 @@ tailwind.config = {
 
       <div>
         <div class="eyebrow mb-4">Thành phần hệ thống iOS · dùng bản gốc</div>
-        <div class="space-y-5 max-w-[340px]">
+        <div class="space-y-[20px] max-w-[340px]">
           <div class="flex items-center gap-4"><span class="switch on"></span><span class="switch"></span><span class="text-[13px] text-ink-500">Toggle (tint Blue 500)</span></div>
           <div class="seg"><span class="on">Tất cả</span><span>Quanh tôi</span></div>
           <div class="flex items-center gap-3"><span class="datepill">20:00</span><span class="text-[13px] text-ink-500">DatePicker compact</span></div>
           <p class="text-[13px] text-ink-500 leading-relaxed">Cũng giữ bản iOS: tab bar, thanh điều hướng và nút quay lại, sheet, Menu, pull-to-refresh. Chỉ được đặt tint theo bộ màu.</p>
         </div>
-        <div class="eyebrow mt-10 mb-4">Thành phần riêng của Syll</div>
-        <div class="space-y-5 max-w-[340px]">
+        <div class="eyebrow mt-[40px] mb-4">Thành phần riêng của Syll</div>
+        <div class="space-y-[20px] max-w-[340px]">
           <div class="card p-4 flex items-center gap-4">
             <span class="w-12 h-12 rounded-full bg-ink-100 grid place-items-center"><span data-i="minus" class="w-5 h-5"></span></span>
             <div class="flex-1 text-center"><span class="text-[32px] font-extrabold tracking-tight">10</span> <span class="text-ink-500 font-semibold">từ</span></div>
@@ -213,7 +242,7 @@ tailwind.config = {
 
       <div>
         <div class="eyebrow mb-4">Trường nhập, chip, nhãn trạng thái</div>
-        <div class="space-y-5 max-w-[340px]">
+        <div class="space-y-[20px] max-w-[340px]">
           <div class="field"><span data-i="search" class="w-5 h-5 text-ink-400"></span><span class="text-ink-400">Tìm trong từ của bạn</span></div>
           <div class="field focus"><span>resilient</span><span class="ml-auto w-[2px] h-5 bg-blue-500"></span></div>
           <div class="flex flex-wrap gap-2"><span class="chip on"><span data-i="plane" class="w-4 h-4"></span>Travel</span><span class="chip"><span data-i="cart" class="w-4 h-4"></span>Shopping</span></div>
@@ -240,18 +269,30 @@ tailwind.config = {
   </section>
 
   <!-- ===================== FLOWS ===================== -->
-  <div id="flows" class="space-y-24"></div>
+  <div id="flows" class="space-y-[96px]"></div>
 
 </main>
 </div>
 
 <!-- Zoom controls -->
-<div class="fixed right-4 bottom-4 z-50 flex items-center gap-1 h-10 px-1.5 rounded-xl bg-ink-950 text-white text-[13px] shadow-lg select-none">
+<div class="fixed left-4 bottom-4 z-50 flex flex-col items-start gap-2 text-[13px] select-none">
+  <div class="legend items-center gap-3 px-3 py-2 rounded-xl bg-white shadow-lg text-[12px] text-ink-700">
+    <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm" style="background:rgba(31,168,87,.45)"></i>Lề trong</span>
+    <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm" style="background:rgba(124,79,240,.45)"></i>Khoảng giữa các khối</span>
+    <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm" style="background:rgba(255,185,0,.6)"></i>Ngoài thang (vùng an toàn, chỗ trống)</span>
+  </div>
+  <div class="flex items-center gap-1 h-10 px-1 rounded-xl bg-ink-950 text-white shadow-lg">
+    <button class="layer" data-layer="cols">Lưới cột <kbd>G</kbd></button>
+    <button class="layer" data-layer="spacing">Khoảng cách <kbd>S</kbd></button>
+    <button class="layer" data-layer="notes">Ghi chú <kbd>N</kbd></button>
+  </div>
+</div>
+<div class="fixed right-4 bottom-4 z-50 flex items-center gap-1 h-10 px-[6px] rounded-xl bg-ink-950 text-white text-[13px] shadow-lg select-none">
   <span class="hidden md:inline px-2 text-ink-400 text-[12px]">Kéo để di chuyển · ⌘/Ctrl + cuộn để zoom</span>
   <button data-zoom="out" class="w-8 h-8 rounded-md hover:bg-ink-800" title="Thu nhỏ (⌘ −)">−</button>
   <button data-zoom="reset" id="zoom-label" class="min-w-[56px] h-8 px-2 rounded-md hover:bg-ink-800 tabular-nums" title="100% (⇧0)">100%</button>
   <button data-zoom="in" class="w-8 h-8 rounded-md hover:bg-ink-800" title="Phóng to (⌘ +)">+</button>
-  <button data-zoom="fit" class="h-8 px-2.5 rounded-md hover:bg-ink-800" title="Xem toàn bộ (⇧1)">Vừa màn</button>
+  <button data-zoom="fit" class="h-8 px-[10px] rounded-md hover:bg-ink-800" title="Xem toàn bộ (⇧1)">Vừa màn</button>
 </div>
 
 <script>
@@ -313,33 +354,33 @@ function hydrateIcons() {
     el.classList.add('inline-block'); el.setAttribute('data-done', '');
   });
 }
-const SYLLIE = "../VocabFlow/Resources/Assets.xcassets/LaunchSyllieV2.imageset/LaunchSyllieV2@2x.png";
+const SYLLIE = "../Syll/Resources/Assets.xcassets/LaunchSyllieV2.imageset/LaunchSyllieV2@2x.png";
 const MARK = { everyday: "#2F9BF4", ielts: "#F0458A", business: "#14B8A6", toeic: "#FF8A1F", mine: "#FFB800" };
 
 /* ---------- board helpers ---------- */
-const status = () => `<div class="status"><span>9:41</span><span class="flex gap-1.5 items-center">${ic('signal', 'w-4 h-4')}${ic('wifi', 'w-4 h-4')}<span class="w-6 h-3 rounded-[4px] border-2 border-current relative after:absolute after:inset-[1px] after:right-[5px] after:bg-current after:rounded-[1px]"></span></span></div>`;
+const status = () => `<div class="status"><span>9:41</span><span class="flex gap-1 items-center">${ic('signal', 'w-4 h-4')}${ic('wifi', 'w-4 h-4')}<span class="w-6 h-3 rounded-[4px] border-2 border-current relative after:absolute after:inset-[1px] after:right-[5px] after:bg-current after:rounded-[1px]"></span></span></div>`;
 const tabbar = on => `<nav class="tabbar">${[['home', 'Trang chủ'], ['book', 'Từ của tôi'], ['trophy', 'Xếp hạng'], ['user', 'Hồ sơ']].map(([i, t]) =>
   `<span class="tab ${t === on ? 'on' : ''}">${ic(i, 'w-[26px] h-[26px]', t === on)}${t}</span>`).join('')}</nav>`;
 /* Native navigation bar: system back chevron only (iOS 26 draws it as its Liquid Glass circle). */
 const backHeader = `<div class="h-11 px-2 flex items-center text-ink-950">${ic('back', 'w-7 h-7')}</div>`;
-const sectionTitle = (t, right = '') => `<div class="flex items-baseline justify-between mb-3"><h3 class="text-[19px] font-bold tracking-tight">${t}</h3>${right}</div>`;
+const sectionTitle = (t, right = '') => `<div class="flex items-baseline justify-between mb-4"><h3 class="text-[19px] font-bold tracking-tight">${t}</h3>${right}</div>`;
 const bar = (pct, color = 'bg-blue-500', h = 'h-2') => `<div class="${h} rounded-full bg-ink-100 overflow-hidden"><div class="h-full rounded-full ${color}" style="width:${pct}%"></div></div>`;
 
 /* A screen frame; h > 844 marks a scrolling screen drawn at full length. */
 function frame(id, label, body, notes = [], h = 844) {
   return `<div class="shrink-0 w-[390px]">
     <div class="frame-label">${ic('frame', 'w-3.5 h-3.5')}<span class="font-bold text-ink-700">${id}</span>${label}${h > 844 ? '<span class="ml-auto text-ink-400">cuộn</span>' : ''}</div>
-    <div class="frame" style="height:${h}px">${body}<span class="home-ind"></span></div>
+    <div class="frame" style="height:${h}px">${body}<span class="home-ind"></span><div class="cols"><i></i><i></i><i></i><i></i></div></div>
     ${notes.length ? `<div class="note mt-4 w-full"><b>Thay đổi</b><ul>${notes.map(n => `<li>${n}</li>`).join('')}</ul></div>` : ''}
   </div>`;
 }
-const go = (action) => `<div class="shrink-0 w-[96px] self-start mt-[420px] flex flex-col items-center gap-1.5 text-center text-[12px] font-semibold text-blue-700">${ic('arrow', 'w-7 h-7')}<span>${action}</span></div>`;
+const go = (action) => `<div class="shrink-0 w-[96px] self-start mt-[420px] flex flex-col items-center gap-1 text-center text-[12px] font-semibold text-blue-700">${ic('arrow', 'w-7 h-7')}<span>${action}</span></div>`;
 function flow(id, title, sub, items) {
   return `<section id="${id}"><h2 class="text-[22px] font-extrabold tracking-tight">${title}</h2><p class="mt-1 mb-8 text-[14px] text-ink-600 max-w-[900px]">${sub}</p>
     <div class="flex gap-6 items-start">${items.join('')}</div></section>`;
 }
 /* A sheet over a dimmed screen. `top` is the sheet's top edge; a short value makes a near-full sheet. */
-const sheetOver = (under, content, top = 54) => `${under}<div class="scrim"></div>
+const sheetOver = (under, content, top = 54) => `${under}<div class="scrim" style="z-index:20"></div>
   <div class="absolute inset-x-0 bottom-0 bg-white rounded-t-[28px] z-20 flex flex-col overflow-hidden" style="top:${top}px">
     <div class="grabber"></div>${content}</div>`;
 const blankUnder = `<div class="absolute inset-0 bg-white">${status()}</div>`;
@@ -409,35 +450,35 @@ function lessonCardV4({ review = 0, newWords = 0, meanings = 0, minutes = 0, bac
   const n = { review, newWords, meanings };
   const parts = ['review', 'newWords', 'meanings'].filter(k => n[k] > 0);
   const spots = loading ? `<div class="grid grid-cols-3 gap-2">${[0, 1, 2].map(() => `<div class="flex flex-col items-center">
-      <span class="w-[72px] h-[72px] rounded-[20px] bg-ink-100"></span><span class="mt-2.5 h-5 w-8 rounded bg-ink-100"></span><span class="mt-1.5 h-3 w-12 rounded bg-ink-100"></span></div>`).join('')}</div>`
+      <span class="w-[72px] h-[72px] rounded-[20px] bg-ink-100"></span><span class="mt-2 h-5 w-8 rounded bg-ink-100"></span><span class="mt-2 h-3 w-12 rounded bg-ink-100"></span></div>`).join('')}</div>`
     : `<div class="grid grid-cols-3 gap-2">${parts.map((k, i) => `<div class="flex flex-col items-center text-center min-w-0">
       <span class="spot-in" style="animation-delay:${i * 110}ms">${ILLO.spot(k)}</span>
-      <span class="mt-2.5 text-[20px] font-extrabold tracking-tight leading-none tabular-nums">${n[k].toLocaleString('vi-VN')}</span>
+      <span class="mt-2 text-[20px] font-extrabold tracking-tight leading-none tabular-nums">${n[k].toLocaleString('vi-VN')}</span>
       <span class="mt-1 text-[13px] text-ink-500 leading-tight">${cap[k]}</span></div>`).join('')}</div>`;
   return `<div class="card">
-    <div class="p-5">
+    <div class="p-4">
       <div class="flex items-center gap-1"><span class="eyebrow">Bài học hôm nay</span><span class="text-ink-400">${ic('info', 'w-4 h-4')}</span>
         ${loading ? '<span class="ml-auto h-3.5 w-20 rounded bg-ink-100"></span>' : minutes ? `<span class="ml-auto text-[13px] text-ink-500 tabular-nums">Khoảng ${minutes} phút</span>` : ''}</div>
       <div class="mt-4">${spots}</div>
-      <button class="btn btn-blue mt-5 ${loading ? 'opacity-50' : ''}">Bắt đầu</button>
+      <button class="btn btn-blue mt-4 ${loading ? 'opacity-50' : ''}">Bắt đầu</button>
     </div>
-    ${backlog ? `<div class="flex items-center gap-3 px-5 py-4 border-t-[1.5px] border-ink-100"><span class="ico bg-green-50 text-green-700">${ic('rotate')}</span>
+    ${backlog ? `<div class="flex items-center gap-3 px-4 py-4 border-t-[1.5px] border-ink-100"><span class="ico bg-green-50 text-green-700">${ic('rotate')}</span>
       <div class="flex-1 min-w-0"><div class="font-bold text-[15px]">Còn ${backlog.toLocaleString('vi-VN')} từ khác chờ ôn</div><div class="text-[13px] text-ink-500">Ôn riêng ${review} từ, không có từ mới</div></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>` : ''}
   </div>`;
 }
 /* S4: every new word of the scope is learned. */
-const lessonDoneV4 = (reviews = 10) => `<div class="card p-5">
+const lessonDoneV4 = (reviews = 10) => `<div class="card p-4">
     <div class="eyebrow">Bài học hôm nay</div>
     <div class="mt-3 flex items-center gap-4">${ILLO.spot('done')}
       <div class="flex-1 min-w-0"><div class="text-[19px] font-extrabold tracking-tight leading-tight">Bạn đã học hết Everyday</div>
         <p class="mt-1 text-[14px] text-ink-600 leading-snug">Từ đã học vẫn được ôn đều.</p></div></div>
-    <button class="btn btn-blue mt-5">Ôn ${reviews.toLocaleString('vi-VN')} từ</button>
+    <button class="btn btn-blue mt-4">Ôn ${reviews.toLocaleString('vi-VN')} từ</button>
     <button class="btn btn-line mt-3">Chọn bộ từ khác</button>
   </div>`;
 /* S7: Home's journey card before the first session. */
 const journeyCardEmptyV2 = () => `<div class="card p-4 flex items-center gap-4">${ILLO.spot('journey', 64, 50)}
-    <div class="flex-1 min-w-0"><div class="font-bold text-[16px] leading-snug">Hành trình bắt đầu từ một từ</div><p class="mt-0.5 text-[14px] text-ink-500 leading-snug">Hoàn thành buổi học đầu tiên để bắt đầu.</p></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>`;
-const lessonCardV4Cases = () => `${status()}<div class="flex-1 overflow-hidden px-5 pt-3 space-y-6">
+    <div class="flex-1 min-w-0"><div class="font-bold text-[16px] leading-snug">Hành trình bắt đầu từ một từ</div><p class="mt-1 text-[14px] text-ink-500 leading-snug">Hoàn thành buổi học đầu tiên để bắt đầu.</p></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>`;
+const lessonCardV4Cases = () => `${status()}<div class="flex-1 overflow-hidden px-6 pt-3 space-y-6">
   ${[['Mặc định', lessonCardV4({ review: 10, newWords: 5, meanings: 2, minutes: 10, backlog: 24 })],
      ['Số rất lớn', lessonCardV4({ review: 1284, newWords: 40, meanings: 15, minutes: 15, backlog: 3200 })],
      ['Người học mới: chỉ có từ mới', lessonCardV4({ newWords: 5, minutes: 6 })],
@@ -457,31 +498,31 @@ function myWordsV2(noWeak = false) {
 /* E1: no word learned yet. The practice block is hidden (2.1a), stats too. */
 function myWordsEmpty() {
   return `${status()}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     <div class="flex items-center justify-between pt-6"><h1 class="h-display">Từ của tôi</h1><button class="btn btn-line btn-sm">${ic('plus', 'w-4 h-4')}Thêm từ</button></div>
-    <div class="mt-20 text-center">${ILLO.scene('wordsEmpty')}
+    <div class="mt-[80px] text-center">${ILLO.scene('wordsEmpty')}
       <h2 class="mt-6 text-[22px] font-extrabold tracking-tight">Chưa có từ nào</h2>
-      <p class="mt-1.5 text-[15px] text-ink-600 leading-snug">Học xong bài hôm nay, từ của bạn sẽ nằm ở đây.</p>
+      <p class="mt-2 text-[15px] text-ink-600 leading-snug">Học xong bài hôm nay, từ của bạn sẽ nằm ở đây.</p>
       <div class="mt-4 link">Quản lý từ đã thêm</div></div>
   </div>${tabbar('Từ của tôi')}`;
 }
 /* E4: the added-words sheet with nothing in it (smaller Scene, only when the sheet is fully empty). */
 const customWordListEmpty = () => `
-    <div class="flex justify-end px-5 pt-2"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
-    <div class="flex-1 overflow-hidden px-5">
+    <div class="flex justify-end px-6 pt-2"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 overflow-hidden px-6">
       <h2 class="h-sheet">Từ bạn đã thêm</h2>
-      <div class="mt-16 text-center">${ILLO.scene('addedEmpty', 'w-[180px]')}
-        <p class="mt-5 text-[15px] text-ink-600">Từ bạn thêm sẽ nằm ở đây.</p></div>
+      <div class="mt-[64px] text-center">${ILLO.scene('addedEmpty', 'w-[180px]')}
+        <p class="mt-6 text-[15px] text-ink-600">Từ bạn thêm sẽ nằm ở đây.</p></div>
     </div>`;
 /* O1 */
 function checkEmailV2() {
   return `${status()}${backHeader}
-  <div class="flex-1 flex flex-col items-center justify-center px-8 text-center -mt-16">
+  <div class="flex-1 flex flex-col items-center justify-center px-8 text-center -mt-[64px]">
     ${ILLO.scene('mailSent')}
     <h1 class="mt-6 text-[26px] font-extrabold tracking-tight">Kiểm tra email của bạn</h1>
     <p class="mt-2 text-[16px] text-ink-600 leading-snug">Chúng tôi đã gửi liên kết xác nhận tới <b class="text-ink-950 break-all">nguyen.thi.phuong.linh.hocvien2024@truongdaihoc.edu.vn</b>. Hãy mở liên kết rồi đăng nhập.</p>
   </div>
-  <div class="px-6 pb-12"><button class="btn btn-ink">Quay lại đăng nhập</button></div>`;
+  <div class="px-6 pb-safe"><button class="btn btn-ink">Quay lại đăng nhập</button></div>`;
 }
 /* Onboarding Routine with its Spot beside the title. */
 function obRoutineV2() {
@@ -491,24 +532,24 @@ function obRoutineV2() {
 /* E5 */
 function journeyEmptyV2() {
   return `${status()}${backHeader}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display pt-1">Hành trình học tập</h1>
-    <div class="mt-16 text-center">${ILLO.scene('journeyEmpty')}
+    <div class="mt-[64px] text-center">${ILLO.scene('journeyEmpty')}
       <h2 class="mt-6 text-[22px] font-extrabold tracking-tight">Hành trình bắt đầu từ một từ</h2>
-      <p class="mt-1.5 text-[15px] text-ink-600">Hoàn thành buổi học đầu tiên để bắt đầu.</p></div>
+      <p class="mt-2 text-[15px] text-ink-600">Hoàn thành buổi học đầu tiên để bắt đầu.</p></div>
   </div>`;
 }
 /* E6 + S8 / E7: the leaderboard before joining, and while it is closed. */
 function rankingEmpty(closed = false) {
   return `${status()}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display pt-6">Xếp hạng tuần</h1>
-    <div class="mt-1.5 text-[14px] text-ink-500">09–15/11 · Đặt lại Thứ Hai, 07:00</div>
+    <div class="mt-2 text-[14px] text-ink-500">09–15/11 · Đặt lại Thứ Hai, 07:00</div>
     <div class="mt-6 card p-4 flex items-center gap-4">${ILLO.spot('tier', 64, 50)}
-      <div class="flex-1 min-w-0"><div class="font-bold text-[16px]">Chưa có Tier</div><p class="mt-0.5 text-[14px] text-ink-500 leading-snug">Kiếm LP trong các buổi học để nhận Tier đầu tiên.</p></div></div>
-    <div class="mt-12 text-center">${ILLO.scene(closed ? 'rankingSoon' : 'rankingJoin')}
+      <div class="flex-1 min-w-0"><div class="font-bold text-[16px]">Chưa có Tier</div><p class="mt-1 text-[14px] text-ink-500 leading-snug">Kiếm LP trong các buổi học để nhận Tier đầu tiên.</p></div></div>
+    <div class="mt-[48px] text-center">${ILLO.scene(closed ? 'rankingSoon' : 'rankingJoin')}
       <h2 class="mt-6 text-[22px] font-extrabold tracking-tight">${closed ? 'Bảng xếp hạng sắp mở' : 'Bạn chưa có trên bảng xếp hạng'}</h2>
-      <p class="mt-1.5 text-[15px] text-ink-600 leading-snug">${closed ? 'LP và Tier của bạn vẫn được tính.' : 'Tham gia để xem bạn đứng đâu trong tuần.'}</p>
+      <p class="mt-2 text-[15px] text-ink-600 leading-snug">${closed ? 'LP và Tier của bạn vẫn được tính.' : 'Tham gia để xem bạn đứng đâu trong tuần.'}</p>
       ${closed ? '' : '<button class="btn btn-ink mt-6">Tham gia bảng xếp hạng</button>'}</div>
   </div>${tabbar('Xếp hạng')}`;
 }
@@ -520,7 +561,7 @@ function statusScene(name, title, msg, actions) {
     <h1 class="mt-6 text-[24px] font-extrabold tracking-tight leading-tight">${title}</h1>
     <p class="mt-2 text-[16px] text-ink-600 leading-snug">${msg}</p>
   </div>
-  <div class="px-6 pb-12 space-y-3">${actions}</div>`;
+  <div class="px-6 pb-safe space-y-3">${actions}</div>`;
 }
 const btnClose = '<button class="btn btn-line">Đóng</button>';
 /* 7.1: the three highlights redrawn in the illustration style (same size, 48 × 44). */
@@ -564,70 +605,71 @@ function obAccountV2() {
    The report flag is not in the header (at the end of a progress bar it read as a finish line): it sits at the end of
    the question's first line (taskScreen) or in the Learn card's details row (wordIntro). */
 const practiceHeader = (pct, flag = true) => `
-  <div class="px-5 pt-1 pb-3 flex items-center gap-4">
+  <div data-practice class="h-10 shrink-0 px-4 flex items-center gap-4">
     <span class="w-6 shrink-0 text-ink-400">${ic('x', 'w-6 h-6')}</span>
-    <div class="flex-1">${bar(pct, 'bg-blue-500', 'h-2.5')}</div>
-    <span class="w-6 shrink-0"></span>
+    <div class="flex-1">${bar(pct, 'bg-blue-500', 'h-2')}</div>
   </div>`;
 /* The report flag of a live session; `withReportOff` draws it greyed (mic recording or uploading). */
 const REPORT = { off: false };
 const withReportOff = fn => { REPORT.off = true; try { return fn(); } finally { REPORT.off = false; } };
 /* 44pt tap area; the 20pt glyph sits on the content edge and on the question's first line. */
-const reportFlag = () => `<span class="w-11 h-11 -mr-3 -mt-2.5 shrink-0 grid place-items-center ${REPORT.off ? 'text-ink-200' : 'text-ink-400'}">${ic('flag', 'w-5 h-5')}</span>`;
+const reportFlag = () => `<span class="w-11 h-11 -mr-3 -mt-[10px] shrink-0 grid place-items-center ${REPORT.off ? 'text-ink-200' : 'text-ink-400'}">${ic('flag', 'w-5 h-5')}</span>`;
 
 /* Word intro (always the known-check step): part of speech is an italic line under the word; the card shows
    the meaning and example, the English definition is behind "Xem chi tiết"; "Nghĩa khác" sits outside the card. */
 /* expansion: a new meaning of a word the learner already knows (plan `newItemKind: "expansion"`). Same card as a new
    word: the meaning leads. The "Nghĩa khác" count pill becomes "✓ Đã học 1/4", the sheet's Đã học pill. */
-function wordIntro(expansion = false) {
-  const W = expansion
+/* The card always names what it is, and "Nghĩa khác" goes back to a plain count. */
+function wordIntro(expansion = false, v2 = null) {
+  const W = v2?.word ?? (expansion
     ? { w: 'get', pos: 'động từ', ipa: '/ɡet/', m: 'trở nên', ex: `It’s <mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">getting</mark> dark outside.`, tr: 'Bên ngoài trời đang tối dần.', others: 4, learned: 1 }
-    : { w: 'resilient', pos: 'tính từ', ipa: '/rɪˈzɪliənt/', m: 'kiên cường, mau phục hồi', ex: `Children are often more <mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">resilient</mark> than adults.`, tr: 'Trẻ em thường kiên cường hơn người lớn.', others: 2, learned: 0 };
-  return `${status()}${practiceHeader(expansion ? 72 : 38)}
-  <div class="flex-1 overflow-hidden px-6">
-    <div class="text-center pt-5">
+    : { w: 'resilient', pos: 'tính từ', ipa: '/rɪˈzɪliənt/', m: 'kiên cường, mau phục hồi', ex: `Children are often more <mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">resilient</mark> than adults.`, tr: 'Trẻ em thường kiên cường hơn người lớn.', others: 2, learned: 0 });
+  return `${status()}${practiceHeader(expansion ? 10 : 6)}
+  <div class="flex-1 overflow-hidden px-4">
+    <div class="text-center pt-4">
       <div class="text-[44px] font-extrabold tracking-[-1.6px] leading-none">${W.w}</div>
-      <div class="mt-2.5 text-[15px] italic text-ink-500">${W.pos}</div>
+      <div class="mt-2 text-[15px] italic text-ink-500">${W.pos}</div>
       <div class="mt-3 flex items-center justify-center gap-3 text-[17px] text-ink-600">${W.ipa}
         ${soundInline('l')}</div>
     </div>
-    <div class="mt-7 card">
-      <div class="p-5 pb-4">
+    <div class="mt-6 card">
+      <div class="p-4 pb-4">
+        ${v2 ? `<div class="eyebrow !text-blue-700 mb-2">${expansion ? 'Nghĩa mới của từ đã biết' : 'Từ mới'}</div>` : ''}
         <div class="text-[26px] font-extrabold tracking-tight leading-tight">${W.m}</div>
       </div>
-      <div class="mx-5 pt-4 pb-4 border-t-[1.5px] border-ink-100">
+      <div class="mx-4 pt-4 pb-4 border-t-[1.5px] border-ink-100">
         <p class="text-[16px] leading-snug text-ink-700">${W.ex}</p>
-        <p class="mt-2 text-[14px] text-ink-500 flex gap-1.5">${ic('translate', 'w-4 h-4 mt-0.5')}${W.tr}</p>
+        <p class="mt-2 text-[14px] text-ink-500 flex gap-1">${ic('translate', 'w-4 h-4 mt-[2px]')}${W.tr}</p>
       </div>
-      ${true ? `<div class="mx-5 border-t-[1.5px] border-ink-100 h-12 flex items-center justify-between text-[15px] font-semibold text-ink-500">
-        <span class="flex items-center gap-1.5">Xem chi tiết${ic('down', 'w-4 h-4')}</span>${reportFlag().replace('-mt-2.5', '')}</div>`
-      : `<div class="mx-5 border-t-[1.5px] border-ink-100 h-12 flex items-center justify-between text-[15px] font-semibold text-ink-500">
+      ${true ? `<div class="mx-4 border-t-[1.5px] border-ink-100 h-12 flex items-center justify-between text-[15px] font-semibold text-ink-500">
+        <span class="flex items-center gap-1">Xem chi tiết${ic('down', 'w-4 h-4')}</span>${reportFlag().replace('-mt-[10px]', '')}</div>`
+      : `<div class="mx-4 border-t-[1.5px] border-ink-100 h-12 flex items-center justify-between text-[15px] font-semibold text-ink-500">
         Xem chi tiết${ic('down', 'w-4 h-4')}</div>`}
     </div>
-    <button class="mt-2 w-full h-11 flex items-center gap-2 text-[15px] font-semibold text-blue-600">${ic('book', 'w-5 h-5')}Nghĩa khác${W.learned
+    <button class="mt-2 w-full h-11 flex items-center gap-2 text-[15px] font-semibold text-blue-600">${ic('book', 'w-5 h-5')}Nghĩa khác${W.learned && !v2
       ? `<span class="pill bg-green-50 text-green-800">${ic('check', 'w-3 h-3')}Đã học ${W.learned}/${W.others}</span>`
       : `<span class="pill bg-blue-50 text-blue-700">${W.others}</span>`}<span class="ml-auto">${ic('chev', 'w-4 h-4')}</span></button>
   </div>
-  <div class="px-6 pt-3 pb-10 space-y-3">
+  <div class="px-4 pt-4 pb-[34px]">
     <button class="btn btn-ink">Tiếp tục</button>
-    <button class="btn text-ink-950">${expansion ? 'Tôi biết nghĩa này' : 'Tôi biết từ này'}</button>
+    <button class="h-11 w-full mt-d4 grid place-items-center text-[16px] font-bold">${expansion ? 'Tôi biết nghĩa này' : 'Tôi biết từ này'}</button>
   </div>`;
 }
 
 /* Other meanings of the word being introduced: reference only, grouped by part of speech; several rows can be open. */
 function otherMeaningsSheet() {
   /* Same meaning card as Chi tiết từ (3.x), with its Đã học / Chưa học pill but without skills. */
-  const meaning = (m, learned, open, def, ex, tr) => `<div class="mt-3 card"><div class="flex items-center gap-3 px-4 h-14"><span class="font-bold text-[16px] flex-1">${m}</span>${learned ? `<span class="pill bg-green-50 text-green-800">${ic('check', 'w-3 h-3')}Đã học</span>` : '<span class="pill bg-ink-100 text-ink-600">Chưa học</span>'}${ic(open ? 'up' : 'down', 'w-4 h-4 text-ink-400')}</div>
-    ${open ? `<div class="px-4 pb-4 space-y-4"><div><div class="eyebrow mb-1.5">Định nghĩa</div><p class="text-[15px] leading-snug">${def}</p></div>
-      <div><div class="eyebrow mb-1.5">Trong ngữ cảnh</div><p class="text-[15px] leading-snug">${ex}</p>
-        <p class="mt-1.5 text-[13px] text-ink-500 flex gap-1.5">${ic('translate', 'w-4 h-4 mt-px')}${tr}</p></div></div>` : ''}</div>`;
+  const meaning = (m, learned, open, def, ex, tr) => `<div class="mt-4 card"><div class="flex items-center gap-3 px-4 h-14"><span class="font-bold text-[16px] flex-1">${m}</span>${learned ? `<span class="pill bg-green-50 text-green-800">${ic('check', 'w-3 h-3')}Đã học</span>` : '<span class="pill bg-ink-100 text-ink-600">Chưa học</span>'}${ic(open ? 'up' : 'down', 'w-4 h-4 text-ink-400')}</div>
+    ${open ? `<div class="px-4 pb-4 space-y-4"><div><div class="eyebrow mb-2">Định nghĩa</div><p class="text-[15px] leading-snug">${def}</p></div>
+      <div><div class="eyebrow mb-2">Trong ngữ cảnh</div><p class="text-[15px] leading-snug">${ex}</p>
+        <p class="mt-2 text-[13px] text-ink-500 flex gap-1">${ic('translate', 'w-4 h-4 mt-px')}${tr}</p></div></div>` : ''}</div>`;
   const hl = w => `<mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">${w}</mark>`;
   return sheetOver(wordIntro(), `
-    <div class="flex items-start gap-3 px-5 pt-3">
+    <div class="flex items-start gap-3 px-6 pt-3">
       <div class="flex-1"><h2 class="text-[26px] font-extrabold tracking-[-0.6px] leading-tight">Các nghĩa khác của “resilient”</h2>
-        <p class="mt-1.5 text-[15px] text-ink-600">Chỉ để tham khảo · Không thuộc bài học này</p></div>
+        <p class="mt-2 text-[15px] text-ink-600">Chỉ để tham khảo · Không thuộc bài học này</p></div>
       <span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
-    <div class="flex-1 overflow-hidden px-5 pt-6">
+    <div class="flex-1 overflow-hidden px-6 pt-6">
       <div class="eyebrow">tính từ</div>
       ${meaning('đàn hồi, bền (vật liệu)', true, true, 'able to return to its original shape after being bent or stretched', `A ${hl('resilient')} rubber sole absorbs the shock.`, 'Đế cao su đàn hồi giúp giảm chấn.')}
       ${meaning('lạc quan, không nản lòng', false, false)}
@@ -636,22 +678,22 @@ function otherMeaningsSheet() {
 
 /* ---------- task scaffold: heading, prompt, content, bottom panel ---------- */
 const syllieSm = `<img src="${SYLLIE}" alt="" class="w-[60px] shrink-0">`;
-const revealLink = `<div class="text-right text-[14px] font-bold text-ink-500 mb-3">Xem đáp án</div>`;
+const revealLink = `<div class="h-11 mb-2 flex items-center justify-end text-[15px] font-bold text-ink-500">Xem đáp án</div>`;
 const disabledBtn = t => `<button class="btn bg-ink-100 text-ink-400 cursor-default">${t}</button>`;
 
 /* kind: answer | ok | wrong | reveal | exhausted | match | custom */
 function panel(kind, o = {}) {
-  const head = (tone, icon, title, msg) => `<div class="flex items-center gap-2.5 text-[19px] font-extrabold ${tone.text}"><span class="w-7 h-7 rounded-full ${tone.dot} text-white grid place-items-center">${ic(icon, 'w-4 h-4')}</span>${title}</div>
-    ${msg ? `<p class="mt-1.5 text-[15px] ${tone.text}">${msg}</p>` : ''}`;
+  const head = (tone, icon, title, msg) => `<div class="flex items-center gap-2 text-[19px] font-extrabold ${tone.text}"><span class="w-7 h-7 rounded-full ${tone.dot} text-white grid place-items-center">${ic(icon, 'w-4 h-4')}</span>${title}</div>
+    ${msg ? `<p class="mt-2 text-[15px] ${tone.text}">${msg}</p>` : ''}`;
   const T = { ok: { bg: 'bg-green-50', text: 'text-green-800', dot: 'bg-green-500' }, err: { bg: 'bg-coral-50', text: 'text-coral-800', dot: 'bg-coral-500' }, info: { bg: 'bg-blue-50', text: 'text-blue-800', dot: 'bg-blue-500' } };
-  const body = inner => `<div class="flex items-end gap-3">${syllieSm}<div class="flex-1">${inner}</div></div>`;
+  const body = inner => `<div class="grid4 items-end"><span class="grid place-items-center">${syllieSm}</span><div class="col-span-3 min-w-0">${inner}</div></div>`;
   if (kind === 'answer') {
-    const hint = o.hint ? `<div class="flex items-center justify-between mb-2"><span class="text-[14px] font-extrabold text-blue-700">Hiện gợi ý ${o.hint[0]}/2</span><span class="text-[14px] font-bold text-ink-500">Xem đáp án</span></div>
-      ${o.hint[1] ? `<div class="mb-3 inline-flex h-8 px-3 rounded-lg bg-blue-50 text-blue-700 font-mono font-bold tracking-[3px] items-center">${o.hint[1]}</div>` : ''}` : '';
-    return `<div class="px-6 pt-3 pb-10">${body(`${hint}${!o.hint && o.reveal !== false ? revealLink : ''}${o.enabled === false ? disabledBtn(o.check || 'Kiểm tra') : `<button class="btn btn-ink">${o.check || 'Kiểm tra'}</button>`}`)}</div>`;
+    const hint = o.hint ? `${o.hint[1] ? `<div class="flex h-8 px-3 rounded-lg bg-blue-50 text-blue-700 font-mono font-bold tracking-[3px] items-center">${o.hint[1]}</div>` : ''}
+      <div class="h-11 mb-2 flex items-center justify-between"><span class="text-[15px] font-bold text-blue-700">Hiện gợi ý ${o.hint[0]}/2</span><span class="text-[15px] font-bold text-ink-500">Xem đáp án</span></div>` : '';
+    return `<div class="px-4 pt-4 pb-safe">${body(`${hint}${!o.hint && o.reveal !== false ? revealLink : ''}${o.enabled === false ? disabledBtn(o.check || 'Kiểm tra') : `<button class="btn btn-ink">${o.check || 'Kiểm tra'}</button>`}`)}</div>`;
   }
-  if (kind === 'match') return `<div class="px-6 pt-3 pb-10">${body(`${revealLink}<div class="h-[46px] grid place-items-center text-[15px] font-semibold text-ink-500">${o.text}</div>`)}</div>`;
-  if (kind === 'custom') return `<div class="px-6 pt-3 pb-10">${body(o.html)}</div>`;
+  if (kind === 'match') return `<div class="px-4 pt-4 pb-safe">${body(`${revealLink}<div class="h-[50px] grid place-items-center text-[15px] font-semibold text-ink-500">${o.text}</div>`)}</div>`;
+  if (kind === 'custom') return `<div class="px-4 pt-4 pb-safe">${body(o.html)}</div>`;
   const map = {
     ok: [T.ok, 'check', 'Chính xác!', o.msg, '<button class="btn btn-green">Tiếp tục</button>'],
     wrong: [T.err, 'x', 'Chưa đúng', 'Thử lại, hoặc xem đáp án.', `${revealLink.replace('text-ink-500', 'text-coral-700')}<button class="btn btn-coral">Thử lại</button>`],
@@ -659,13 +701,13 @@ function panel(kind, o = {}) {
     exhausted: [T.info, 'info', 'Đáp án đúng', o.msg, '<button class="btn btn-ink">Tiếp tục</button>'],
   }[kind];
   const [tone, icon, title, msg, btn] = map;
-  return `<div class="${tone.bg} rounded-t-[24px] px-6 pt-5 pb-10">${head(tone, icon, title, msg)}<div class="mt-4">${body(btn)}</div></div>`;
+  return `<div class="${tone.bg} rounded-t-[24px] px-4 pt-4 pb-safe">${head(tone, icon, title, msg)}<div class="mt-4">${body(btn)}</div></div>`;
 }
 
 function taskScreen({ pct = 55, question, prompt = '', content = '', panelHtml }) {
   const q = true;
   return `${status()}${practiceHeader(pct)}
-  <div class="flex-1 overflow-hidden px-6 pt-4">
+  <div class="flex-1 overflow-hidden px-4 pt-4">
     ${question ? (q ? `<div class="flex items-start gap-2"><div class="flex-1 min-w-0 text-[22px] font-bold tracking-tight">${question}</div>${reportFlag()}</div>`
       : `<div class="text-[22px] font-bold tracking-tight">${question}</div>`) : q ? `<div class="flex justify-end h-0 relative z-10">${reportFlag()}</div>` : ''}
     ${prompt}
@@ -697,9 +739,9 @@ const TILE = {
   err: 'border-coral-500 bg-coral-50 text-coral-800 shadow-[0_3px_0_#FFBFB1]',
   off: 'border-ink-200 bg-white text-ink-400 shadow-[0_3px_0_#E2E2E7]',
 };
-const choices = (opts, states) => `<div class="mt-6 space-y-3">${opts.map((o, i) => {
+const choices = (opts, states) => `<div class="mt-6 space-y-d3">${opts.map((o, i) => {
   const st = states[i] || 'rest';
-  return `<div class="h-[60px] rounded-2xl border-2 px-4 flex items-center justify-center text-center text-[22px] ${TILE[st]}">${o}</div>`;
+  return `<div class="min-h-[60px] rounded-2xl border-2 px-4 flex items-center justify-center text-center text-[22px] ${TILE[st]}">${o}</div>`;
 }).join('')}</div>`;
 
 /* ---------- select (choice), the review task of the daily flow ---------- */
@@ -712,7 +754,7 @@ function selectTask(state, audio = false) {
 
 function exitSheet() {
   return sheetOver(selectTask('sel'), `
-    <div class="px-6 pt-6 pb-10 text-center flex flex-col">
+    <div class="px-6 pt-6 pb-safe text-center flex flex-col">
       <img src="${SYLLIE}" alt="" class="w-20 mx-auto">
       <div class="mt-3 text-[22px] font-extrabold tracking-tight">Rời buổi học?</div>
       <p class="mt-2 text-[15px] text-ink-600 leading-snug">Tiến độ chỉ được tính khi bạn hoàn thành cả buổi học.</p>
@@ -721,37 +763,33 @@ function exitSheet() {
 }
 
 /* ---------- review preview & review finished ---------- */
-function reviewPreview() {
-  const words = [['prevalence', 'Health'], ['endure', 'Feelings'], ['vivid', 'Travel'], ['scarce', 'Shopping'], ['chronic', 'Health'], ['diagnose', 'Health'], ['thrive', 'Work'], ['adapt', 'Travel'], ['remedy', 'Health']];
-  return `${status()}
-  <div class="flex-1 overflow-hidden px-6 pt-6">
-    <h1 class="h-sheet">Ôn từ bạn đã học</h1>
-    <p class="mt-2 text-[16px] text-ink-600 leading-snug">Cùng ôn lại những từ bạn đã học trước khi khám phá từ mới nhé.</p>
-    <img src="${SYLLIE}" alt="" class="w-[130px] mx-auto mt-6">
-    <div class="mt-6 flex flex-wrap gap-2.5 justify-center">${words.map(([w, t], i) => `<div class="min-h-[54px] px-3.5 py-2 rounded-2xl border-2 border-ink-200 bg-white shadow-[0_3px_0_#E2E2E7] ${i === 4 ? 'rotate-[-3deg]' : ''}"><div class="text-[18px] font-bold leading-tight">${w}</div><div class="text-[11px] font-semibold text-ink-500">${t}</div></div>`).join('')}</div>
+/* One frame opens every part of a session: what was just finished (if anything), the part's name, one
+   plain sentence, the part's Spot from the Daily card (no Syllie), its words as tiles (never their meanings: the cards teach those), the same two buttons. The finished line keeps its space when empty. */
+function partIntro(part, { done = '', items } = {}) {
+  const P = {
+    review: { art: 'review', title: 'Ôn từ đã học', say: n => `${n} từ bạn đã học, giờ ôn lại để nhớ lâu hơn.`,
+      items: [['prevalence', 'Health'], ['endure', 'Feelings'], ['vivid', 'Travel'], ['scarce', 'Shopping'], ['chronic', 'Health'], ['diagnose', 'Health'], ['thrive', 'Work'], ['adapt', 'Travel'], ['remedy', 'Health']] },
+    words: { art: 'newWords', title: 'Học từ mới', say: n => `${n} từ bạn chưa học.`,
+      items: [['symptom'], ['recover'], ['immune'], ['fatigue'], ['resilient']] },
+    meanings: { art: 'meanings', title: 'Học nghĩa mới', say: n => n === 1 ? 'Bạn đã biết từ này. Giờ học thêm một nghĩa nữa.' : `Bạn đã biết ${n} từ này. Giờ học thêm cho mỗi từ một nghĩa nữa.`,
+      items: [['get', '+1 nghĩa mới'], ['run', '+1 nghĩa mới']] },
+  }[part];
+  const list = items ?? P.items;
+  const tile = ([w, t]) => `<div class="min-h-[56px] px-4 py-2 flex flex-col justify-center rounded-2xl border-2 border-ink-200 bg-white shadow-[0_3px_0_#E2E2E7]"><div class="text-[18px] font-bold leading-tight">${w}</div>${t ? `<div class="text-[11px] font-semibold ${part === 'meanings' ? 'text-blue-700' : 'text-ink-500'}">${t}</div>` : ''}</div>`;
+  return `${status()}${practiceHeader(0)}
+  <div class="flex-1 min-h-0 overflow-hidden px-4 pt-4">
+    <div class="text-center">
+      <div class="h-6 flex items-center justify-center gap-1 text-[15px] font-semibold text-green-800">${done ? `${ic('check', 'w-4 h-4')}${done}` : ''}</div>
+      <h1 class="mt-2 text-[30px] font-extrabold tracking-[-1px] leading-tight">${P.title}</h1>
+      <p class="mt-2 text-[16px] text-ink-600 leading-[24px] text-balance min-h-[48px]">${P.say(list.length)}</p>
+      <span class="block w-[136px] h-[136px] mx-auto mt-4">${ILLO.spotSvg(P.art)}</span>
+    </div>
+    <div class="mt-6 flex flex-wrap gap-x-2 gap-y-d3 justify-center">${list.map(tile).join('')}</div>
   </div>
-  <div class="px-6 pt-3 pb-10 space-y-3"><button class="btn btn-ink">Tiếp tục</button><button class="btn btn-line3d">Đóng</button></div>`;
+  <div class="relative bg-white px-4 pt-4 pb-safe">${list.length > 12 ? '<span class="absolute inset-x-0 bottom-full h-14 bg-gradient-to-t from-white to-transparent"></span>' : ''}<button class="btn btn-ink">Bắt đầu</button></div>`;
 }
-
-/* The topic line names the topics of the next cards (plan `sourceTopics`), not the Focus; with 3+ topics it is left out. */
-function reviewFinished(manyTopics = false) {
-  /* [lemma, meaning, expansion] — new words first, then expansions (plan order). */
-  const next = [['symptom', 'triệu chứng'], ['recover', 'hồi phục'], ['immune', 'miễn dịch'], ['fatigue', 'mệt mỏi'], ['get', 'trở nên', true], ['run', 'điều hành', true]];
-  /* A new word stresses the word; a new meaning stresses the meaning and names what is already known. */
-  const line = ([w, m, x]) => x
-    ? `<div class="row"><span class="font-semibold text-ink-600 flex-1">${w}</span><span class="font-bold text-[15px] text-ink-950">${m}</span></div>`
-    : `<div class="row"><span class="font-bold flex-1">${w}</span><span class="text-ink-500 text-[15px]">${m}</span></div>`;
-  return `${status()}
-  <div class="flex-1 overflow-hidden px-6 pt-8">
-    <div class="text-center"><div class="text-[30px] font-extrabold tracking-[-1px]">Đã ôn xong</div>
-      <img src="${SYLLIE}" alt="" class="w-[130px] mx-auto mt-4">
-      ${manyTopics ? '' : '<p class="mt-5 text-[15px] text-ink-500">Giờ đến từ mới của Health và Daily conversation</p>'}</div>
-    ${[['từ mới', next.filter(n => !n[2])], ['nghĩa mới của từ đã biết', next.filter(n => n[2])]].filter(([, ws]) => ws.length).map(([label, ws], i) => `
-    <div class="${i ? 'mt-5' : 'mt-6'} font-bold text-[17px]">${ws.length} ${label}</div>
-    <div class="mt-2.5 card">${ws.map(line).join('')}</div>`).join('')}
-  </div>
-  <div class="px-6 pt-3 pb-10"><button class="btn btn-ink">Học tiếp</button></div>`;
-}
+const MANY_WORDS = 'symptom recover immune fatigue resilient misunderstanding prescribe dose wound heal sneeze cough fever rash bruise swollen dizzy nausea allergy pill'.split(' ').map(w => [w]);
+const LONG_MEANING = { w: 'get', pos: 'động từ', ipa: '/ɡet/', m: 'hiểu ra điều ai đó muốn nói, nhất là một câu đùa', ex: `Everyone laughed, but I didn’t <mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">get</mark> the joke.`, tr: 'Mọi người đều cười, nhưng tôi không hiểu câu đùa.', others: 32, learned: 18 };
 
 /* ---------- celebration (beat 1 of the end of a session) ---------- */
 /* Each celebration frame holds a canvas that plays the CelebrateV2 artboard (390×844, the whole screen; Syllie's stage is
@@ -765,7 +803,7 @@ function replayCel(btn) {
 }
 const replay = '<button onclick="replayCel(this)" class="mt-1 inline-flex items-center gap-1 h-7 px-3 rounded-full bg-ink-950 text-white text-[12px] font-bold">▶ Phát lại chuyển động</button>';
 const pop = (ms, html, cls = '') => `<div class="cel-pop ${cls}" style="animation-delay:${ms}ms">${html}</div>`;
-const lpPill = lp => `<span class="inline-flex items-center gap-1.5 h-11 px-4 rounded-full bg-sun-50 text-sun-800 text-[22px] font-extrabold tracking-tight tabular-nums">${ic('zap', 'w-6 h-6 text-sun-500', true)}+${lp} LP</span>`;
+const lpPill = lp => `<span class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-sun-50 text-sun-800 text-[22px] font-extrabold tracking-tight tabular-nums">${ic('zap', 'w-6 h-6 text-sun-500', true)}+${lp} LP</span>`;
 
 /* variant → the Rive enum value and when Syllie lands (ms), which is when the copy appears. */
 const VARIANTS = {
@@ -786,19 +824,19 @@ function celebrate({ variant = 'v1', kind = 'learn', perfect = false } = {}) {
   const bar = collection ? pop(c + 300, `<div class="mx-auto w-[260px] h-2.5 rounded-full overflow-hidden bg-ink-100"><div class="h-full rounded-full" style="background:${MARK.everyday};width:100%"></div></div>`, 'mt-6') : '';
   // The empty stage keeps the copy under Syllie, who is drawn by the canvas.
   return `${canvas}${status()}
-  <div class="relative flex-1 overflow-hidden px-6 text-center"><div class="mx-auto mt-14 w-[240px] h-[220px]"></div>
+  <div class="relative flex-1 overflow-hidden px-6 text-center"><div class="mx-auto mt-[56px] w-[240px] h-[220px]"></div>
     ${pop(c, `<h1 class="h-display">${title}</h1>`, 'mt-6')}
     ${pop(c + 150, `<p class="text-[17px] text-ink-600">${sub}</p>`, 'mt-2')}
-    ${bar}${pop(c + (collection ? 450 : 300), lpPill(kind === 'review' ? 30 : 45), 'mt-7')}
+    ${bar}${pop(c + (collection ? 450 : 300), lpPill(kind === 'review' ? 30 : 45), 'mt-6')}
   </div>
-  ${pop(c + 600, '<button class="btn btn-ink">Tiếp tục</button>', 'px-6 pt-3 pb-10')}`;
+  ${pop(c + 600, '<button class="btn btn-ink">Tiếp tục</button>', 'px-6 pt-4 pb-safe')}`;
 }
 
 /* Loads syllie.riv once (next to the app sources when served, else the embedded copy) and starts one Rive instance per
    celebration canvas. Each one plays from the start when its frame scrolls into view. */
 async function syllieRiv() {
   try {
-    const res = await fetch('../VocabFlow/Resources/Animations/syllie.riv');
+    const res = await fetch('../Syll/Resources/Animations/syllie.riv');
     if (res.ok) return await res.arrayBuffer();
   } catch (e) { /* file:// */ }
   if (!window.SYLLIE_RIV) throw new Error('syllie.riv not found: serve the repo or regenerate docs/syllie-riv.js');
@@ -838,7 +876,7 @@ function results(collectionDone = false) {
   const tile = (title, num, cap) => `<div class="card p-4 flex-1 min-w-0">
     <div class="text-[13px] font-semibold text-ink-500">${title}</div>
     <div class="mt-1 text-[30px] font-extrabold tracking-tight tabular-nums">${num}</div>
-    <div class="text-[13px] text-ink-500 -mt-0.5">${cap}</div></div>`;
+    <div class="text-[13px] text-ink-500 -mt-[2px]">${cap}</div></div>`;
   return `${status()}
   <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display pt-6">Tổng kết</h1>
@@ -848,23 +886,23 @@ function results(collectionDone = false) {
       <div class="flex items-center gap-2"><span class="text-sun-500">${ic('zap', 'w-6 h-6', true)}</span><span class="text-[24px] font-extrabold tracking-tight flex-1">+45 LP</span><span class="text-[13px] text-ink-500">Tổng 1.285 LP</span></div>
       <div class="mt-3 flex gap-2"><span class="pill bg-ink-100 text-ink-700">Từ mới +30</span><span class="pill bg-ink-100 text-ink-700">Ôn tập +15</span></div>
     </div>
-    ${collectionDone ? `<div class="mt-3 card p-4 flex items-start gap-3"><span class="ico bg-sun-50 text-sun-600">${ic('trophy', 'w-5 h-5')}</span>
+    ${collectionDone ? `<div class="mt-4 card p-4 flex items-start gap-3"><span class="ico bg-sun-50 text-sun-600">${ic('trophy', 'w-5 h-5')}</span>
       <div class="flex-1"><div class="text-[17px] font-bold leading-snug">Tiếp theo với Everyday</div>
         <p class="mt-1 text-[14px] text-ink-600 leading-snug">Từ đã học vẫn được ôn đều. Chọn bộ từ khác để học thêm từ mới.</p></div></div>` : ''}
   </div>
-  <div class="px-6 pt-3 pb-10 ${collectionDone ? 'space-y-3' : ''}">${collectionDone ? '<button class="btn btn-ink">Chọn bộ từ khác</button><button class="btn btn-line">Để sau</button>' : '<button class="btn btn-ink">Xong</button>'}</div>`;
+  <div class="px-6 pt-4 pb-safe ${collectionDone ? 'space-y-3' : ''}">${collectionDone ? '<button class="btn btn-ink">Chọn bộ từ khác</button><button class="btn btn-line">Để sau</button>' : '<button class="btn btn-ink">Xong</button>'}</div>`;
 }
 
 const STRIPE = 'background:repeating-linear-gradient(135deg,#92AEEF 0 3px,#EEF3FD 3px 6px)';
 const sw = level => level === 'strong' ? '<i class="w-3.5 h-2.5 rounded-sm bg-blue-600"></i>' : level === 'mid' ? '<i class="w-3.5 h-2.5 rounded-sm bg-blue-300"></i>' : level === 'weak' ? `<i class="w-3.5 h-2.5 rounded-sm" style="${STRIPE}"></i>` : '<i class="w-3.5 h-2.5"></i>';
-const segBar = (a, b, c) => `<div class="mt-2.5 h-2.5 rounded-full bg-ink-100 flex overflow-hidden gap-[2px]"><i class="bg-blue-600" style="flex:${a}"></i><i class="bg-blue-300" style="flex:${b}"></i><i style="flex:${c};${STRIPE}"></i></div>`;
+const segBar = (a, b, c) => `<div class="mt-2 h-2.5 rounded-full bg-ink-100 flex overflow-hidden gap-[2px]"><i class="bg-blue-600" style="flex:${a}"></i><i class="bg-blue-300" style="flex:${b}"></i><i style="flex:${c};${STRIPE}"></i></div>`;
 const group = (level, head, sub, open, rows = []) => `<div class="border-t-[1.5px] border-ink-100 first:border-0">
-  <div class="flex items-center gap-2.5 px-4 py-3">${sw(level)}<div class="flex-1"><div class="font-bold text-[15px]">${head}</div><div class="text-[12px] text-ink-500">${sub}</div></div>${ic(open ? 'up' : 'down', 'w-4 h-4 text-ink-400')}</div>
-  ${open ? rows.map(([w, g, tag, det]) => `<div class="flex items-start gap-3 px-4 pb-3 pl-10"><div class="flex-1"><div class="font-semibold">${w}</div><div class="text-[13px] text-ink-500">${g}</div></div><div class="text-right"><div class="text-[13px] font-semibold text-blue-700">${tag}</div><div class="text-[12px] text-ink-500">${det}</div></div></div>`).join('') : ''}</div>`;
+  <div class="flex items-center gap-2 px-4 py-3">${sw(level)}<div class="flex-1"><div class="font-bold text-[15px]">${head}</div><div class="text-[12px] text-ink-500">${sub}</div></div>${ic(open ? 'up' : 'down', 'w-4 h-4 text-ink-400')}</div>
+  ${open ? rows.map(([w, g, tag, det]) => `<div class="flex items-start gap-3 px-4 pb-3 pl-[40px]"><div class="flex-1"><div class="font-semibold">${w}</div><div class="text-[13px] text-ink-500">${g}</div></div><div class="text-right"><div class="text-[13px] font-semibold text-blue-700">${tag}</div><div class="text-[12px] text-ink-500">${det}</div></div></div>`).join('') : ''}</div>`;
 /* The Speaking block, as the sheet shows it scrolled down (1.13a): passed / not passed per word, with its score and band. */
 const speakingBlock = () => `
       <div class="eyebrow">Nói</div>${segBar(2, 0, 1)}
-      <div class="mt-3 card overflow-hidden">
+      <div class="mt-4 card overflow-hidden">
         ${group('weak', 'Chưa đạt (1)', 'Lần nói đầu tiên chưa đạt', true, [['fatigue', 'mệt mỏi', 'Điểm 64', 'Gần đúng rồi']])}
         ${group('strong', 'Nói đúng (2)', 'Đạt ngay lần nói đầu tiên', true, [['symptom', 'triệu chứng', 'Điểm 93', 'Xuất sắc!'], ['recover', 'hồi phục', 'Điểm 85', 'Làm tốt lắm']])}
         ${group('', 'Đã nói thành thạo (1)', 'Nói đúng nhiều lần liên tiếp', false)}
@@ -873,7 +911,7 @@ const speakingBlock = () => `
 function resultDetail(focusSpeaking = false) {
   const review = `
       <div class="eyebrow">Ôn tập</div>${segBar(7, 1, 1)}
-      <div class="mt-3 card overflow-hidden">
+      <div class="mt-4 card overflow-hidden">
         ${group('weak', 'Học lại (1)', 'Chưa tự nhớ ra được · Gặp lại tối nay', true, [['chronic', 'mãn tính', 'Chọn nhầm đáp án', 'khi nghe · học Thứ Tư']])}
         ${group('mid', 'Chưa chắc (1)', 'Đúng nhưng chưa hoàn toàn tự nhớ · Gặp lại tối nay', true, [['diagnose', 'chẩn đoán', 'Dùng gợi ý', 'khi viết · học Thứ Ba']])}
         ${group('strong', 'Nhớ chắc (7)', 'Tự nhớ ra, không cần trợ giúp · Gặp lại sau 11 ngày', false)}
@@ -883,15 +921,15 @@ function resultDetail(focusSpeaking = false) {
   const xpSub = m => `<b class="font-semibold text-ink-950">${m}</b> · nghĩa mới`;
   const newWords = (open) => `
       <div class="flex items-baseline justify-between"><span class="eyebrow">Học mới</span><span class="text-[13px] text-ink-500 tabular-nums">3 từ mới · 1 nghĩa mới</span></div>${segBar(2, 1, 1)}
-      <div class="mt-3 card overflow-hidden">
+      <div class="mt-4 card overflow-hidden">
         ${group('weak', 'Xem đáp án (1)', 'Xem đáp án hoặc hết lượt thử · Gặp lại tối nay', open, [['immune', 'miễn dịch', 'Xem đáp án', 'khi viết']])}
         ${group('mid', 'Cần thử lại (1)', 'Đúng sau gợi ý hoặc thử lại · Gặp lại tối nay', open && !focusSpeaking, [[xp('get'), xpSub('trở nên'), 'Dùng gợi ý', 'khi viết']])}
         ${focusSpeaking ? group('strong', 'Nắm ngay (2)', 'Đúng ngay, không gợi ý · Gặp lại ngày mai', false) : ''}
       </div>`;
-  const body = focusSpeaking ? `${newWords(false)}<div class="mt-7"></div>${speakingBlock()}` : `${review}<div class="mt-7"></div>${newWords(true)}`;
+  const body = focusSpeaking ? `${newWords(false)}<div class="mt-6"></div>${speakingBlock()}` : `${review}<div class="mt-6"></div>${newWords(true)}`;
   return sheetOver(results(), `
-    <div class="flex items-center justify-between px-5 pt-3"><h2 class="text-[20px] font-extrabold tracking-tight">Chi tiết buổi học</h2><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
-    <div class="flex-1 overflow-hidden px-5 pt-4">${body}
+    <div class="flex items-center justify-between px-6 pt-3"><h2 class="text-[20px] font-extrabold tracking-tight">Chi tiết buổi học</h2><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 overflow-hidden px-6 pt-4">${body}
     </div>`, 110);
 }
 
@@ -900,9 +938,9 @@ function clozeTask() {
   const bank = [['appreciate', true], ['apologize'], ['accept']];
   return taskScreen({
     question: 'Chọn từ để hoàn thành câu.',
-    prompt: `<div class="mt-5 text-center text-[17px] text-ink-600">Tôi rất trân trọng sự giúp đỡ của bạn.</div>`,
+    prompt: `<div class="mt-6 text-center text-[17px] text-ink-600">Tôi rất trân trọng sự giúp đỡ của bạn.</div>`,
     content: `<div class="mt-8 text-[24px] font-semibold leading-[2.2] text-center">I really <span class="inline-block px-3 h-11 leading-[40px] rounded-xl border-2 border-blue-500 bg-blue-50 text-blue-700 font-bold shadow-[0_3px_0_#BACCF6]">appreciate</span> your help.</div>
-      <div class="mt-10 flex flex-wrap gap-2.5 justify-center">${bank.map(([w, away]) => away ? `<span class="h-12 px-4 rounded-xl bg-ink-100 text-transparent text-[18px] font-semibold grid place-items-center">${w}</span>` : `<span class="h-12 px-4 rounded-xl border-2 border-ink-200 bg-white shadow-[0_3px_0_#E2E2E7] text-[18px] font-semibold grid place-items-center">${w}</span>`).join('')}</div>`,
+      <div class="mt-8 flex flex-wrap gap-2 justify-center">${bank.map(([w, away]) => away ? `<span class="h-12 px-4 rounded-xl bg-ink-100 text-transparent text-[18px] font-semibold grid place-items-center">${w}</span>` : `<span class="h-12 px-4 rounded-xl border-2 border-ink-200 bg-white shadow-[0_3px_0_#E2E2E7] text-[18px] font-semibold grid place-items-center">${w}</span>`).join('')}</div>`,
     panelHtml: panel('answer'),
   });
 }
@@ -912,7 +950,7 @@ function typingTask() {
     question: 'Gõ từ tiếng Anh.',
     prompt: textPrompt('trân trọng, đánh giá cao', 28),
     content: `<div class="mt-6 eyebrow">Câu trả lời của bạn</div>
-      <div class="mt-2 field focus h-14 text-[20px] font-semibold">app<span class="w-[2px] h-6 bg-blue-500 -ml-1.5"></span></div>`,
+      <div class="mt-2 field focus h-14 text-[20px] font-semibold">app<span class="w-[2px] h-6 bg-blue-500 -ml-[6px]"></span></div>`,
     panelHtml: panel('answer', { hint: [1, 'a _ _ _ _ _ _ _ _ _'] }),
   });
 }
@@ -927,8 +965,8 @@ function reorderTask() {
   return taskScreen({
     question: 'Đánh vần từ tiếng Anh.',
     prompt: textPrompt('dũng cảm', 30),
-    content: `<div class="mt-4 h-[70px] border-b-2 border-ink-200 flex items-end gap-1.5 pb-2">${placed.map(l => letter(l, 'border-2 border-ink-200 bg-white shadow-[0_3px_0_#E2E2E7]')).join('')}</div>
-      <div class="mt-8 flex gap-1.5 justify-center">${bank.map((l, i) => used.has(i) ? letter('', 'bg-ink-100') : letter(l, 'border-2 border-ink-200 bg-white shadow-[0_3px_0_#E2E2E7]')).join('')}</div>`,
+    content: `<div class="mt-4 h-[70px] border-b-2 border-ink-200 flex items-end gap-1 pb-2">${placed.map(l => letter(l, 'border-2 border-ink-200 bg-white shadow-[0_3px_0_#E2E2E7]')).join('')}</div>
+      <div class="mt-8 flex gap-1 justify-center">${bank.map((l, i) => used.has(i) ? letter('', 'bg-ink-100') : letter(l, 'border-2 border-ink-200 bg-white shadow-[0_3px_0_#E2E2E7]')).join('')}</div>`,
     panelHtml: panel('answer', { hint: [0] }),
   });
 }
@@ -939,7 +977,7 @@ function matchTask() {
   const t = ([w, st]) => `<div class="min-h-[84px] rounded-2xl border-2 px-3 grid place-items-center text-center text-[18px] ${TILE[st === 'ok' ? 'ok' : st]}">${w}</div>`;
   return taskScreen({
     prompt: `<div class="mt-4 text-center text-[22px] font-bold">Nối mỗi từ với nghĩa của nó.</div>`,
-    content: `<div class="mt-8 grid grid-cols-2 gap-3"><div class="space-y-3">${L.map(t).join('')}</div><div class="space-y-3">${R.map(t).join('')}</div></div>`,
+    content: `<div class="mt-8 grid grid-cols-2 gap-4"><div class="space-y-3">${L.map(t).join('')}</div><div class="space-y-3">${R.map(t).join('')}</div></div>`,
     panelHtml: panel('match', { text: 'Đã ghép 1 cặp' }),
   });
 }
@@ -949,10 +987,10 @@ function surgeryTask() {
   const keys = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
   return taskScreen({
     question: 'Tìm và sửa lỗi chính tả.',
-    content: `<div class="mt-10 flex gap-1.5 justify-center">${word.map((l, i) => `<span class="w-[38px] h-[50px] rounded-xl border-2 grid place-items-center font-mono text-[22px] font-bold ${i === 3 ? 'border-blue-500 bg-blue-50 text-blue-700 ring-4 ring-blue-100' : 'border-ink-200 bg-white'}">${l}</span>`).join('')}</div>
+    content: `<div class="mt-8 flex gap-1 justify-center">${word.map((l, i) => `<span class="w-[38px] h-[50px] rounded-xl border-2 grid place-items-center font-mono text-[22px] font-bold ${i === 3 ? 'border-blue-500 bg-blue-50 text-blue-700 ring-4 ring-blue-100' : 'border-ink-200 bg-white'}">${l}</span>`).join('')}</div>
       <div class="mt-6 card py-3 px-2">
-        <div class="eyebrow mb-2.5 px-1">Thay bằng</div>
-        <div class="space-y-1.5">${keys.map((r, ri) => `<div class="flex gap-1 justify-center">${r.split('').map(k => `<span class="w-[30px] h-[46px] rounded-lg bg-ink-100 grid place-items-center text-[20px] font-semibold">${k}</span>`).join('')}${ri === 2 ? `<span class="w-[64px] h-[46px] rounded-lg bg-ink-200 grid place-items-center text-[15px] font-semibold">Xoá</span>` : ''}</div>`).join('')}</div>
+        <div class="eyebrow mb-2 px-1">Thay bằng</div>
+        <div class="space-y-2">${keys.map((r, ri) => `<div class="flex gap-1 justify-center">${r.split('').map(k => `<span class="w-[30px] h-[46px] rounded-lg bg-ink-100 grid place-items-center text-[20px] font-semibold">${k}</span>`).join('')}${ri === 2 ? `<span class="w-[64px] h-[46px] rounded-lg bg-ink-200 grid place-items-center text-[15px] font-semibold">Xoá</span>` : ''}</div>`).join('')}</div>
       </div>`,
     panelHtml: panel('answer', { check: 'Kiểm tra bản sửa', enabled: false }),
   });
@@ -966,7 +1004,7 @@ function recordingTask() {
     prompt: recordingPrompt('appreciate'),
     content: `<div class="mt-8 flex flex-col items-center">
       ${soundCenter('mic')}
-      <p class="mt-5 text-[15px] text-ink-600">Chạm vào micro và đọc to.</p></div>`,
+      <p class="mt-6 text-[15px] text-ink-600">Chạm vào micro và đọc to.</p></div>`,
     panelHtml: panel('custom', { html: '<button class="btn btn-line3d">Không thể nói lúc này</button>' }),
   });
 }
@@ -983,7 +1021,7 @@ function recordingScoring() {
     prompt: recordingPrompt('<span class="score-sweep">appreciate</span>'),
     content: `<div class="mt-8 flex flex-col items-center">
       ${soundCenter('mic', 'off')}
-      <p class="mt-5 text-[15px] text-ink-600">Đang chấm điểm…</p></div>`,
+      <p class="mt-6 text-[15px] text-ink-600">Đang chấm điểm…</p></div>`,
     panelHtml: panel('custom', { html: '<div class="h-[50px]"></div>' }),
   });
 }
@@ -995,11 +1033,11 @@ function recordingScoreFailed() {
     prompt: recordingPrompt('appreciate'),
     content: `<div class="mt-8 flex flex-col items-center">
       ${soundCenter('mic', 'off')}
-      <p class="mt-5 text-[15px] text-ink-600">Chưa chấm được bản ghi.</p></div>`,
-    panelHtml: `<div class="bg-blue-50 rounded-t-[24px] px-6 pt-5 pb-10">
-      <div class="flex items-center gap-2.5 text-[19px] font-extrabold text-blue-800"><span class="w-7 h-7 rounded-full bg-blue-500 text-white grid place-items-center">${ic('info', 'w-4 h-4')}</span>Không kết nối được</div>
-      <p class="mt-1.5 text-[15px] text-blue-800">Bản ghi của bạn vẫn còn. Thử gửi lại nhé.</p>
-      <div class="mt-4 flex items-end gap-3">${syllieSm}<div class="flex-1"><button class="btn btn-ink">Thử lại</button><button class="btn btn-line3d mt-3">Bỏ qua</button></div></div></div>`,
+      <p class="mt-6 text-[15px] text-ink-600">Chưa chấm được bản ghi.</p></div>`,
+    panelHtml: `<div class="bg-blue-50 rounded-t-[24px] px-4 pt-4 pb-safe">
+      <div class="flex items-center gap-2 text-[19px] font-extrabold text-blue-800"><span class="w-7 h-7 rounded-full bg-blue-500 text-white grid place-items-center">${ic('info', 'w-4 h-4')}</span>Không kết nối được</div>
+      <p class="mt-2 text-[15px] text-blue-800">Bản ghi của bạn vẫn còn. Thử gửi lại nhé.</p>
+      <div class="mt-4 grid4 items-end"><span class="grid place-items-center">${syllieSm}</span><div class="col-span-3 min-w-0"><button class="btn btn-ink">Thử lại</button><button class="btn btn-line3d mt-3">Bỏ qua</button></div></div></div>`,
   });
 }
 function recordingScored(overall, syl, open = false) {
@@ -1012,7 +1050,7 @@ function recordingScored(overall, syl, open = false) {
       <span class="absolute inset-0 grid place-items-center text-[56px] font-extrabold tracking-[-2px] tabular-nums">${overall}</span></div>`;
   const detail = `<div class="flex items-center gap-2 text-[15px] ${ok.text}">
       <span class="flex-1">${poor.length ? `Cần luyện: <b>${poor.join(', ')}</b>` : 'Các âm đều tốt'}</span>
-      <span class="flex items-center gap-0.5 font-bold">Chi tiết${ic(open ? 'up' : 'down', 'w-4 h-4')}</span></div>
+      <span class="flex items-center gap-1 font-bold">Chi tiết${ic(open ? 'up' : 'down', 'w-4 h-4')}</span></div>
     ${open ? `<div class="mt-2 border-t-[1.5px] ${ok.line}">${syl.map(([t, ipa, sc, b]) => `<div class="flex items-center h-9 text-[15px]">
       <span class="w-14 font-bold ${sylColor(b)}">${t}</span><span class="flex-1 text-ink-500">/${ipa}/</span><span class="font-bold tabular-nums ${sylColor(b)}">${sc}</span></div>`).join('')}</div>` : ''}`;
   const btn = pass ? '<button class="btn btn-green">Tiếp tục</button>' : '<button class="btn btn-coral">Thử lại</button><button class="btn btn-line3d mt-3">Tiếp tục</button>';
@@ -1021,8 +1059,8 @@ function recordingScored(overall, syl, open = false) {
     prompt: recordingPrompt(syl.map(([t, , , b]) => `<span class="${sylColor(b)}">${t}</span>`).join('')),
     content: `<div class="mt-8 flex flex-col items-center">${scoreRing}
       <div class="mt-4 text-[26px] font-extrabold tracking-[-0.6px] ${tone}">${title}</div></div>`,
-    panelHtml: `<div class="${ok.bg} rounded-t-[24px] px-6 pt-5 pb-10">${detail}
-      <div class="mt-4 flex items-end gap-3">${syllieSm}<div class="flex-1">${btn}</div></div></div>`,
+    panelHtml: `<div class="${ok.bg} rounded-t-[24px] px-4 pt-4 pb-safe">${detail}
+      <div class="mt-4 grid4 items-end"><span class="grid place-items-center">${syllieSm}</span><div class="col-span-3 min-w-0">${btn}</div></div></div>`,
   });
 }
 
@@ -1033,33 +1071,33 @@ function home(done = false, free = false) {
   const top = `<div class="flex items-center justify-between pt-2"><img src="${SYLLIE}" alt="" class="w-[104px]">
       <span class="pill h-8 px-3 text-[14px] bg-sun-50 text-sun-800">${ic('zap', 'w-4 h-4 text-sun-500', true)}1.240</span></div>`;
   const topics = done ? [['bubble', 'Daily conversation', 40, 40], ['cart', 'Shopping', 30, 30], ['plane', 'Travel', 30, 30]] : [['bubble', 'Daily conversation', 24, 40], ['cart', 'Shopping', 30, 30], ['plane', 'Travel', 5, 30]];
-  const daily = done ? `<div class="mt-7">${lessonDoneV4()}</div>` : free ? `<div class="mt-7 card p-5">
+  const daily = done ? `<div class="mt-6">${lessonDoneV4()}</div>` : free ? `<div class="mt-6 card p-4">
       <div class="eyebrow">Bài học hôm nay</div>
       <div class="mt-3 flex items-start gap-3"><span class="ico bg-grape-50 text-grape-600">${ic('crown', 'w-5 h-5')}</span>
         <div class="flex-1 min-w-0"><div class="text-[21px] font-extrabold tracking-tight leading-tight">Bạn đã học hết 150 từ miễn phí</div>
-          <p class="mt-1.5 text-[15px] text-ink-600 leading-snug">Bạn vẫn ôn và học thêm nghĩa mới của các từ đã biết. Nâng cấp ${pwMark('Premium')} để học từ mới.</p></div></div>
+          <p class="mt-2 text-[15px] text-ink-600 leading-snug">Bạn vẫn ôn và học thêm nghĩa mới của các từ đã biết. Nâng cấp ${pwMark('Premium')} để học từ mới.</p></div></div>
       <div class="mt-4 text-[15px] font-semibold text-ink-700 tabular-nums">10 từ ôn · 2 nghĩa mới · khoảng 7 phút</div>
       <button class="btn btn-blue mt-3">Bắt đầu</button>
       <button class="btn btn-premium mt-3">${ic('crown', 'w-4 h-4')}Dùng Premium</button>
-    </div>` : `<div class="mt-7">${lessonCardV4({ review: 10, newWords: 5, meanings: 2, minutes: 10, backlog: 24 })}</div>`;
+    </div>` : `<div class="mt-6">${lessonCardV4({ review: 10, newWords: 5, meanings: 2, minutes: 10, backlog: 24 })}</div>`;
   return `${status()}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     ${top}
     ${daily}
-    <div class="mt-10">${sectionTitle('Đang học', '<span class="link">Đổi</span>')}
+    <div class="mt-8">${sectionTitle('Đang học', '<span class="link">Đổi</span>')}
       <div class="card">
         <div class="p-4">
           <div class="flex items-center gap-2 min-w-0"><i class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${MARK.everyday}"></i><span class="font-bold text-[17px] flex-1 min-w-0 truncate">Everyday</span></div>
           <div class="mt-3 h-2.5 rounded-full bg-ink-100 overflow-hidden"><div class="h-full rounded-full" style="background:${done ? '#2BC86A' : MARK.everyday};width:${done ? 100 : 21}%"></div></div>
           <div class="mt-2 flex items-center gap-2 text-[14px] text-ink-500 tabular-nums">${done ? `<span class="pill bg-green-50 text-green-800">${ic('check', 'w-3 h-3')}Hoàn thành</span>600 từ` : '128 / 600 từ'}</div>
         </div>
-        ${topics.map(([i, n, a, b]) => `<div class="flex items-center gap-3 px-4 py-3.5 border-t-[1.5px] border-ink-100">
+        ${topics.map(([i, n, a, b]) => `<div class="flex items-center gap-3 px-4 py-4 border-t-[1.5px] border-ink-100">
           <span class="ico w-9 h-9 bg-ink-50 text-ink-700">${ic(i, 'w-[18px] h-[18px]')}</span>
-          <div class="flex-1 min-w-0"><div class="font-semibold text-[15px]">${n}</div><div class="mt-1.5 h-1.5 rounded-full bg-ink-100 overflow-hidden"><div class="h-full rounded-full" style="background:${a === b ? '#2BC86A' : MARK.everyday};width:${a / b * 100}%"></div></div></div>
+          <div class="flex-1 min-w-0"><div class="font-semibold text-[15px]">${n}</div><div class="mt-2 h-1.5 rounded-full bg-ink-100 overflow-hidden"><div class="h-full rounded-full" style="background:${a === b ? '#2BC86A' : MARK.everyday};width:${a / b * 100}%"></div></div></div>
           <span class="text-[13px] text-ink-500 tabular-nums w-12 text-right">${a}/${b}</span></div>`).join('')}
       </div>
     </div>
-    <div class="mt-10">${sectionTitle('Hành trình của bạn', '<span class="link">Xem chi tiết</span>')}${journeyCard()}</div>
+    <div class="mt-8">${sectionTitle('Hành trình của bạn', '<span class="link">Xem chi tiết</span>')}${journeyCard()}</div>
   </div>${tabbar('Trang chủ')}`;
 }
 
@@ -1099,9 +1137,9 @@ function postcard({ week = '23–29/11', stamps = ['T2', 'T4'], goal = 3, size =
   const slots = Math.max(goal, stamps.length);
   const reached = stamps.length >= goal;
   return `<div class="relative ${framed ? 'card p-4' : ''}">
-    <div class="flex items-baseline gap-2 ${reached ? 'pr-20' : ''}"><span class="flex-1 text-[13px] font-bold tracking-[1.2px] uppercase text-ink-500">Tuần ${week}</span>
+    <div class="flex items-baseline gap-2 ${reached ? 'pr-[80px]' : ''}"><span class="flex-1 text-[13px] font-bold tracking-[1.2px] uppercase text-ink-500">Tuần ${week}</span>
       ${count ? `<span class="text-[15px] font-bold tabular-nums">${stamps.length}/${goal} ngày</span>` : ''}</div>
-    <div class="mt-3 flex flex-wrap gap-2.5">${Array.from({ length: slots }, (_, i) => i < stamps.length ? stamp(stamps[i], i >= goal, size) : emptySlot(size)).join('')}</div>
+    <div class="mt-3 flex flex-wrap gap-2">${Array.from({ length: slots }, (_, i) => i < stamps.length ? stamp(stamps[i], i >= goal, size) : emptySlot(size)).join('')}</div>
     ${reached ? postmark : ''}
   </div>`;
 }
@@ -1109,14 +1147,14 @@ function postcard({ week = '23–29/11', stamps = ['T2', 'T4'], goal = 3, size =
    journey page, where it has axes and a period to compare. */
 function journeyCard() {
   const number = 'text-[26px] font-extrabold tracking-tight tabular-nums leading-none';
-  const label = 'mt-1.5 text-[13px] font-semibold text-ink-500';
+  const label = 'mt-2 text-[13px] font-semibold text-ink-500';
   return `<div class="card">
     <div class="p-4"><div class="${number}">+24</div><div class="${label}">Từ mới tuần này</div>
       <p class="mt-3 text-[15px] leading-snug line-clamp-2"><span class="font-semibold text-ink-800">resilient, meticulous, ambiguous</span> <span class="text-ink-500">và 21 từ khác</span></p></div>
     <div class="p-4 border-t-[1.5px] border-ink-100">
       <div class="flex items-start"><div class="flex-1"><div class="${number}">2/3</div><div class="${label}">Ngày học tuần này</div></div>
         <span class="text-[12px] font-bold tracking-[1.2px] uppercase text-ink-400">23–29/11</span></div>
-      <div class="mt-3 flex flex-wrap gap-2.5">${['T2', 'T4'].map(d => stamp(d)).join('')}${emptySlot()}</div>
+      <div class="mt-3 flex flex-wrap gap-2">${['T2', 'T4'].map(d => stamp(d)).join('')}${emptySlot()}</div>
     </div>
   </div>`;
 }
@@ -1126,7 +1164,7 @@ function myWords(noWeak = false) {
   const tile = (icon, tone, title, sub, btn) => `<div class="card p-4 flex flex-col"><span class="ico ${tone}">${ic(icon)}</span><div class="mt-3 font-bold">${title}</div><div class="text-[13px] text-ink-500">${sub}</div><div class="flex-1"></div>${btn}</div>`;
   const words = [['resilient', '/rɪˈzɪliənt/', 2, 3], ['meticulous', '/məˈtɪkjələs/', 1, 1], ['ambiguous', '/æmˈbɪɡjuəs/', 1, 2], ['commute', '/kəˈmjuːt/', 2, 2], ['negotiate', '/nɪˈɡoʊʃieɪt/', 1, 1], ['thrive', '/θraɪv/', 1, 1]];
   return `${status()}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     <div class="flex items-center justify-between pt-6"><h1 class="h-display">Từ của tôi</h1><button class="btn btn-line btn-sm">${ic('plus', 'w-4 h-4')}Thêm từ</button></div>
     <div class="mt-6 card flex">
       <div class="p-4"><div class="text-[30px] font-extrabold tracking-tight tabular-nums">248</div><div class="text-[13px] text-ink-500 font-semibold">Từ đã học</div></div>
@@ -1135,14 +1173,14 @@ function myWords(noWeak = false) {
         <div class="flex items-baseline gap-2"><span class="w-7 text-[19px] font-extrabold tabular-nums text-green-800">31</span><span class="text-[13px] text-ink-500 font-semibold">Nói thành thạo</span></div>
       </div>
     </div>
-    <div class="mt-9">${sectionTitle('Luyện tập')}
-      <div class="grid grid-cols-2 gap-3">
+    <div class="mt-8">${sectionTitle('Luyện tập')}
+      <div class="grid grid-cols-2 gap-4">
         ${tile('target', 'bg-coral-50 text-coral-600', 'Từ còn yếu', noWeak ? 'Không có từ nào cần luyện' : 'Những từ bạn hay sai', noWeak ? '' : '<button class="btn btn-blue btn-sm w-full mt-4">Luyện ngay</button>')}
         ${tile('mic', 'bg-green-50 text-green-700', 'Luyện nói', 'Đọc to các từ của bạn', `<button class="btn btn-blue btn-sm w-full mt-4">${ic('mic', 'w-4 h-4')}Nói ngay</button>`)}
       </div>
-      <div class="card mt-3"><div class="flex items-center gap-3 p-4"><span class="ico bg-blue-50 text-blue-600">${ic('shuffle')}</span><div class="flex-1"><div class="font-bold">Luyện tập ngẫu nhiên</div><div class="text-[13px] text-ink-500">Chọn bộ từ hoặc chủ đề để luyện</div></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div></div>
+      <div class="card mt-4"><div class="flex items-center gap-3 p-4"><span class="ico bg-blue-50 text-blue-600">${ic('shuffle')}</span><div class="flex-1"><div class="font-bold">Luyện tập ngẫu nhiên</div><div class="text-[13px] text-ink-500">Chọn bộ từ hoặc chủ đề để luyện</div></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div></div>
     </div>
-    <div class="mt-9">${sectionTitle('Tất cả từ', '<span class="link">Quản lý từ đã thêm</span>')}
+    <div class="mt-8">${sectionTitle('Tất cả từ', '<span class="link">Quản lý từ đã thêm</span>')}
       <div class="field">${ic('search', 'w-5 h-5 text-ink-400')}<span class="text-ink-400">Tìm trong từ của bạn</span></div>
       <div class="mt-2">${words.map(([w, ipa, l, t]) => `
         <div class="flex items-center gap-3 py-3 border-b-[1.5px] border-ink-100">
@@ -1161,27 +1199,27 @@ const wdHl = w => `<mark class="bg-blue-100 text-blue-800 font-bold rounded-md p
 function wdMeaning({ n, m, learned, open, ipa, def, ex, tr, date, edited = false, v2 = true, needs = false, queued = false, learnable = false }) {
   const pill = v2 && needs ? `<span class="pill bg-coral-50 text-coral-800">Cần luyện lại</span>` : learned ? `<span class="pill bg-green-50 text-green-800">${ic('check', 'w-3 h-3')}Đã học</span>` : queued ? `<span class="pill bg-blue-50 text-blue-700">${ic('clock', 'w-3 h-3')}Buổi tới</span>` : '<span class="pill bg-ink-100 text-ink-600">Chưa học</span>';
   /* Its own line under the meaning, indented past the number: the pill and chevron stay on the meaning's line. */
-  const sound = ipa ? `<div class="-mt-2 pb-3 pl-11 pr-4 flex items-center gap-2.5 text-[17px] text-ink-600">${ipa}${soundInline('m')}</div>` : '';
-  return `<div class="mt-3 card"><div class="flex items-center gap-3 px-4 h-14"><span class="text-ink-400 font-bold w-4">${n}</span>
+  const sound = ipa ? `<div class="-mt-2 pb-3 pl-[44px] pr-4 flex items-center gap-2 text-[17px] text-ink-600">${ipa}${soundInline('m')}</div>` : '';
+  return `<div class="mt-4 card"><div class="flex items-center gap-3 px-4 h-14"><span class="text-ink-400 font-bold w-4">${n}</span>
       <span class="font-bold text-[16px] flex-1 min-w-0">${m}</span>${pill}${ic(open ? 'up' : 'down', 'w-4 h-4 text-ink-400')}</div>${sound}
-    ${open ? `<div class="px-4 pb-4 pl-11 space-y-4"><div><div class="eyebrow mb-1.5">Định nghĩa</div><p class="text-[15px] leading-snug">${def}</p></div>
-      <div><div class="eyebrow mb-1.5">Ví dụ</div><p class="text-[15px] leading-snug">${ex}</p>
-        <p class="mt-1.5 text-[13px] text-ink-500 flex gap-1.5">${ic('translate', 'w-4 h-4 mt-px')}${tr}</p></div>
-      ${v2 && !edited ? `<div class="-mt-1 h-11 -mb-2 flex items-center gap-1.5 text-[14px] font-semibold text-ink-500">${ic('flag', 'w-4 h-4')}Báo lỗi nội dung</div>` : ''}
+    ${open ? `<div class="px-4 pb-4 pl-[44px] space-y-4"><div><div class="eyebrow mb-2">Định nghĩa</div><p class="text-[15px] leading-snug">${def}</p></div>
+      <div><div class="eyebrow mb-2">Ví dụ</div><p class="text-[15px] leading-snug">${ex}</p>
+        <p class="mt-2 text-[13px] text-ink-500 flex gap-1">${ic('translate', 'w-4 h-4 mt-px')}${tr}</p></div>
+      ${v2 && !edited ? `<div class="-mt-1 h-11 -mb-2 flex items-center gap-1 text-[14px] font-semibold text-ink-500">${ic('flag', 'w-4 h-4')}Báo lỗi nội dung</div>` : ''}
       ${learnable && !learned && !queued ? `<button class="btn btn-line btn-sm w-full">${ic('plus', 'w-4 h-4')}Học nghĩa này</button>` : ''}
       ${v2 && learned ? '<div class="border-t-[1.5px] border-ink-100"></div>' : ''}
       ${learned ? `<div><div class="eyebrow mb-2">Trí nhớ</div><p class="text-[15px]">87% khả năng còn nhớ lúc này</p>
-        <div class="mt-1.5 h-1 rounded-full bg-ink-100"><div class="h-1 w-[87%] rounded-full bg-blue-600"></div></div>
+        <div class="mt-2 h-1 rounded-full bg-ink-100"><div class="h-1 w-[87%] rounded-full bg-blue-600"></div></div>
         <p class="mt-1 text-[13px] text-ink-500">Ôn tiếp 28 thg 11</p>${v2 ? '' : '<span class="mt-2 pill bg-coral-50 text-coral-800">Cần luyện lại</span>'}</div>
       <div><div class="eyebrow mb-2">Phát âm</div><div class="rounded-xl bg-green-50 text-green-800 px-3 py-2"><div class="text-[13px] font-bold flex items-center gap-1">Nói thành thạo${ic('check', 'w-3 h-3')}</div><div class="text-[12px] opacity-90">Điểm gần nhất 88 · cao nhất 93</div></div></div>
       <div class="text-[13px] text-ink-500">Đã học ${date}</div>` : ''}
-      ${edited || v2 ? '' : `<div class="h-8 flex items-center gap-1.5 text-[14px] font-semibold text-ink-500">${ic('flag', 'w-4 h-4')}Báo lỗi nội dung</div>`}</div>` : ''}</div>`;
+      ${edited || v2 ? '' : `<div class="h-8 flex items-center gap-1 text-[14px] font-semibold text-ink-500">${ic('flag', 'w-4 h-4')}Báo lỗi nội dung</div>`}</div>` : ''}</div>`;
 }
 const wdHero = (w, ipa) => `<div class="text-center"><div class="text-[38px] font-extrabold tracking-[-1.2px]">${w}</div>
   ${ipa ? `<div class="mt-2 flex items-center justify-center gap-3 text-[19px] text-ink-600">${ipa}${soundInline('l')}</div>` : ''}</div>`;
 const wdSheet = (hero, learned, total, body) => sheetOver(blankUnder, `
-    <div class="flex justify-end px-5 pt-2"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
-    <div class="flex-1 overflow-hidden px-5">${hero}
+    <div class="flex justify-end px-6 pt-2"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 overflow-hidden px-6">${hero}
       <div class="mt-8 flex items-baseline justify-between"><h3 class="text-[19px] font-bold">Các nghĩa</h3><span class="text-[14px] text-ink-500 font-semibold">Đã học ${learned} / ${total}</span></div>
       ${body}
     </div>`);
@@ -1212,11 +1250,11 @@ function randomPractice(pickCollection = false) {
     ${dot ? `<i class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${dot}"></i>` : `<span class="text-ink-700">${ic('layers', 'w-[18px] h-[18px]')}</span>`}
     <div class="flex-1"><div class="font-bold">${title}</div><div class="text-[13px] text-ink-500">${sub}</div></div>${radio(sel)}</div>`;
   const topics = `<div class="px-4 pb-4 -mt-1 bg-blue-50/60">
-    <div class="flex items-center justify-between pt-3 pb-2.5"><span class="eyebrow">Chủ đề · 2/6</span><span class="link text-[14px]">Chọn tất cả</span></div>
+    <div class="flex items-center justify-between pt-3 pb-2"><span class="eyebrow">Chủ đề · 2/6</span><span class="link text-[14px]">Chọn tất cả</span></div>
     <div class="flex flex-wrap gap-2"><span class="chip on bg-white">${ic('bubble', 'w-4 h-4')}Daily conversation</span><span class="chip on bg-white">${ic('cart', 'w-4 h-4')}Shopping</span><span class="chip bg-white">${ic('plane', 'w-4 h-4')}Travel</span><span class="chip bg-white">${ic('utensils', 'w-4 h-4')}Food</span><span class="chip bg-white">${ic('heart', 'w-4 h-4')}Feelings</span><span class="chip bg-white">${ic('home', 'w-4 h-4')}Home</span></div>
   </div>`;
   return `${status()}${backHeader}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display mt-2">Luyện tập ngẫu nhiên</h1>
     <div class="mt-8">${sectionTitle('Nguồn từ')}
       <div class="card overflow-hidden">
@@ -1228,19 +1266,19 @@ function randomPractice(pickCollection = false) {
         ${opt('Từ bạn đã thêm', '18 từ', false, MARK.mine)}
       </div></div>
   </div>
-  <div class="px-5 pt-3 pb-10"><button class="btn btn-ink">Bắt đầu</button></div>`;
+  <div class="px-6 pt-4 pb-safe"><button class="btn btn-ink">Bắt đầu</button></div>`;
 }
 
 /* The learner's added words: one row per word (its added meanings joined by "; "); ⋯ opens the actions sheet. */
 const CW_ROWS = [['resilient', 'kiên cường', ''], ['bank', 'ngân hàng; bờ sông', ''], ['quarantine', '', 'translating'], ['ubiquitous', 'có mặt khắp nơi', ''], ['fetch', '', 'gone'], ['serendipity', 'sự tình cờ may mắn', '']];
 const customWordList = () => `
-    <div class="flex justify-end px-5 pt-2"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
-    <div class="flex-1 overflow-hidden px-5">
+    <div class="flex justify-end px-6 pt-2"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 overflow-hidden px-6">
       <h2 class="h-sheet">Từ bạn đã thêm</h2>
-      <div class="mt-5">${CW_ROWS.map(([w, m, s]) => `
-        <div class="flex items-center gap-3 py-3.5 border-b border-ink-100">
+      <div class="mt-6">${CW_ROWS.map(([w, m, s]) => `
+        <div class="flex items-center gap-3 py-4 border-b border-ink-100">
           <div class="flex-1 min-w-0"><div class="text-[17px] font-bold ${s === 'gone' ? 'text-ink-400' : ''}">${w}</div>
-            <div class="text-[15px] mt-0.5 ${s === 'gone' ? 'text-coral-700' : 'text-ink-600'}">${s === 'translating' ? '<span class="pill bg-sun-50 text-sun-800">Đang dịch</span>' : s === 'gone' ? 'Không còn khả dụng' : m}</div></div>
+            <div class="text-[15px] mt-1 ${s === 'gone' ? 'text-coral-700' : 'text-ink-600'}">${s === 'translating' ? '<span class="pill bg-sun-50 text-sun-800">Đang dịch</span>' : s === 'gone' ? 'Không còn khả dụng' : m}</div></div>
           <span class="w-11 h-11 -mr-2 grid place-items-center text-ink-600">${ic('more', 'w-5 h-5')}</span>
         </div>`).join('')}</div>
     </div>`;
@@ -1253,7 +1291,7 @@ function customWordActions() {
   const menu = `<div class="absolute right-7 top-[108px] z-30 w-[230px] rounded-[14px] bg-white/95 backdrop-blur shadow-[0_10px_40px_rgba(0,0,0,.18)] overflow-hidden">
       ${item('Sửa', 'pencil')}${item('Khôi phục bản gốc', 'undo')}${item('Xóa', 'trash', 'text-[#FF3B30]')}</div>`;
   return sheetOver(sheetOver(blankUnder, customWordList()), `
-    <div class="relative px-5 pt-6 pb-8">
+    <div class="relative px-6 pt-6 pb-safe">
       <div class="text-[22px] font-extrabold tracking-tight">bank</div>
       <div class="mt-4 card overflow-hidden">${row('ngân hàng', true, true)}${row('bờ sông', false)}</div>
       ${menu}
@@ -1261,12 +1299,12 @@ function customWordActions() {
 }
 
 /* ConfirmSheet (.destructive): a fitted sheet with a coral icon, Cancel and the destructive action side by side. */
-const confirmSheet = (under, title, msg, confirm, top = 540) => sheetOver(under, `
-    <div class="px-6 pt-8 pb-8">
+const confirmSheet = (under, title, msg, confirm, top = 532) => sheetOver(under, `
+    <div class="px-6 pt-8 pb-safe">
       <span class="w-12 h-12 rounded-full bg-coral-50 text-coral-600 grid place-items-center">${ic('trash', 'w-[22px] h-[22px]')}</span>
       <div class="mt-4 text-[22px] font-extrabold tracking-tight">${title}</div>
       <p class="mt-2 text-[15px] text-ink-700 leading-snug">${msg}</p>
-      <div class="mt-6 flex gap-3"><button class="btn btn-line">Hủy</button><button class="btn bg-coral-600 text-white">${confirm}</button></div>
+      <div class="mt-6 grid grid-cols-2 gap-4"><button class="btn btn-line">Hủy</button><button class="btn bg-coral-600 text-white">${confirm}</button></div>
     </div>`, top);
 
 function customWordRemove() {
@@ -1281,33 +1319,33 @@ function customWordRemove() {
    Soft on purpose: a solid Grape block was too loud for Profile; the wash still sets it apart and carries straight into the paywall.
    Premium = a quiet status card: Grape 50, 2pt Grape 200 border, a Grape 500 badge with a Sun crown, Ink title. It doesn't sell. */
 function profileUpgradeCard() {
-  return `<div class="mt-5 rounded-[20px] border-2 border-grape-200 p-4" style="background:linear-gradient(118deg,#E8DFFF 0%,#F4F0FF 50%,#FFDFD8 100%)">
-    <div class="flex items-center gap-2.5 text-[18px] font-extrabold tracking-tight leading-tight"><span class="w-[34px] h-[34px] rounded-full bg-grape-500 text-sun-400 grid place-items-center shrink-0">${ic('crown', 'w-[18px] h-[18px]', true)}</span>Nâng cấp Premium</div>
-    <p class="mt-1.5 text-[14px] text-ink-700 leading-snug">Học từ mới không giới hạn, mọi chủ đề, chấm phát âm từng âm tiết, không quảng cáo.</p>
+  return `<div class="mt-6 rounded-[20px] outline outline-2 -outline-offset-2 outline-grape-200 p-4" style="background:linear-gradient(118deg,#E8DFFF 0%,#F4F0FF 50%,#FFDFD8 100%)">
+    <div class="flex items-center gap-2 text-[18px] font-extrabold tracking-tight leading-tight"><span class="w-[34px] h-[34px] rounded-full bg-grape-500 text-sun-400 grid place-items-center shrink-0">${ic('crown', 'w-[18px] h-[18px]', true)}</span>Nâng cấp Premium</div>
+    <p class="mt-2 text-[14px] text-ink-700 leading-snug">Học từ mới không giới hạn, mọi chủ đề, chấm phát âm từng âm tiết, không quảng cáo.</p>
     <div class="mt-3 text-[13px] font-semibold text-ink-700">Đã dùng 120/150 từ miễn phí</div>
-    <div class="mt-1.5 h-2 rounded-full bg-white overflow-hidden"><div class="h-full rounded-full bg-grape-500" style="width:80%"></div></div>
+    <div class="mt-2 h-2 rounded-full bg-white overflow-hidden"><div class="h-full rounded-full bg-grape-500" style="width:80%"></div></div>
     <button class="btn btn-premium mt-4">${ic('crown', 'w-4 h-4')}Nâng cấp Premium</button>
   </div>`;
 }
 function profile(plan = 'free') {
   const premium = plan === 'premium';
   return `${status()}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     <div class="flex items-center justify-between pt-6"><h1 class="h-display">Hồ sơ</h1><span class="w-11 h-11 grid place-items-center text-ink-950">${ic('gear', 'w-6 h-6')}</span></div>
     <div class="mt-6 flex items-center gap-4">
       <span class="w-16 h-16 rounded-[20px] bg-blue-100 text-blue-700 grid place-items-center text-[26px] font-extrabold">Q</span>
       <div class="flex-1 min-w-0 text-[20px] font-extrabold tracking-tight">quan.tran</div>
       <span class="link">Sửa</span>
     </div>
-    ${premium ? `<div class="mt-5 rounded-[20px] border-2 border-grape-200 bg-grape-50 px-4 py-3.5 flex items-center gap-3">
+    ${premium ? `<div class="mt-6 rounded-[20px] outline outline-2 -outline-offset-2 outline-grape-200 bg-grape-50 px-4 py-4 flex items-center gap-3">
       <span class="w-10 h-10 rounded-full bg-grape-500 text-sun-400 grid place-items-center shrink-0">${ic('crown', 'w-5 h-5', true)}</span>
-      <div class="flex-1 min-w-0"><div class="text-[18px] font-extrabold tracking-tight">Premium</div><div class="mt-0.5 text-[13px] text-ink-500">Gia hạn ngày 23 thg 11, 2027</div></div>
+      <div class="flex-1 min-w-0"><div class="text-[18px] font-extrabold tracking-tight">Premium</div><div class="mt-1 text-[13px] text-ink-500">Gia hạn ngày 23 thg 11, 2027</div></div>
       ${ic('chev', 'w-4 h-4 text-ink-400')}</div>` : profileUpgradeCard()}
-    <div class="mt-5 card p-4">
+    <div class="mt-6 card p-4">
       <div class="flex items-center gap-3"><span class="ico bg-sun-50 text-sun-600">${ic('trophy')}</span><div class="flex-1"><div class="font-bold">Silver</div><div class="text-[13px] text-ink-500">Tiến độ lên Gold</div></div><span class="text-[14px] font-bold tabular-nums">1.240 / 2.000 LP</span></div>
       <div class="mt-3">${bar(62, 'bg-sun-500', 'h-2.5')}</div>
     </div>
-    <div class="mt-9">${sectionTitle('Trình độ của bạn', '<span class="link">Sửa</span>')}<div class="card"><div class="row"><span class="flex-1">Trình độ tiếng Anh</span><span class="font-bold">B1</span></div></div></div>
+    <div class="mt-8">${sectionTitle('Trình độ của bạn', '<span class="link">Sửa</span>')}<div class="card"><div class="row"><span class="flex-1">Trình độ tiếng Anh</span><span class="font-bold">B1</span></div></div></div>
     <div class="mt-8">${sectionTitle('Trọng tâm của bạn', '<span class="link">Sửa</span>')}
       <div class="flex items-center gap-2 text-[14px] font-semibold text-ink-600 mb-3"><i class="w-2 h-2 rounded-full" style="background:${MARK.everyday}"></i>Everyday</div>
       <div class="flex flex-wrap gap-2"><span class="chip">${ic('bubble', 'w-4 h-4')}Daily conversation</span><span class="chip">${ic('cart', 'w-4 h-4')}Shopping</span><span class="chip">${ic('plane', 'w-4 h-4')}Travel</span><span class="chip bg-ink-100 border-ink-100">+3 nữa</span></div></div>
@@ -1316,8 +1354,8 @@ function profile(plan = 'free') {
         <div class="row"><span class="flex-1">Mỗi buổi học</span><span class="font-bold">Khoảng 10 phút</span></div>
         <div class="row"><span class="flex-1">Ngày học</span><span class="font-bold">Mỗi ngày</span></div>
         <div class="row"><span class="flex-1">Nhắc nhở</span><span class="font-bold">20:00</span></div>
-        <div class="row"><span class="flex-1 flex items-center gap-1.5">Luyện nói${ic('info', 'w-4 h-4 text-ink-500')}</span><span class="switch"></span></div>
-        <div class="row"><span class="flex-1 flex items-center gap-1.5">Học thêm nghĩa mới${ic('info', 'w-4 h-4 text-ink-500')}</span><span class="switch on"></span></div>
+        <div class="row"><span class="flex-1 flex items-center gap-1">Luyện nói${ic('info', 'w-4 h-4 text-ink-500')}</span><span class="switch"></span></div>
+        <div class="row"><span class="flex-1 flex items-center gap-1">Học thêm nghĩa mới${ic('info', 'w-4 h-4 text-ink-500')}</span><span class="switch on"></span></div>
       </div></div>
     <div class="mt-8">${sectionTitle('Ôn tập')}
       <div class="card">
@@ -1328,7 +1366,7 @@ function profile(plan = 'free') {
 }
 
 /* Three big options for the session length (auto mode), shared by onboarding and the routine sheet. */
-const minuteOptions = (on = 10) => `<div class="grid grid-cols-3 gap-2.5">${[[5, 'Nhẹ nhàng'], [10, 'Vừa sức'], [15, 'Chăm chỉ']].map(([m, t]) => `<div class="rounded-[16px] border-2 ${m === on ? 'border-blue-500 bg-blue-50' : 'border-ink-200'} py-3 text-center">
+const minuteOptions = (on = 10) => `<div class="grid grid-cols-3 gap-2">${[[5, 'Nhẹ nhàng'], [10, 'Vừa sức'], [15, 'Chăm chỉ']].map(([m, t]) => `<div class="rounded-[16px] border-2 ${m === on ? 'border-blue-500 bg-blue-50' : 'border-ink-200'} py-3 text-center">
     <div class="text-[26px] font-extrabold tracking-tight tabular-nums ${m === on ? 'text-blue-700' : ''}">${m}<span class="text-[15px] font-bold"> phút</span></div>
     <div class="text-[13px] font-semibold ${m === on ? 'text-blue-700' : 'text-ink-500'}">${t}</div></div>`).join('')}</div>`;
 /* mode: 'auto' (session length, server splits it) or 'fixed' (new words per session, kept exactly). */
@@ -1336,37 +1374,37 @@ function editRoutine(mode = 'auto') {
   const stepper = n => `<div class="card p-3 flex items-center gap-4"><span class="w-12 h-12 rounded-full bg-ink-100 grid place-items-center">${ic('minus')}</span><div class="flex-1 text-center"><span class="text-[30px] font-extrabold tracking-tight">${n}</span> <span class="text-ink-500 font-semibold">từ</span></div><span class="w-12 h-12 rounded-full bg-ink-100 grid place-items-center">${ic('plus')}</span></div>`;
   const auto = mode === 'auto';
   return sheetOver(blankUnder, `
-    <div class="flex items-center justify-end px-5 pt-3"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
-    <div class="flex-1 overflow-hidden px-5">
+    <div class="flex items-center justify-end px-6 pt-3"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 overflow-hidden px-6">
       <h2 class="h-sheet mt-2">Lịch học của bạn</h2>
-      <div class="mt-6"><div class="font-bold mb-2.5">Mỗi buổi học</div>
+      <div class="mt-6"><div class="font-bold mb-2">Mỗi buổi học</div>
         <div class="seg"><span class="${auto ? 'on' : ''}">Theo thời gian</span><span class="${auto ? '' : 'on'}">Theo số từ</span></div>
         <div class="mt-3">${auto ? minuteOptions(10) : stepper(10)}</div>
         <div class="mt-2 text-[13px] text-ink-500 leading-snug">${auto ? 'Syll tự chia thời gian cho từ ôn và từ mới.' : 'Đúng 10 từ mới mỗi buổi, khoảng 14 phút.'}</div></div>
-      ${auto ? '' : `<div class="mt-6"><div class="flex justify-between items-baseline mb-2.5"><span class="font-bold">Từ ôn / buổi</span><span class="link text-[14px]">Theo số từ mới</span></div>${stepper(20)}</div>`}
+      ${auto ? '' : `<div class="mt-6"><div class="flex justify-between items-baseline mb-2"><span class="font-bold">Từ ôn / buổi</span><span class="link text-[14px]">Theo số từ mới</span></div>${stepper(20)}</div>`}
 
-      <div class="mt-6"><div class="flex justify-between items-baseline mb-2.5"><span class="font-bold">Ngày học</span><span class="text-[14px] text-ink-500 font-semibold">Mỗi ngày</span></div>
-        <div class="flex gap-1.5">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(d => `<span class="day on">${d}</span>`).join('')}</div></div>
+      <div class="mt-6"><div class="flex justify-between items-baseline mb-2"><span class="font-bold">Ngày học</span><span class="text-[14px] text-ink-500 font-semibold">Mỗi ngày</span></div>
+        <div class="flex gap-1">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(d => `<span class="day on">${d}</span>`).join('')}</div></div>
       <div class="mt-6 card">
         <div class="row"><span class="flex-1 font-bold">Nhắc tôi</span><span class="switch on"></span></div>
         <div class="row">${ic('clock', 'w-5 h-5 text-ink-500')}<span class="flex-1 text-ink-600">Giờ nhắc</span><span class="datepill">20:00</span></div>
       </div>
     </div>
-    <div class="px-5 pt-3 pb-10"><button class="btn btn-ink">Lưu thay đổi</button></div>`);
+    <div class="px-6 pt-4 pb-safe"><button class="btn btn-ink">Lưu thay đổi</button></div>`);
 }
 
 function settings() {
-  const group = (title, rows) => `<div class="mt-7"><div class="eyebrow mb-2.5">${title}</div><div class="card">${rows.join('')}</div></div>`;
-  const r = (icon, title, trail, sub = '') => `<div class="row py-3">${ic(icon, 'w-5 h-5 text-ink-700')}<div class="flex-1 min-w-0"><div class="font-semibold">${title}</div>${sub ? `<div class="text-[13px] text-ink-500 leading-snug mt-0.5">${sub}</div>` : ''}</div>${trail}</div>`;
-  const chev = v => `<span class="flex items-center gap-1.5 text-ink-500 text-[15px]">${v}${ic('chev', 'w-4 h-4 text-ink-400')}</span>`;
+  const group = (title, rows) => `<div class="mt-8"><div class="eyebrow mb-4">${title}</div><div class="card">${rows.join('')}</div></div>`;
+  const r = (icon, title, trail, sub = '') => `<div class="row py-3">${ic(icon, 'w-5 h-5 text-ink-700')}<div class="flex-1 min-w-0"><div class="font-semibold">${title}</div>${sub ? `<div class="text-[13px] text-ink-500 leading-snug mt-1">${sub}</div>` : ''}</div>${trail}</div>`;
+  const chev = v => `<span class="flex items-center gap-1 text-ink-500 text-[15px]">${v}${ic('chev', 'w-4 h-4 text-ink-400')}</span>`;
   return `${status()}${backHeader}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display mt-2">Cài đặt</h1>
     ${group('Tương tác', [r('vibrate', 'Rung phản hồi', '<span class="switch on"></span>'), r('motion', 'Giảm chuyển động', '<span class="switch"></span>')])}
     ${group('Bảng xếp hạng', [r('trophy', 'Hiện tôi trên bảng xếp hạng', '<span class="switch on"></span>', 'Tên, ảnh đại diện, Tier và LP tuần này của bạn sẽ công khai')])}
     ${group('Ứng dụng', [r('globe', 'Ngôn ngữ', chev('Tiếng Việt')), r('flask', 'Practice Lab', chev('')), r('info', 'Về Syll', '<span class="text-ink-500 text-[15px]">v1.0</span>')])}
     ${group('Tài khoản', [r('key', 'Đổi mật khẩu', chev(''))])}
-    <div class="mt-8 flex flex-col items-center gap-5"><button class="btn btn-line">Đăng xuất</button><span class="text-[15px] font-semibold text-coral-700">Xóa tài khoản</span></div>
+    <div class="mt-8 flex flex-col items-center gap-4"><button class="btn btn-line">Đăng xuất</button><span class="text-[15px] font-semibold text-coral-700">Xóa tài khoản</span></div>
   </div>`;
 }
 
@@ -1377,12 +1415,12 @@ function deleteAccount() {
 function ranking() {
   const rows = [[1, 'linh.ng', 'L', 2840, true], [2, 'minh_k', 'M', 2610], [3, 'thao.vu', 'T', 2395], [11, 'an.pham', 'A', 1290], [12, 'quan.tran', 'Q', 1240, false, true], [13, 'huy.do', 'H', 1185]];
   return `${status()}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display pt-6">Xếp hạng tuần</h1>
-    <div class="mt-1.5 text-[14px] text-ink-500">09–15/11 · Đặt lại Thứ Hai, 07:00</div>
+    <div class="mt-2 text-[14px] text-ink-500">09–15/11 · Đặt lại Thứ Hai, 07:00</div>
     <div class="mt-6 card grid grid-cols-2">
       <div class="p-4"><div class="text-[28px] font-extrabold tracking-tight">#12</div><div class="text-[13px] text-ink-500 font-semibold">Hạng tuần</div></div>
-      <div class="p-4 border-l-[1.5px] border-ink-100"><div class="flex items-center gap-1.5 text-[28px] font-extrabold tracking-tight">${ic('zap', 'w-6 h-6 text-sun-500', true)}1.240</div><div class="text-[13px] text-ink-500 font-semibold flex items-center gap-1">LP tuần này ${ic('info', 'w-3.5 h-3.5')}</div></div>
+      <div class="p-4 border-l-[1.5px] border-ink-100"><div class="flex items-center gap-1 text-[28px] font-extrabold tracking-tight">${ic('zap', 'w-6 h-6 text-sun-500', true)}1.240</div><div class="text-[13px] text-ink-500 font-semibold flex items-center gap-1">LP tuần này ${ic('info', 'w-3.5 h-3.5')}</div></div>
     </div>
     <div class="mt-6 seg"><span class="on">Tất cả</span><span>Quanh tôi</span></div>
     <div class="mt-4 card overflow-hidden">${rows.map(([n, name, ini, lp, top, me], i) => `
@@ -1400,12 +1438,12 @@ function ranking() {
 const kb = () => {
   const key = (k, w = 'flex-1') => `<span class="${w} h-[42px] rounded-[6px] bg-white grid place-items-center text-[19px] shadow-[0_1px_0_#8E9097]">${k}</span>`;
   const row = (ks, pad = '') => `<div class="flex gap-[6px] ${pad}">${ks.split('').map(k => key(k)).join('')}</div>`;
-  return `<div class="shrink-0 bg-[#D3D5DB] px-[3px] pt-2 pb-10 space-y-[11px]">
+  return `<div class="shrink-0 bg-[#D3D5DB] px-[3px] pt-2 pb-8 space-y-[11px]">
     ${row('qwertyuiop')}${row('asdfghjkl', 'px-[18px]')}
     <div class="flex gap-[6px]">${key('⇧', 'w-[44px]')}<div class="flex-1 flex gap-[6px]">${'zxcvbnm'.split('').map(k => key(k)).join('')}</div>${key('⌫', 'w-[44px]')}</div>
     <div class="flex gap-[6px]">${key('123', 'w-[88px] text-[15px]')}${key('', 'flex-1')}${key('tra', 'w-[88px] text-[15px]')}</div></div>`;
 };
-const addHeader = (back = true) => `<div class="flex items-center justify-between px-5 pt-2">${back ? `<span class="icon-btn">${ic('back', 'w-4 h-4')}</span>` : '<span></span>'}<span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>`;
+const addHeader = (back = true) => `<div class="flex items-center justify-between px-6 pt-2">${back ? `<span class="icon-btn">${ic('back', 'w-4 h-4')}</span>` : '<span></span>'}<span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>`;
 /* ipa null: the senses sound different, so the hero has no IPA or speaker (each sense card carries its own). */
 const wordHero = (w = 'serendipity', ipa = '/ˌserənˈdɪpəti/') => `<div class="text-center"><div class="text-[36px] font-extrabold tracking-[-1.2px]">${w}</div>
   ${ipa ? `<div class="mt-2 flex items-center justify-center gap-3 text-[19px] text-ink-600">${ipa}${soundInline('l')}</div>` : ''}</div>`;
@@ -1414,19 +1452,19 @@ const area = (label, value, rows = 1, focus = false) => `<div><div class="eyebro
 
 function addEntry() {
   return sheetOver(myWords(), `${addHeader(false)}
-    <div class="flex-1 px-5">
+    <div class="flex-1 px-6">
       <h2 class="h-sheet mt-1">Bạn muốn học từ nào?</h2>
       <p class="mt-2 text-[15px] text-ink-600">Chúng tôi sẽ tìm hoặc chuẩn bị từ này cho bạn.</p>
-      <div class="mt-6 field focus h-14 text-[20px] font-semibold">serendipity<span class="w-[2px] h-6 bg-blue-500 -ml-1.5"></span></div>
+      <div class="mt-6 field focus h-14 text-[20px] font-semibold">serendipity<span class="w-[2px] h-6 bg-blue-500 -ml-[6px]"></span></div>
     </div>
-    <div class="px-5 pb-3"><button class="btn btn-ink">Tra từ</button></div>${kb()}`);
+    <div class="px-6 pb-3"><button class="btn btn-ink">Tra từ</button></div>${kb()}`);
 }
 
 function addLoading() {
   return sheetOver(myWords(), `${addHeader(false)}
-    <div class="flex-1 flex flex-col items-center justify-center px-8 text-center -mt-10">
+    <div class="flex-1 flex flex-col items-center justify-center px-8 text-center -mt-[40px]">
       <img src="${SYLLIE}" alt="" class="w-28">
-      <div class="mt-5 text-[20px] font-extrabold tracking-tight">Đang tra từ của bạn…</div>
+      <div class="mt-6 text-[20px] font-extrabold tracking-tight">Đang tra từ của bạn…</div>
       <p class="mt-2 text-[15px] text-ink-600">Từ mới có thể mất đến một phút để chuẩn bị.</p>
     </div>`);
 }
@@ -1438,102 +1476,102 @@ const hlWord = w => `<mark class="bg-blue-100 text-blue-800 font-bold rounded-md
 function addSense({ m, on, open, edited, def, ex, tr, ipa }) {
   return `<div class="mt-3 rounded-[20px] border-2 ${on ? 'border-blue-500 bg-blue-50' : 'border-ink-200 bg-white'}">
     <div class="flex items-center gap-3 px-4 min-h-14 py-3">${tick(on)}<span class="flex-1 font-bold text-[16px] ${on ? 'text-blue-800' : ''}">${m}</span>${edited ? '<span class="pill bg-white text-blue-700">Đã sửa</span>' : ''}${ic(open ? 'up' : 'down', 'w-4 h-4 text-ink-400')}</div>
-    ${ipa ? `<div class="-mt-2 pb-3 pl-[52px] pr-4 flex items-center gap-2.5 text-[17px] ${on ? 'text-blue-800' : 'text-ink-600'}">${ipa}${on ? soundInline('m').replace('bg-blue-50', 'bg-white') : soundInline('m')}</div>` : ''}
-    ${open ? `<div class="px-4 pb-4 pl-[52px] space-y-4"><div><div class="eyebrow mb-1.5">Định nghĩa</div><p class="text-[15px] leading-snug">${def}</p></div>
-      <div><div class="eyebrow mb-1.5">Ví dụ</div><p class="text-[15px] leading-snug">${ex}</p>
-        <p class="mt-1.5 text-[13px] text-ink-500 flex gap-1.5">${ic('translate', 'w-4 h-4 mt-px')}${tr}</p></div>
-      <span class="link inline-flex items-center gap-1.5">${ic('pencil', 'w-4 h-4')}Sửa nghĩa này</span></div>` : ''}</div>`;
+    ${ipa ? `<div class="-mt-2 pb-3 pl-[52px] pr-4 flex items-center gap-2 text-[17px] ${on ? 'text-blue-800' : 'text-ink-600'}">${ipa}${on ? soundInline('m').replace('bg-blue-50', 'bg-white') : soundInline('m')}</div>` : ''}
+    ${open ? `<div class="px-4 pb-4 pl-[52px] space-y-4"><div><div class="eyebrow mb-2">Định nghĩa</div><p class="text-[15px] leading-snug">${def}</p></div>
+      <div><div class="eyebrow mb-2">Ví dụ</div><p class="text-[15px] leading-snug">${ex}</p>
+        <p class="mt-2 text-[13px] text-ink-500 flex gap-1">${ic('translate', 'w-4 h-4 mt-px')}${tr}</p></div>
+      <span class="link inline-flex items-center gap-1">${ic('pencil', 'w-4 h-4')}Sửa nghĩa này</span></div>` : ''}</div>`;
 }
 function addResult() {
   return sheetOver(myWords(), `${addHeader()}
-    <div class="flex-1 overflow-hidden px-5">
+    <div class="flex-1 overflow-hidden px-6">
       ${wordHero()}
-      <div class="mt-7 flex items-baseline justify-between"><h3 class="text-[19px] font-bold">Chọn nghĩa muốn thêm</h3><span class="pill bg-ink-100 text-ink-600">Do AI tạo</span></div>
+      <div class="mt-6 flex items-baseline justify-between"><h3 class="text-[19px] font-bold">Chọn nghĩa muốn thêm</h3><span class="pill bg-ink-100 text-ink-600">Do AI tạo</span></div>
       <div class="mt-3 eyebrow">danh từ</div>
       ${addSense({ m: 'sự tình cờ may mắn', on: true, open: true, def: 'the fact of finding good things by chance', ex: `Meeting her was pure ${hlWord('serendipity')}.`, tr: 'Gặp cô ấy hoàn toàn là một sự tình cờ may mắn.' })}
       ${addSense({ m: 'khả năng tình cờ phát hiện', on: true, edited: true })}
       ${addSense({ m: 'sự trùng hợp thú vị', on: false })}
-      <div class="mt-4 flex justify-center"><span class="link inline-flex items-center gap-1.5">${ic('search', 'w-4 h-4')}Tìm nghĩa khác</span></div>
+      <div class="mt-4 flex justify-center"><span class="link inline-flex items-center gap-1">${ic('search', 'w-4 h-4')}Tìm nghĩa khác</span></div>
     </div>
-    <div class="px-5 pt-3 pb-10"><button class="btn btn-ink">Thêm 2 nghĩa</button></div>`);
+    <div class="px-6 pt-4 pb-safe"><button class="btn btn-ink">Thêm 2 nghĩa</button></div>`);
 }
 
 /* Senses that sound different (tear /tɪr/ · /ter/): same rule as Chi tiết từ 2.2a. */
 function addResultHeteronym() {
   return sheetOver(myWords(), `${addHeader()}
-    <div class="flex-1 overflow-hidden px-5">
+    <div class="flex-1 overflow-hidden px-6">
       ${wordHero('tear', null)}
-      <div class="mt-7 flex items-baseline justify-between"><h3 class="text-[19px] font-bold">Chọn nghĩa muốn thêm</h3><span class="pill bg-ink-100 text-ink-600">Do AI tạo</span></div>
+      <div class="mt-6 flex items-baseline justify-between"><h3 class="text-[19px] font-bold">Chọn nghĩa muốn thêm</h3><span class="pill bg-ink-100 text-ink-600">Do AI tạo</span></div>
       <div class="mt-3 eyebrow">danh từ</div>
       ${addSense({ m: 'giọt nước mắt', ipa: '/tɪr/', on: true, open: true, def: 'a drop of liquid that comes from your eye when you cry', ex: `A ${hlWord('tear')} ran down her cheek.`, tr: 'Một giọt nước mắt lăn trên má cô ấy.' })}
       ${addSense({ m: 'vết rách', ipa: '/ter/', on: false })}
       <div class="mt-6 eyebrow">động từ</div>
       ${addSense({ m: 'xé, làm rách', ipa: '/ter/', on: true })}
-      <div class="mt-4 flex justify-center"><span class="link inline-flex items-center gap-1.5">${ic('search', 'w-4 h-4')}Tìm nghĩa khác</span></div>
+      <div class="mt-4 flex justify-center"><span class="link inline-flex items-center gap-1">${ic('search', 'w-4 h-4')}Tìm nghĩa khác</span></div>
     </div>
-    <div class="px-5 pt-3 pb-10"><button class="btn btn-ink">Thêm 2 nghĩa</button></div>`);
+    <div class="px-6 pt-4 pb-safe"><button class="btn btn-ink">Thêm 2 nghĩa</button></div>`);
 }
 
 function addDone() {
   return sheetOver(myWords(), `${addHeader(false)}
-    <div class="flex-1 flex flex-col items-center justify-center px-6 text-center -mt-10">
+    <div class="flex-1 flex flex-col items-center justify-center px-6 text-center -mt-[40px]">
       <div class="relative"><img src="${SYLLIE}" alt="" class="w-28"><span class="absolute -right-2 -bottom-1 w-10 h-10 rounded-full bg-green-500 text-white grid place-items-center ring-4 ring-white">${ic('check', 'w-5 h-5')}</span></div>
       <div class="mt-6 text-[24px] font-extrabold tracking-tight">Đã thêm serendipity</div>
-      <div class="mt-5 w-full card text-left">${['sự tình cờ may mắn', 'khả năng tình cờ phát hiện'].map((m, i) => `<div class="flex items-center gap-3 px-4 py-3 ${i ? 'border-t-[1.5px] border-ink-100' : ''}"><span class="w-6 h-6 rounded-full bg-green-50 text-green-700 grid place-items-center shrink-0">${ic('check', 'w-3.5 h-3.5')}</span><span class="text-[15px] font-semibold">${m}</span></div>`).join('')}</div>
+      <div class="mt-6 w-full card text-left">${['sự tình cờ may mắn', 'khả năng tình cờ phát hiện'].map((m, i) => `<div class="flex items-center gap-3 px-4 py-3 ${i ? 'border-t-[1.5px] border-ink-100' : ''}"><span class="w-6 h-6 rounded-full bg-green-50 text-green-700 grid place-items-center shrink-0">${ic('check', 'w-3.5 h-3.5')}</span><span class="text-[15px] font-semibold">${m}</span></div>`).join('')}</div>
     </div>
-    <div class="px-5 pt-3 pb-10"><button class="btn btn-ink">Xong</button></div>`);
+    <div class="px-6 pt-4 pb-safe"><button class="btn btn-ink">Xong</button></div>`);
 }
 
 /* Edit one sense. The highlighted word is always the word being added: no picker. */
 function addEdit() {
   return sheetOver(myWords(), `${addHeader()}
-    <div class="flex-1 overflow-hidden px-5">
+    <div class="flex-1 overflow-hidden px-6">
       <div class="eyebrow mt-1">Sửa nghĩa</div>
       <div class="mt-1 text-[30px] font-extrabold tracking-[-1px]">serendipity</div>
-      <div class="mt-6 space-y-5">
+      <div class="mt-6 space-y-4">
         ${area('Nghĩa', 'sự tình cờ may mắn', 1, true)}
         ${area('Định nghĩa', 'the fact of finding good things by chance', 2)}
         ${area('Ví dụ', `Meeting her was pure ${hlWord('serendipity')}.`, 2)}
         ${area('Bản dịch', 'Gặp cô ấy hoàn toàn là một sự tình cờ may mắn.', 2)}
       </div>
     </div>
-    <div class="px-5 pt-3 pb-10"><button class="btn btn-ink">Lưu</button></div>`);
+    <div class="px-6 pt-4 pb-safe"><button class="btn btn-ink">Lưu</button></div>`);
 }
 
 /* The example no longer contains the word: the field turns Coral and says so; Lưu waits. */
 function addEditMissing() {
   return sheetOver(myWords(), `${addHeader()}
-    <div class="flex-1 overflow-hidden px-5">
+    <div class="flex-1 overflow-hidden px-6">
       <div class="eyebrow mt-1">Sửa nghĩa</div>
       <div class="mt-1 text-[30px] font-extrabold tracking-[-1px]">serendipity</div>
-      <div class="mt-6 space-y-5">
+      <div class="mt-6 space-y-4">
         ${area('Nghĩa', 'sự tình cờ may mắn', 1)}
         <div><div class="eyebrow mb-2">Ví dụ</div>
-          <div class="rounded-2xl border-2 border-coral-500 px-4 py-3 text-[16px] leading-snug" style="min-height:76px">Meeting her was pure luck.<span class="inline-block w-[2px] h-5 bg-blue-500 align-middle ml-0.5"></span></div>
-          <p class="mt-2 text-[13px] font-semibold text-coral-700 flex gap-1.5">${ic('info', 'w-4 h-4 mt-px')}Câu ví dụ cần có từ “serendipity”.</p></div>
+          <div class="rounded-2xl border-2 border-coral-500 px-4 py-3 text-[16px] leading-snug" style="min-height:76px">Meeting her was pure luck.<span class="inline-block w-[2px] h-5 bg-blue-500 align-middle ml-[2px]"></span></div>
+          <p class="mt-2 text-[13px] font-semibold text-coral-700 flex gap-1">${ic('info', 'w-4 h-4 mt-px')}Câu ví dụ cần có từ “serendipity”.</p></div>
       </div>
     </div>
-    <div class="px-5 pb-3">${disabledBtn('Lưu')}</div>${kb()}`);
+    <div class="px-6 pb-3">${disabledBtn('Lưu')}</div>${kb()}`);
 }
 
 function addOtherMeaning() {
   return sheetOver(myWords(), `${addHeader()}
-    <div class="flex-1 px-5">
+    <div class="flex-1 px-6">
       ${wordHero()}
       <div class="mt-8">${area('Nghĩa cần tìm', 'khả năng tình cờ phát hiện ra điều hay', 2, true)}</div>
     </div>
-    <div class="px-5 pb-3"><button class="btn btn-ink">Tìm nghĩa</button></div>${kb()}`);
+    <div class="px-6 pb-3"><button class="btn btn-ink">Tìm nghĩa</button></div>${kb()}`);
 }
 
 function addInvalid() {
   return sheetOver(myWords(), `${addHeader()}
-    <div class="flex-1 flex flex-col items-center justify-center px-8 text-center -mt-10">
+    <div class="flex-1 flex flex-col items-center justify-center px-8 text-center -mt-[40px]">
       <img src="${SYLLIE}" alt="" class="w-24 rotate-[-8deg]">
-      <div class="mt-5 inline-flex h-9 px-4 rounded-full bg-ink-100 items-center text-[16px] font-semibold text-ink-600">srndpty</div>
+      <div class="mt-6 inline-flex h-9 px-4 rounded-full bg-ink-100 items-center text-[16px] font-semibold text-ink-600">srndpty</div>
       <div class="mt-4 text-[22px] font-extrabold tracking-tight">Có vẻ đây không phải là một từ</div>
       <p class="mt-2 text-[15px] text-ink-600">Hãy kiểm tra chính tả hoặc thử từ khác.</p>
     </div>
-    <div class="px-5 pt-3 pb-10"><button class="btn btn-ink">Thử từ khác</button></div>`);
+    <div class="px-6 pt-4 pb-safe"><button class="btn btn-ink">Thử từ khác</button></div>`);
 }
 
 /* ===================== AUTH ===================== */
@@ -1542,7 +1580,7 @@ const authField = (lbl, value, { focus = false, error = false, placeholder = fal
   <div class="field ${focus ? 'focus' : ''} ${error ? 'border-coral-500' : ''} ${mono ? 'font-mono tracking-[6px] text-[20px]' : ''}">
     <span class="flex-1 ${placeholder ? 'text-ink-400' : ''}">${value}</span>${focus ? '<span class="w-[2px] h-5 bg-blue-500 -ml-2"></span>' : ''}
     ${eye ? ic('eye', 'w-5 h-5 text-ink-500') : ''}</div></div>`;
-const rules = met => `<div class="mt-3 space-y-1.5">${[['Ít nhất 8 ký tự', met[0]], ['Có ít nhất một chữ cái', met[1]], ['Có ít nhất một chữ số', met[2]], ['Tối đa 72 ký tự', met[3]]].map(([r, ok]) =>
+const rules = met => `<div class="mt-3 space-y-2">${[['Ít nhất 8 ký tự', met[0]], ['Có ít nhất một chữ cái', met[1]], ['Có ít nhất một chữ số', met[2]], ['Tối đa 72 ký tự', met[3]]].map(([r, ok]) =>
   `<div class="flex items-center gap-2 text-[14px] ${ok ? 'text-ink-950' : 'text-ink-500'}">${ok ? `<span class="w-[18px] h-[18px] rounded-full bg-green-500 text-white grid place-items-center">${ic('check', 'w-3 h-3')}</span>` : '<span class="w-[18px] h-[18px] rounded-full border-2 border-ink-300"></span>'}${r}</div>`).join('')}</div>`;
 const brand = `<div class="flex flex-col items-center pt-6"><img src="${SYLLIE}" alt="" class="w-[96px]"><div class="mt-2 text-[28px] font-black tracking-tight">Syll</div></div>`;
 const appleBtn = `<button class="btn bg-black text-white">${ic('apple', 'w-[18px] h-[18px]', true)}Tiếp tục với Apple</button>`;
@@ -1556,13 +1594,13 @@ function login(error) {
       ${authField('Email', 'linh.nguyen@gmail.com', { error })}
       ${authField('Mật khẩu', '••••••••', { error, eye: true, focus: !error })}
     </div>
-    ${error ? `<p class="mt-3 text-[14px] font-semibold text-coral-700 flex items-center gap-1.5">${ic('info', 'w-4 h-4')}Sai email hoặc mật khẩu.</p>` : ''}
+    ${error ? `<p class="mt-3 text-[14px] font-semibold text-coral-700 flex items-center gap-1">${ic('info', 'w-4 h-4')}Sai email hoặc mật khẩu.</p>` : ''}
     <div class="mt-3 text-right"><span class="link text-[14px]">Quên mật khẩu?</span></div>
-    <button class="btn btn-ink mt-5">Đăng nhập</button>
+    <button class="btn btn-ink mt-4">Đăng nhập</button>
     <div class="mt-6 flex items-center gap-3 text-[13px] text-ink-500"><i class="flex-1 h-[1.5px] bg-ink-100"></i>hoặc<i class="flex-1 h-[1.5px] bg-ink-100"></i></div>
-    <div class="mt-5 space-y-3">${appleBtn}${googleBtn}</div>
+    <div class="mt-6 space-y-3">${appleBtn}${googleBtn}</div>
   </div>
-  <div class="pb-12 text-center text-[15px] text-ink-600">Mới dùng lần đầu? <span class="link">Tạo tài khoản</span></div>`;
+  <div class="pb-safe text-center text-[15px] text-ink-600">Mới dùng lần đầu? <span class="link">Tạo tài khoản</span></div>`;
 }
 
 function signUp() {
@@ -1573,9 +1611,9 @@ function signUp() {
       ${authField('Email', 'linh.nguyen@gmail.com')}
       <div>${authField('Mật khẩu', '••••••', { focus: true, eye: true })}${rules([false, true, true, true])}</div>
     </div>
-    <button class="btn bg-ink-100 text-ink-400 cursor-default mt-7">Đăng ký</button>
+    <button class="btn bg-ink-100 text-ink-400 cursor-default mt-6">Đăng ký</button>
   </div>
-  <div class="pb-12 text-center text-[15px] text-ink-600">Đã có tài khoản? <span class="link">Đăng nhập</span></div>`;
+  <div class="pb-safe text-center text-[15px] text-ink-600">Đã có tài khoản? <span class="link">Đăng nhập</span></div>`;
 }
 
 
@@ -1584,8 +1622,8 @@ function resetEmail() {
   <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display mt-2">Đặt lại mật khẩu</h1>
     <p class="mt-3 text-[16px] text-ink-600 leading-snug">Nhập email bạn đã dùng để đăng ký. Chúng tôi sẽ gửi mã để bạn đặt mật khẩu mới.</p>
-    <div class="mt-7">${authField('Email', 'linh.nguyen@gmail.com', { focus: true })}</div>
-    <button class="btn btn-ink mt-7">Gửi mã</button>
+    <div class="mt-6">${authField('Email', 'linh.nguyen@gmail.com', { focus: true })}</div>
+    <button class="btn btn-ink mt-6">Gửi mã</button>
   </div>`;
 }
 
@@ -1594,11 +1632,11 @@ function resetCode() {
   <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display mt-2">Đặt lại mật khẩu</h1>
     <p class="mt-3 text-[16px] text-ink-600 leading-snug">Chúng tôi đã gửi mã tới <b class="text-ink-950">linh.nguyen@gmail.com</b>. Nhập mã và chọn mật khẩu mới.</p>
-    <div class="mt-7 space-y-4">
+    <div class="mt-6 space-y-4">
       <div>${authField('Mã', '482 913', { mono: true })}<div class="mt-2 text-right"><span class="link text-[14px]">Gửi lại mã</span></div></div>
       <div>${authField('Mật khẩu mới', '••••••••••', { focus: true, eye: true })}${rules([true, true, true, true])}</div>
     </div>
-    <button class="btn btn-ink mt-7">Đặt mật khẩu mới</button>
+    <button class="btn btn-ink mt-6">Đặt mật khẩu mới</button>
   </div>`;
 }
 
@@ -1616,7 +1654,7 @@ function pwKeyVisual(compact = false) {
 const pwMark = w => `<span class="premium-word">${w}</span>`;
 /* The Premium wash behind the hero, at full strength: Grape 100 → Grape 50 → Coral 100, diagonal, fading to white before the table/plans. */
 const PW_WASH = `<div class="absolute inset-x-0 top-0 h-[460px] pointer-events-none" style="background:linear-gradient(118deg,#E8DFFF 0%,#F4F0FF 48%,#FFDFD8 100%);-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)"></div>`;
-const pwFooter = label => `<div class="relative px-5 pt-3 pb-10 bg-white border-t-[1.5px] border-ink-100"><button class="btn btn-premium">${ic('crown', 'w-4 h-4')}${label}</button></div>`;
+const pwFooter = label => `<div class="relative px-6 pt-4 pb-safe bg-white border-t-[1.5px] border-ink-100"><button class="btn btn-premium">${ic('crown', 'w-4 h-4')}${label}</button></div>`;
 function paywallCompare(reason = 'words') {
   /* Comparison table (Brilliant's structure: label column, Free band, a taller Premium band) in Syll's materials:
      the Free band is Ink 50, the Premium band a flat solid Grape 500 block (no depth edge); every tick is a flat Grape 500 circle with a white check. */
@@ -1630,11 +1668,11 @@ function paywallCompare(reason = 'words') {
   const yes = () => `<span class="w-7 h-7 rounded-full bg-grape-500 text-white grid place-items-center">${ic('check', 'w-3.5 h-3.5')}</span>`;
   const no = `<span class="w-6 h-6 rounded-full bg-ink-200 text-white grid place-items-center">${ic('x', 'w-3 h-3')}</span>`;
   const H = 'h-[54px]';
-  return `${PW_WASH}<div class="relative">${status()}</div><div class="relative flex justify-end px-5 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
-  <div class="relative flex-1 overflow-hidden px-5">
+  return `${PW_WASH}<div class="relative">${status()}</div><div class="relative flex justify-end px-6 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+  <div class="relative flex-1 overflow-hidden px-6">
     ${pwKeyVisual()}
     <div class="text-center eyebrow text-grape-700">Syll Premium</div>
-    <h2 class="h-display text-center mt-1.5">Học không giới hạn<br>với ${pwMark('Premium')}</h2>
+    <h2 class="h-display text-center mt-2">Học không giới hạn<br>với ${pwMark('Premium')}</h2>
     <p class="mt-2 text-center text-[16px] text-ink-600">${sub}</p>
     <div class="mt-4 flex items-end">
       <div class="flex-1 min-w-0"><div class="h-[44px] flex items-end pb-2 text-[16px] font-extrabold">Quyền lợi</div>
@@ -1642,28 +1680,28 @@ function paywallCompare(reason = 'words') {
       <div class="w-[78px] rounded-t-[18px] bg-ink-50"><div class="h-[40px] flex items-end justify-center pb-2 text-[14px] font-bold text-ink-500">Miễn phí</div>
         ${sorted.map(r => `<div class="${H} grid place-items-center border-t-[1.5px] border-white">${r[3] ? yes() : no}</div>`).join('')}</div>
       <div class="w-[96px] rounded-[20px] bg-grape-500 px-[7px] pb-[7px] -mb-[7px] relative z-[1]">
-        <div class="h-[54px] flex items-end justify-center pb-2.5 text-[16px] font-extrabold text-white">Premium</div>
+        <div class="h-[54px] flex items-end justify-center pb-2 text-[16px] font-extrabold text-white">Premium</div>
         <div class="bg-white rounded-[13px]">${sorted.map((r, i) => `<div class="${H} grid place-items-center ${i ? 'border-t-[1.5px] border-ink-100' : ''}">${yes()}</div>`).join('')}</div></div>
     </div>
   </div>${pwFooter('Xem các gói')}`;
 }
 function paywallPlans() {
   /* Selected plan: Grape 50 card, 2pt Grape 500 border, Grape tick like the table's, no shadow (not the app's usual Blue outline). */
-  const plan = (on, name, price, lines, extra = '') => `<div class="relative rounded-[20px] px-4 py-3.5 border-2 ${on ? 'bg-grape-50 border-grape-500' : 'bg-white border-ink-200'}">
+  const plan = (on, name, price, lines, extra = '') => `<div class="relative rounded-[20px] px-4 py-4 outline outline-2 -outline-offset-2 ${on ? 'bg-grape-50 outline-grape-500' : 'bg-white outline-ink-200'}">
     ${extra}<div class="flex items-center justify-between"><span class="text-[17px] font-bold">${name}</span>
     <span class="w-7 h-7 rounded-full grid place-items-center ${on ? 'bg-grape-500 text-white' : 'border-2 border-ink-300'}">${on ? ic('check', 'w-3.5 h-3.5') : ''}</span></div>
     <div class="mt-1 text-[30px] font-extrabold tracking-[-1px] tabular-nums">${price}<span class="text-[15px] font-semibold tracking-normal text-ink-500"> / tháng</span></div>${lines}</div>`;
-  return `${PW_WASH}<div class="relative">${status()}</div><div class="relative flex items-center justify-between px-5 pt-1"><span class="icon-btn">${ic('back', 'w-4 h-4')}</span><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
-  <div class="relative flex-1 overflow-hidden px-5">
+  return `${PW_WASH}<div class="relative">${status()}</div><div class="relative flex items-center justify-between px-6 pt-1"><span class="icon-btn">${ic('back', 'w-4 h-4')}</span><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+  <div class="relative flex-1 overflow-hidden px-6">
     ${pwKeyVisual(true)}
     <h2 class="h-display text-center mt-1">Chọn gói ${pwMark('Premium')}</h2>
     <p class="mt-2 text-center text-[16px] text-ink-600">Học không giới hạn. Hủy bất cứ lúc nào.</p>
-    <div class="mt-5 space-y-4">
+    <div class="mt-6 space-y-4">
       ${plan(true, 'Hằng năm', '83.250 ₫', `<div class="mt-1 text-[14px] tabular-nums">12 tháng · 999.000 ₫ <s class="ml-1 text-ink-400">2.100.000 ₫</s></div>
         <div class="mt-2 inline-flex pill bg-grape-100 text-grape-800">Miễn phí 1 tuần đầu</div>`, `<span class="absolute -top-3 right-14 pill h-7 px-3 bg-coral-500 text-white text-[13px]">Tiết kiệm 52%</span>`)}
       ${plan(false, 'Hằng tháng', '175.000 ₫', `<div class="mt-1 text-[14px] text-ink-500">Thanh toán mỗi tháng</div>`)}
     </div>
-    <p class="mt-5 text-center text-[12px] text-ink-500 leading-snug">Gói đăng ký tự động gia hạn trừ khi bạn hủy ít nhất 24 giờ trước khi kỳ hạn kết thúc. Quản lý hoặc hủy trong cài đặt tài khoản App Store.</p>
+    <p class="mt-6 text-center text-[12px] text-ink-500 leading-snug">Gói đăng ký tự động gia hạn trừ khi bạn hủy ít nhất 24 giờ trước khi kỳ hạn kết thúc. Quản lý hoặc hủy trong cài đặt tài khoản App Store.</p>
     <div class="mt-2 flex justify-center gap-4 text-[12px] font-semibold text-blue-600"><span>Khôi phục giao dịch</span><span>Có mã?</span><span>Điều khoản</span></div>
   </div>${pwFooter('Bắt đầu dùng thử miễn phí')}`;
 }
@@ -1682,14 +1720,14 @@ function obTopicsFree() {
 function focusFree() {
   const cols = [['Everyday', MARK.everyday, true], ['IELTS', MARK.ielts], ['Business', MARK.business], ['TOEIC', MARK.toeic]];
   const topics = [['bubble', 'Daily conversation', 1], ['cart', 'Shopping', 1], ['plane', 'Travel', 1], ['utensils', 'Food', 0], ['heart', 'Health', 0], ['home', 'Home', 0], ['zap', 'Sports', 0], ['user', 'Family', 0]];
-  return sheetOver(profile('free'), `<div class="flex justify-end px-5 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
-    <div class="flex-1 overflow-hidden px-5"><h2 class="h-sheet">Trọng tâm của bạn</h2>
-      <div class="mt-5 eyebrow mb-3">Bộ từ vựng</div>
+  return sheetOver(profile('free'), `<div class="flex justify-end px-6 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 overflow-hidden px-6"><h2 class="h-sheet">Trọng tâm của bạn</h2>
+      <div class="mt-6 eyebrow mb-3">Bộ từ vựng</div>
       <div class="flex flex-wrap gap-2">${cols.map(([n, c, on]) => `<span class="chip ${on ? 'on' : 'opacity-40'}"><i class="w-2.5 h-2.5 rounded-full" style="background:${c}"></i>${n}</span>`).join('')}</div>
       <div class="mt-6 flex items-center justify-between mb-3"><span class="eyebrow">Everyday · 3/3 chủ đề miễn phí</span><span class="link text-[14px]">Bỏ chọn tất cả</span></div>
       <div class="flex flex-wrap gap-2">${topics.map(([i, n, on]) => `<span class="chip ${on ? 'on' : 'opacity-40'}">${ic(i, 'w-4 h-4')}${n}</span>`).join('')}</div>
     </div>
-    <div class="px-5 pt-3 pb-10 border-t-[1.5px] border-ink-100"><p class="text-center text-[13px] font-semibold text-ink-500 mb-2">Đã chọn 3 chủ đề</p><button class="btn btn-ink">Lưu thay đổi</button></div>`, 54);
+    <div class="px-6 pt-4 pb-safe border-t-[1.5px] border-ink-100"><p class="text-center text-[13px] font-semibold text-ink-500 mb-2">Đã chọn 3 chủ đề</p><button class="btn btn-ink">Lưu thay đổi</button></div>`, 54);
 }
 
 /* A free take: checked on the device (right or wrong, no score), with the Premium hint under the mic. */
@@ -1699,10 +1737,10 @@ function recordingFree() {
     prompt: recordingPrompt('appreciate'),
     content: `<div class="mt-8 flex flex-col items-center">
       ${soundCenter('mic', 'off')}
-      <p class="mt-5 flex items-center gap-1.5 text-[15px] font-semibold text-grape-600">${ic('crown', 'w-4 h-4')}Nhận điểm phát âm với Premium</p></div>`,
-    panelHtml: `<div class="bg-green-50 rounded-t-[24px] px-6 pt-5 pb-10">
-      <div class="flex items-center gap-2.5 text-[19px] font-extrabold text-green-800"><span class="w-7 h-7 rounded-full bg-green-500 text-white grid place-items-center">${ic('check', 'w-4 h-4')}</span>Chính xác!</div>
-      <div class="mt-4 flex items-end gap-3">${syllieSm}<div class="flex-1"><button class="btn btn-green">Tiếp tục</button></div></div></div>`,
+      <p class="mt-6 flex items-center gap-1 text-[15px] font-semibold text-grape-600">${ic('crown', 'w-4 h-4')}Nhận điểm phát âm với Premium</p></div>`,
+    panelHtml: `<div class="bg-green-50 rounded-t-[24px] px-4 pt-4 pb-safe">
+      <div class="flex items-center gap-2 text-[19px] font-extrabold text-green-800"><span class="w-7 h-7 rounded-full bg-green-500 text-white grid place-items-center">${ic('check', 'w-4 h-4')}</span>Chính xác!</div>
+      <div class="mt-4 grid4 items-end"><span class="grid place-items-center">${syllieSm}</span><div class="col-span-3 min-w-0"><button class="btn btn-green">Tiếp tục</button></div></div></div>`,
   });
 }
 
@@ -1713,10 +1751,10 @@ function recordingQuota() {
     prompt: recordingPrompt('appreciate'),
     content: `<div class="mt-8 flex flex-col items-center">
       ${soundCenter('mic', 'off')}
-      <p class="mt-5 max-w-[300px] text-center text-[15px] text-ink-600">Bạn đã dùng hết thời lượng chấm phát âm đến 1 thg 12, 2026. Lượt đọc này được kiểm tra trên máy.</p></div>`,
-    panelHtml: `<div class="bg-green-50 rounded-t-[24px] px-6 pt-5 pb-10">
-      <div class="flex items-center gap-2.5 text-[19px] font-extrabold text-green-800"><span class="w-7 h-7 rounded-full bg-green-500 text-white grid place-items-center">${ic('check', 'w-4 h-4')}</span>Chính xác!</div>
-      <div class="mt-4 flex items-end gap-3">${syllieSm}<div class="flex-1"><button class="btn btn-green">Tiếp tục</button></div></div></div>`,
+      <p class="mt-6 max-w-[300px] text-center text-[15px] text-ink-600">Bạn đã dùng hết thời lượng chấm phát âm đến 1 thg 12, 2026. Lượt đọc này được kiểm tra trên máy.</p></div>`,
+    panelHtml: `<div class="bg-green-50 rounded-t-[24px] px-4 pt-4 pb-safe">
+      <div class="flex items-center gap-2 text-[19px] font-extrabold text-green-800"><span class="w-7 h-7 rounded-full bg-green-500 text-white grid place-items-center">${ic('check', 'w-4 h-4')}</span>Chính xác!</div>
+      <div class="mt-4 grid4 items-end"><span class="grid place-items-center">${syllieSm}</span><div class="col-span-3 min-w-0"><button class="btn btn-green">Tiếp tục</button></div></div></div>`,
   });
 }
 
@@ -1726,45 +1764,45 @@ function planSheet(usedUp = false) {
   const [left, pct, line] = usedUp
     ? ['Còn 0/60 phút', 0, 'Đến 1 thg 12, 2026, các lượt đọc được kiểm tra trên máy.']
     : ['Còn 46/60 phút', 77, 'Đặt lại 1 thg 12, 2026'];
-  const speech = `<div class="mt-3 card px-4 py-3"><div class="flex items-center"><span class="flex-1 text-ink-600">Chấm phát âm</span><span class="font-semibold">${left}</span></div>
+  const speech = `<div class="mt-4 card px-4 py-3"><div class="flex items-center"><span class="flex-1 text-ink-600">Chấm phát âm</span><span class="font-semibold">${left}</span></div>
         <div class="mt-2">${bar(pct, 'bg-grape-500')}</div><p class="mt-2 text-[13px] text-ink-500">${line}</p></div>`;
-  return sheetOver(profile('premium'), `<div class="flex justify-end px-5 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
-    <div class="flex-1 px-5"><h2 class="h-sheet">Gói của bạn</h2>
-      <div class="mt-5 card">${info('Gói', 'Syll Premium · Hằng năm')}${info('Gia hạn', '23 thg 11, 2027')}${info('Giá', '999.000 ₫ / năm')}</div>
+  return sheetOver(profile('premium'), `<div class="flex justify-end px-6 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 px-6"><h2 class="h-sheet">Gói của bạn</h2>
+      <div class="mt-6 card">${info('Gói', 'Syll Premium · Hằng năm')}${info('Gia hạn', '23 thg 11, 2027')}${info('Giá', '999.000 ₫ / năm')}</div>
       ${speech}
       <p class="mt-3 text-[13px] text-ink-500 leading-snug">Gói được quản lý trong App Store. Hủy ít nhất 24 giờ trước ngày gia hạn để không bị tính phí kỳ sau.</p>
-      <div class="mt-5 flex justify-center gap-6 text-[15px] font-semibold text-blue-600"><span>Khôi phục giao dịch</span><span>Nhập mã</span></div></div>
-    <div class="px-5 pb-10"><button class="btn btn-line">Quản lý gói đăng ký</button></div>`, 480);
+      <div class="mt-6 flex justify-center gap-6 text-[15px] font-semibold text-blue-600"><span>Khôi phục giao dịch</span><span>Nhập mã</span></div></div>
+    <div class="px-6 pb-safe"><button class="btn btn-line">Quản lý gói đăng ký</button></div>`, 480);
 }
 
 /* Redeem a Syll code (not an App Store offer code). Shown only while the server allows it. */
 function redeemSheet(done = false) {
-  const content = done ? `<div class="flex justify-end px-5 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
-    <div class="flex-1 flex flex-col items-center justify-center px-5 text-center"><img src="${SYLLIE}" alt="" class="w-[150px]">
-      <h2 class="h-sheet mt-3">Bạn đã là Premium!</h2><p class="mt-1.5 text-[15px] text-ink-600">Premium đến 23 tháng 12, 2026</p></div>
-    <div class="px-5 pb-10"><button class="btn btn-ink">Xong</button></div>`
-    : `<div class="flex justify-end px-5 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
-    <div class="flex-1 px-5"><h2 class="h-sheet">Nhập mã</h2><p class="mt-1.5 text-[15px] text-ink-600">Nhập mã bạn nhận được để mở khóa Syll Premium.</p>
+  const content = done ? `<div class="flex justify-end px-6 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 flex flex-col items-center justify-center px-6 text-center"><img src="${SYLLIE}" alt="" class="w-[150px]">
+      <h2 class="h-sheet mt-3">Bạn đã là Premium!</h2><p class="mt-2 text-[15px] text-ink-600">Premium đến 23 tháng 12, 2026</p></div>
+    <div class="px-6 pb-safe"><button class="btn btn-ink">Xong</button></div>`
+    : `<div class="flex justify-end px-6 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 px-6"><h2 class="h-sheet">Nhập mã</h2><p class="mt-2 text-[15px] text-ink-600">Nhập mã bạn nhận được để mở khóa Syll Premium.</p>
       <div class="mt-6 font-semibold text-[15px] mb-2">Mã</div><div class="field border-blue-500"><span class="font-semibold tracking-wide">SYLL-WELCOME</span></div></div>
-    <div class="px-5 pb-10"><button class="btn btn-ink">Đổi mã</button></div>`;
+    <div class="px-6 pb-safe"><button class="btn btn-ink">Đổi mã</button></div>`;
   return sheetOver(paywallPlans(), content, 380);
 }
 
 /* Interstitial ad after the results screen closes (every N sessions, free plan only). Drawn by the AdMob SDK. */
 function adInterstitial() {
   return `<div class="absolute inset-0 bg-ink-950 text-white flex flex-col">${status()}
-    <div class="flex justify-between items-center px-5 pt-2"><span class="pill bg-white/15 text-white">Quảng cáo</span><span class="w-9 h-9 rounded-full bg-white/15 grid place-items-center">${ic('x', 'w-4 h-4')}</span></div>
-    <div class="flex-1 grid place-items-center px-10 text-center text-white/60 text-[15px]">Nội dung quảng cáo của Google AdMob (SDK tự vẽ)</div></div>`;
+    <div class="flex justify-between items-center px-4 pt-2"><span class="pill bg-white/15 text-white">Quảng cáo</span><span class="w-9 h-9 rounded-full bg-white/15 grid place-items-center">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 grid place-items-center px-8 text-center text-white/60 text-[15px]">Nội dung quảng cáo của Google AdMob (SDK tự vẽ)</div></div>`;
 }
 
 /* ===================== FLOWS ===================== */
 /* ===================== ONBOARDING (product area) ===================== */
 const obRadio = on => on ? `<span class="w-6 h-6 rounded-full bg-blue-500 text-white grid place-items-center shrink-0">${ic('check', 'w-3.5 h-3.5')}</span>` : '<span class="block w-6 h-6 rounded-full border-2 border-ink-300 shrink-0"></span>';
 /* Setup header: round back button + 4 segments (Trình độ, Bộ từ, Chủ đề, Lịch học). No "Bước 2/4" text: the bar says it. */
-const obHeader = step => `<div class="flex items-center gap-4 px-5 pt-2 h-12"><span class="icon-btn">${ic('back', 'w-4 h-4')}</span>
-  <div class="flex-1 flex gap-1.5">${[1, 2, 3, 4].map(i => `<i class="flex-1 h-1.5 rounded-full ${i <= step ? 'bg-blue-500' : 'bg-ink-100'}"></i>`).join('')}</div><span class="w-9"></span></div>`;
+const obHeader = step => `<div class="flex items-center gap-4 px-6 pt-2 h-12"><span class="icon-btn">${ic('back', 'w-4 h-4')}</span>
+  <div class="flex-1 flex gap-1">${[1, 2, 3, 4].map(i => `<i class="flex-1 h-1.5 rounded-full ${i <= step ? 'bg-blue-500' : 'bg-ink-100'}"></i>`).join('')}</div></div>`;
 const obTitle = (t, sub) => `<h1 class="text-[28px] font-extrabold tracking-[-0.8px] leading-[1.15] mt-6">${t}</h1>${sub ? `<p class="mt-2 text-[15px] text-ink-600 leading-snug">${sub}</p>` : ''}`;
-const obAction = (label, enabled = true, cls = 'btn-ink') => `<div class="px-5 pt-3 pb-10">${enabled ? `<button class="btn ${cls}">${label}</button>` : disabledBtn(label)}</div>`;
+const obAction = (label, enabled = true, cls = 'btn-ink') => `<div class="px-6 pt-4 pb-safe">${enabled ? `<button class="btn ${cls}">${label}</button>` : disabledBtn(label)}</div>`;
 
 function obWelcome() {
   return `${status()}
@@ -1772,49 +1810,49 @@ function obWelcome() {
     <img src="${SYLLIE}" alt="" class="w-40">
     <h1 class="mt-8 h-display">Chào bạn, mình là Syllie</h1>
     <p class="mt-3 text-[17px] text-ink-600 leading-snug">Trả lời bốn câu hỏi ngắn, mình sẽ soạn bài học mỗi ngày vừa sức với bạn.</p>
-  </div><div class="px-5 pt-3"><button class="btn btn-ink">Bắt đầu</button></div>
-  <div class="pt-3 pb-10 text-center text-[15px] text-ink-600">Đã có tài khoản? <span class="link">Đăng nhập</span></div>`;
+  </div><div class="px-6 pt-3"><button class="btn btn-ink">Bắt đầu</button></div>
+  <div class="pt-4 pb-safe text-center text-[15px] text-ink-600">Đã có tài khoản? <span class="link">Đăng nhập</span></div>`;
 }
 
 /* Account step after Ready: the plan was shown before any account exists; creating one keeps it (backend FRONTEND_FLOW §3.1). */
 function obAccount() {
   return `${status()}
   <div class="flex-1 overflow-hidden px-6">
-    <div class="-ml-1 pt-2 h-12 flex items-center"><span class="icon-btn">${ic('back', 'w-4 h-4')}</span></div>
+    <div class="pt-2 h-12 flex items-center"><span class="icon-btn">${ic('back', 'w-4 h-4')}</span></div>
     ${obTitle('Lưu kế hoạch học của bạn', 'Tạo tài khoản miễn phí để giữ kế hoạch và tiến độ học trên mọi thiết bị.')}
     <button class="btn btn-ink mt-8">Đăng ký bằng email</button>
     <div class="mt-6 flex items-center gap-3 text-[13px] text-ink-500"><i class="flex-1 h-[1.5px] bg-ink-100"></i>hoặc<i class="flex-1 h-[1.5px] bg-ink-100"></i></div>
-    <div class="mt-5 space-y-3">${appleBtn}${googleBtn}</div>
+    <div class="mt-6 space-y-3">${appleBtn}${googleBtn}</div>
   </div>
-  <div class="pb-12 text-center text-[15px] text-ink-600">Đã có tài khoản? <span class="link">Đăng nhập</span></div>`;
+  <div class="pb-safe text-center text-[15px] text-ink-600">Đã có tài khoản? <span class="link">Đăng nhập</span></div>`;
 }
 
 const LEVELS = [['A1', 'Mới bắt đầu', 'Chào hỏi, giới thiệu bản thân'], ['A2', 'Sơ cấp', 'Mua sắm, hỏi đường, việc hằng ngày'], ['B1', 'Trung cấp', 'Kể chuyện, nói về công việc'], ['B2', 'Trung cao cấp', 'Đọc báo, họp hành, tranh luận'], ['C1', 'Cao cấp', 'Đọc tài liệu chuyên môn'], ['C2', 'Thành thạo', 'Gần như người bản xứ']];
 function obLevel(selected) {
-  const row = ([code, name, ex]) => { const on = code === selected; return `<div class="row py-2.5 ${on ? 'bg-blue-50' : ''}">
+  const row = ([code, name, ex]) => { const on = code === selected; return `<div class="row py-2 ${on ? 'bg-blue-50' : ''}">
     <span class="w-11 h-9 rounded-lg grid place-items-center text-[15px] font-extrabold ${on ? 'bg-blue-500 text-white' : 'bg-ink-100 text-ink-700'}">${code}</span>
-    <div class="flex-1 min-w-0"><div class="font-bold text-[15px] ${on ? 'text-blue-800' : ''}">${name}</div><div class="text-[13px] text-ink-500 truncate">${ex}</div></div>${obRadio(on)}</div>`; };
+    <div class="flex-1 min-w-0"><div class="font-bold text-[15px] ${on ? 'text-blue-800' : ''}">${name}</div><div class="text-[13px] leading-snug text-ink-500">${ex}</div></div>${obRadio(on)}</div>`; };
   return `${status()}${obHeader(1)}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     ${obTitle('Trình độ tiếng Anh của bạn?')}
     <div class="mt-6 card flex items-center gap-3 p-4"><span class="ico bg-blue-50 text-blue-600">${ic('target')}</span>
       <div class="flex-1"><div class="font-bold">Chưa chắc? Làm bài kiểm tra</div><div class="text-[13px] text-ink-500">Syll chấm và chọn trình độ cho bạn</div></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>
-    <div class="mt-6 eyebrow mb-2.5">Hoặc tự chọn</div>
+    <div class="mt-6 eyebrow mb-2">Hoặc tự chọn</div>
     <div class="card overflow-hidden">${LEVELS.map(row).join('')}</div>
   </div>${obAction('Tiếp tục', !!selected)}`;
 }
 
 function obPlacementQuestion() {
   return `${status()}
-  <div class="px-5 pt-1 pb-3 flex items-center gap-4"><span class="w-6 shrink-0 text-ink-400">${ic('x', 'w-6 h-6')}</span><div class="flex-1">${bar(40, 'bg-blue-500', 'h-2.5')}</div><span class="w-6 shrink-0"></span></div>
-  <div class="flex-1 overflow-hidden px-6">
+  ${practiceHeader(40)}
+  <div class="flex-1 overflow-hidden px-4">
     <h2 class="text-[22px] font-bold tracking-tight mt-2">Chọn nghĩa đúng của từ</h2>
     ${textPrompt('reluctant')}
     ${choices(['miễn cưỡng', 'hăng hái', 'nhút nhát', 'cẩn trọng'], ['sel'])}
   </div>
-  <div class="px-6 pt-3 pb-10">
+  <div class="px-4 pt-4 pb-safe">
     <p class="text-[13px] text-ink-500 text-center mb-3">Không chắc thì chọn Bỏ qua: đoán bừa có thể xếp bạn quá cao.</p>
-    <div class="grid grid-cols-[1fr_2fr] gap-3"><button class="btn btn-line">Bỏ qua</button><button class="btn btn-ink">Tiếp</button></div>
+    <div class="grid grid-cols-2 gap-4"><button class="btn btn-line">Bỏ qua</button><button class="btn btn-ink">Tiếp</button></div>
   </div>`;
 }
 
@@ -1826,25 +1864,25 @@ function obPlacementResult() {
     <div class="mt-1 text-[96px] font-black tracking-[-4px] leading-none">B1</div>
     <div class="mt-2 text-[20px] font-bold">Trung cấp</div>
     <p class="mt-2 text-[15px] text-ink-600">Kể chuyện, nói về công việc</p>
-    <span class="mt-5 pill h-8 px-3.5 text-[14px] bg-ink-100 text-ink-700 tabular-nums">Đúng 14/20 câu</span>
+    <span class="mt-6 pill h-8 px-4 text-[14px] bg-ink-100 text-ink-700 tabular-nums">Đúng 14/20 câu</span>
   </div>
-  <div class="px-5 pt-3 pb-10 space-y-3"><button class="btn btn-ink">Dùng trình độ này</button><button class="btn btn-line">Tự chọn trình độ khác</button></div>`;
+  <div class="px-6 pt-4 pb-safe space-y-3"><button class="btn btn-ink">Dùng trình độ này</button><button class="btn btn-line">Tự chọn trình độ khác</button></div>`;
 }
 
 function obCollection() {
   const cols = [['Everyday', 'Từ dùng hằng ngày: nhà cửa, mua sắm, đi lại', '12 chủ đề', MARK.everyday, true], ['IELTS', 'Từ học thuật cho bài thi IELTS', '10 chủ đề', MARK.ielts], ['Business', 'Họp, email, đàm phán, báo cáo', '8 chủ đề', MARK.business], ['TOEIC', 'Từ công sở thường gặp trong đề TOEIC', '9 chủ đề', MARK.toeic]];
   return `${status()}${obHeader(2)}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     ${obTitle('Bạn muốn học bộ từ nào?', 'Chọn một bộ. Đổi lại được bất cứ lúc nào.')}
-    <div class="mt-6 card overflow-hidden">${cols.map(([n, d, t, c, on]) => `<div class="row py-3.5 items-start ${on ? 'bg-blue-50' : ''}"><i class="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0" style="background:${c}"></i>
-      <div class="flex-1 min-w-0"><div class="font-bold ${on ? 'text-blue-800' : ''}">${n}</div><div class="text-[13px] text-ink-500 leading-snug">${d}</div><div class="mt-1 text-[12px] font-semibold text-ink-500">${t}</div></div><div class="mt-0.5 shrink-0">${obRadio(on)}</div></div>`).join('')}</div>
+    <div class="mt-6 card overflow-hidden">${cols.map(([n, d, t, c, on]) => `<div class="row py-4 items-start ${on ? 'bg-blue-50' : ''}"><i class="mt-2 w-2.5 h-2.5 rounded-full shrink-0" style="background:${c}"></i>
+      <div class="flex-1 min-w-0"><div class="font-bold ${on ? 'text-blue-800' : ''}">${n}</div><div class="text-[13px] text-ink-500 leading-snug">${d}</div><div class="mt-1 text-[12px] font-semibold text-ink-500">${t}</div></div><div class="mt-1 shrink-0">${obRadio(on)}</div></div>`).join('')}</div>
   </div>${obAction('Tiếp tục')}`;
 }
 
 function obTopics() {
   const topics = [['bubble', 'Daily conversation', 1], ['cart', 'Shopping', 1], ['plane', 'Travel', 1], ['utensils', 'Food', 0], ['heart', 'Health', 0], ['home', 'Home', 0], ['zap', 'Sports', 0], ['user', 'Family', 0], ['globe', 'Nature', 0], ['book', 'School', 0], ['clock', 'Time', 0], ['key', 'Work', 0]];
   return `${status()}${obHeader(3)}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     ${obTitle('Bạn quan tâm chủ đề nào?', 'Từ mới lấy từ các chủ đề bạn chọn.')}
     <div class="mt-6 flex items-center justify-between mb-3"><span class="eyebrow">Everyday · 3/12 chủ đề</span><span class="link text-[14px]">Chọn tất cả</span></div>
     <div class="flex flex-wrap gap-2">${topics.map(([i, n, on]) => `<span class="chip ${on ? 'on' : ''}">${ic(i, 'w-4 h-4')}${n}</span>`).join('')}</div>
@@ -1854,13 +1892,13 @@ function obTopics() {
 function obRoutine() {
   const stepper = n => `<div class="card p-3 flex items-center gap-4"><span class="w-12 h-12 rounded-full bg-ink-100 grid place-items-center">${ic('minus')}</span><div class="flex-1 text-center"><span class="text-[30px] font-extrabold tracking-tight">${n}</span> <span class="text-ink-500 font-semibold">từ</span></div><span class="w-12 h-12 rounded-full bg-ink-100 grid place-items-center">${ic('plus')}</span></div>`;
   return `${status()}${obHeader(4)}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     ${obTitle('Lịch học của bạn')}
-    <div class="mt-7"><div class="font-bold mb-2.5">Mỗi buổi bạn muốn học khoảng bao lâu?</div>${minuteOptions(10)}
+    <div class="mt-6"><div class="font-bold mb-2">Mỗi buổi bạn muốn học khoảng bao lâu?</div>${minuteOptions(10)}
       <div class="mt-2 text-[13px] text-ink-500 leading-snug">Syll tự chia thời gian cho từ ôn và từ mới.</div></div>
-    <div class="mt-6 card"><div class="row"><span class="flex-1 flex items-center gap-1.5 font-bold">Luyện nói${ic('info', 'w-4 h-4 text-ink-500')}</span><span class="switch"></span></div></div>
-    <div class="mt-6"><div class="flex justify-between items-baseline mb-2.5"><span class="font-bold">Ngày học</span><span class="link text-[14px]">Mỗi ngày</span></div>
-      <div class="flex gap-1.5">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d, i) => `<span class="day ${i < 5 ? 'on' : ''}">${d}</span>`).join('')}</div></div>
+    <div class="mt-6 card"><div class="row"><span class="flex-1 flex items-center gap-1 font-bold">Luyện nói${ic('info', 'w-4 h-4 text-ink-500')}</span><span class="switch"></span></div></div>
+    <div class="mt-6"><div class="flex justify-between items-baseline mb-2"><span class="font-bold">Ngày học</span><span class="link text-[14px]">Mỗi ngày</span></div>
+      <div class="flex gap-1">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d, i) => `<span class="day ${i < 5 ? 'on' : ''}">${d}</span>`).join('')}</div></div>
     <div class="mt-6 card">
       <div class="row"><span class="flex-1 font-bold">Nhắc tôi học</span><span class="switch on"></span></div>
       <div class="row">${ic('clock', 'w-5 h-5 text-ink-500')}<span class="flex-1 text-ink-600">Giờ nhắc</span><span class="datepill">20:00</span></div>
@@ -1871,8 +1909,8 @@ function obRoutine() {
 function obReady() {
   const r = (k, v) => `<div class="row"><span class="flex-1 text-ink-600">${k}</span><span class="font-bold text-right">${v}</span></div>`;
   return `${status()}
-  <div class="flex-1 overflow-hidden px-5">
-    <div class="text-center pt-10"><img src="${SYLLIE}" alt="" class="w-28 mx-auto">
+  <div class="flex-1 overflow-hidden px-6">
+    <div class="text-center pt-8"><img src="${SYLLIE}" alt="" class="w-28 mx-auto">
       <h1 class="mt-6 h-display">Kế hoạch đã sẵn sàng</h1>
       <p class="mt-2 text-[15px] text-ink-600">Bài đầu tiên khoảng 10 phút.</p></div>
     <div class="mt-8 card">
@@ -1886,11 +1924,11 @@ function obReady() {
 
 /* ===================== JOURNEY & CONTENT REPORTS ===================== */
 /* iOS segmented control, as in Xếp hạng. */
-const segmented = (items, on) => `<div class="h-9 p-0.5 rounded-[9px] bg-ink-100 grid" style="grid-template-columns:repeat(${items.length},1fr)">${items.map(t =>
+const segmented = (items, on) => `<div class="h-9 p-1 rounded-[9px] bg-ink-100 grid" style="grid-template-columns:repeat(${items.length},1fr)">${items.map(t =>
   `<span class="rounded-[7px] grid place-items-center text-[13px] font-semibold ${t === on ? 'bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12)]' : 'text-ink-700'}">${t}</span>`).join('')}</div>`;
 function journeyEmpty() {
   return `${status()}${backHeader}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display pt-1">Hành trình học tập</h1>
     <div class="mt-6 card p-4"><span class="ico bg-blue-50 text-blue-600">${ic('path')}</span>
       <div class="mt-3 font-bold text-[17px]">Hành trình bắt đầu từ một từ</div><p class="mt-1 text-[15px] text-ink-500">Hoàn thành buổi học đầu tiên để bắt đầu.</p></div>
@@ -1951,12 +1989,12 @@ function journeyWordsSheet(topic = null, collapsed = []) {
   const row = ([w, ms], i) => `<div class="px-4 py-3 flex gap-3 items-baseline ${i ? 'border-t-[1.5px] border-ink-100' : ''}">
       <span class="w-[96px] shrink-0 text-[16px] font-semibold leading-snug break-words">${w}</span>
       <span class="flex-1 min-w-0 text-[15px] text-ink-600 leading-snug line-clamp-2">${ms.map(m => `<span>${m}</span>`).join('<span class="text-ink-300 font-bold"> · </span>')}</span></div>`;
-  const content = `<div class="flex items-start gap-3 px-5 pt-3">
+  const content = `<div class="flex items-start gap-3 px-6 pt-3">
       <div class="flex-1"><h2 class="text-[22px] font-extrabold tracking-[-0.4px] leading-tight">Từ mới tháng này</h2>
-        <p class="mt-0.5 text-[15px] text-ink-500 tabular-nums">${total} từ${topic ? ` · ${topic}` : ''}</p></div>
+        <p class="mt-1 text-[15px] text-ink-500 tabular-nums">${total} từ${topic ? ` · ${topic}` : ''}</p></div>
       <span class="w-9 h-9 rounded-full bg-ink-100 grid place-items-center text-ink-600">${ic('x', 'w-4 h-4')}</span></div>
-    <div class="mt-3 pl-5 flex gap-2 overflow-hidden">${chips}</div>
-    <div class="px-5 mt-1 bg-white">${groups.map(([k, ws]) => `<div class="mt-6 mb-2.5 flex items-center gap-2">
+    <div class="mt-3 pl-6 flex gap-2 overflow-hidden shrink-0">${chips}</div>
+    <div class="px-6 mt-1 bg-white">${groups.map(([k, ws]) => `<div class="mt-6 mb-2 flex items-center gap-2">
         <span class="ico w-7 h-7 rounded-[9px] bg-ink-100 text-ink-700">${ic('calendar', 'w-4 h-4')}</span>
         <span class="flex-1 text-[17px] font-bold tracking-tight">${PERIOD_WEEKS[k][0]}</span>
         <span class="text-[14px] font-semibold text-ink-500 tabular-nums">+${topic ? ws.length : PERIOD_WEEKS[k][1]} từ</span>${ic(collapsed.includes(k) ? 'down' : 'up', 'w-4 h-4 text-ink-400')}</div>
@@ -1989,10 +2027,10 @@ const hlReviews = `<svg viewBox="0 0 50 44" width="48" height="44">
   <path d="M17 33l-7-2-1 7" fill="none" stroke="#2BC86A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="17" y="14" width="16" height="17" rx="3" fill="#E6F8EE" stroke="#16803F" stroke-width="2"/>
   <path d="M21 20h8M21 25h5" stroke="#16803F" stroke-width="2" stroke-linecap="round"/></svg>`;
-const highlight = (art, title, sub, i) => `<div class="flex items-center gap-3.5 px-4 py-3.5 ${i ? 'border-t-[1.5px] border-ink-100' : ''}">
+const highlight = (art, title, sub, i) => `<div class="flex items-center gap-3 px-4 py-4 ${i ? 'border-t-[1.5px] border-ink-100' : ''}">
     <span class="w-12 h-11 shrink-0 grid place-items-center">${art}</span>
     <div class="min-w-0"><div class="text-[17px] font-bold tracking-tight leading-snug tabular-nums">${title}</div>
-      <div class="mt-0.5 text-[14px] text-ink-500 tabular-nums">${sub}</div></div></div>`;
+      <div class="mt-1 text-[14px] text-ink-500 tabular-nums">${sub}</div></div></div>`;
 /* A row with nothing to say is left out (no "0 buổi", no 1-session record); nothing at all → one quiet line. */
 const activity = d => { const rows = [[hlDays, d.days], [hlPeak, d.peak], [hlReviews, d.rev]].filter(([, v]) => v);
   return rows.length ? `<div class="card">${rows.map(([a, [t, sub]], i) => highlight(a, t, sub, i)).join('')}</div>`
@@ -2013,26 +2051,26 @@ function vocabCard(d) {
   const top = d.bars.findIndex(b => b[1] === max && max > 0);
   const now = d.bars.map(b => b[1] !== null).lastIndexOf(true);
   const H = 112;
-  const bar = ([label, n], i) => `<div class="flex-1 min-w-0 flex flex-col items-center justify-end gap-1.5" style="height:${H + 40}px">
+  const bar = ([label, n], i) => `<div class="flex-1 min-w-0 flex flex-col items-center justify-end gap-1" style="height:${H + 40}px">
       ${i === top ? `<span class="text-[12px] font-bold text-ink-700 tabular-nums">${n.toLocaleString('vi-VN')}</span>` : ''}
       ${n === null ? '' : n === 0 ? '<span class="w-full max-w-[28px] h-1 rounded-full bg-ink-200"></span>'
         : `<span class="w-full max-w-[28px] rounded-t-[6px] rounded-b-[2px] ${i === now ? 'bg-blue-500' : 'bg-blue-300'}" style="height:${Math.max(6, n / max * H)}px"></span>`}
       <span class="h-4 text-[11px] text-ink-500 whitespace-nowrap">${label}</span></div>`;
   return `<div class="card p-4">
     <div class="text-[34px] font-extrabold tracking-tight tabular-nums leading-none">${d.vocab} <span class="text-[20px]">từ</span></div>
-    <div class="mt-1.5 text-[15px] text-ink-500 tabular-nums">${d.total === '0' ? `Chưa có từ mới ${d.span}` : `<b class="text-ink-950">+${d.total}</b> từ mới ${d.span}`}${d.extraMeanings ? ` · <b class="text-ink-950">+${d.extraMeanings}</b> nghĩa mới` : ''}</div>
+    <div class="mt-2 text-[15px] text-ink-500 tabular-nums">${d.total === '0' ? `Chưa có từ mới ${d.span}` : `<b class="text-ink-950">+${d.total}</b> từ mới ${d.span}`}${d.extraMeanings ? ` · <b class="text-ink-950">+${d.extraMeanings}</b> nghĩa mới` : ''}</div>
     <div class="mt-4 flex items-end gap-${d.bars.length > 8 ? '1' : '2'}">${d.bars.map(bar).join('')}</div></div>`;
 }
 function journeyDetail(period = 'Tháng') {
   const d = JOURNEY[period];
   return `${status()}${backHeader}
-  <div class="flex-1 overflow-hidden px-5">
+  <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display pt-1">Hành trình học tập</h1>
     <div class="mt-4">${segmented(['Tuần', 'Tháng', 'Tất cả'], d.seg || period)}</div>
     <p class="mt-2 text-[13px] text-ink-500 text-center">Theo dõi từ 12 thg 3, 2024</p>
     <div class="mt-8">${sectionTitle('Vốn từ của bạn')}${vocabCard(d)}</div>
-    <div class="mt-9">${sectionTitle(`Từ mới ${d.span}`, d.total === '0' ? '' : `<span class="text-[14px] text-ink-500 font-semibold tabular-nums">+${d.total}</span>`)}${wordPreview(d.total, d.words, d.span)}</div>
-    <div class="mt-9">${sectionTitle(`Hoạt động ${d.span}`)}${activity(d)}</div>
+    <div class="mt-8">${sectionTitle(`Từ mới ${d.span}`, d.total === '0' ? '' : `<span class="text-[14px] text-ink-500 font-semibold tabular-nums">+${d.total}</span>`)}${wordPreview(d.total, d.words, d.span)}</div>
+    <div class="mt-8">${sectionTitle(`Hoạt động ${d.span}`)}${activity(d)}</div>
   </div>`;
 }
 
@@ -2043,19 +2081,19 @@ const sheetOverTop = (under, content, top) => `${under}<div class="absolute inse
 /* reasons: [label, selected]; note: '' shows the placeholder. */
 function reportContent({ subtitle, reasons, note = '', required = false, error = '', sending = false }) {
   const sendable = reasons.some(([, on]) => on) && !(required && !note);
-  return `<div class="flex items-start gap-3 px-5 pt-3">
+  return `<div class="flex items-start gap-3 px-6 pt-3">
       <div class="flex-1"><h2 class="text-[26px] font-extrabold tracking-[-0.6px] leading-tight">Báo lỗi nội dung</h2>
         <p class="mt-1 text-[15px] text-ink-500">${subtitle}</p></div>
       <span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
-    <div class="flex-1 overflow-hidden px-5 pt-5">
+    <div class="flex-1 overflow-hidden px-6 pt-4">
       <div class="eyebrow mb-2">Bạn thấy vấn đề gì?</div>
-      <div class="card overflow-hidden">${reasons.map(([t, on]) => `<div class="row py-2.5">${obRadio(on)}<span class="flex-1 font-semibold text-[15px] leading-snug">${t}</span></div>`).join('')}</div>
-      <div class="mt-5 eyebrow mb-2 ${note ? 'text-blue-700' : ''}">${required ? 'Chi tiết' : 'Chi tiết bổ sung (không bắt buộc)'}</div>
+      <div class="card overflow-hidden">${reasons.map(([t, on]) => `<div class="row py-2">${obRadio(on)}<span class="flex-1 font-semibold text-[15px] leading-snug">${t}</span></div>`).join('')}</div>
+      <div class="mt-6 eyebrow mb-2 ${note ? 'text-blue-700' : ''}">${required ? 'Chi tiết' : 'Chi tiết bổ sung (không bắt buộc)'}</div>
       <div class="field ${note ? 'focus' : ''} h-[84px] items-start py-3 text-[16px] ${note ? '' : 'text-ink-400'}">${note || (required ? 'Chi tiết' : 'Chi tiết bổ sung (không bắt buộc)')}</div>
-      <div class="mt-1.5 text-right text-[12px] text-ink-500 tabular-nums">${[...note].length}/500</div>
+      <div class="mt-2 text-right text-[12px] text-ink-500 tabular-nums">${[...note].length}/500</div>
       ${error ? `<p class="mt-2 text-[14px] text-coral-700">${error}</p>` : ''}
     </div>
-    <div class="px-5 pt-3 pb-10 space-y-3">
+    <div class="px-6 pt-4 pb-safe space-y-3">
       ${!sendable ? `<p class="text-[13px] text-ink-500 text-center">${required ? 'Hãy mô tả vấn đề' : 'Chọn vấn đề bạn gặp'}</p>${disabledBtn('Gửi báo cáo')}` : `<button class="btn btn-ink">${sending ? 'Đang gửi…' : 'Gửi báo cáo'}</button>`}
     </div>`;
 }
@@ -2067,7 +2105,7 @@ function reportTask(on, extra = {}) {
 function reportTaskBeforeAnswer() {
   return sheetOver(selectTask('sel'), reportContent({ subtitle: 'Từ này nghĩa là gì?', reasons: pick(['Câu hỏi hoặc đáp án chưa hợp lý', 'Nghĩa hoặc bản dịch chưa đúng', 'Vấn đề khác'], null) }), 230);
 }
-const toast = t => `<div class="absolute inset-x-5 bottom-[230px] z-30 rounded-[12px] bg-ink-950 text-white text-[13px] font-bold text-center py-3 shadow-[0_6px_10px_rgba(18,17,24,0.2)]">${t}</div>`;
+const toast = t => `<div class="absolute inset-x-6 bottom-[230px] z-30 rounded-[12px] bg-ink-950 text-white text-[13px] font-bold text-center py-3 shadow-[0_6px_10px_rgba(18,17,24,0.2)]">${t}</div>`;
 function reportSent() { return `${selectTask('wrong')}${toast('Đã gửi báo cáo. Cảm ơn bạn!')}`; }
 function reportWordDetail() {
   return sheetOverTop(wordDetail(), reportContent({ subtitle: 'resilient · kiên cường',
@@ -2166,7 +2204,7 @@ document.getElementById('flows').innerHTML = [
       'Scene 200pt (nhỏ hơn thường lệ) để ba nút đăng ký vẫn nằm trên nửa màn hình.',
     ]),
   ]),
-  flow('flow-daily', 'Luồng 1 · Bài học hôm nay', 'Trang chủ → ôn từ đã học → bài ôn → đã ôn xong → từ mới → kết quả. Trong buổi học lấy cảm hứng Duolingo ở nguyên tắc (nút và thẻ đáp án có cạnh dày, phản hồi rõ màu), mọi chi tiết khác là của Syll.', [
+  flow('flow-daily', 'Luồng 1 · Bài học hôm nay', 'Trang chủ → mở đầu phần Ôn → bài ôn → mở đầu phần Từ mới → bài từ mới → mở đầu phần Nghĩa mới → kết quả. Trong buổi học lấy cảm hứng Duolingo ở nguyên tắc (nút và thẻ đáp án có cạnh dày, phản hồi rõ màu), mọi chi tiết khác là của Syll.', [
     frame('1.1', 'Trang chủ', home(), [
       'Tạm bỏ card Thử thách.',
       'Card Bài học hôm nay chỉ nói buổi học kế tiếp có gì: <b>một cột cho mỗi phần</b> theo thứ tự trong buổi (từ ôn, từ mới, nghĩa mới) và nút "Bắt đầu". Bỏ thanh tiến độ.',
@@ -2198,13 +2236,17 @@ document.getElementById('flows').innerHTML = [
       'Hết từ trong phạm vi (S4): hũ chữ đầy (Sun) thay icon cúp. Còn 1.284 từ ôn: con số chỉ nằm ở nút, hình không đổi.',
       'Thẻ Hành trình khi chưa có ngày học (S7): sổ tem mở, ô tem răng cưa còn trống, con tem đầu tiên nằm trên trang (Sun) thay icon đường đi. Từ ngày học đầu tiên là thẻ tem như 1.1, không còn Spot.',
       'Đang tải: ô xám, số và nhãn xám, nút mờ; không hình, không hiện số 0 giả.',
-    ], 1900),
+    ], 2660),
     go('Chạm Bắt đầu'),
-    frame('1.2', 'Ôn từ bạn đã học', reviewPreview(), [
-      'Thẻ từ có tên Topic nhỏ bên dưới, cạnh dày như thẻ đáp án; Syllie đứng giữa lời mở đầu và danh sách.',
-      'Giữ hai nút Tiếp tục / Đóng như hiện tại.',
+    frame('1.2', 'Mở đầu phần Ôn', partIntro('review'), [
+      'Khung chung của cả ba phần, từ trên xuống: dòng "đã xong" (nếu có), tên phần, một câu nói rõ sắp làm gì, hình của phần, các ô từ của riêng phần này, một nút. Khung giống nhau để dễ đoán; <b>hình và ô từ khác nhau</b> để che tiêu đề vẫn biết đang ở phần nào.',
+      'Hình là đúng Spot của phần này trên card Bài học hôm nay (1.1) và Tổng kết (1.12b): chùm thẻ (Green), 136pt, không nền ô, hiện sẵn, ẩn với VoiceOver. Không có Syllie: đám mây đen ở cùng một chỗ làm ba màn giống hệt nhau, và không đặt hình cạnh Syllie (§4.7).',
+      'Đầu màn là ✕ và thanh tiến độ như mọi màn trong buổi học; ✕ là lối thoát duy nhất. Chưa làm gì thì ✕ thoát luôn.',
+      'Nút luôn là "Bắt đầu", bấm được ngay, không chờ chuyển động.',
+      'Ô từ kèm tên Topic của từ.',
+      'Thanh tiến độ đếm riêng từng phần, nên ở màn mở đầu nó luôn trống.',
     ]),
-    go('Chạm Tiếp tục'),
+    go('Chạm Bắt đầu'),
     frame('1.3', 'Bài ôn · chọn nghĩa', selectTask('sel'), [
       'Câu dạng chữ: từ đứng giữa, không kèm loa.',
       'Link "Xem đáp án" nằm trên nút Kiểm tra; Syllie bên trái panel.',
@@ -2222,35 +2264,33 @@ document.getElementById('flows').innerHTML = [
     go('Câu dạng nghe'),
     frame('1.7', 'Bài ôn · nghe và chọn nghĩa', selectTask('sel', true), ['Chỉ một nút loa lớn ở giữa, không hiện chữ của từ.', 'Loa đề dùng đúng nút giữa bài tập của micro (T7): 128pt Blue 500 có cạnh dày, không có quầng nền. Không tự phát.']),
     go('Hết phần ôn'),
-    frame('1.8', 'Đã ôn xong', reviewFinished(), [
-      'Syllie ngay dưới tiêu đề; danh sách từ mới sắp học nằm trong một card.',
-      'Dòng "Giờ đến từ mới của …" nêu chủ đề Focus mà từ mới được lấy từ đó, chỉ khi Focus có 1–2 chủ đề (step từ mới không mang <code>sourceTopic</code>, nên không nêu được chủ đề của từng từ).',
-      'Danh sách: từ mới trước, rồi nghĩa mở rộng (đúng thứ tự trong plan). Hai card riêng, mỗi card có tiêu đề kèm số đếm (17pt Bold, ngoài card, phía trên): "4 từ mới" rồi "2 nghĩa mới của từ đã biết", cách nhau 20pt. Không có tiêu đề gộp và không gắn pill từng dòng: pill màu trên mỗi dòng nổi hơn cả từ và nghĩa, còn tiêu đề card đã nói đủ. Dòng nghĩa mở rộng đổi chỗ nhấn, vẫn một dòng: nghĩa mới đậm Ink 950 bên phải, từ Semibold Ink 600 (người học đã quen từ, cái mới là nghĩa); dòng từ mới thì từ đậm, nghĩa Ink 500. Không nêu nghĩa đã biết: tiêu đề card đã nói đây là từ đã biết, còn nêu thêm nghĩa cũ ("nhận được +3") chỉ làm dòng rối. Loại nào không có thì bỏ cả card lẫn tiêu đề của nó (hết từ mới trong scope: chỉ còn card nghĩa mới).',
-      'Một nút "Học tiếp" (thay "Học từ mới", vì phần sau có thể chỉ có nghĩa mới).',
+    frame('1.8', 'Mở đầu phần Từ mới', partIntro('words', { done: 'Đã ôn xong' }), [
+      'Tiêu đề nói việc <b>sắp làm</b>; việc vừa xong là dòng nhỏ Green có ✓ phía trên.',
+      'Hình: thùng mở, thẻ từ bật ra (Blue). Ô chỉ có từ, không có dòng phụ.',
+      'Chỉ có từ mới. Nghĩa mới có màn riêng (1.9), nên không màn nào trộn hai loại.',
+      '<b>Không hiện nghĩa</b>: thẻ từ ngay sau đó mới là chỗ học nghĩa. Vừa đọc nghĩa vài giây trước thì dễ tưởng mình đã biết và bấm "Tôi biết từ này", mà app không kiểm tra lại. Từ kèm nghĩa của cả buổi xem ở Tổng kết.',
+      'Không có dòng "Giờ đến từ mới của …": nó lúc có lúc không theo số chủ đề.',
+      '✕ giữa buổi: có phần chưa lưu thì mở sheet 1.11, phần trước đã lưu rồi thì thoát luôn.',
     ]),
-    frame('1.8a', 'Đã ôn xong · từ nhiều chủ đề', reviewFinished(true), [
-      'Từ sắp học thuộc 3 chủ đề trở lên: bỏ dòng chủ đề, tiêu đề card "4 từ mới" đã đủ nói điều sắp tới.',
-      'Không bao giờ liệt kê cả danh sách Focus.',
+    go('Chạm Bắt đầu'),
+    frame('1.10', 'Thẻ từ mới', wordIntro(false, {}), [
+      'Nhãn "Từ mới" (eyebrow, Blue 700) trên nghĩa. Hai loại thẻ đều có nhãn ở cùng một chỗ, để người học không phải suy ra "không có nhãn nghĩa là từ mới".',
     ]),
-    go('Học từ mới'),
-    frame('1.10', 'Giới thiệu từ', wordIntro(), [
-      'Màn giới thiệu từ duy nhất: buổi học hằng ngày luôn có bước kiểm tra "đã biết", nên luôn có "Tôi biết từ này".',
-      'Loại từ thuộc về từ, không thuộc về nghĩa (như Cambridge / từ điển Apple): một dòng nghiêng 15 ink-500 ngay dưới từ, trên dòng IPA + loa.',
-      'Card không có eyebrow: Nghĩa (26 Heavy), rồi ví dụ kèm bản dịch.',
-      'Định nghĩa tiếng Anh ẩn sau hàng "Xem chi tiết ⌄" ở đáy card (ink-500); chạm thì card mở rộng tại chỗ, hiện khối Định nghĩa (có eyebrow), hàng đổi thành "Thu gọn ⌃". Không đổi tiến độ buổi học.',
-      'Link "Nghĩa khác" (Blue, kèm số nghĩa) nằm ngoài card, vì card là nghĩa đang học còn nghĩa khác không thuộc bài học. Chỉ hiện khi từ có nghĩa khác; tải lỗi thì ẩn link.',
-      '"Tôi biết từ này" là nút chữ ink, không nền, không viền, không cạnh dày, dưới "Tiếp tục".',
+    go('Làm hết bài từ mới'),
+    frame('1.9', 'Mở đầu phần Nghĩa mới', partIntro('meanings', { done: 'Đã xong từ mới' }), [
+      'Câu dưới tiêu đề giải thích trọn "nghĩa mới" là gì, không cần ⓘ. Mỗi buổi một từ chỉ học thêm một nghĩa, nên câu luôn đúng.',
+      'Hình: thẻ quen, thẻ nghĩa mới rút ra từ phía sau (Blue). Dưới mỗi từ là "+1 nghĩa mới" (Blue 700), luôn là 1 nên không dài thêm. Cùng Blue với Từ mới: hai màn khác nhau ở hình và chữ, không dựa vào màu.',
+      'Cũng không hiện nghĩa, cùng lý do với 1.8. Câu dưới tiêu đề đã đủ rõ; nghĩa mới là gì thì thẻ trả lời.',
+      'Cũng là một nhịp nghỉ ngắn sau phần từ mới.',
+      'Người học bấm "Tôi biết từ này" cho mọi từ mới: màn vẫn hiện như thường.',
+      'Backend chia cụm bài riêng cho từ mới và nghĩa mới. Đánh đổi: phần chỉ có 1 nghĩa thì các bài của nó liền nhau.',
+      'Gặp backend cũ (cụm còn trộn): không chèn màn này giữa cụm; màn đầu phần học mới có cả hai nhóm ô từ, mỗi nhóm một tiêu đề ("5 từ mới", "2 nghĩa mới của từ đã biết").',
     ]),
-    go('Thẻ của nghĩa mở rộng'),
-    frame('1.10b', 'Giới thiệu nghĩa mở rộng', wordIntro(true), [
-      'Item <code>newItemKind: "expansion"</code>: nghĩa chưa học của một từ người học đã biết (<code>get</code>: đã biết "nhận được", giờ học "trở nên"). Cùng màn, cùng luồng với từ mới (known check, 4 bài, recall), chỉ khác nội dung card.',
-      'Card giống hệt thẻ từ mới: <b>nghĩa đang học luôn đứng đầu card</b> vì là thông tin chính. Không nêu nghĩa đã biết trong card: không cần để học nghĩa này.',
-      'Pill số của hàng "Nghĩa khác" đổi thành "✓ Đã học 1/4": đúng kiểu pill "Đã học" của sheet 1.10a (Green 50, chữ Green 800, ✓), nên chạm hàng là thấy đúng các pill đó. Hàng vẫn một dòng 44pt, không dòng phụ, không thêm thành phần. 1 = số nghĩa khác đã học, 4 = số nghĩa khác.',
-      'Đọc ra: từ này có nghĩa bạn đã học, nên "trở nên" là nghĩa mới; nút "Tôi biết nghĩa này" ngay dưới nói nốt phần còn lại. Không nhắc lại từ, không đứng trước từ, không chen vào card.',
-      'Pill này <b>luôn hiện</b> trên thẻ nghĩa mở rộng. Buổi không có từ đến hạn ôn thì không có 1.2–1.8 (Trang chủ → Bắt đầu → thẳng vào thẻ), nên không thể dựa vào card "2 nghĩa mới của từ đã biết" ở 1.8. Kể cả khi có 1.8, nghĩa mở rộng đứng sau mọi từ mới nên card đó đã cách vài phút.',
-      'Thẻ từ mới (1.10) giữ pill số Blue "2" (chưa học nghĩa nào thì không có "Đã học 0/2"). Từ nhiều nghĩa: "Đã học 3/32" vẫn một dòng. VoiceOver: "Nghĩa khác, đã học 1 trên 4". Tải nghĩa khác lỗi thì cả hàng ẩn như 1.10. Không icon ⓘ: trong app ⓘ nghĩa là "chạm để xem giải thích".',
-      'Nút chữ đổi thành "Tôi biết nghĩa này" (vẫn gửi <code>knownLearnSteps</code> như từ mới). "Nghĩa khác" giữ nguyên.',
-      'Plan cũ không có <code>newItemKind</code>: coi là từ mới.',
+    go('Chạm Bắt đầu'),
+    frame('1.10b', 'Thẻ nghĩa mới', wordIntro(true, {}), [
+      'Nhãn "Nghĩa mới của từ đã biết" ngay trên nghĩa, chỗ mắt đọc đầu tiên.',
+      'Không liệt kê nghĩa đã biết: số nghĩa tăng mãi theo thời gian. Muốn xem thì chạm "Nghĩa khác" (1.10a, có pill Đã học / Chưa học).',
+      '"Nghĩa khác" về số đếm thường, giống thẻ từ mới.',
     ]),
     go('Chạm Nghĩa khác'),
     frame('1.10a', 'Nghĩa khác (sheet)', otherMeaningsSheet(), [
@@ -2324,6 +2364,21 @@ document.getElementById('flows').innerHTML = [
       'Chỉ hết các Topic đang chọn: "Bạn đã học hết các chủ đề đang chọn", nút viền "Chọn thêm chủ đề" thay "Chọn bộ từ khác".',
     ], 1120),
   ]),
+  flow('flow-daily-cases', 'Luồng 1 · Các trường hợp dữ liệu', 'Màn mở đầu và thẻ giới thiệu khi buổi học không có phần ôn, có rất ít hoặc rất nhiều.', [
+    frame('1.8 · a', 'Buổi không có phần ôn', partIntro('words'), [
+      'Màn đầu tiên sau "Bắt đầu" ở Trang chủ. Không có dòng "đã xong"; chỗ của nó vẫn giữ nên tiêu đề không nhảy vị trí.',
+      'Phần nào không có trong buổi thì không có màn của phần đó. Số phần luôn khớp số cột trên card Bài học hôm nay (1.1).',
+    ]),
+    frame('1.9 · a', 'Chỉ có 1 nghĩa mới', partIntro('meanings', { items: [['get', '+1 nghĩa mới']] }), [
+      'Phần chỉ có 1 mục vẫn có màn mở đầu: cùng luật, câu chữ đổi theo số ít.',
+    ]),
+    frame('1.8 · b', '20 từ mới', partIntro('words', { done: 'Đã ôn xong', items: MANY_WORDS }), [
+      '20 là số từ mới tối đa của một buổi theo thời gian. Các ô từ xuống hàng; quá chiều cao màn thì phần trên cuộn, nút ghim ở đáy. Còn nội dung bên dưới thì mép dưới mờ dần vào nền trắng, để không tưởng danh sách đã hết; cuộn tới cuối thì hết mờ.',
+    ]),
+    frame('1.10b · a', 'Đã học 18 nghĩa, nghĩa dài', wordIntro(true, { word: LONG_MEANING }), [
+      'Đã học 1 hay 18 nghĩa, thẻ vẫn y nguyên. Nhãn dài ở ngôn ngữ khác thì xuống dòng.',
+    ]),
+  ]),
   flow('flow-celebrate', 'Syllie ăn mừng · biến thể', 'Bản Rive hiện tại chỉ bay vào, đáp và lắc lư: quá nhẹ, và lần nào cũng giống nhau. Năm biến thể dưới đây chọn ngẫu nhiên mỗi buổi (không lặp lại lần trước), cộng một nhịp thêm khi buổi học hoàn hảo. Các khung dưới đây chạy thẳng artboard <code>CelebrateV2</code> của <code>syllie.riv</code> bằng Rive runtime (Syllie và mọi hiệu ứng: pháo hoa, hạt màu, vòng hơi, lấp lánh, bụi, vương miện, cúp, vầng tia).', [
     frame('V1', 'Phồng bay', celebrate({ variant: 'v1' }), [
       replay,
@@ -2385,13 +2440,13 @@ document.getElementById('flows').innerHTML = [
       'IPA nằm dưới từ, chỉ khi mọi nghĩa của từ (kể cả nghĩa chưa học) đọc giống nhau; đọc khác nhau thì dòng từ không có IPA.',
       'Hai ô luyện tập dùng Spot thay icon: S5 Từ còn yếu là trang vở kẻ dòng gấp góc, vết sửa Coral và cây bút chì đang viết; S6 Luyện nói là micro để bàn đủ giá và đế, viền nút Green (đang bật). Ô 64pt nền bậc 50.',
       'Dòng Luyện tập ngẫu nhiên giữ icon vì là dòng danh sách (§4.6).',
-    ], 1180),
+    ], 1200),
     go('Không còn từ yếu'),
     frame('2.1a', 'Từ của tôi · không có từ yếu', myWordsV2(true), [
       'Cần luyện thêm = 0: số chuyển Ink 400; ô Từ còn yếu ghi "Không có từ nào cần luyện" và không có nút (vẫn cao bằng ô bên cạnh), chạm vào không làm gì (không mở phiên rỗng).',
       'Luyện nói luôn có nút: chưa học từ nào thì cả khối Luyện tập ẩn (Từ của tôi hiện màn trống).',
       'Spot giữ nguyên khi không có từ yếu.',
-    ], 1180),
+    ], 1200),
     frame('2.1b', 'Từ của tôi · chưa có từ', myWordsEmpty(), [
       'App hiện dùng IconBadge sách.',
       'Scene E1: thùng giấy mở, nắp gập xuống áp thành ngoài, bên trong trống (Blue). Ẩn thống kê và khối Luyện tập; nút Thêm từ vẫn ở góc.',
@@ -2708,7 +2763,7 @@ document.getElementById('flows').innerHTML = [
     frame('8.1b', 'Sau khi bị chấm sai', selectTask('wrong'), [
       'Sau khi chấm, cờ vẫn ở chỗ cũ (đề bài không đổi), panel đáy không có thêm lối vào: một chỗ duy nhất để báo lỗi. Sheet mở ra có thêm lý do "Đáp án của tôi đáng lẽ được chấp nhận" (8.3).',
     ]),
-    frame('8.1c', 'Đề bài dài', taskScreen({ pct: 48, question: 'Chọn từ đúng nhất để hoàn thành câu dưới đây, dựa vào ngữ cảnh.', prompt: `<div class="mt-5 text-center text-[17px] text-ink-600">Tôi rất trân trọng sự giúp đỡ của bạn.</div>`, content: choices(['appreciate', 'apologize', 'accept'], []), panelHtml: panel('answer') }), [
+    frame('8.1c', 'Đề bài dài', taskScreen({ pct: 48, question: 'Chọn từ đúng nhất để hoàn thành câu dưới đây, dựa vào ngữ cảnh.', prompt: `<div class="mt-6 text-center text-[17px] text-ink-600">Tôi rất trân trọng sự giúp đỡ của bạn.</div>`, content: choices(['appreciate', 'apologize', 'accept'], []), panelHtml: panel('answer') }), [
       'Đề dài xuống dòng trong phần còn lại (trừ 44pt của cờ); cờ ở lại dòng đầu, không trôi xuống giữa. Với ngôn ngữ dài (hi, pt-BR, th) đề có thể 3 dòng: cờ vẫn ở dòng đầu.',
     ]),
     frame('8.1d', 'Bài không có dòng đề', matchTask(), [
@@ -2717,7 +2772,7 @@ document.getElementById('flows').innerHTML = [
     frame('8.1e', 'Đọc to · cờ mờ', withReportOff(recordingTask), [
       'Đang ghi âm hoặc đang gửi bản ghi: cờ Ink 200, không chạm được (sheet không bao giờ mở khi micro đang thu). Xong thì sáng lại.',
     ]),
-    frame('8.1f', 'Thẻ học', wordIntro(), [
+    frame('8.1f', 'Thẻ học', wordIntro(false, {}), [
       'Thẻ học (và bước "Tôi biết từ này") không có dòng đề, nên cờ nằm ở hàng cuối của card nghĩa: "Xem chi tiết ⌄" dồn sang trái (chevron đi liền chữ), cờ Ink 400 ở mép phải, vùng chạm 44pt riêng. Luôn thấy, không cần mở chi tiết, nhưng nằm ở hàng phụ của card chứ không cạnh nghĩa (chữ to nhất thẻ), nên không kéo mắt.',
       'Cờ thuộc card (nội dung được báo), không lơ lửng ở góc màn. Báo lỗi cả thẻ học: từ, IPA, âm thanh, nghĩa, ví dụ. Mở chi tiết thì hàng này đổi thành "Thu gọn ⌃", cờ giữ nguyên chỗ. Thẻ không có định nghĩa: hàng chỉ có cờ ở mép phải.',
       'Hai vùng chạm tách hẳn: chữ + chevron bên trái mở chi tiết, cờ bên phải mở sheet báo lỗi; VoiceOver đọc là hai nút ("Xem chi tiết", "Báo lỗi nội dung").',
@@ -2754,16 +2809,16 @@ const C = tailwind.config.theme.extend.colors;
 document.getElementById('ramps').innerHTML = [['ink', 'Ink · 30%'], ['blue', 'Blue · nhấn'], ['green', 'Green · đúng'], ['coral', 'Coral · sai'], ['sun', 'Sun · thưởng']].map(([k, label]) => `
   <div class="flex items-center gap-4"><div class="w-28 text-[13px] font-semibold">${label}</div>
   <div class="flex-1 grid grid-cols-11 rounded-xl overflow-hidden">${Object.entries(C[k]).map(([s, h]) =>
-    `<div class="h-12 px-2 py-1.5 text-[10px] font-semibold ${+s >= 500 ? 'text-white' : 'text-ink-900'} ${s === '500' ? 'ring-2 ring-inset ring-ink-950' : ''}" style="background:${h}">${s}<br><span class="opacity-80 font-mono">${h.slice(1)}</span></div>`).join('')}</div></div>`).join('');
+    `<div class="h-12 px-2 py-2 text-[10px] font-semibold ${+s >= 500 ? 'text-white' : 'text-ink-900'} ${s === '500' ? 'ring-2 ring-inset ring-ink-950' : ''}" style="background:${h}">${s}<br><span class="opacity-80 font-mono">${h.slice(1)}</span></div>`).join('')}</div></div>`).join('');
 document.getElementById('sound-controls').innerHTML = (() => {
   const cell = (ctrl, cap) => `<div class="flex flex-col items-center gap-3"><div class="h-48 grid place-items-center">${ctrl}</div><div class="text-[13px] text-ink-500 text-center leading-snug">${cap}</div></div>`;
   const inl = (sz, cap) => `<div class="flex flex-col items-center gap-2">${soundInline(sz)}<div class="text-[12px] text-ink-500 whitespace-nowrap">${cap}</div></div>`;
-  return `<div class="grid grid-cols-[300px_1fr] gap-10 items-start">
+  return `<div class="grid grid-cols-[300px_1fr] gap-[40px] items-start">
     <div><div class="text-[14px] font-bold mb-3">Cạnh IPA · phẳng</div>
       <div class="flex items-end gap-4">${inl('m', '36 · card')}${inl('l', '44 · dưới từ, giới thiệu')}<div class="flex flex-col items-center gap-2">${soundInline('l', 'active')}<div class="text-[12px] text-ink-500 whitespace-nowrap">Đang phát</div></div></div>
       <p class="mt-4 text-[13px] text-ink-500 leading-relaxed">Nền Blue 50, icon Blue 600, không cạnh dày. Vùng chạm luôn 44pt. Icon loa có 3 vạch sóng. Đang phát: các vạch chạy 1 → 2 → 3 lặp lại (mỗi bước 280ms), màu nền không đổi. Không có audio: Ink 100 / Ink 400.</p></div>
     <div><div class="text-[14px] font-bold mb-3">Giữa bài tập · cạnh dày (một kích thước cho loa và micro)</div>
-      <div class="grid grid-cols-5 gap-x-12">
+      <div class="grid grid-cols-5 gap-x-[48px]">
         ${cell(soundCenter('vol'), 'Loa · đề nghe')}${cell(soundCenter('vol', 'active'), 'Đang phát: sóng 1 → 2 → 3, lặp')}
         ${cell(soundCenter('mic'), 'Micro · Đọc to')}${cell(soundCenter('mic', 'active'), 'Đang ghi: ■ dừng, quầng lớn nhỏ theo giọng')}
         ${cell(soundCenter('mic', 'off'), 'Không dùng được')}
@@ -2891,6 +2946,74 @@ mountCelebrations().catch(e => console.warn(e));
     else if (e.shiftKey && e.code === 'Digit1') { e.preventDefault(); fitAll(); }
   });
   window.addEventListener('keyup', e => { if (e.code === 'Space') { space = false; if (!drag) vp.style.cursor = ''; } });
+
+  /* View layers: column grid (G), spacing (S), notes (N). Kept between visits; a view can be linked: ?view=cols,spacing */
+  const LAYERS = ['cols', 'spacing', 'notes'], VIEW_KEY = 'syll-redesign-v2-view';
+  const viewParam = new URLSearchParams(location.search).get('view');
+  let view = new Set();
+  try { view = new Set(viewParam !== null ? viewParam.split(',') : JSON.parse(localStorage.getItem(VIEW_KEY)) || []); } catch {}
+  function applyView() {
+    LAYERS.forEach(l => document.body.classList.toggle('show-' + l, view.has(l)));
+    document.querySelectorAll('[data-layer]').forEach(b => b.setAttribute('aria-pressed', view.has(b.dataset.layer)));
+    if (view.has('spacing')) document.querySelectorAll('.frame').forEach(drawSpacing);
+    try { localStorage.setItem(VIEW_KEY, JSON.stringify([...view])); } catch {}
+  }
+  const toggleLayer = l => { view.has(l) ? view.delete(l) : view.add(l); applyView(); };
+  document.querySelectorAll('[data-layer]').forEach(b => b.addEventListener('click', () => { toggleLayer(b.dataset.layer); b.blur(); }));
+  window.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    const l = { KeyG: 'cols', KeyS: 'spacing', KeyN: 'notes' }[e.code]; if (l) toggleLayer(l);
+  });
+
+  /* Reads the padding, margins and gaps the browser really laid out and draws them over the frame. Skips iOS chrome and the
+     inside of controls (fixed sizes, not spacing). In a frame with sheets only the top sheet is measured. */
+  function drawSpacing(frame) {
+    frame.querySelector(':scope > .spacing')?.remove();
+    const F = frame.getBoundingClientRect(), k = F.width / frame.offsetWidth;
+    const box = el => { const r = el.getBoundingClientRect(); return { l: (r.left - F.left) / k, t: (r.top - F.top) / k, r: (r.right - F.left) / k, b: (r.bottom - F.top) / k }; };
+    const SKIP = '.status, .cols, .spacing, .home-ind, .scrim, .tabbar, .grabber, svg, img, canvas, button, .btn, .chip, .pill, .field, .seg, .switch, .datepill, .ico, .icon-btn, .day, .link';
+    const STEPS = [4, 8, 12, 16, 24, 32], seen = new Set(), out = [];
+    const put = (kind, n, l, t, r, b, c) => {
+      l = Math.max(l, c.l); t = Math.max(t, c.t); r = Math.min(r, c.r); b = Math.min(b, c.b);
+      if (n < 3.5 || r - l < 3 || b - t < 3) return;
+      const v = Math.round(n), key = [kind, l, t, r, b].map(q => q === kind ? q : Math.round(q)).join(); if (seen.has(key)) return; seen.add(key);
+      const on = STEPS.includes(v) || v === 11, flat = r - l >= b - t;
+      out.push(`<i class="${on ? kind : 'off'}${flat ? '' : ' v'}" style="left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px"><b>${v === 11 ? '8+3' : v}</b></i>`);
+    };
+    const walk = (el, clip) => {
+      if (el.matches(SKIP)) return;
+      const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      const R = box(el), px = p => parseFloat(cs[p]) || 0, inline = cs.display === 'inline';
+      if (!inline && cs.position !== 'absolute') {
+        // Neighbouring block margins collapse: only the larger one is real.
+        const block = !/flex|grid/.test(getComputedStyle(el.parentElement).display), prev = el.previousElementSibling, next = el.nextElementSibling;
+        const mt = px('marginTop'), mb = px('marginBottom');
+        const lost = (m, d) => block && d > m + 1;
+        if (Number.isInteger(mt) && !(prev && lost(mt, R.t - box(prev).b))) put('gap', px('marginTop'), R.l, R.t - px('marginTop'), R.r, R.t, clip);
+        if (Number.isInteger(mb) && !(next && lost(mb, box(next).t - R.b))) put('gap', px('marginBottom'), R.l, R.b, R.r, R.b + px('marginBottom'), clip);
+      }
+      if (cs.overflowX === 'hidden' || cs.overflowY === 'hidden') clip = { l: Math.max(clip.l, R.l), t: Math.max(clip.t, R.t), r: Math.min(clip.r, R.r), b: Math.min(clip.b, R.b) };
+      const pt = px('paddingTop'), pb = px('paddingBottom'), pl = px('paddingLeft'), pr = px('paddingRight');
+      if (!inline) {
+        put('pad', pt, R.l, R.t, R.r, R.t + pt, clip); put('pad', pb, R.l, R.b - pb, R.r, R.b, clip);
+        put('pad', pl, R.l, R.t + pt, R.l + pl, R.b - pb, clip); put('pad', pr, R.r - pr, R.t + pt, R.r, R.b - pb, clip);
+      }
+      const kids = [...el.children].filter(c => !['absolute', 'fixed'].includes(getComputedStyle(c).position) && c.getBoundingClientRect().width);
+      if (/flex|grid/.test(cs.display)) {
+        const cg = px('columnGap'), rg = px('rowGap'), B = kids.map(box), near = (a, b) => Math.abs(a - b) < 1;
+        B.forEach((a, i) => { const n = B[i + 1]; if (!n) return;
+          if (cg && near(n.l - a.r, cg)) put('gap', cg, a.r, Math.min(a.t, n.t), n.l, Math.max(a.b, n.b), clip);
+          else if (rg && n.t > a.t + 1) { const rowB = Math.max(...B.slice(0, i + 1).map(q => q.b)); if (near(n.t - rowB, rg)) put('gap', rg, R.l + pl, rowB, R.r - pr, n.t, clip); } });
+      }
+      [...el.children].forEach(c => walk(c, clip));
+    };
+    const full = { l: 0, t: 0, r: frame.offsetWidth, b: frame.offsetHeight };
+    const sheets = [...frame.children].filter(c => c.classList.contains('z-20') || c.classList.contains('sheet'));
+    (sheets.length ? [sheets.at(-1)] : [...frame.children]).forEach(c => walk(c, full));
+    frame.insertAdjacentHTML('beforeend', `<div class="spacing">${out.join('')}</div>`);
+  }
+  applyView();
+  document.fonts?.ready.then(() => view.has('spacing') && applyView());
 
   document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.zoom;

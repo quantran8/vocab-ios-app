@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Pieces shared by Home and My Words (docs/app-redesign-v1.html, frames 1.1 and 2.x).
+// Pieces shared by Home and My Words (docs/ui-mockup.html, frames 1.1 and 2.x).
 
 /// Each collection's mark colour (the HTML's `MARK`): its dot and every progress bar of it.
 /// The backend's colour wins; without one a collection is recognised by its slug (or id/name), then by its icon.

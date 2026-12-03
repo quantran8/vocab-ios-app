@@ -27,7 +27,7 @@ struct ProfileUpgradeCard: View {
                 .font(Typography.secondary)
                 .foregroundStyle(Color.ink700)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, Spacing.xs - 2)
+                .padding(.top, Spacing.xs)
             if let limits {
                 Text("\(limits.newWordsUsed) of \(limits.maxNewWords) free words used")
                     .font(Typography.micro.weight(.semibold))
@@ -41,7 +41,7 @@ struct ProfileUpgradeCard: View {
                     }
                 }
                 .frame(height: 8)
-                .padding(.top, Spacing.xs - 2)
+                .padding(.top, Spacing.xs)
                 .accessibilityHidden(true)
             }
             PrimaryButton(title: "Upgrade to Premium", systemImage: "crown.fill", kind: .premium, action: onUpgrade)
@@ -65,7 +65,7 @@ struct ProfilePremiumCard: View {
         Button(action: action) {
             HStack(spacing: Spacing.s) {
                 PremiumBadge()
-                VStack(alignment: .leading, spacing: Spacing.xxs / 2) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(verbatim: "Premium")
                         .font(Typography.wordClass.weight(.heavy))
                         .foregroundStyle(Color.ink)
@@ -82,7 +82,7 @@ struct ProfilePremiumCard: View {
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, Spacing.m)
-            .padding(.vertical, Spacing.s + 2)
+            .padding(.vertical, Spacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.grape50, in: shape)
             .overlay(shape.strokeBorder(Color.grape200, lineWidth: Borders.card))
@@ -143,7 +143,7 @@ struct PremiumPlanSheet: View {
                     }
                 }
                 .cardSurface()
-                .padding(.top, Spacing.l - 4)
+                .padding(.top, Spacing.l)
 
                 if let allowance = learner.profile?.speechAllowance {
                     SpeechAllowanceCard(allowance: allowance)
@@ -268,7 +268,7 @@ struct SpeechAllowanceCard: View {
             .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, Spacing.m)
-        .padding(.vertical, Spacing.s + 2)
+        .padding(.vertical, Spacing.m)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .cardSurface()

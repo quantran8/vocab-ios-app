@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Pushed from Home's journey card (docs/app-redesign-v1.html, 7.1): the period control under the title scopes the
+/// Pushed from Home's journey card (docs/ui-mockup.html, 7.1): the period control under the title scopes the
 /// whole page: the vocabulary (total + one bar of new words per bucket), the period's newest words as tiles (the
 /// whole list opens in `JourneyWordsSheet`, 7.3), and three activity highlights. Every block keeps its shape in
 /// Week, Month and All; nothing is drawn once per day or per topic (DESIGN_SYSTEM 3.11). History only; it starts
@@ -304,7 +304,7 @@ private struct JourneyBars: View {
         let topIndex = top > 0 ? bars.firstIndex { $0.words == top } : nil
         HStack(alignment: .bottom, spacing: bars.count > 8 ? Spacing.xxs : Spacing.xs) {
             ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
-                VStack(spacing: Spacing.xxs + 2) {
+                VStack(spacing: Spacing.xxs) {
                     if index == topIndex, let words = bar.words {
                         Text(words, format: .number.locale(AppLanguage.active.locale))
                             .font(Typography.caption.weight(.bold).monospacedDigit())
@@ -364,11 +364,11 @@ private struct JourneyActivityCard: View {
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.offset) { index, row in
                     if index > 0 { CardDivider() }
-                    HStack(spacing: Spacing.s + 2) {
+                    HStack(spacing: Spacing.s) {
                         row.art
                             .frame(width: 48, height: 44)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
                             row.title
                                 .font(Typography.wordClass.monospacedDigit())
                                 .foregroundStyle(Color.ink)
@@ -382,7 +382,7 @@ private struct JourneyActivityCard: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding(.horizontal, Spacing.m)
-                    .padding(.vertical, Spacing.s + 2)
+                    .padding(.vertical, Spacing.m)
                     .accessibilityElement(children: .combine)
                 }
             }

@@ -41,7 +41,7 @@ struct SessionFlowView: View {
                         .id(phase)
                         .transition(motion.stepTransition)
                 }
-                .padding(.horizontal, Spacing.screenGutter)
+                .padding(.horizontal, Spacing.practiceGutter)
                 .padding(.top, Spacing.xl)
                 .padding(.bottom, Spacing.l)
             }
@@ -63,7 +63,7 @@ struct SessionFlowView: View {
             )
             // New stage, new progress: the bar starts fresh instead of animating backwards.
             .id(progress.stage)
-            .padding(.horizontal, Spacing.screenGutter)
+            .padding(.horizontal, Spacing.practiceGutter)
             .padding(.vertical, Spacing.xs)
             .background(Color.canvas)
         }

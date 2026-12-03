@@ -89,8 +89,8 @@ final class RankingTests: XCTestCase {
             .practice(phase: .newPractice, task: PracticeFixtures.choice()),
         ]))
         store.advance()
-        await waitForStage(store) { $0 == .reviewFinished }
-        store.continueToPractice()
+        await waitForStage(store) { if case .opening = $0 { true } else { false } }
+        store.startPart()
         store.advance()
         store.submitOption(3)
         store.advance()

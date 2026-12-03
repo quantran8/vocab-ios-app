@@ -4,7 +4,7 @@ Tiến độ vẽ các hình trong [illustration-inventory.md](../illustration-i
 ít/nhiều). Quy tắc vẽ: [DESIGN_SYSTEM.md §4.7](../DESIGN_SYSTEM.md). Hình sinh từ
 `.claude/skills/syll-illustration/gen.py`; xem trong [index.html](index.html).
 
-Một mục chỉ đánh dấu xong khi hình đã được chốt và gắn vào khung trong [app-redesign-v1.html](../app-redesign-v1.html).
+Một mục chỉ đánh dấu xong khi hình đã được chốt và gắn vào khung trong [ui-mockup.html](../ui-mockup.html).
 
 ## Spot
 

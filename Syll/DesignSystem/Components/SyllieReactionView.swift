@@ -42,10 +42,8 @@ extension SyllieMood {
         case .oopsSlip: .seconds(1.35)
         case .sleepy: .zero
         case .wakeUp: .seconds(1.0)
-        case .reviewReady: .seconds(1.05)
-        case .reviewToLearn: .seconds(1.35)
         case .deepThought: .seconds(2.2)
-        case .idle, .thinking, .breath, .reviewWatch, .deepThoughtHold: nil
+        case .idle, .thinking, .breath, .deepThoughtHold: nil
         }
     }
 

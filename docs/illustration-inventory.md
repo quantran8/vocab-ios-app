@@ -64,7 +64,7 @@ Không thêm illustration: lỗi nhỏ trong trang (thẻ Journey "Couldn't load
 ## Giữ nguyên, không thêm illustration
 
 - **Syllie đã là hình chính:** Chào (onboarding), Sẵn sàng, đăng nhập, màn chờ (Syllie bay), Home (`HomeSyllie`), ăn mừng cuối buổi.
-- **Vùng luyện tập:** Ôn từ bạn đã học, Đã ôn xong, bài tập, giới thiệu từ. Tổng kết chỉ dùng lại Spot có sẵn (Đã quyết 4), không có hình riêng.
+- **Vùng luyện tập:** bài tập, giới thiệu từ. Tổng kết chỉ dùng lại Spot có sẵn (Đã quyết 4), không có hình riêng. Màn mở đầu phần Ôn, Từ mới, Nghĩa mới dùng lại S1, S2, S3 ở 136pt, không có Syllie (Luồng 1 trong ui-mockup.html).
 - **Paywall:** không có Syllie; hình là rương thẻ từ (Đã quyết 6).
 - **Challenge:** hiện không vào được từ UI, để sau.
 
@@ -86,4 +86,4 @@ Không thêm illustration: lỗi nhỏ trong trang (thẻ Journey "Couldn't load
 
 ## Trong file thiết kế
 
-Mọi hình đã chốt nằm trong các khung của [app-redesign-v1.html](app-redesign-v1.html), nạp thẳng từ `docs/illustrations/*.svg`. Tiến độ vẽ: [illustrations/CHECKLIST.md](illustrations/CHECKLIST.md).
+Mọi hình đã chốt nằm trong các khung của [ui-mockup.html](ui-mockup.html), nạp thẳng từ `docs/illustrations/*.svg`. Tiến độ vẽ: [illustrations/CHECKLIST.md](illustrations/CHECKLIST.md).

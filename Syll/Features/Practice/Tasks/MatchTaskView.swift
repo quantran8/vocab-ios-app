@@ -17,7 +17,7 @@ struct MatchTaskView: View {
     var body: some View {
         TaskScaffold(attempt: attempt) {
             if case .match(let left, let right, let correct) = attempt.task.body {
-                HStack(alignment: .top, spacing: Spacing.s) {
+                HStack(alignment: .top, spacing: Spacing.gridGutter) {
                     column(left, isLeft: true, correct: correct)
                     column(right, isLeft: false, correct: correct)
                 }
@@ -51,7 +51,7 @@ struct MatchTaskView: View {
     }
 
     private func column(_ items: [TaskOption], isLeft: Bool, correct: [PairKey]) -> some View {
-        VStack(spacing: Spacing.s) {
+        VStack(spacing: Spacing.xs) {
             ForEach(items) { item in
                 ChoiceTileButton(text: item.text, state: state(item.id, isLeft: isLeft, correct: correct), minHeight: tileHeight) {
                     pick(item.id, isLeft: isLeft)

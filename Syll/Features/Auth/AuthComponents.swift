@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Pieces shared by the log-in, sign-up and reset screens (docs/app-redesign-v1.html, flow 0).
+// Pieces shared by the log-in, sign-up and reset screens (docs/ui-mockup.html, flow 0).
 
 /// Syllie over the "Syll" wordmark, opening the log-in screen.
 struct AuthBrand: View {
@@ -40,7 +40,7 @@ struct AuthFooterLink: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, Spacing.practiceGutter)
+        .padding(.horizontal, Spacing.screenGutter)
         .padding(.bottom, Spacing.xs)
         .background(Color.canvas)
     }

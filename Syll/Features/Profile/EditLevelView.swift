@@ -39,7 +39,7 @@ struct EditLevelView: View {
 
                 Eyebrow(text: "Or choose it yourself")
                     .padding(.top, Spacing.l)
-                    .padding(.bottom, Spacing.s - 2)
+                    .padding(.bottom, Spacing.xs)
 
                 LevelList(selected: draft) { level in
                     guard level != draft else { return }

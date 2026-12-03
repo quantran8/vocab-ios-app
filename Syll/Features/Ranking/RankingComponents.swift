@@ -53,7 +53,7 @@ struct ProfileTierCard: View {
                     // No Tier yet: a medal not yet engraved (S8).
                     SpotTile(art: .blankMedal, tile: Spacing.iconBadge, artSize: Spacing.iconBadge - Spacing.xxs)
                 }
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Group {
                         if let key { Text(key.name) } else { Text("No Tier yet") }
                     }

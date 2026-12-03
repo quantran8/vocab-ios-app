@@ -40,7 +40,6 @@ struct FlowHeader: View {
             .accessibilityLabel(Text(stage))
             .accessibilityValue(Text("Question \(stageCurrent) of \(stageTotal)"))
 
-            // As wide as the ✕ slot, so the bar sits centred on the screen.
             if style == .segmented {
                 Text(verbatim: "\(step) / \(totalSteps)")
                     .font(Typography.micro.weight(.bold).monospacedDigit())
@@ -48,13 +47,11 @@ struct FlowHeader: View {
                     .fixedSize()
                     .frame(minWidth: Self.sideSlot, alignment: .trailing)
                     .accessibilityHidden(true)
-            } else {
-                Color.clear.frame(width: Self.sideSlot, height: 0)
             }
         }
     }
 
-    /// The ✕ icon's width; the bar keeps this much room on each side.
+    /// The ✕ icon's width; the bar runs from it to the right margin.
     private static let sideSlot: CGFloat = 24
 
     private var segmentedBar: some View {

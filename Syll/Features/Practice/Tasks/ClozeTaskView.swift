@@ -13,7 +13,7 @@ struct ClozeTaskView: View {
         TaskScaffold(attempt: attempt) {
             if case .choice(let options, let sentence?, let correct) = attempt.task.body {
                 let filledID = filledOptionID(correct: correct)
-                VStack(spacing: Spacing.xl + Spacing.xs) {
+                VStack(spacing: Spacing.xl) {
                     ClozeSentence(
                         parts: sentence,
                         filled: options.first { $0.id == filledID },
@@ -142,8 +142,8 @@ private struct ClozeTile: View {
     let text: String
     let state: WordTileVisualState
 
-    /// gap-2.5 between bank words.
-    static let gap = Spacing.xs + 2
+    /// Between bank words.
+    static let gap = Spacing.xs
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radii.chip, style: .continuous)
@@ -204,7 +204,7 @@ private struct ClozeSentence: View {
     let onRemove: () -> Void
 
     private static let blankWidth: CGFloat = 72
-    private static let wordSpacing = Spacing.xxs + 2
+    private static let wordSpacing = Spacing.xxs
 
     var body: some View {
         let line = ClozeLine(parts)

@@ -55,19 +55,6 @@ enum MotionTokens {
     static let introChunkStagger: Double = 0.22
     static let introChunkHold: Double = 0.45
 
-    // Review list before a session (visual only — never a navigation gate)
-    static let reviewTileLanding = Animation.spring(response: 0.55, dampingFraction: 0.74)
-    /// Fade-in of a scattered tile, run alongside (not as part of) its landing spring.
-    static let reviewTileFade = Animation.easeOut(duration: 0.16)
-    static let reviewTileStagger: Double = 0.11
-    static let reviewTrainLanding = Animation.spring(response: 0.42, dampingFraction: 0.9)
-    static let reviewTrainStagger: Double = 0.2
-    /// Time for one word to visibly come to rest after its own landing starts (keep in sync with the springs above).
-    static let reviewTileSettle: Double = 0.6
-    static let reviewTrainSettle: Double = 0.45
-    static let reviewWigglePause: ClosedRange<Double> = 1.1...2.4
-    static let streamCharacter: Double = 0.022
-
     // Scored read-aloud (visual only)
     /// The score ring filling and its number counting up.
     static let scoreRingFill = Animation.easeOut(duration: scoreRingFillDuration)

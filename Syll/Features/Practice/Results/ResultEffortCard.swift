@@ -57,7 +57,7 @@ struct ResultEffortCard: View {
             .font(Typography.caption.weight(.bold))
             .foregroundStyle(Color.ink700)
             .lineLimit(1)
-            .padding(.horizontal, Spacing.s - 2)
+            .padding(.horizontal, Spacing.xs)
             .frame(minHeight: Self.chipHeight)
             .background(Color.neutralSurface, in: Capsule())
     }

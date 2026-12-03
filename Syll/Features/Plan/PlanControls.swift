@@ -46,14 +46,14 @@ struct LevelList: View {
                         isSelected ? Color.interactive : Color.neutralSurface,
                         in: RoundedRectangle(cornerRadius: Radii.badge, style: .continuous)
                     )
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(level.title)
                         .font(Typography.secondary.weight(.bold))
                         .foregroundStyle(isSelected ? Color.selectedInk : Color.ink)
                     Text(level.example)
                         .font(Typography.micro)
                         .foregroundStyle(Color.mutedInk)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -73,7 +73,7 @@ struct CollectionList: View {
             } content: {
                 CollectionMarkDot(color: CollectionMarkColor.color(for: collection))
                     .padding(.top, 6)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(verbatim: collection.name)
                         .font(Typography.emphasis)
                         .foregroundStyle(isSelected ? Color.selectedInk : Color.ink)
@@ -116,7 +116,7 @@ struct PlacementTestCard: View {
         Button(action: action) {
             HStack(spacing: Spacing.s) {
                 IconBadge(systemImage: "checklist", tone: .accent)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text("Not sure? Take the test")
                         .font(Typography.emphasis)
                         .foregroundStyle(Color.ink)
@@ -212,7 +212,7 @@ struct WordsPerDayStepper: View {
             stepperButton("minus", label: decreaseLabel, isEnabled: value > range.lowerBound) {
                 onAdjust(-1)
             }
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs - 2) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xxs) {
                 Text(verbatim: "\(value)")
                     .font(Typography.stat.monospacedDigit())
                     .tracking(Typography.tightTracking)
@@ -271,7 +271,7 @@ struct LearningDaysPicker: View {
 
     var body: some View {
         let isEveryDay = selected == LearningPreferences.allWeekdays
-        VStack(alignment: .leading, spacing: Spacing.s - 2) {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(alignment: .firstTextBaseline) {
                 PlanSectionTitle(text: "Learning days")
                 Spacer()
@@ -280,7 +280,7 @@ struct LearningDaysPicker: View {
             }
             .staticLabelRow()
 
-            HStack(spacing: Spacing.xs - 2) {
+            HStack(spacing: Spacing.xxs) {
                 ForEach(Weekday.ordered) { day in
                     DayToggle(
                         title: day.short,
@@ -313,7 +313,7 @@ struct ReviewsPerSessionPicker: View {
     @Environment(AppSettingsStore.self) private var settings
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s - 2) {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(alignment: .firstTextBaseline) {
                 PlanSectionTitle(text: "Reviews / session")
                 Spacer(minLength: Spacing.s)
@@ -371,7 +371,7 @@ struct SessionMinutesPicker: View {
     @Environment(\.motion) private var motion
 
     var body: some View {
-        HStack(spacing: Spacing.s - 2) {
+        HStack(spacing: Spacing.xs) {
             ForEach(LearningPreferences.sessionMinuteChoices, id: \.self) { minutes in
                 option(minutes)
             }
@@ -382,8 +382,8 @@ struct SessionMinutesPicker: View {
         let isSelected = minutes == selected
         let shape = RoundedRectangle(cornerRadius: Radii.chip, style: .continuous)
         return Button { onSelect(minutes) } label: {
-            VStack(spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
+            VStack(spacing: Spacing.xxs) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.xxs) {
                     Text(verbatim: "\(minutes)")
                         .font(Typography.stat.monospacedDigit())
                         .tracking(Typography.tightTracking)
@@ -429,7 +429,7 @@ struct SessionSizeEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.l) {
-            VStack(alignment: .leading, spacing: Spacing.s - 2) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 PlanSectionTitle(text: "Each session")
                 SegmentedControl(options: [(Mode.time, "By time"), (Mode.words, "By words")], selection: mode)
                     .padding(.bottom, Spacing.xxs)
@@ -484,7 +484,7 @@ struct ExpandKnownWordsToggle: View {
 
     var body: some View {
         Toggle(isOn: $preferences.expandKnownWords) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 PlanSectionTitle(text: "Learn more meanings")
                 Text("Each session adds up to 3 more meanings of words you know well.")
                     .font(Typography.micro)

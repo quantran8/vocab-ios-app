@@ -1,13 +1,9 @@
 import Foundation
 import Observation
 
-/// One part of a session, with its own progress.
+/// Where the learner is in one part of a session.
 struct SessionPartProgress: Equatable {
-    enum Part {
-        case review, newWords, practice
-    }
-
-    let part: Part
+    let part: SessionPart.Kind
     let current: Int
     let total: Int
 }
@@ -22,10 +18,8 @@ final class PracticeSessionStore {
         case planning
         /// Nothing to learn or review right now.
         case empty
-        /// The words this session reviews, shown until the learner continues.
-        case reviewPreview([ReviewWord])
-        /// Between a daily session's review and its new words, whether those share the plan or got their own.
-        case reviewFinished
+        /// Before the first step of each daily part, shown until the learner starts it.
+        case opening(PartOpening)
         case running
         case committing
         case finished(CommitSummary)
@@ -69,10 +63,14 @@ final class PracticeSessionStore {
     }
 
     private(set) var stage: Stage = .idle {
-        // An interstitial (review preview, review finished) is not time spent on the task.
+        // A part's opening screen is not time spent on the task.
         didSet { if stage == .running, oldValue != .running { stepShownAt = now() } }
     }
-    private(set) var steps: [PlanStep] = []
+    private(set) var steps: [PlanStep] = [] {
+        didSet { parts = SessionPart.split(steps) }
+    }
+    private(set) var parts: [SessionPart] = []
+    private var reviewWords: [ReviewWord] = []
     private(set) var stepIndex = 0 {
         didSet { stepShownAt = now() }
     }
@@ -172,7 +170,6 @@ final class PracticeSessionStore {
     }
 
     /// The check step is never answered: it shows its word's Learn card, offering "I know this word".
-    /// See memory known-check-on-intro-card.
     var knownCheckOffer: LearnCard? {
         guard case .practice(.knownCheck, let task)? = currentStep,
               let learnID = knownChecks[task.id]?.learnStepID else { return nil }
@@ -183,27 +180,17 @@ final class PracticeSessionStore {
     /// Words passed with "I know this" so far in this session.
     var knownWordCount: Int { knownLearnIDs.count }
 
-    /// Where the learner is in the current part. Review always comes before new words in a plan,
-    /// and new words start counting from the beginning rather than continuing review's count.
+    private var currentPart: SessionPart? { parts.first { $0.range.contains(stepIndex) } }
+
+    /// Each part counts from its own beginning.
     var partProgress: SessionPartProgress {
-        let reviewCount = steps.prefix(while: \.isDueReview).count
-        if stepIndex < reviewCount {
-            return SessionPartProgress(part: .review, current: stepIndex + 1, total: reviewCount)
-        }
-        let hasNewWords = reviewCount > 0 || steps.contains { if case .learn = $0 { true } else { false } }
-        return SessionPartProgress(
-            part: hasNewWords ? .newWords : .practice,
-            current: stepIndex - reviewCount + 1,
-            total: steps.count - reviewCount
-        )
+        guard let part = currentPart else { return SessionPartProgress(part: .practice, current: 1, total: 1) }
+        return SessionPartProgress(part: part.kind, current: stepIndex - part.range.lowerBound + 1, total: part.range.count)
     }
 
-    /// The words the rest of the session introduces, in plan order.
-    var upcomingCards: [LearnCard] {
-        steps.dropFirst(stepIndex).compactMap { step in
-            guard case .learn(_, let card) = step else { return nil }
-            return card
-        }
+    /// Whether leaving now loses something: answers or cards that haven't been saved.
+    var hasUnsavedProgress: Bool {
+        !completedLearnIDs.isEmpty || !knownLearnIDs.isEmpty || attempts.values.contains { !$0.events.isEmpty }
     }
 
     var firstTryCount: Int {
@@ -276,11 +263,12 @@ final class PracticeSessionStore {
         }
     }
 
-    func continueToPractice() {
-        switch stage {
-        case .reviewPreview, .reviewFinished: stage = .running
-        default: break
-        }
+    func startPart() {
+        if case .opening = stage { stage = .running }
+    }
+
+    private func opening(after finished: SessionPart.Kind?) -> PartOpening? {
+        currentPart.flatMap { PartOpening($0, after: finished, steps: steps, reviewWords: reviewWords) }
     }
 
     /// Plays bundled tasks with no backend. Ends through `onSandboxEnd` instead of committing.
@@ -305,6 +293,7 @@ final class PracticeSessionStore {
         audio.stop()
         recorder.cancel()
         steps = []
+        reviewWords = []
         attempts = [:]
         stepIndex = 0
         completedLearnIDs = []
@@ -330,7 +319,7 @@ final class PracticeSessionStore {
         case .practice(_, let task):
             guard attempts[task.id]?.isFinished == true else { return }
         }
-        moveForward(from: step)
+        moveForward()
     }
 
     /// "Continue" on the offered card: the word is learned from it, and the check is never answered.
@@ -339,7 +328,7 @@ final class PracticeSessionStore {
               let learnID = knownChecks[task.id]?.learnStepID else { return }
         skippedTaskIDs.insert(task.id)
         completedLearnIDs.insert(learnID)
-        moveForward(from: currentStep!)
+        moveForward()
     }
 
     /// "I know this word": no recall; the word goes out in `knownLearnSteps`, its card and own tasks are skipped.
@@ -349,7 +338,7 @@ final class PracticeSessionStore {
         knownLearnIDs.insert(check.learnStepID)
         skippedTaskIDs.insert(task.id)
         skippedTaskIDs.formUnion(check.skippableTaskIDs)
-        moveForward(from: currentStep!)
+        moveForward()
     }
 
     private func isSkipped(_ step: PlanStep) -> Bool {
@@ -359,13 +348,14 @@ final class PracticeSessionStore {
         }
     }
 
-    private func moveForward(from step: PlanStep) {
+    private func moveForward() {
         audio.stop()
         resetStepState()
         if let next = steps.indices.first(where: { $0 > stepIndex && !isSkipped(steps[$0]) }) {
+            let finished = currentPart
             stepIndex = next
-            if step.isDueReview, currentStep?.isDueReview == false {
-                stage = .reviewFinished
+            if currentPart != finished, let opening = opening(after: finished?.kind) {
+                stage = .opening(opening)
                 haptics.success()
             }
         } else if isSandbox {
@@ -629,8 +619,8 @@ final class PracticeSessionStore {
             let reviewWords = await loadReviewWords(for: plan)
             await preloaded
             guard stage == .planning else { return }
-            load(plan, id: id)
-            stage = reviewWords.isEmpty ? .running : .reviewPreview(reviewWords)
+            load(plan, id: id, reviewWords: reviewWords)
+            stage = opening(after: nil).map(Stage.opening) ?? .running
         } catch let error as APIError where error.code == "NOT_FOUND" {
             // `checkpointChallenge` answers 404 when no challenge is open.
             if stage == .planning { stage = .empty }
@@ -655,8 +645,9 @@ final class PracticeSessionStore {
         )
     }
 
-    private func load(_ plan: SessionPlan, id: String) {
+    private func load(_ plan: SessionPlan, id: String, reviewWords: [ReviewWord] = []) {
         sessionID = id
+        self.reviewWords = reviewWords
         steps = plan.steps
         stepIndex = 0
         completedLearnIDs = []
@@ -671,7 +662,7 @@ final class PracticeSessionStore {
         resetStepState()
     }
 
-    /// The preview is only informational, so a failed lookup goes straight to practice.
+    /// The opening screen is only informational, so a failed lookup goes straight to practice.
     /// A current backend names the reviewed words with their topic; an older one leaves the library guess.
     private func loadReviewWords(for plan: SessionPlan) async -> [ReviewWord] {
         guard plan.steps.contains(where: \.isDueReview) else { return [] }
@@ -774,7 +765,7 @@ final class PracticeSessionStore {
         guard stage == .committing else { return false }
         newWords = plan.newWords
         load(plan, id: id)
-        stage = .reviewFinished
+        stage = opening(after: .review).map(Stage.opening) ?? .running
         haptics.success()
         return true
     }

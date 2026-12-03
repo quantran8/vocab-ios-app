@@ -306,7 +306,7 @@ struct TaskActionBar: View {
     @Environment(\.motion) private var motion
 
     var body: some View {
-        VStack(spacing: Spacing.s) {
+        VStack(spacing: Spacing.xs) {
             if attempt.isFinished {
                 PrimaryButton(title: "Continue", kind: attempt.status == .solved ? .success : .app) {
                     motion.perform(MotionTokens.transition) { store.advance() }

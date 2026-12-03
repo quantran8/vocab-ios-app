@@ -17,7 +17,7 @@ Syll (tên cũ trong code và backend: *Vocab Flow* / *VocabFlow*) là app iOS h
 |---|---|
 | `vocab-learning` (repo này) | App iOS SwiftUI (mã nguồn trong `Syll/`, test trong `SyllTests/`), landing page (`landing/`), file Rive và âm thanh (`design/`) |
 | `vocab-learning/CLAUDE.md` | Ghi chú kiến trúc chi tiết cho client |
-| `vocab-learning/docs/DESIGN_SYSTEM.md`, `docs/app-redesign-v1.html` | Design system (quy tắc) và màn hình theo từng flow |
+| `vocab-learning/docs/DESIGN_SYSTEM.md`, `docs/ui-mockup.html` | Design system (quy tắc) và màn hình theo từng flow |
 | `vocab-learning/docs/AUTH_SETUP.md`, `PREMIUM_SETUP.md`, `ADS_SETUP.md`, `LOCALIZATION_MARKETS.md` | Cấu hình đăng nhập, StoreKit, AdMob; danh sách thị trường và ngôn ngữ |
 | `vocab-backend` (repo anh em) | Backend |
 | `vocab-backend/docs/FRONTEND_FLOW.md` | Contract API chi tiết từng endpoint và từng template (nguồn chuẩn) |

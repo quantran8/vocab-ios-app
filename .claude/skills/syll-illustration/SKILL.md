@@ -18,7 +18,7 @@ before it is shown. The user can judge a drawing but cannot fix one.
 | The art (generated SVGs) and the gallery | `docs/illustrations/*.svg`, `docs/illustrations/index.html` |
 | The generator (single source of the art) | `.claude/skills/syll-illustration/gen.py` |
 | Render helper | `.claude/skills/syll-illustration/render.sh` |
-| The art on real screens | `docs/app-redesign-v1.html` (frames load `docs/illustrations/*.svg` through `svgArt`) |
+| The art on real screens | `docs/ui-mockup.html` (frames load `docs/illustrations/*.svg` through `svgArt`) |
 | What is still to draw | `docs/illustrations/CHECKLIST.md` (tick an item once it is chosen and wired into the frames) |
 
 Read §4.7 and the inventory before drawing. The SVGs are output: never edit one by hand, change `gen.py` and regenerate.
@@ -41,7 +41,7 @@ Read §4.7 and the inventory before drawing. The SVGs are output: never edit one
 
 **Variants**: when the user asks for a different take ("vẽ bản v2"), add a new function and new files (`thing-v2`,
 `thing-v2-spot`) and a new gallery row next to the old one. Never overwrite a version until the user picks one
-(same rule as `docs/app-redesign-v1.html`: new frame beside the original). When one is chosen, wire that file into
+(same rule as `docs/ui-mockup.html`: new frame beside the original). When one is chosen, wire that file into
 the frames and leave the others for reference unless the user asks to delete them.
 
 ## Style F in one screen (full rules in §4.7)

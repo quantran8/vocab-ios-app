@@ -13,7 +13,7 @@ struct TypingTaskView: View {
         TaskScaffold(attempt: attempt, onTapOutside: { isFocused = false }) {
             answerField
         } action: {
-            VStack(spacing: 0) {
+            VStack(spacing: Spacing.xs) {
                 if attempt.status == .answering {
                     HintControl(
                         hintsUsed: attempt.hintsUsed,

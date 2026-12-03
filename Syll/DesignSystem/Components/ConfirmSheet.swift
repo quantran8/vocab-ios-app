@@ -62,14 +62,14 @@ struct ConfirmSheet: View {
                         .foregroundStyle(Color.bodyInk)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, Spacing.xs)
-                    HStack(spacing: Spacing.s) {
+                    HStack(spacing: Spacing.gridGutter) {
                         SecondaryButton(title: cancelTitle, kind: .outline) { dismiss() }
                         DestructiveButton(title: confirmTitle, isLoading: isWorking, action: onConfirm)
                     }
                     .padding(.top, Spacing.l)
                 }
-                .padding(.horizontal, Spacing.practiceGutter)
-                .padding(.top, Spacing.l + Spacing.xs)
+                .padding(.horizontal, Spacing.screenGutter)
+                .padding(.top, Spacing.l)
                 .padding(.bottom, Spacing.m)
             case .leavePractice:
                 VStack(spacing: 0) {
@@ -97,7 +97,7 @@ struct ConfirmSheet: View {
                     }
                     .padding(.top, Spacing.l)
                 }
-                .padding(.horizontal, Spacing.practiceGutter)
+                .padding(.horizontal, Spacing.screenGutter)
                 .padding(.top, Spacing.l)
                 .padding(.bottom, Spacing.m)
             }

@@ -22,6 +22,7 @@ final class PracticeSessionStoreTests: XCTestCase {
 
     private func runToCommit(_ store: PracticeSessionStore) async {
         await store.start(.daily)
+        store.startPart()
         store.advance()
         store.submitOption(3)
         store.advance()
@@ -47,15 +48,18 @@ final class PracticeSessionStoreTests: XCTestCase {
             PracticeFixtures.word("clarify", nextReviewAt: .distantPast),
         ]
         await store.start(.daily)
-        guard case .reviewPreview(let words) = store.stage else {
-            return XCTFail("Expected the review list, got \(store.stage)")
+        guard case .opening(let opening) = store.stage else {
+            return XCTFail("Expected the review's opening, got \(store.stage)")
         }
-        XCTAssertEqual(words.map(\.lemma), ["clarify"])
+        XCTAssertNil(opening.finished)
+        XCTAssertEqual(opening.groups.map(\.kind), [.review])
+        XCTAssertEqual(opening.groups[0].words.map(\.text), ["clarify"])
+        XCTAssertFalse(store.hasUnsavedProgress)
 
         store.submitOption(3)
         XCTAssertEqual(store.currentAttempt?.submitCount, 0)
 
-        store.continueToPractice()
+        store.startPart()
         XCTAssertEqual(store.stage, .running)
     }
 
@@ -76,8 +80,8 @@ final class PracticeSessionStoreTests: XCTestCase {
 
         store.submitOption(3)
         store.advance()
-        XCTAssertEqual(store.stage, .reviewFinished)
-        store.continueToPractice()
+        assertOpening(store, [.newWords], after: .review)
+        store.startPart()
         XCTAssertEqual(store.partProgress, SessionPartProgress(part: .newWords, current: 1, total: 3))
 
         store.advance()
@@ -93,11 +97,72 @@ final class PracticeSessionStoreTests: XCTestCase {
         XCTAssertEqual(store.partProgress, SessionPartProgress(part: .practice, current: 1, total: 2))
     }
 
-    func testNoReviewListWithoutReviewTasks() async {
+    func testSessionWithoutReviewOpensWithItsNewWords() async {
         let store = makeStore(steps: learnAndChoice)
         api.library = [PracticeFixtures.word("clarify", nextReviewAt: .distantPast)]
         await store.start(.daily)
+        assertOpening(store, [.newWords], after: nil)
+        store.startPart()
         XCTAssertEqual(store.stage, .running)
+        XCTAssertEqual(store.stepIndex, 0)
+    }
+
+    func testNewMeaningsGetTheirOwnPartAfterTheNewWords() async {
+        let store = makeStore(steps: learnAndChoice + meaningAndChoice)
+        await store.start(.daily)
+        store.startPart()
+        store.advance()
+        store.submitOption(3)
+        store.advance()
+        assertOpening(store, [.newMeanings], after: .newWords)
+        XCTAssertTrue(store.hasUnsavedProgress)
+        store.startPart()
+        XCTAssertEqual(store.partProgress, SessionPartProgress(part: .newMeanings, current: 1, total: 3))
+    }
+
+    func testKnowingEveryNewWordStillOpensTheNewMeanings() async {
+        let store = makeStore(steps: [])
+        api.plan = .success(SessionPlan(
+            sessionID: "s1", mode: .daily,
+            steps: [.practice(phase: .knownCheck, task: PracticeFixtures.typing(id: "check"))] + learnAndChoice + meaningAndChoice,
+            knownChecks: ["check": KnownCheck(learnStepID: "l1", skippableTaskIDs: ["t-choice"])]
+        ))
+        await store.start(.daily)
+        store.startPart()
+        store.markKnown()
+        assertOpening(store, [.newMeanings], after: .newWords)
+    }
+
+    /// An older backend puts the last new word and the meanings in one batch; a screen inside it would cut it in two.
+    func testMixedBatchIsOnePartListingBothKinds() async {
+        let store = makeStore(steps: [
+            .learn(id: "l1", card: PracticeFixtures.card),
+            .practice(phase: .knownCheck, task: PracticeFixtures.typing(id: "check")),
+            .learn(id: "m1", card: meaningCard),
+            .practice(phase: .newPractice, task: PracticeFixtures.choice()),
+        ])
+        await store.start(.daily)
+        assertOpening(store, [.newWords, .newMeanings], after: nil)
+        XCTAssertEqual(store.parts.map(\.kind), [.newWords])
+    }
+
+    private var meaningCard: LearnCard {
+        LearnCard(word: "get", meaning: "trở nên", definition: nil, ipa: nil, audio: nil, examples: nil, newItemKind: .expansion)
+    }
+
+    private var meaningAndChoice: [PlanStep] {
+        [.practice(phase: .knownCheck, task: PracticeFixtures.typing(id: "m-check")),
+         .learn(id: "m1", card: meaningCard),
+         .practice(phase: .newPractice, task: PracticeFixtures.choice(id: "m-choice"))]
+    }
+
+    private func assertOpening(_ store: PracticeSessionStore, _ kinds: [SessionPart.Kind], after finished: SessionPart.Kind?,
+                               file: StaticString = #filePath, line: UInt = #line) {
+        guard case .opening(let opening) = store.stage else {
+            return XCTFail("Expected an opening screen, got \(store.stage)", file: file, line: line)
+        }
+        XCTAssertEqual(opening.groups.map(\.kind), kinds, file: file, line: line)
+        XCTAssertEqual(opening.finished, finished, file: file, line: line)
     }
 
     func testFailedWordLookupGoesStraightToPractice() async {
@@ -132,12 +197,12 @@ final class PracticeSessionStoreTests: XCTestCase {
             .learn(id: "l1", card: PracticeFixtures.card),
         ])
         await store.start(.daily)
+        store.startPart()
         store.submitOption(3)
         store.advance()
-        XCTAssertEqual(store.stage, .reviewFinished)
-        XCTAssertEqual(store.upcomingCards, [PracticeFixtures.card])
+        assertOpening(store, [.newWords], after: .review)
 
-        store.continueToPractice()
+        store.startPart()
         XCTAssertEqual(store.stage, .running)
         XCTAssertEqual(store.stepIndex, 1)
     }
@@ -156,14 +221,15 @@ final class PracticeSessionStoreTests: XCTestCase {
         let store = makeStore(steps: [.practice(phase: .dueReview, task: PracticeFixtures.choice())])
         api.commitResults = [.success(committed)]
         await store.start(.daily)
+        store.startPart()
         store.submitOption(3)
         api.plan = .success(SessionPlan(sessionID: "s2", mode: .daily, steps: learnAndChoice))
         store.advance()
         await waitForStage(store) { $0 != .running && $0 != .committing }
 
-        XCTAssertEqual(store.stage, .reviewFinished)
+        assertOpening(store, [.newWords], after: .review)
         XCTAssertEqual(api.commitBodies.count, 1)
-        store.continueToPractice()
+        store.startPart()
         XCTAssertEqual(store.stage, .running)
         XCTAssertEqual(store.currentStep, learnAndChoice[0])
     }
@@ -399,6 +465,7 @@ final class PracticeSessionStoreTests: XCTestCase {
     func testCloseWritesNothing() async {
         let store = makeStore(steps: learnAndChoice)
         await store.start(.daily)
+        store.startPart()
         store.close()
         XCTAssertEqual(store.stage, .idle)
         XCTAssertTrue(api.commitBodies.isEmpty)
@@ -417,15 +484,16 @@ final class PracticeSessionStoreTests: XCTestCase {
         var commits = 0
         store.onCommitted = { commits += 1 }
         await store.start(.daily)
+        store.startPart()
         store.submitOption(3)
         api.plan = .success(SessionPlan(sessionID: "s2", mode: .daily, steps: learnAndChoice))
         store.advance()
         await waitForStage(store) { $0 != .running && $0 != .committing }
-        XCTAssertEqual(store.stage, .reviewFinished)
+        assertOpening(store, [.newWords], after: .review)
         XCTAssertEqual(store.pendingReviewSummary, reviewed)
         XCTAssertEqual(commits, 1, "the review is saved even if the learner leaves here")
 
-        store.continueToPractice()
+        store.startPart()
         store.advance()
         store.submitOption(3)
         store.advance()
@@ -443,6 +511,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         let store = makeStore(steps: [.practice(phase: .dueReview, task: PracticeFixtures.choice())])
         api.commitResults = [.success(CommitResponse(sessionId: "s1", summary: CommitSummary(review: reviewed)))]
         await store.start(.daily)
+        store.startPart()
         store.submitOption(3)
         api.plan = .success(SessionPlan(sessionID: "s2", mode: .daily, steps: learnAndChoice))
         store.advance()
@@ -455,6 +524,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         let next = CommitSummary(review: ReviewSummary(), newWords: learned)
         api.commitResults = [.success(CommitResponse(sessionId: "s2", summary: next))]
         await store.start(.daily)
+        store.startPart()
         store.advance()
         store.submitOption(3)
         store.advance()

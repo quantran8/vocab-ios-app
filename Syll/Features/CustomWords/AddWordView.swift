@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Sheet adding any word to the learning path. The whole flow stays in this one sheet: type the word, the lookup,
 /// what the backend found, editing it or looking for another meaning, and the confirmation are steps pushed inside
-/// it, each with a round back (‹) and close (✕) button (docs/app-redesign-v1.html, frames 3.1–3.7).
+/// it, each with a round back (‹) and close (✕) button (docs/ui-mockup.html, frames 3.1–3.7).
 struct AddWordView: View {
     @Environment(CustomWordStore.self) private var store
     @Environment(SpeechPlayer.self) private var speech
@@ -231,7 +231,7 @@ private struct CenteredStage<Content: View, Bar: View>: View {
                 .padding(.horizontal, Spacing.xl)
             Spacer(minLength: Spacing.l)
             // Sits a little above the middle, as the header's height does in the design.
-            Color.clear.frame(height: Spacing.xl + Spacing.xs)
+            Color.clear.frame(height: Spacing.xl)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .safeAreaInset(edge: .bottom) { bar }
@@ -324,7 +324,7 @@ private struct LookupProgress: View {
                 .font(Typography.tileLarge.weight(.heavy))
                 .tracking(Typography.tightTracking)
                 .foregroundStyle(Color.ink)
-                .padding(.top, Spacing.screenGutter)
+                .padding(.top, Spacing.m)
             Text("New words can take up to a minute.")
                 .font(Typography.secondary)
                 .foregroundStyle(Color.bodyInk)
@@ -350,7 +350,7 @@ private struct InvalidWord: View {
                     .padding(.horizontal, Spacing.m)
                     .frame(height: Spacing.buttonSmallHeight)
                     .background(Color.neutralSurface, in: Capsule())
-                    .padding(.top, Spacing.screenGutter)
+                    .padding(.top, Spacing.m)
             }
             Text("That doesn’t look like a word")
                 .font(Typography.screenTitle.weight(.heavy))

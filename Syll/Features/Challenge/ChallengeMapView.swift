@@ -351,7 +351,7 @@ private struct ChallengeLevelNode: View {
                 StarRow(filled: level.bestStars, size: 14)
             }
         }
-        .padding(.top, isCurrent ? Spacing.xl + Spacing.s : 0)
+        .padding(.top, isCurrent ? Spacing.xl : 0)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(accessibilityLabel))
         .accessibilityAddTraits(.isButton)

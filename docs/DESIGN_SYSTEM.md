@@ -177,10 +177,12 @@ Tiêu đề dùng giãn chữ âm: khoảng -0.6 cho tiêu đề thường, -1.2
 | Thông số      | Giá trị                                                          |
 | ------------- | ---------------------------------------------------------------- |
 | Số cột        | 4, giãn theo máy                                                 |
-| Lề hai bên    | 16, mọi màn, kể cả trong buổi học và sheet (`Spacing.screenGutter`) |
+| Lề hai bên    | 24, mọi màn và sheet (`Spacing.screenGutter`)                    |
+| Lề luyện tập  | 16, màn có thanh tiến độ luyện tập (`Spacing.practiceGutter`)    |
 | Khe giữa cột  | 16 (`Spacing.gridGutter`)                                        |
 
 - Một khối rộng 4 cột, 2 cột (cặp nút, card hai cột, hai bên của bài nối cặp) hoặc 1 + 3 (Syllie và nút trong panel bài tập).
+- **Lề 16 hay 24:** màn nằm dưới thanh ✕ và tiến độ (mở đầu phần, thẻ học từ, mọi dạng bài, câu hỏi kiểm tra trình độ, bàn Match Madness, Practice Lab) dùng 16, kể cả panel dưới cùng, vì câu ví dụ, nghĩa và ô từ cần bề ngang. Mọi màn khác dùng 24: tab, trang con, onboarding, màn chờ và lỗi, ăn mừng, tổng kết, và sheet, kể cả sheet mở từ buổi học.
 - Viền card vẽ vào trong, nên lề trong tính từ mép card.
 - Đầu màn bám lề: nút quay lại bắt đầu từ lề trái, thanh tiến độ kéo tới lề phải, không có ô trống đối xứng.
 
@@ -611,7 +613,7 @@ Mọi chuyển động đi qua `MotionCoordinator`. Khi bật Reduce Motion: chu
 - [ ] Thuộc vùng nào? Đã lấy cảm hứng đúng nguồn mà không sao chép?
 - [ ] Thành phần hệ thống có đang dùng bản iOS gốc không?
 - [ ] Tỷ lệ 60 trắng · 30 Ink · 10 nhấn? Card có nền trắng (không nền Ink, không pastel tràn lan)?
-- [ ] Khối bám grid 4 cột, lề 16; khoảng cách chỉ dùng 4 · 8 · 12 · 16 · 24 · 32 (xem 4.3)?
+- [ ] Khối bám grid 4 cột, lề 24 (màn luyện tập 16); khoảng cách chỉ dùng 4 · 8 · 12 · 16 · 24 · 32 (xem 4.3)?
 - [ ] Hành động phụ nằm dưới nút chính, trợ giúp cho bài nằm trên (xem 5.1)?
 - [ ] Card viền 2pt, không shadow? Cạnh dày chỉ có ở nút và thẻ đáp án?
 - [ ] Mọi dòng chữ đều có nghĩa, không lặp thông tin?

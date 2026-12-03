@@ -278,11 +278,12 @@ struct ShimmerSweep: View {
 struct PinnedActionBar<Content: View>: View {
     /// The bar ends with a text action, whose touch target already leaves room under the words.
     var endsWithText = false
+    var gutter: CGFloat = Spacing.screenGutter
     @ViewBuilder let content: Content
 
     var body: some View {
         content
-            .padding(.horizontal, Spacing.screenGutter)
+            .padding(.horizontal, gutter)
             .padding(.top, Spacing.m)
             .padding(.bottom, endsWithText ? 0 : PinnedBarInset.bottom)
             .background(Color.canvas)

@@ -56,14 +56,14 @@ struct PartOpeningView: View {
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, Spacing.screenGutter)
+            .padding(.horizontal, Spacing.practiceGutter)
             .padding(.top, Spacing.m)
             .padding(.bottom, Spacing.l)
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY - Spacing.l } action: { wordsBottom = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
         .stepActionBar {
-            PinnedActionBar {
+            PinnedActionBar(gutter: Spacing.practiceGutter) {
                 PrimaryButton(title: "Start", action: onStart)
             }
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { barTop = $0 }

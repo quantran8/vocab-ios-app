@@ -199,7 +199,7 @@ private struct PracticeFlowView: View {
                     }
                 }
             )
-            .padding(.horizontal, Spacing.screenGutter)
+            .padding(.horizontal, Spacing.practiceGutter)
             .padding(.top, Spacing.xxs)
             .padding(.bottom, Spacing.s)
             .background(Color.canvas)
@@ -306,12 +306,12 @@ private struct LearnCardStep: View {
                         .transition(.opacity)
                 }
             }
-            .padding(.horizontal, Spacing.screenGutter)
+            .padding(.horizontal, Spacing.practiceGutter)
             .padding(.top, Spacing.m)
             .padding(.bottom, Spacing.l)
         }
         .stepActionBar {
-            PinnedActionBar(endsWithText: offersKnownCheck) {
+            PinnedActionBar(endsWithText: offersKnownCheck, gutter: Spacing.practiceGutter) {
                 if offersKnownCheck {
                     VStack(spacing: Spacing.xs) {
                         PrimaryButton(title: "Continue") {

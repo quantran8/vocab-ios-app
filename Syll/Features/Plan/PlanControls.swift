@@ -53,7 +53,7 @@ struct LevelList: View {
                     Text(level.example)
                         .font(Typography.micro)
                         .foregroundStyle(Color.mutedInk)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

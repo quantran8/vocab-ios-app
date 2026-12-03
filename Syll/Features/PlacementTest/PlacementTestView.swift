@@ -149,7 +149,7 @@ private struct PlacementQuestionScreen: View {
                 closeLabel: "Leave the test",
                 onClose: { isConfirmingLeave = true }
             )
-            .padding(.horizontal, Spacing.screenGutter)
+            .padding(.horizontal, Spacing.practiceGutter)
             .padding(.vertical, Spacing.xs)
 
             ScrollView {
@@ -166,7 +166,7 @@ private struct PlacementQuestionScreen: View {
                         .padding(.vertical, Spacing.s)
                     answers
                 }
-                .padding(.horizontal, Spacing.screenGutter)
+                .padding(.horizontal, Spacing.practiceGutter)
                 .padding(.top, Spacing.m)
                 .padding(.bottom, Spacing.l)
             }
@@ -175,7 +175,7 @@ private struct PlacementQuestionScreen: View {
         }
         .animation(motion.animation(MotionTokens.transition), value: question.id)
         .safeAreaInset(edge: .bottom) {
-            PinnedActionBar {
+            PinnedActionBar(gutter: Spacing.practiceGutter) {
                 VStack(spacing: Spacing.s) {
                     Text("Not sure? Tap Skip: a guess can place you too high.")
                         .font(Typography.micro)

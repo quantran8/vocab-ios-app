@@ -24,7 +24,7 @@ struct LabTaskView: View {
                 closeLabel: "Back to Lab",
                 onClose: { motion.perform(MotionTokens.transition) { sandbox.closeTemplate() } }
             )
-            .padding(.horizontal, Spacing.screenGutter)
+            .padding(.horizontal, Spacing.practiceGutter)
             .padding(.vertical, Spacing.xs)
             .background(Color.canvas)
         }

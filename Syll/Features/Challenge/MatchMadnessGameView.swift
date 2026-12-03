@@ -279,12 +279,12 @@ private struct MatchMadnessBoardView: View {
             ScrollView {
                 board(game)
                     .padding(.vertical, Spacing.xs)
-                    .padding(.horizontal, Spacing.screenGutter)
+                    .padding(.horizontal, Spacing.practiceGutter)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .padding(.horizontal, -Spacing.screenGutter)
+            .padding(.horizontal, -Spacing.practiceGutter)
         }
-        .padding(.horizontal, Spacing.screenGutter)
+        .padding(.horizontal, Spacing.practiceGutter)
         .padding(.bottom, Spacing.s)
         .sheet(isPresented: $confirmsExit) {
             ConfirmSheet(

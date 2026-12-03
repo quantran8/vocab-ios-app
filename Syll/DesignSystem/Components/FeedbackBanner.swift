@@ -66,7 +66,7 @@ struct FeedbackActionPanel<Action: View>: View {
                 action
             }
         }
-        .padding(.horizontal, Spacing.screenGutter)
+        .padding(.horizontal, Spacing.practiceGutter)
         .padding(.top, Spacing.m)
         .padding(.bottom, PinnedBarInset.bottom)
         .background {

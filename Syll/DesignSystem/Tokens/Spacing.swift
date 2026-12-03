@@ -10,8 +10,10 @@ enum Spacing {
     static let l: CGFloat = 24
     static let xl: CGFloat = 32
 
-    /// Left and right margin of every screen and sheet, practice included.
-    static let screenGutter: CGFloat = 16
+    /// Left and right margin of every screen and sheet, except the ones using `practiceGutter`.
+    static let screenGutter: CGFloat = 24
+    /// Margin of screens under a practice progress header (and their bottom bar).
+    static let practiceGutter: CGFloat = 16
     /// Between the grid's columns: button pairs, two-column cards.
     static let gridGutter: CGFloat = 16
     static let minTouchTarget: CGFloat = 44

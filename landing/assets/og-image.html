@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Source of og-image.png. Re-render from landing/assets:
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1200,630 --screenshot="$PWD/og-image.png" "file://$PWD/og-image.html" -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Syll share image</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { position: relative; width: 1200px; height: 630px; overflow: hidden; color: #131217; font-family: -apple-system, "SF Pro Text", sans-serif; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(620px 520px at 82% 30%, #DCE6FB, transparent 75%), radial-gradient(560px 380px at 56% 104%, #FFF4C5, transparent 75%), radial-gradient(460px 340px at 0 0, #FFF1EE, transparent 75%), #fff; }
+.copy { position: absolute; left: 72px; top: 0; height: 630px; display: flex; flex-direction: column; justify-content: center; }
+.brand { display: flex; align-items: center; gap: 14px; margin-bottom: 40px; font-size: 38px; font-weight: 800; letter-spacing: -1.2px; }
+.brand img { width: 60px; border-radius: 17px; box-shadow: 0 0 0 1.5px #E2E2E7; }
+h1 { font-size: 67px; font-weight: 800; line-height: 1.26; letter-spacing: -.035em; white-space: nowrap; }
+h1 span { background: #FFD84A; padding: 0 .14em .02em; margin-left: -.08em; border-radius: .14em; }
+p { margin-top: 28px; font-size: 28px; font-weight: 500; color: #62626D; }
+.phone { position: absolute; left: 800px; top: 62px; width: 340px; height: 740px; padding: 10px; border-radius: 54px; background: #131217; box-shadow: 0 40px 80px -30px rgba(19,18,23,.5); rotate: 4deg; }
+.screen { position: relative; height: 100%; border-radius: 44px; background: #fff; padding: 66px 22px 0; }
+.island { position: absolute; left: 50%; top: 11px; translate: -50%; width: 104px; height: 30px; border-radius: 99px; background: #000; }
+.bar { height: 10px; border-radius: 99px; background: linear-gradient(90deg, #3E68DB 36%, #EFEFF2 36%); }
+.q { margin-top: 26px; font-size: 20px; font-weight: 700; letter-spacing: -.4px; }
+.word { margin: 30px 0; text-align: center; font-size: 42px; font-weight: 800; letter-spacing: -1.4px; }
+.opt { display: grid; place-items: center; height: 58px; margin-bottom: 13px; border: 2px solid #E2E2E7; border-radius: 16px; box-shadow: 0 3px 0 #E2E2E7; color: #A3A3AE; font-size: 21px; }
+.ok { border-color: #2BC86A; background: #EAFBF1; box-shadow: 0 3px 0 #A0EABE; color: #12673A; font-weight: 600; }
+.syllie { position: absolute; left: 706px; top: 440px; width: 200px; }
+</style>
+<div class="copy">
+  <div class="brand"><img src="brand-icon.png" alt="">syll</div>
+  <h1>Learn the right words.<br><span>Make them stick.</span></h1>
+  <p>English vocabulary in a few minutes a day.</p>
+</div>
+<div class="phone"><div class="screen">
+  <div class="island"></div><div class="bar"></div>
+  <div class="q">What does this word mean?</div>
+  <div class="word">resilient</div>
+  <div class="opt ok">tough</div><div class="opt">uneasy</div><div class="opt">cozy</div><div class="opt">by chance</div>
+</div></div>
+<img class="syllie" src="syllie.png" alt="">
+</html>

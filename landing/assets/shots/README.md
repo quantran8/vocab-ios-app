@@ -25,7 +25,8 @@ Khi chưa có file, trang hiện khung nét đứt ghi tên ảnh cần thay.
 `v4.html` không dùng ảnh nào ở đây: màn hình ở hero được dựng bằng HTML theo đúng kích thước của app, đổi theo ngôn ngữ của trang.
 
 Ngoài thư mục này:
-- `../og-image.png`: ảnh khi chia sẻ link lên mạng xã hội, 1200×630.
+- `../og-image.png`: ảnh khi chia sẻ link lên mạng xã hội, 1200×630. Dựng từ `../og-image.html`: sửa file đó rồi chụp lại theo lệnh ở đầu file.
+- `../illustrations/`: bản sao từ `docs/illustrations/`, dùng ở phần "Set up once". Sửa hình gốc thì chép lại.
 - Link App Store: tìm `TEMP` trong `index.html`.
 
 Khung điện thoại đã có viền và tai thỏ, nên dùng screenshot gốc, không cần ảnh có sẵn khung máy.

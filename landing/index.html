@@ -6,14 +6,19 @@
 <title>Syll — Learn the right words. Make them stick.</title>
 <meta name="description" content="Syll is an English vocabulary app: a few minutes a day, the words you need, reviewed before you forget, and spoken out loud. Free on iPhone and Android.">
 <link rel="icon" href="assets/app-icon.png">
-<!-- TEMP ẢNH: ảnh chia sẻ mạng xã hội, 1200×630 -->
+<!-- TEMP: đổi og:image sang URL tuyệt đối khi có domain. Nguồn ảnh: assets/og-image.html -->
 <meta property="og:title" content="Syll — Learn the right words. Make them stick.">
+<meta property="og:description" content="English vocabulary in a few minutes a day. The words you need, remembered, and spoken.">
+<meta property="og:type" content="website">
 <meta property="og:image" content="assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Syll: Learn the right words. Make them stick.">
 <meta name="twitter:card" content="summary_large_image">
 
 <script src="https://cdn.tailwindcss.com/3.4.16"></script>
 <script>
-/* Colour ramps from Syll/DesignSystem/Tokens/Colors.swift (same config as docs/app-redesign-v1.html). */
+/* Colour ramps from Syll/DesignSystem/Tokens/Colors.swift (same config as docs/ui-mockup.html). */
 tailwind.config = {
   theme: {
     extend: {
@@ -64,6 +69,10 @@ tailwind.config = {
   .store small { @apply block text-[11px] font-semibold opacity-80; }
   .store b { @apply text-[19px]; }
 
+  .how-art { @apply relative grid h-[168px] place-items-center rounded-2xl; }
+  .how-art span { @apply absolute start-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-blue-500 font-extrabold text-white; }
+  .how-art img { @apply h-[128px] w-[150px] object-contain sm:max-lg:mt-7 sm:max-lg:h-[104px] sm:max-lg:w-[108px]; }
+
   .chip { @apply inline-flex items-center gap-1.5 min-h-9 px-3 rounded-full bg-white text-sm font-semibold shadow-[inset_0_0_0_2px_theme(colors.ink.200)]; }
   .chip svg { @apply w-4 h-4 text-blue-500; }
   .chip-on { @apply bg-blue-50 text-blue-700 shadow-[inset_0_0_0_2px_theme(colors.blue.500)]; }
@@ -110,7 +119,8 @@ tailwind.config = {
 
 <style>
 /* What utilities can't express: highlight, hero wash, SVG chart, score ring, stamps, Rive host, entrance. */
-.hl { background: #FFD84A; padding: 0 .14em; margin: 0 -.08em; border-radius: .14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* Behind the line above, so its descenders stay visible. */
+.hl { position: relative; z-index: -1; background: #FFD84A; padding: 0 .14em; margin: 0 -.08em; border-radius: .14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .premium-word { background: linear-gradient(90deg, #7C4FF0, #FF7559); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero-bg { background:
   radial-gradient(600px 420px at 82% 32%, #DCE6FB, transparent 70%),
@@ -222,7 +232,7 @@ tailwind.config = {
 <header class="hero-bg pb-[72px] pt-8 lg:pb-[88px] lg:pt-14">
   <div class="wrap grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
     <div>
-      <h1 class="display mb-5 text-[clamp(46px,6.4vw,76px)]" data-i18n-html="hero.h1">Learn the right words.<br><span class="hl">Make them stick.</span></h1>
+      <h1 class="display isolate mb-5 leading-[1.16] text-[clamp(46px,6.4vw,76px)]" data-i18n-html="hero.h1">Learn the right words.<br><span class="hl">Make them stick.</span></h1>
       <p class="lead max-w-[32em] !text-ink-600" data-i18n="hero.lead">English vocabulary in a few minutes a day. The words you need, remembered, and spoken.</p>
       <!-- TEMP: link App Store / Google Play -->
       <div class="mt-8 flex flex-wrap gap-3">
@@ -235,7 +245,7 @@ tailwind.config = {
     <div class="relative flex min-w-0 flex-col items-center gap-3.5">
       <div class="w-[340px] max-w-full rounded-[52px] bg-ink-950 p-2.5 shadow-[0_40px_80px_-40px_rgba(23,23,23,.45)]">
         <!-- A still of the select task right after a correct answer, drawn at the app's 390×844 pt and scaled to fit.
-             Sizes follow TaskScaffold, ChoiceTaskView, FeedbackActionPanel and FlowHeader (docs/app-redesign-v1.html, selectTask('ok')). -->
+             Sizes follow TaskScaffold, ChoiceTaskView, FeedbackActionPanel and FlowHeader (docs/ui-mockup.html, selectTask('ok')). -->
         <div id="appShot" class="relative aspect-[390/844] overflow-hidden rounded-[42px] bg-white" role="img" data-i18n-aria="shot.alt" aria-label="A lesson in Syll">
           <div id="appScreen" class="absolute left-0 top-0 flex h-[844px] w-[390px] origin-top-left flex-col bg-white text-ink-950" aria-hidden="true">
             <div class="relative flex h-[54px] flex-none items-end justify-between px-8 pb-2.5 text-[16px] font-semibold" dir="ltr">
@@ -290,9 +300,9 @@ tailwind.config = {
     <div class="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <div class="in-view flex flex-col gap-3 rounded-3xl bg-white/[.12] p-3.5">
         <div class="px-2 pt-1 text-[13px] font-bold uppercase tracking-[1px]" data-i18n="how.once">Once, at the start</div>
-        <div class="card flex flex-1 flex-col p-7 text-ink-950 shadow-none">
-          <span class="grid h-9 w-9 place-items-center rounded-full bg-blue-500 font-extrabold text-white">1</span>
-          <h3 class="mb-1.5 mt-4 text-[22px] font-extrabold leading-tight tracking-[-.6px]" data-i18n="how.1h">Pick your goal and level</h3>
+        <div class="card flex flex-1 flex-col p-5 text-ink-950 shadow-none">
+          <div class="how-art bg-blue-50"><span>1</span><img src="assets/illustrations/planner.svg" alt=""></div>
+          <h3 class="mb-1.5 mt-5 text-[22px] font-extrabold leading-tight tracking-[-.6px]" data-i18n="how.1h">Pick your goal and level</h3>
           <p class="text-[15px] text-ink-500" data-i18n="how.1p">Not sure of your level? Take a quick test.</p>
           <div class="mt-auto pt-[22px]"><div class="flex flex-wrap gap-2 border-t-[1.5px] border-ink-100 pt-5">
             <span class="chip chip-on"><i class="h-2.5 w-2.5 rounded-full bg-mark-ielts"></i>IELTS</span>
@@ -305,9 +315,9 @@ tailwind.config = {
       <div class="in-view flex flex-col gap-3 rounded-3xl bg-white/[.22] p-3.5">
         <div class="flex items-center gap-2 px-2 pt-1 text-[13px] font-bold uppercase tracking-[1px]"><svg class="h-4 w-4" aria-hidden="true"><use href="#i-repeat"/></svg><span data-i18n="how.daily">Every day, 5–15 min</span></div>
         <div class="grid flex-1 gap-3 sm:grid-cols-2">
-          <div class="card flex flex-col p-7 text-ink-950 shadow-none">
-            <span class="grid h-9 w-9 place-items-center rounded-full bg-blue-500 font-extrabold text-white">2</span>
-            <h3 class="mb-1.5 mt-4 text-[22px] font-extrabold leading-tight tracking-[-.6px]" data-i18n="how.2h">Review before you forget</h3>
+          <div class="card flex flex-col p-5 text-ink-950 shadow-none">
+            <div class="how-art bg-green-50"><span>2</span><img src="assets/illustrations/ringcards-spot.svg" alt=""></div>
+            <h3 class="mb-1.5 mt-5 text-[22px] font-extrabold leading-tight tracking-[-.6px]" data-i18n="how.2h">Review before you forget</h3>
             <p class="text-[15px] text-ink-500" data-i18n="how.2p">Words come back right on time.</p>
             <div class="mt-auto pt-[22px]"><div class="grid gap-2 border-t-[1.5px] border-ink-100 pt-5 text-[15px]">
               <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2.5"><b lang="en">consider</b><span class="text-[13px] font-bold text-coral-600" data-i18n="due.forget">Fading</span></div>
@@ -315,9 +325,9 @@ tailwind.config = {
               <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2.5"><b lang="en">appreciate</b><span class="text-[13px] font-bold text-green-700" data-i18n="due.solid">Got it</span></div>
             </div></div>
           </div>
-          <div class="card flex flex-col p-7 text-ink-950 shadow-none">
-            <span class="grid h-9 w-9 place-items-center rounded-full bg-blue-500 font-extrabold text-white">3</span>
-            <h3 class="mb-1.5 mt-4 text-[22px] font-extrabold leading-tight tracking-[-.6px]" data-i18n="how.3h">Learn new words</h3>
+          <div class="card flex flex-col p-5 text-ink-950 shadow-none">
+            <div class="how-art bg-blue-50"><span>3</span><img src="assets/illustrations/box-card-spot.svg" alt=""></div>
+            <h3 class="mb-1.5 mt-5 text-[22px] font-extrabold leading-tight tracking-[-.6px]" data-i18n="how.3h">Learn new words</h3>
             <p class="text-[15px] text-ink-500" data-i18n="how.3p">Meaning, sound, example, then practice until it sticks.</p>
             <div class="mt-auto pt-[22px]"><div class="flex flex-wrap gap-2 border-t-[1.5px] border-ink-100 pt-5">
               <span class="chip"><svg><use href="#t-select"/></svg><span data-i18n="t.select">Choose</span></span>

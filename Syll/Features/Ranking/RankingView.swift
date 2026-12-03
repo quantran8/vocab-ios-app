@@ -206,12 +206,24 @@ struct RankingView: View {
 
     // MARK: Board
 
+    /// The board is closed (backend `RANKING_ENABLED` off): the podium under its cloth (E7), no action.
     private var closedCard: some View {
-        message(Text("The leaderboard opens soon. Your LP and Tier already count."))
+        VStack(spacing: Spacing.s) {
+            IllustrationScene(art: .coveredPodium, height: 160)
+            Text("The leaderboard opens soon. Your LP and Tier already count.")
+                .font(Typography.secondary)
+                .foregroundStyle(Color.bodyInk)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
     }
 
+    /// Not on the board yet: the empty podium (E6) above the invitation.
     private var joinCard: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
+            IllustrationScene(art: .podium, height: 140)
+                .padding(.bottom, Spacing.xs)
             Text("You’re not on the leaderboard")
                 .font(Typography.emphasis)
                 .foregroundStyle(Color.ink)

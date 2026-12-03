@@ -47,7 +47,12 @@ struct ProfileTierCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             HStack(spacing: Spacing.s) {
-                IconBadge(systemImage: key?.systemImage ?? "trophy", tone: key == nil ? .neutral : .reward)
+                if let key {
+                    IconBadge(systemImage: key.systemImage, tone: .reward)
+                } else {
+                    // No Tier yet: a medal not yet engraved (S8).
+                    SpotTile(art: .blankMedal, tile: Spacing.iconBadge, artSize: Spacing.iconBadge - Spacing.xxs)
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Group {
                         if let key { Text(key.name) } else { Text("No Tier yet") }

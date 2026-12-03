@@ -340,10 +340,8 @@ private struct InvalidWord: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SyllieReactionView(reaction: .oops)
-                .frame(width: 96, height: 80)
-                .rotationEffect(.degrees(-8))
-                .accessibilityHidden(true)
+            // A small Scene mid-flow, the typed text right under it (3.7, docs/DESIGN_SYSTEM.md §4.7).
+            IllustrationScene(art: .tumbledCubes, height: 160)
             if !text.isEmpty {
                 Text(verbatim: text)
                     .font(Typography.body.weight(.semibold))

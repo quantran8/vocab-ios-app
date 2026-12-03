@@ -20,8 +20,25 @@ struct ResultTileView: View {
         }
     }
 
+    /// Each part's own Spot, the same picture the Daily card and Speaking Practice open with (§4.7):
+    /// the session starts and ends on one picture. No Spot for Random practice.
+    private var art: Illustration? {
+        switch tile.kind {
+        case .review: .reviewCards
+        case .newWords: .newWordBox
+        case .speaking: .speaking
+        case .weakRemaining: .weakWords
+        case .practice: nil
+        }
+    }
+
     private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if let art {
+                IllustrationImage(art: art)
+                    .frame(width: 40, height: 40)
+                    .padding(.bottom, Spacing.xs)
+            }
             HStack(alignment: .top, spacing: 0) {
                 Text(tile.title)
                     .font(Typography.micro.weight(.semibold))

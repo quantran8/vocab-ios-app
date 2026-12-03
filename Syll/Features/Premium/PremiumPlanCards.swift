@@ -11,13 +11,17 @@ struct ProfileUpgradeCard: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radii.card, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: Spacing.s - 2) {
-                PremiumBadge(size: 34)
+            // The paywall's chest, closed, not a crown badge: the way in looks like what it opens (6.6).
+            HStack(spacing: Spacing.s) {
                 Text("Upgrade to Premium")
                     .font(Typography.wordClass.weight(.heavy))
                     .tracking(Typography.tightTracking / 2)
                     .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
+                IllustrationImage(art: .premiumChest)
+                    .frame(width: 84, height: 60)
             }
             Text("Unlimited new words, every topic, a score for every syllable, no ads.")
                 .font(Typography.secondary)

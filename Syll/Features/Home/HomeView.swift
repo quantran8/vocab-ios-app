@@ -81,6 +81,35 @@ struct HomeView: View {
     }
 
     /// What the next session holds, naming only the parts it has ("8 new", not "0 to review · 8 new").
+    /// One column per part of the session, in session order, each with its Spot (docs/app-redesign-v1.html, 1.1).
+    /// The picture names the kind of part, never the amount; a part with nothing in it has no column.
+    private func sessionParts(_ status: DailyLessonStatus) -> some View {
+        let parts: [(Illustration, Int, LocalizedStringKey)] = [
+            (.reviewCards, status.sessionReviews, "to review"),
+            (.newWordBox, status.sessionNewWords, "new words"),
+            (.newMeaning, status.sessionExpansions, "new meanings"),
+        ].filter { $0.1 > 0 }
+        return HStack(alignment: .top, spacing: Spacing.xs) {
+            ForEach(parts, id: \.0) { art, count, caption in
+                VStack(spacing: 0) {
+                    SpotTile(art: art)
+                    Text(count, format: .number)
+                        .font(Typography.screenTitle.weight(.heavy).monospacedDigit())
+                        .foregroundStyle(Color.ink)
+                        .padding(.top, Spacing.xs + 2)
+                    Text(caption)
+                        .font(Typography.micro)
+                        .foregroundStyle(Color.mutedInk)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, Spacing.xxs)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            // Three columns always share the width, so one or two parts keep their place from the leading edge.
+            ForEach(parts.count..<3, id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 0) }
+        }
+    }
+
     private func sessionCounts(_ status: DailyLessonStatus) -> Text? {
         let parts = [
             status.sessionReviews > 0 ? Text("\(status.sessionReviews) to review") : nil,
@@ -142,12 +171,18 @@ struct HomeView: View {
                         lessonInfoButton(status)
                             .padding(.vertical, -(Spacing.minTouchTarget - Spacing.l) / 2)
                     }
+                    if status.scope != .exhaustedNoCustom, let minutes = status.estimatedMinutes {
+                        Spacer(minLength: Spacing.xs)
+                        Text("About \(minutes) min")
+                            .font(Typography.micro.monospacedDigit())
+                            .foregroundStyle(Color.mutedInk)
+                    }
                 }
                 .frame(minHeight: Spacing.l)
 
                 if case .exhaustedNoCustom = status.scope {
                     HStack(alignment: .top, spacing: Spacing.s) {
-                        IconBadge(systemImage: "trophy.fill", tone: .reward)
+                        SpotTile(art: .jarSpot)
                         VStack(alignment: .leading, spacing: Spacing.xs) {
                             (plan.current.hasAllTopics
                              ? Text("You’ve learned all of \(plan.current.collection?.name ?? "")")
@@ -174,16 +209,10 @@ struct HomeView: View {
                     }
                     .padding(.top, Spacing.s)
                 } else if let counts = sessionCounts(status) {
-                    counts
-                        .font(Typography.screenTitle.weight(.heavy).monospacedDigit())
-                        .padding(.top, Spacing.xxs)
-                }
-
-                if status.scope != .exhaustedNoCustom, let minutes = status.estimatedMinutes {
-                    Text("About \(minutes) min")
-                        .font(Typography.secondary.monospacedDigit())
-                        .foregroundStyle(Color.mutedInk)
-                        .padding(.top, Spacing.xxs)
+                    sessionParts(status)
+                        .padding(.top, Spacing.m)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(counts)
                 }
 
                 actions(status, due: due)

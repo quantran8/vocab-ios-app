@@ -1,0 +1,48 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Syll illustrations</title>
+<style>
+body{margin:0;background:#F7F7F9;color:#131217;font:15px/1.5 -apple-system,system-ui,sans-serif;padding:24px max(4vw,16px)}
+h1{font-size:28px;margin:0 0 4px}p.lead{color:#80808C;margin:0 0 24px;max-width:70ch}
+.obj{background:#fff;border:2px solid #E2E2E7;border-radius:20px;padding:20px;margin-bottom:20px}
+.obj h2{font-size:18px;margin:0 0 2px}.obj .f{color:#80808C;font:13px ui-monospace,Menlo,monospace;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end}
+.cell{display:flex;flex-direction:column;align-items:center;gap:6px;color:#A3A3AE;font-size:12px}
+.big img{width:300px;height:auto}
+.scene{position:relative;width:240px;height:170px;display:flex;align-items:flex-end;justify-content:center}
+.scene .o{max-height:150px;max-width:170px}
+.tile{width:72px;height:72px;border-radius:20px;display:grid;place-items:center}
+</style></head><body>
+<h1>Syll illustrations</h1>
+<p class="lead">Mỗi vật là một file SVG riêng (Scene chỉ có đồ vật, không có Syllie). Style F: DESIGN_SYSTEM §4.7. Mỗi vật xem ở cỡ lớn để soi chi tiết, ở cỡ Scene 1x, và Spot ở 40 / 56 / 96pt.</p>
+<div id="list"></div>
+<script>
+const OBJ=[
+ {name:'Hũ chữ',file:'jar',spot:'jar-spot',tile:'#FFFBEA',use:'C1 Đã học hết · S4'},
+ {name:'Thùng giấy',file:'box',spot:'box-card-spot',tile:'#EEF3FD',use:'E1 Chưa có từ · S2 Từ mới (thẻ bật ra)'},
+ {name:'Micro',file:'mic-off',spot:'mic-spot',tile:'#EAFBF1',use:'E3 Chưa cho phép micro (Coral: nút tắt tiếng nhấn lún) · S6 Luyện nói (Green: đang bật)'},
+ {name:'Chùm thẻ có khoen',file:'ringcards-neat',spot:'ringcards-spot',tile:'#EAFBF1',use:'E2 Buổi luyện không có gì (thẻ xếp gọn; E8 dùng lại) · S1 Từ ôn (thẻ xòe ra)'},
+ {name:'Thẻ gấp mép và bút chì',file:'weakcard-spot',spot:'weakcard-spot',tile:'#FFF1EE',use:'S5 Từ còn yếu (chỉ Spot)'},
+ {name:'Thẻ quen và nghĩa mới',file:'newmeaning-spot',spot:'newmeaning-spot',tile:'#EEF3FD',use:'S3 Nghĩa mới (chỉ Spot)'},
+ {name:'Phong bì',file:'envelope-open',spot:null,tile:'#EEF3FD',use:'E4 Từ đã thêm trống (mở, thẻ trắng) · O1 Kiểm tra email: envelope-fly.svg (dán sáp, đang bay)'},
+ {name:'Phong bì đang bay',file:'envelope-fly',spot:null,tile:'#EEF3FD',use:'O1 Kiểm tra email (chỉ Scene)'},
+ {name:'Bục ba bậc',file:'podium',spot:null,tile:'#FFFBEA',use:'E6 Xếp hạng, chưa tham gia (chỉ Scene)'},
+ {name:'Bục phủ khăn',file:'podium-covered',spot:null,tile:'#FFFBEA',use:'E7 Xếp hạng, bảng chưa mở (chỉ Scene)'},
+ {name:'Sổ tem',file:'stampbook',spot:'stampbook-spot',tile:'#FFFBEA',use:'E5 Learning Journey chưa có gì · S7 thẻ Journey chưa có ngày học'},
+ {name:'Huy hiệu trống',file:'medal-spot',spot:'medal-spot',tile:'#FFFBEA',use:'S8 Xếp hạng, chưa có Tier (chỉ Spot)'},
+ {name:'Lịch để bàn',file:'calendar-spot',spot:'calendar-spot',tile:'#EEF3FD',use:'Onboarding, bước Lịch học (chỉ Spot)'},
+ {name:'Hai con tem',file:'stamps-small',spot:'stamps-small',tile:'#EEF3FD',use:'Learning Journey, khối Hoạt động: ngày học (48×44)'},
+ {name:'Cúp',file:'trophy-small',spot:'trophy-small',tile:'#FFFBEA',use:'Learning Journey, khối Hoạt động: ngày học nhiều nhất (48×44)'},
+ {name:'Sổ kế hoạch',file:'planner',spot:null,tile:'#EEF3FD',use:'0b.8 Tạo tài khoản (Scene nhỏ)'},
+ {name:'Khối chữ đổ',file:'tumble',spot:null,tile:'#FFF1EE',use:'3.7 Không phải từ (Scene nhỏ trong sheet)'},
+ {name:'Rương thẻ từ (Premium)',file:'chest-peek',spot:'chest-spot',tile:'#F4F0FF',use:'Paywall (nắp hé) · 6.6 card Nâng cấp (đóng) · 6.7a Đã đổi mã: chest-open.svg (mở hẳn)'},
+ {name:'Rương mở (Premium)',file:'chest-open',spot:null,tile:'#F4F0FF',use:'6.7a Đã đổi mã'},
+ {name:'Máy bay giấy',file:'plane',spot:null,tile:'#FFF1EE',use:'X1 Mọi lỗi toàn màn · X2 Tiến độ chưa lưu được (chỉ Scene)'},
+];
+document.getElementById('list').innerHTML=OBJ.map(o=>`<div class="obj"><h2>${o.name}</h2><div class="f">${o.file}.svg${o.spot ? ` · ${o.spot}.svg` : ''} — ${o.use}</div>
+ <div class="row">
+  <div class="cell big"><img src="${o.file}.svg" alt="">Scene, cỡ lớn</div>
+  <div class="cell"><div class="scene"><img class="o" src="${o.file}.svg" alt=""></div>Scene, 1x</div>
+  ${o.spot ? `<div class="cell big"><img src="${o.spot}.svg" alt="" style="width:200px">Spot, cỡ lớn</div>
+  ${[40,56,96].map(n=>`<div class="cell"><div class="tile" style="background:${o.tile};width:${n+16}px;height:${n+16}px"><img src="${o.spot}.svg" style="width:${n}px;height:${n}px" alt=""></div>${n}</div>`).join('')}` : ''}
+ </div></div>`).join('');
+</script></body></html>

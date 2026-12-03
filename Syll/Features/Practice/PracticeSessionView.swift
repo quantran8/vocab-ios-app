@@ -19,7 +19,8 @@ struct PracticeSessionView: View {
             // Nothing new left in the scope and nothing due: offer the ways forward instead of a blank screen.
             StatusScreen(title: "You’ve learned every new word here", message: plan.current.hasAllTopics
                 ? Text("You can still review and practise the words you learned. Choose another collection to learn new words.")
-                : Text("You can still review and practise the words you learned. Choose another topic or collection to learn new words.")) {
+                : Text("You can still review and practise the words you learned. Choose another topic or collection to learn new words."),
+                art: .fullJar) {
                 PrimaryButton(title: plan.current.hasAllTopics ? "Change collection" : "Choose topics") {
                     motion.perform(MotionTokens.transition) { store.close(followUp: .chooseTopics) }
                 }
@@ -30,7 +31,8 @@ struct PracticeSessionView: View {
             }
         case .empty where store.isDaily && store.newWords?.withheldReason == .freeLimit:
             // The free plan's new words are used up and nothing is due.
-            StatusScreen(title: "You’ve learned all your free words", message: Text("Upgrade to Premium to keep learning new words. You can still practise the words you learned.")) {
+            StatusScreen(title: "You’ve learned all your free words", message: Text("Upgrade to Premium to keep learning new words. You can still practise the words you learned."),
+                         art: .fullJar) {
                 PrimaryButton(title: "Get Premium", systemImage: "sparkles") {
                     motion.perform(MotionTokens.transition) { store.close(followUp: .upgrade) }
                 }
@@ -40,7 +42,8 @@ struct PracticeSessionView: View {
                 closeButton
             }
         case .empty:
-            StatusScreen(title: "Nothing to practise right now", message: emptyMessage) {
+            StatusScreen(title: "Nothing to practise right now", message: emptyMessage,
+                         art: store.isSpeakingPractice && !store.canRecord ? .micOff : .cardStack) {
                 closeButton
             }
         case .reviewPreview(let words):
@@ -52,12 +55,12 @@ struct PracticeSessionView: View {
         case .finished(let summary):
             SessionFinishView(summary: summary)
         case .failed(.planning(let message)):
-            StatusScreen(title: "Couldn’t start the session", message: Text(verbatim: message)) {
+            StatusScreen(title: "Couldn’t start the session", message: Text(verbatim: message), art: .crashedPlane) {
                 retryButton("Try again")
                 closeButton
             }
         case .failed(.commit(let message)):
-            StatusScreen(title: "Your progress isn’t saved yet", message: Text(verbatim: message)) {
+            StatusScreen(title: "Your progress isn’t saved yet", message: Text(verbatim: message), art: .crashedPlane) {
                 retryButton("Try saving again")
             }
         case .failed(.sessionLost(let message)):
@@ -100,6 +103,8 @@ struct StatusScreen<Actions: View>: View {
     var message: Text?
     var isBusy = false
     var showsFlyingSyllie = false
+    /// The Scene of an empty, done or error screen (docs/illustration-inventory.md).
+    var art: Illustration?
     @ViewBuilder var actions: Actions
 
     var body: some View {
@@ -107,6 +112,9 @@ struct StatusScreen<Actions: View>: View {
             Spacer()
             if isBusy {
                 BusyIndicator(showsFlyingSyllie: showsFlyingSyllie)
+            } else if let art {
+                IllustrationScene(art: art, height: 200)
+                    .padding(.bottom, Spacing.xs)
             }
             Text(title)
                 .font(Typography.screenTitle)
@@ -130,8 +138,9 @@ struct StatusScreen<Actions: View>: View {
 }
 
 extension StatusScreen where Actions == EmptyView {
-    init(title: LocalizedStringKey, message: Text? = nil, isBusy: Bool = false, showsFlyingSyllie: Bool = false) {
-        self.init(title: title, message: message, isBusy: isBusy, showsFlyingSyllie: showsFlyingSyllie) { EmptyView() }
+    init(title: LocalizedStringKey, message: Text? = nil, isBusy: Bool = false, showsFlyingSyllie: Bool = false,
+         art: Illustration? = nil) {
+        self.init(title: title, message: message, isBusy: isBusy, showsFlyingSyllie: showsFlyingSyllie, art: art) { EmptyView() }
     }
 }
 

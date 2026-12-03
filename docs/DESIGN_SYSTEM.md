@@ -211,6 +211,67 @@ Khi nhấn, bề mặt lún xuống bằng đúng độ dày cạnh. Shadow mề
 
 SF Symbols, nét vừa. Luôn kèm nhãn hoặc mô tả cho VoiceOver. Icon trong card dùng ô vuông bo 12 với nền bậc 50 của màu mang nghĩa (Sun cho thử thách, Green cho ôn tập) hoặc ink-50.
 
+### 4.7 Illustration
+
+Style "vẽ tay từng vật" (bảng so sánh các hướng: [illustration-style.html](illustration-style.html), hướng F). Danh sách màn dùng Spot/Scene: [illustration-inventory.md](illustration-inventory.md). Illustration nói **thứ này là gì**, còn Syllie nói **cảm xúc**.
+
+**Dùng ở đâu:**
+
+| Cỡ    | Kích thước | Chỗ dùng                                                                                                                             |
+| ----- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Spot  | 40–72pt    | Trong card, trên ô bo 20 nền bậc 50 của ramp chính: các phần của Daily card, lối vào luyện tập ở Từ của tôi, bước Lịch học của onboarding, thẻ Tier. Hình 48×44 đứng đầu mỗi dòng của khối Hoạt động ở Hành trình |
+| Scene | 160–220pt  | Màn trống, màn "xong" (hết từ trong phạm vi, đã ôn hết), lỗi (mất kết nối, server), xin quyền thông báo, giới thiệu bài kiểm tra trình độ |
+
+- Chỉ ở vùng sản phẩm. Vùng luyện tập (bài tập, giới thiệu từ, kết quả) chỉ có Syllie. Ngoại lệ:
+  - Màn trạng thái toàn màn (`StatusScreen`: không có gì để luyện, đã học hết, lỗi) dùng Scene cả trong buổi học, vì không hỏi người học trả lời gì. Màn chờ (Syllie bay) giữ nguyên.
+  - Tổng kết (1.12b): mỗi ô kết quả đứng đầu bằng Spot 40pt (không nền ô) của đúng phần đó, cùng hình ở Daily card và ô Luyện nói, để buổi học mở và đóng bằng một hình. Không vẽ hình mới cho kết quả; LP giữ icon tia.
+- Mỗi màn tối đa một Scene, hoặc một hàng Spot trong cùng một card. Không đặt trong danh sách, chi tiết từ, Cài đặt hay sheet dữ liệu. Ngoại lệ Scene nhỏ (160–200pt): sheet trống hoàn toàn (Từ đã thêm), sheet "Không phải từ" khi thêm từ (3.7, chữ đã nhập ngay dưới hình), và bước Tạo tài khoản của onboarding (0b.8, nhỏ để ba nút đăng ký vẫn ở nửa trên màn).
+- Premium có một vật riêng, **rương thẻ từ** (Grape, viền và ổ khóa Sun; chỉ Premium được dùng Grape, 4.1): nắp hé, thẻ nhô ra ở paywall; đóng (Spot) ở card Nâng cấp trên Hồ sơ; mở hẳn, có tia Sun ở màn Đã đổi mã. Cùng một vật ở cả ba chỗ để lối vào Premium trông giống paywall mà nó mở ra. Paywall không có Syllie.
+
+**Kỹ thuật:**
+
+- Vector phẳng, không gradient, không bóng mờ, không viền đen, không mặt đất hay mảng nền phía sau. Vật đứng lơ lửng trên nền trắng hoặc ô bậc 50.
+- **Không có quy tắc tô bóng chung.** Mỗi vật được vẽ như một hoạ sĩ vẽ, không ghép từ hình chữ nhật và hình tròn nhìn thẳng (đó là chất liệu của UI).
+- **Nhìn nghiêng 3/4:** mỗi vật lộ ít nhất hai mặt (trên và trước, hoặc trước và bên). Ánh sáng từ bên phải: mặt bên phải và mặt trên sáng hơn, mặt trái tối hơn.
+- **3–4 tông mỗi chất liệu**, lấy từ một ramp, đặt đúng vào các mặt thật: vật tròn có phần tối hình lưỡi liềm, vật trụ có dải tối bên trái, hộp có từng mặt riêng. Vật phẳng mỏng (thẻ, tem) một tông.
+- **Chi tiết nhỏ** làm nên chất vẽ tay: gờ nắp, miệng hũ, băng keo, nhãn có mã vạch, lưới và công tắc micro, khối chữ có chữ cái. Mỗi vật 2–4 chi tiết.
+- **Vệt bóng:** tối đa một, chỉ trên vật bóng (thuỷ tinh, kim loại).
+- **Spot** giữ 2–3 chi tiết đặc trưng của vật, nét to hơn bản Scene, để không thành một khối trơn. Vật mà một phần không đủ nói nó là gì (micro để bàn cần cả giá và đế) giữ đủ dáng, chấp nhận hẹp trong ô.
+- Thẻ và ô chữ: nền trắng, viền 2pt ink-200 như card. Chi tiết kim loại (khoen, đầu cắm) dùng Ink.
+
+**Màu:** chỉ 5 ramp của app. Mỗi hình có **một ramp chính** và **một màu nhấn nhỏ**. Ramp chính mang nghĩa như nền icon:
+
+| Ramp  | Nghĩa                                                     |
+| ----- | --------------------------------------------------------- |
+| Green | Ôn tập                                                    |
+| Blue  | Từ mới, học, kết nối                                      |
+| Sun   | Xong, thử thách; tia Sun 4 cánh là màu nhấn chung cho niềm vui |
+| Coral | Lỗi, thiếu                                                |
+| Ink   | Phụ tùng (khoen, nắp, kim loại), không làm ramp chính     |
+
+Grape chỉ dành cho Premium (4.1): chỉ rương thẻ từ của Premium dùng Grape làm ramp chính.
+
+**Nội dung:**
+
+- Vẽ **đồ vật của thế giới học từ**: thẻ học, chùm thẻ có khoen, ô chữ, hũ chữ, thùng, sổ, máy bay giấy, phong bì.
+- **Không vẽ đồ vật toán học hay khoa học** (cân, bánh răng, bóng đèn, sổ biểu đồ, hình khối hình học). Chủ đề là thứ giữ illustration khác Brilliant, vì kỹ thuật vẽ gần với họ.
+- Không vẽ phần tử UI: dấu ✓ tròn, icon wifi, thanh tiến độ, nút.
+- Không có chữ giao diện trong hình. Chỉ cho phép ký tự Latin đơn lẻ trên ô chữ hoặc thẻ học, vì đó là nội dung tiếng Anh.
+- Hình nói **loại**, không nói **số lượng**: 10 hay 1.284 từ ôn dùng cùng một hình. Màn trống và màn "xong" luôn là hai hình khác nhau.
+- Hình có hướng (máy bay, vệt bay, mũi tên) được lật khi dùng ngôn ngữ phải-sang-trái.
+
+**Scene không có Syllie.** Scene chỉ vẽ đồ vật: đồ vật đã nói đủ màn này là gì, và Syllie đứng cạnh mọi hình thì không còn đáng chú ý ở những chỗ cần. Syllie chỉ xuất hiện khi có việc để làm:
+
+- Chào và đồng hành: mở app, đăng nhập, chào và sẵn sàng ở onboarding, Home.
+- Phản ứng với người học: vùng luyện tập, kết quả, ăn mừng.
+- Chờ: Syllie bay ở màn chuẩn bị và lưu buổi học.
+
+Màn mới mặc định không có Syllie. Muốn thêm thì phải trả lời được Syllie đang phản ứng với điều gì người học vừa làm; "cho đỡ trống" không phải lý do. Không đặt Scene và Syllie trên cùng một màn. Syllie không bao giờ được vẽ lại theo style phẳng. Đồ vật không có mặt, mắt hay tay chân, và không vẽ thêm người hay con vật nào.
+
+**Chuyển động:** illustration tĩnh. Spot trong Daily card hiện lần lượt theo thứ tự buổi học (pop-in qua `MotionCoordinator`); Reduce Motion thì hiện ngay.
+
+**Sản xuất:** vẽ trong Figma, xuất PDF vector (Preserve Vector Data) vào `Assets.xcassets`. Spot vẽ riêng, đơn giản hơn, không thu nhỏ từ Scene. Illustration là trang trí, ẩn với VoiceOver; nghĩa nằm ở tiêu đề và dòng phụ bên dưới.
+
 ---
 
 ## 5. Thành phần
@@ -391,7 +452,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - Link "Tạo tài khoản" ghim ở đáy màn hình.
   - Lỗi hiện ngay dưới ô nhập (viền Coral, chữ coral-700 kèm icon), không dùng alert.
   - Tạo tài khoản và đặt lại mật khẩu là trang con có nút quay lại của iOS. Quy tắc mật khẩu hiện trực tiếp (tick Green khi đạt). Ô mã dùng chữ số đơn cách và tự điền mã của iOS.
-  - Màn "Kiểm tra email của bạn": Syllie kèm icon thư, email in đậm.
+  - Màn "Kiểm tra email của bạn": Scene phong bì đang bay (4.7), email in đậm.
 - **Onboarding** (sau lần đăng nhập đầu): Chào → Trình độ (có thể qua bài kiểm tra) → Bộ từ → Chủ đề → Lịch học → Sẵn sàng.
   - Mỗi màn một câu hỏi, một hành động chính; nút vô hiệu tới khi đã chọn.
   - Bốn bước giữa có header chung: nút quay lại tròn và thanh 4 đoạn blue-500, không có chữ "Bước n/4".
@@ -408,7 +469,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - Khi số từ chờ ôn vượt ngưỡng, card Bài học hôm nay có thêm một dòng dưới đường kẻ: "Còn N từ khác chờ ôn" / "Ôn riêng 10 từ, không có từ mới" (N = số từ đến hạn trừ phần bài học đã lấy). Chạm để bắt đầu buổi chỉ ôn. Không đặt thành card riêng tên "Ôn thêm": tách khỏi bài học thì không đọc được mục đích.
   - **Đã học hết Collection:** card Bài học hôm nay nói thẳng trạng thái (icon cúp nền sun-50, "Bạn đã học hết …", một dòng hướng dẫn), nút Blue "Ôn N từ" (không có từ đến hạn thì "Luyện tập") và nút viền "Chọn bộ từ khác". Không hiện "Ôn thêm". Khối Đang học: dòng dưới thanh tiến độ đổi thành pill "Hoàn thành" kèm tổng số từ. Chỉ hết các Topic đang chọn thì nút viền là "Chọn thêm chủ đề".
   - Khối "Đang học": tiến độ Collection và các Topic; mọi thanh tiến độ dùng màu dấu của Collection. Dòng tên Collection chỉ có chấm màu và tên (tên dài thu nhỏ tới 80% rồi cắt "…"); số từ "128 / 600 từ" nằm dưới thanh.
-  - Khối "Hành trình của bạn" (sau Đang học, chỉ là lịch sử): link "Xem chi tiết" bên phải tiêu đề (cả card cũng bấm được), không có dấu ›. Trên: "+24 Từ mới tuần này" và một dòng các từ mới nhất ("resilient, meticulous, ambiguous và 21 từ khác", tối đa 2 dòng). Dưới đường kẻ: "2/3 Ngày học tuần này" với thẻ tem ngay bên dưới: số ô = số ngày học người học chọn (không phải 7 ngày, nên ngày nghỉ theo kế hoạch không bao giờ trông như bị bỏ lỡ), mỗi ngày có học một tem Blue 500 có răng cưa ghi thứ của ngày đó, nghiêng nhẹ (thẳng khi Reduce Motion); ô trống viền đứt Ink 200; tem vượt mục tiêu màu Green; đủ mục tiêu thì dấu bưu điện tròn Green "ĐÃ ĐẠT". Mục tiêu đếm ngày học, không đếm buổi. Chưa học bao giờ: "Hành trình bắt đầu từ một từ". Lỗi chỉ là một dòng "Chưa tải được hành trình · Thử lại", không hiện số 0 giả và không chặn Bài học hôm nay.
+  - Khối "Hành trình của bạn" (sau Đang học, chỉ là lịch sử): link "Xem chi tiết" bên phải tiêu đề (cả card cũng bấm được), không có dấu ›. Trên: "+24 Từ mới tuần này" và một dòng các từ mới nhất ("resilient, meticulous, ambiguous và 21 từ khác", tối đa 2 dòng). Dưới đường kẻ: "2/3 Ngày học tuần này" với thẻ tem ngay bên dưới: số ô = số ngày học người học chọn (không phải 7 ngày, nên ngày nghỉ theo kế hoạch không bao giờ trông như bị bỏ lỡ), mỗi ngày có học một tem cùng nét với illustration `stamps-small` (giấy Blue 200, viền là một đường bao liền có lỗ tròn khoét vào, răng đều nhau và mỗi góc là một răng đủ; khung tranh Blue 700 với một nhành lá một màu Blue 200), thứ của ngày đó chữ trắng dưới nhành lá, không có dấu ✓, đặt thẳng, không phong cảnh (mặt trời trên đồi trông trẻ con và giống icon ảnh trống); tem vẽ bằng code vì mang dữ liệu; ô trống là chỗ dán răng cưa Ink 100 như trang sổ tem (`stampbook`), không viền đứt; tem vượt mục tiêu cùng tranh, màu Green (giấy Green 200, khung Green 700); đủ mục tiêu thì dấu bưu điện tròn Green "ĐÃ ĐẠT" (hai vòng, một dải ngang mang chữ, SYLL ở trên, nhành lá ở dưới, bốn vạch sóng về phía tem, nghiêng 12°; không đè lên tem). Mục tiêu đếm ngày học, không đếm buổi. Chưa học bao giờ: "Hành trình bắt đầu từ một từ". Lỗi chỉ là một dòng "Chưa tải được hành trình · Thử lại", không hiện số 0 giả và không chặn Bài học hôm nay.
 - **Từ của tôi:**
   - Card thống kê có thứ bậc: "Từ đã học" là số chính (30pt) bên trái; "Cần luyện thêm" và "Nói thành thạo" là tập con của nó nên nhỏ hơn (19pt), xếp chồng bên phải, số thẳng cột. Cột trái chỉ rộng vừa nội dung, phần còn lại cho cột phải; nhãn dài thì xuống dòng, không cắt "…".
   - Khối Luyện tập: Từ còn yếu và Luyện nói bắt đầu ngay, nên là hai ô cạnh nhau cao bằng nhau, nút Blue sát đáy ô (giãn hết bề ngang ô) để hai nút luôn thẳng hàng. Nút Luyện nói có icon micro, chữ "Nói ngay"; nút Từ còn yếu là "Luyện ngay". Luyện tập ngẫu nhiên là một dòng có › bên dưới vì còn bước chọn nguồn từ. Không có từ yếu thì ô đó nói rõ ("Không có từ nào cần luyện") và không có nút.
@@ -447,9 +508,9 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - **Màu nhận diện Premium:** khối Grape (ramp riêng, chỉ dùng cho Premium), Sun 400 làm điểm lấp lánh (vương miện, nút Premium), một gradient chữ ký Grape 500 → Coral 400 (`PremiumGradient.accent`) cho chữ "Premium". Nền pha màu (`PremiumGradient.wash`): Grape 100 → Grape 50 → Coral 100, chéo, ở độ đậm đầy đủ.
   - **Nút Premium** (`ActionButtonStyle.Kind.premium`): Sun 400, nhãn một màu Sun 900 (chữ và vương miện đứng trước), cạnh dày Sun 600, không gradient, không lấp lánh. Chỉ dùng cho Premium: lối vào (Trang chủ hết từ miễn phí, card nâng cấp trên Hồ sơ) và nút ghim đáy của paywall. Không nút nào khác màu Sun. Link mở paywall (đọc to, Trọng tâm) là chữ Grape 600 kèm vương miện.
   - **Paywall là màn duy nhất trong app được nhiều màu sắc** (bố cục paywall của Brilliant, chất liệu của Syll: chữ SF, card 2pt). Không serif, không Syllie, không pill khuyến mãi tối. Sheet lớn, hai bước; trên cùng là wash Premium mờ dần về trắng trước bảng/gói. Chỉ nút Premium ghim đáy.
-  - Key visual: chồng thẻ từ vựng xếp quạt (`PremiumKeyVisual`): ba thẻ màu đặc Grape 500, Coral 400, Sun 400 (cạnh dày tông 700) nghiêng sau một thẻ trắng viền 2pt ghi "unlimited", IPA và nghĩa; hai ✦ Sun. Thẻ xòe ra khi mở (Reduce Motion: đứng yên).
+  - Key visual: rương thẻ từ nắp hé (illustration `chest-peek`, §4.7): rương Grape nhìn 3/4, đai và ổ khóa Sun, ba thẻ từ trắng mép Grape nhô ra khỏi khe nắp, một tia Sun. Trang trí, VoiceOver bỏ qua.
   - Bước 1 (so sánh): eyebrow "Syll Premium" Grape 700, tiêu đề h-display "… với / Premium" (`PremiumWord`: gradient chữ ký + dải sáng quét như nút "Bắt đầu"; Reduce Motion: không quét), một dòng theo giới hạn vừa gặp, rồi bảng. Bảng xếp **từ có đến không**: quyền lợi gói Miễn phí cũng có (✓) ở trên, rồi những gì chỉ Premium có (✕); trong nhóm ✕, giới hạn vừa gặp đứng đầu, chữ đậm, kèm mức miễn phí. Cột Miễn phí là dải Ink 50 bo góc trên, thiếu là ✕ trắng trên tròn Ink 200. Cột Premium cao hơn, khối Grape 500 phẳng (không cạnh dày), chữ "Premium" trắng, lòng trắng bo 13pt. Mọi tick (cả cột Miễn phí) là tròn Grape 500 phẳng, tick trắng. Nút: "Xem các gói".
-  - Bước 2 (chọn gói): key visual thu nhỏ, tiêu đề "Chọn gói Premium" (Premium tô gradient), "Học không giới hạn. Hủy bất cứ lúc nào." Hai card gói (Hằng năm chọn sẵn, đứng trên): gói đang chọn nền Grape 50, viền 2pt Grape 500, tick Grape; gói kia trắng viền 2pt Ink 200, vòng tròn trống. Giá/tháng to; gói năm thêm "12 tháng · tổng" và 12 tháng gói tháng gạch ngang. Dùng thử là pill Grape 100 chữ Grape 800 (không Green). Mức tiết kiệm thật là pill Coral 500 chữ trắng vắt trên mép card gói năm. Giá, tiền tệ và thời gian dùng thử luôn lấy từ App Store. Điều khoản gia hạn, khôi phục, "Có mã?", Điều khoản, Chính sách nằm trong nội dung.
+  - Bước 2 (chọn gói): rương thu nhỏ, tiêu đề "Chọn gói Premium" (Premium tô gradient), "Học không giới hạn. Hủy bất cứ lúc nào." Hai card gói (Hằng năm chọn sẵn, đứng trên): gói đang chọn nền Grape 50, viền 2pt Grape 500, tick Grape; gói kia trắng viền 2pt Ink 200, vòng tròn trống. Giá/tháng to; gói năm thêm "12 tháng · tổng" và 12 tháng gói tháng gạch ngang. Dùng thử là pill Grape 100 chữ Grape 800 (không Green). Mức tiết kiệm thật là pill Coral 500 chữ trắng vắt trên mép card gói năm. Giá, tiền tệ và thời gian dùng thử luôn lấy từ App Store. Điều khoản gia hạn, khôi phục, "Có mã?", Điều khoản, Chính sách nằm trong nội dung.
   - Không bịa nội dung marketing: không "Phổ biến nhất", không khuyến mãi giả, không đếm ngược. Pill chỉ hiện khi có mức tiết kiệm thật.
   - Paywall tự đóng khi server xác nhận Premium. Lỗi hiện dưới nội dung, không dùng alert.
   - Lượt miễn phí đếm theo **từ**; nghĩa mới của từ đã biết không tốn lượt. Hết lượt: card Bài học hôm nay vẫn có ôn và nghĩa mới ("10 từ ôn · 2 nghĩa mới · khoảng 7 phút", nút Blue "Bắt đầu"), chỉ từ mới bị khóa.
@@ -513,4 +574,5 @@ Mọi chuyển động đi qua `MotionCoordinator`. Khi bật Reduce Motion: chu
 **Vùng sản phẩm**
 
 - [ ] Một hành động chính?
+- [ ] Màn trống, xong hoặc lỗi có Scene theo 4.7? Illustration vẽ đồ vật học từ, đúng ramp mang nghĩa, không chữ giao diện?
 - [ ] Mũi tên › chỉ ở chỗ chạm được?

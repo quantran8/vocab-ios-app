@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 40 200 124">
+<path d="M138 122L124 114V148L138 156Z" fill="#FFB800"/><path d="M138 122H194L180 114H124Z" fill="#FFE88A"/><rect x="138" y="122" width="56" height="34" fill="#FFD84A"/><path d="M138 129H194" stroke="#FFC81F" stroke-width="2.4"/><path d="M138 122.8H194" stroke="#FFF4C5" stroke-width="1.6"/>
+<path d="M82 84L68 76V148L82 156Z" fill="#FFB800"/><path d="M82 84H138L124 76H68Z" fill="#FFE88A"/><rect x="82" y="84" width="56" height="72" fill="#FFD84A"/><path d="M82 91H138" stroke="#FFC81F" stroke-width="2.4"/><path d="M82 84.8H138" stroke="#FFF4C5" stroke-width="1.6"/>
+<path d="M26 108L12 100V148L26 156Z" fill="#FFB800"/><path d="M26 108H82L68 100H12Z" fill="#FFE88A"/><rect x="26" y="108" width="56" height="48" fill="#FFD84A"/><path d="M26 115H82" stroke="#FFC81F" stroke-width="2.4"/><path d="M26 108.8H82" stroke="#FFF4C5" stroke-width="1.6"/>
+<path d="M82 108V156M138 122V156" stroke="#FFC81F" stroke-width="1.6"/>
+<path transform="translate(110 58) scale(0.9)" d="M0-10C.8-3.5 3.5-.8 10 0C3.5.8.8 3.5 0 10C-.8 3.5-3.5.8-10 0C-3.5-.8-.8-3.5 0-10Z" fill="#FFC81F"/>
+</svg>

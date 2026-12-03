@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 174 142">
+<g transform="rotate(10 104.0 57.0)"><rect x="49" y="24.5" width="104" height="70" rx="9" fill="#6A8DE6"/><rect x="52" y="22" width="104" height="70" rx="9" fill="#FFFFFF" stroke="#E2E2E7" stroke-width="3.2"/><path d="M66 37H142" stroke="#6A8DE6" stroke-width="3" stroke-linecap="round"/><rect x="66" y="50" width="52" height="6" rx="3.0" fill="#3E68DB"/><rect x="66" y="64" width="38" height="6" rx="3.0" fill="#BACCF6"/></g>
+<g transform="rotate(-5 70.0 97.0)"><rect x="15" y="64.5" width="104" height="70" rx="9" fill="#6A8DE6"/><rect x="18" y="62" width="104" height="70" rx="9" fill="#FFFFFF" stroke="#E2E2E7" stroke-width="3.2"/><g transform="translate(52 72.64) scale(3.6)" stroke="#34343C" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.9" cy="6.3" r="2.6" fill="none"/><path d="M7.5 3.6V9"/></g><rect x="51.28" y="113.8" width="37.44" height="6" rx="3.0" fill="#C8C8D0"/></g>
+<path transform="translate(162 24) scale(0.75)" d="M0-10C.8-3.5 3.5-.8 10 0C3.5.8.8 3.5 0 10C-.8 3.5-3.5.8-10 0C-3.5-.8-.8-3.5 0-10Z" fill="#FFC81F"/>
+</svg>

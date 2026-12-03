@@ -31,6 +31,10 @@ private struct CreateAccountScreen: View {
                     BackButton(label: "Back") { store.back() }
                         .padding(.leading, -(Spacing.minTouchTarget - Spacing.iconButton) / 2)
 
+                    // The plan just made, kept (0b.8). A small Scene, so the sign-up buttons stay in the top half.
+                    IllustrationScene(art: .planner, height: 160)
+                        .padding(.top, Spacing.xs)
+
                     OnboardingTitle(
                         title: "Save your study plan",
                         subtitle: "Create a free account to keep your plan and progress on any device."
@@ -87,7 +91,7 @@ private struct SavingPlanScreen: View {
     var body: some View {
         Group {
             if let message = store.errorMessage, !store.isSaving {
-                StatusScreen(title: "Couldn’t save your plan", message: Text(verbatim: message)) {
+                StatusScreen(title: "Couldn’t save your plan", message: Text(verbatim: message), art: .crashedPlane) {
                     PrimaryButton(title: "Try again") {
                         Task { await saveAndStart() }
                     }

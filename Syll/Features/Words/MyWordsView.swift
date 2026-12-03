@@ -39,13 +39,13 @@ struct MyWordsView: View {
                     }
 
                     SectionTitle("Practice")
-                        .padding(.top, Spacing.xl + Spacing.xxs)
+                        .padding(.top, Spacing.xl)
                     practiceSection(needPractice: needPractice)
 
                     SectionTitle("All words") {
                         TextLink(title: "Manage added") { customWordSheet = .list }
                     }
-                    .padding(.top, Spacing.xl + Spacing.xxs)
+                    .padding(.top, Spacing.xl)
 
                     SearchField(placeholder: "Search your words", text: $query)
 
@@ -93,7 +93,7 @@ struct MyWordsView: View {
                 Text("No words match “\(learner.wordsQuery)”")
                     .font(Typography.secondary)
                     .foregroundStyle(Color.mutedInk)
-                    .padding(.vertical, Spacing.l - 2)
+                    .padding(.vertical, Spacing.l)
             }
         } else {
             let loadMoreTrigger = words.suffix(Self.loadMoreDistance).first?.id
@@ -147,8 +147,8 @@ struct MyWordsView: View {
 
     /// Weak Words and Speaking start at once (a button each; Weak Words only when it has words); Random needs one more step (›).
     private func practiceSection(needPractice: Int) -> some View {
-        VStack(spacing: Spacing.s) {
-            HStack(alignment: .top, spacing: Spacing.s) {
+        VStack(spacing: Spacing.m) {
+            HStack(alignment: .top, spacing: Spacing.gridGutter) {
                 PracticeTile(
                     art: .weakWords,
                     title: "Weak Words",
@@ -186,7 +186,7 @@ struct MyWordsView: View {
             selected = word
         } label: {
             HStack(spacing: Spacing.s) {
-                VStack(alignment: .leading, spacing: Spacing.xxs / 2) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(verbatim: word.lemma)
                         .font(Typography.wordClass.weight(.bold))
                         .foregroundStyle(Color.ink)
@@ -317,7 +317,7 @@ private struct PracticeTile<Action: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SpotTile(art: art, tile: 64, artSize: 50)
-            VStack(alignment: .leading, spacing: Spacing.xxs / 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(title)
                     .font(Typography.emphasis)
                     .foregroundStyle(Color.ink)
@@ -351,7 +351,7 @@ private struct PracticeRow<Trailing: View>: View {
     var body: some View {
         HStack(spacing: Spacing.s) {
             IconBadge(systemImage: systemImage, tone: tone)
-            VStack(alignment: .leading, spacing: Spacing.xxs / 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(title)
                     .font(Typography.emphasis)
                     .foregroundStyle(Color.ink)

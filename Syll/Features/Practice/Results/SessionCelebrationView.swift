@@ -1,7 +1,7 @@
 import RiveRuntime
 import SwiftUI
 
-/// Beat 1 of the end of a session (docs/app-redesign-v1.html, 1.12 / 1.12a): Syllie celebrates finishing the session on the
+/// Beat 1 of the end of a session (docs/ui-mockup.html, 1.12 / 1.12a): Syllie celebrates finishing the session on the
 /// `CelebrateV2` artboard of `syllie.riv`, then the title, one line of counts, the LP pill and "Continue" pop in as he lands.
 /// The numbers live on the next screen (`PracticeResultsView`). The celebration never depends on the words or the answers,
 /// except for the extra beat of a perfect session (crown) or a finished collection (trophy and rays).
@@ -35,7 +35,7 @@ struct SessionCelebrationView: View {
                     .frame(width: width, height: Self.artboardSize.height * scale)
                 }
                 copy
-                    .padding(.horizontal, Spacing.practiceGutter)
+                    .padding(.horizontal, Spacing.screenGutter)
                     .padding(.top, Self.copyTop * scale)
             }
             .frame(width: width, height: proxy.size.height, alignment: .top)
@@ -46,7 +46,7 @@ struct SessionCelebrationView: View {
         // Tapping before he lands skips to the end.
         .onTapGesture { reveal() }
         .safeAreaInset(edge: .bottom) {
-            PracticeActionBar {
+            PinnedActionBar {
                 PrimaryButton(title: "Continue", action: onContinue)
             }
             .opacity(showsCopy ? 1 : 0)
@@ -101,7 +101,7 @@ struct SessionCelebrationView: View {
             }
             if let lp = celebration.earnedLP {
                 LPPill(lp: lp)
-                    .padding(.top, Spacing.l + Spacing.xxs)
+                    .padding(.top, Spacing.l)
                     .popIn(showsCopy, delay: Self.stagger * 2)
             }
         }

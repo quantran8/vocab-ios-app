@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Controls that replace the iOS defaults (docs/app-redesign-v1.html, "Điều khiển").
+// Controls that replace the iOS defaults (docs/ui-mockup.html, "Điều khiển").
 
 // MARK: - Segmented control
 
@@ -34,7 +34,7 @@ struct SelectChip: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: Spacing.xs - 2) {
+            HStack(spacing: Spacing.xxs) {
                 if let systemImage {
                     Image(systemName: systemImage)
                         .font(.footnote.weight(.semibold))
@@ -58,7 +58,7 @@ extension View {
     func chipSurface(isSelected: Bool, selectedFill: Color = .selectedSurface) -> some View {
         self
             .foregroundStyle(isSelected ? Color.selectedInk : Color.ink)
-            .padding(.horizontal, Spacing.s + 2)
+            .padding(.horizontal, Spacing.m)
             .frame(minHeight: Spacing.buttonSmallHeight)
             .background(isSelected ? selectedFill : Color.surface, in: Capsule())
             .overlay(
@@ -100,7 +100,7 @@ struct StatusPill: View {
         }
         .font(Typography.caption.weight(.bold))
         .foregroundStyle(colors.fg)
-        .padding(.horizontal, Spacing.s - 2)
+        .padding(.horizontal, Spacing.xs)
         .frame(minHeight: 24)
         .background(colors.bg, in: Capsule())
     }
@@ -246,7 +246,7 @@ struct SectionTitle<Trailing: View>: View {
             trailing
         }
         .staticLabelRow()
-        .padding(.bottom, Spacing.s)
+        .padding(.bottom, Spacing.m)
     }
 }
 
@@ -271,7 +271,7 @@ struct TextLink: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: Spacing.xs - 2) {
+            HStack(spacing: Spacing.xxs) {
                 if let systemImage {
                     Image(systemName: systemImage).accessibilityHidden(true)
                 }
@@ -288,7 +288,7 @@ struct TextLink: View {
 
 extension View {
     /// A header row whose text swaps ("Select all" ⇄ "Clear all", "3/12") snaps instead of fading and sliding
-    /// with the caller's animation, which is meant for the content below. See memory no-text-label-animation.
+    /// with the caller's animation, which is meant for the content below.
     func staticLabelRow() -> some View {
         transaction { $0.animation = nil }
     }

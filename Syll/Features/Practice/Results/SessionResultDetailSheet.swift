@@ -38,7 +38,7 @@ struct SessionResultDetailSheet: View {
                         SheetCloseButton()
                     }
 
-                    VStack(alignment: .leading, spacing: Spacing.l + Spacing.xxs) {
+                    VStack(alignment: .leading, spacing: Spacing.l) {
                         ForEach(blocks) { block in
                             blockView(block)
                         }
@@ -67,7 +67,7 @@ struct SessionResultDetailSheet: View {
 
     private func blockView(_ block: ResultSheetBlock) -> some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            VStack(alignment: .leading, spacing: Spacing.xs + 2) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 HStack(alignment: .firstTextBaseline) {
                     Eyebrow(text: block.title.text)
                         .accessibilityAddTraits(.isHeader)
@@ -330,7 +330,7 @@ struct SessionResultDetailSheet: View {
 
     /// The 14 × 10 group swatch and the gap after it (gap-2.5).
     private static let swatchSize = CGSize(width: 14, height: 10)
-    private static let swatchGap = Spacing.xs + 2
+    private static let swatchGap = Spacing.xs
 }
 
 extension ResultSheetBlock.Title {

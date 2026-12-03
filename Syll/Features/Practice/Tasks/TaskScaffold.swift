@@ -54,7 +54,7 @@ struct TaskScaffold<Content: View, Action: View>: View {
                 content
                     .allowsHitTesting(attempt.status != .wrong && attempt.status != .exhausted)
             }
-            .padding(.horizontal, Spacing.practiceGutter)
+            .padding(.horizontal, Spacing.screenGutter)
             .padding(.top, Spacing.m)
             .padding(.bottom, Spacing.l)
             .frame(maxWidth: .infinity)
@@ -63,7 +63,7 @@ struct TaskScaffold<Content: View, Action: View>: View {
                 if !hasHeading, let report {
                     flag(report)
                         .padding(.top, Spacing.m - Spacing.s)
-                        .padding(.trailing, Spacing.practiceGutter - Spacing.s)
+                        .padding(.trailing, Spacing.screenGutter - Spacing.s)
                 }
             }
         }
@@ -306,7 +306,7 @@ struct TaskActionBar: View {
     @Environment(\.motion) private var motion
 
     var body: some View {
-        VStack(spacing: Spacing.s) {
+        VStack(spacing: Spacing.xs) {
             if attempt.isFinished {
                 PrimaryButton(title: "Continue", kind: attempt.status == .solved ? .success : .app) {
                     motion.perform(MotionTokens.transition) { store.advance() }

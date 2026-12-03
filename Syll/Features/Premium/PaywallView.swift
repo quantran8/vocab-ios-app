@@ -202,7 +202,7 @@ private struct PaywallCompareStep: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, Spacing.xs - 2)
+                .padding(.top, Spacing.xs)
                 if let line = reasonLine {
                     Text(line)
                         .font(Typography.body)
@@ -327,7 +327,7 @@ private struct PaywallCompareStep: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity, minHeight: 54, alignment: .bottom)
-                    .padding(.bottom, Spacing.s - 2)
+                    .padding(.bottom, Spacing.xs)
                 VStack(spacing: 0) {
                     ForEach(Array(rows.enumerated()), id: \.element.id) { index, _ in
                         BenefitMark(included: true)
@@ -387,7 +387,7 @@ private struct PaywallPlansStep: View {
                             planCard(offer)
                         }
                     }
-                    .padding(.top, Spacing.l - 4)
+                    .padding(.top, Spacing.l)
                 }
 
                 if let notice = purchases.notice {
@@ -396,7 +396,7 @@ private struct PaywallPlansStep: View {
                 }
 
                 legal
-                    .padding(.top, Spacing.l - 4)
+                    .padding(.top, Spacing.l)
             }
             .padding(.horizontal, Spacing.screenGutter)
             .padding(.bottom, Spacing.l)
@@ -445,7 +445,7 @@ private struct PaywallPlansStep: View {
                 switch offer.period {
                 case .year:
                     priceLine(offer.monthlyDisplayPrice ?? offer.displayPrice)
-                    HStack(spacing: Spacing.xs - 2) {
+                    HStack(spacing: Spacing.xxs) {
                         Text("12 months · \(offer.displayPrice)")
                         if saving != nil, let monthly {
                             Text(verbatim: (monthly.price * 12).formatted(monthly.priceFormat))
@@ -467,15 +467,15 @@ private struct PaywallPlansStep: View {
                     Text("\(trial) free, then \(offer.displayPrice)")
                         .font(Typography.micro.weight(.bold))
                         .foregroundStyle(Color.grape800)
-                        .padding(.horizontal, Spacing.s - 2)
+                        .padding(.horizontal, Spacing.xs)
                         .padding(.vertical, Spacing.xxs)
                         .background(Color.grape100, in: Capsule())
-                        .padding(.top, Spacing.xs - 2)
+                        .padding(.top, Spacing.xs)
                 }
             }
             .foregroundStyle(Color.ink)
             .padding(.horizontal, Spacing.m)
-            .padding(.vertical, Spacing.s + 2)
+            .padding(.vertical, Spacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(isOn ? Color.grape50 : Color.surface, in: shape)
             .overlay(shape.strokeBorder(isOn ? Color.grape500 : Color.stroke, lineWidth: Borders.card))

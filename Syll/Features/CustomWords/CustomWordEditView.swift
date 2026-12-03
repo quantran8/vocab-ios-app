@@ -75,7 +75,7 @@ struct CustomWordEditFields: View {
     @Binding var draft: CustomWordEditDraft
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.screenGutter) {
+        VStack(alignment: .leading, spacing: Spacing.l) {
             EditorField(title: "Meaning", text: $draft.meaningText, maxLength: CustomWordInput.maxFieldLength)
             EditorField(title: "Definition", text: $draft.definitionText, maxLength: CustomWordInput.maxFieldLength,
                         lines: 2...5)

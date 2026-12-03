@@ -43,7 +43,7 @@ struct PasswordRuleList: View {
     let password: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs - 2) {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
             ForEach(PasswordPolicy.Rule.allCases) { rule in
                 row(rule.title, isMet: rule.isMet(by: password))
             }

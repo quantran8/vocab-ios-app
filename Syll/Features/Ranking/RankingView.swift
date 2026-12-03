@@ -23,7 +23,7 @@ struct RankingView: View {
                     Text(verbatim: weekSubtitle(mine))
                         .font(Typography.secondary)
                         .foregroundStyle(Color.mutedInk)
-                        .padding(.top, Spacing.xs - 2)
+                        .padding(.top, Spacing.xs)
                 }
                 if let mine = ranking.mine {
                     statsCard(mine)
@@ -91,7 +91,7 @@ struct RankingView: View {
 
     private func statsCard(_ mine: MyRanking) -> some View {
         HStack(alignment: .top, spacing: 0) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 positionValue(mine)
                 Text(mine.position?.kind == .percentile ? "Estimated" : "Weekly rank")
                     .font(Typography.micro.weight(.semibold))
@@ -106,8 +106,8 @@ struct RankingView: View {
                 .frame(width: Borders.hairline)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: Spacing.xs - 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                HStack(spacing: Spacing.xxs) {
                     Image(systemName: "bolt.fill")
                         .font(.title2.weight(.bold))
                         .foregroundStyle(Color.reward)
@@ -420,7 +420,7 @@ struct ReportPlayerSheet: View {
                 SecondaryButton(title: "Cancel") { dismiss() }
                     .padding(.top, Spacing.m)
             }
-            .padding(.horizontal, Spacing.practiceGutter)
+            .padding(.horizontal, Spacing.screenGutter)
             .padding(.top, Spacing.l)
             .padding(.bottom, Spacing.m)
         }

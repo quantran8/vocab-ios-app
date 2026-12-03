@@ -32,12 +32,12 @@ struct HomeView: View {
 
                 if let collection = TopicCatalog.collection(id: plan.current.collectionID) {
                     learningSection(collection)
-                        .padding(.top, Spacing.xl + Spacing.xs)
+                        .padding(.top, Spacing.xl)
                 }
 
                 // History comes after what to learn today; a failure here never blocks the lesson above.
                 LearningJourneyCard(onOpen: onOpenJourney)
-                    .padding(.top, Spacing.xl + Spacing.xs)
+                    .padding(.top, Spacing.xl)
             }
             .padding(.horizontal, Spacing.screenGutter)
             .padding(.bottom, Spacing.l)
@@ -81,7 +81,7 @@ struct HomeView: View {
     }
 
     /// What the next session holds, naming only the parts it has ("8 new", not "0 to review · 8 new").
-    /// One column per part of the session, in session order, each with its Spot (docs/app-redesign-v1.html, 1.1).
+    /// One column per part of the session, in session order, each with its Spot (docs/ui-mockup.html, 1.1).
     /// The picture names the kind of part, never the amount; a part with nothing in it has no column.
     private func sessionParts(_ status: DailyLessonStatus) -> some View {
         let parts: [(Illustration, Int, LocalizedStringKey)] = [
@@ -96,7 +96,7 @@ struct HomeView: View {
                     Text(count, format: .number)
                         .font(Typography.screenTitle.weight(.heavy).monospacedDigit())
                         .foregroundStyle(Color.ink)
-                        .padding(.top, Spacing.xs + 2)
+                        .padding(.top, Spacing.xs)
                     Text(caption)
                         .font(Typography.micro)
                         .foregroundStyle(Color.mutedInk)
@@ -122,7 +122,7 @@ struct HomeView: View {
 
     // MARK: Header
 
-    /// One row, no wordmark and no greeting (docs/app-redesign-v1.html, 1.1): Syllie on the left, the learner's lifetime LP
+    /// One row, no wordmark and no greeting (docs/ui-mockup.html, 1.1): Syllie on the left, the learner's lifetime LP
     /// on the right, centred on his body. LP is the only number at the top; "Today’s lesson" is the screen's VoiceOver header.
     private var header: some View {
         HStack(alignment: .top) {
@@ -216,9 +216,9 @@ struct HomeView: View {
                 }
 
                 actions(status, due: due)
-                    .padding(.top, Spacing.screenGutter)
+                    .padding(.top, Spacing.m)
             }
-            .padding(Spacing.screenGutter)
+            .padding(Spacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
 
             if showsExtraReview(status) {
@@ -237,7 +237,7 @@ struct HomeView: View {
                             Image(systemName: "chevron.right").foregroundStyle(Color.ink400)
                         }
                         .foregroundStyle(Color.ink)
-                        .padding(.horizontal, Spacing.screenGutter)
+                        .padding(.horizontal, Spacing.m)
                         .padding(.vertical, Spacing.m)
                     }
                     .buttonStyle(.plain)
@@ -326,7 +326,7 @@ struct HomeView: View {
     private func topicRow(_ topic: Topic, mark: Color) -> some View {
         HStack(spacing: Spacing.s) {
             IconBadge(systemImage: topic.systemImage, tone: .neutral, size: Spacing.iconButton)
-            VStack(alignment: .leading, spacing: Spacing.xs - 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: topic.name)
                     .font(Typography.secondary.weight(.semibold))
                     .foregroundStyle(Color.ink)
@@ -346,7 +346,7 @@ struct HomeView: View {
             }
         }
         .padding(.horizontal, Spacing.m)
-        .padding(.vertical, Spacing.s + 2)
+        .padding(.vertical, Spacing.m)
         .accessibilityElement(children: .combine)
     }
 

@@ -113,10 +113,10 @@ private struct PlacementResultScreen<Actions: View>: View {
                 Text("\(result.correctCount)/\(result.totalCount) correct")
                     .font(Typography.secondary.weight(.bold).monospacedDigit())
                     .foregroundStyle(Color.ink700)
-                    .padding(.horizontal, Spacing.s + 2)
+                    .padding(.horizontal, Spacing.m)
                     .frame(minHeight: 32)
                     .background(Color.neutralSurface, in: Capsule())
-                    .padding(.top, Spacing.m + 4)
+                    .padding(.top, Spacing.l)
             }
             .accessibilityElement(children: .combine)
             Spacer()
@@ -182,12 +182,8 @@ private struct PlacementQuestionScreen: View {
                         .foregroundStyle(Color.mutedInk)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: Spacing.s) {
-                        // A third of the row: Next is the action this screen wants.
+                    HStack(alignment: .top, spacing: Spacing.gridGutter) {
                         SecondaryButton(title: "Skip", kind: .outline, action: skip)
-                            .containerRelativeFrame(.horizontal) { width, _ in
-                                (width - Spacing.screenGutter * 2 - Spacing.s) / 3
-                            }
                         PrimaryButton(
                             title: store.isOnLastQuestion ? "See my level" : "Next",
                             isEnabled: store.selectedOptionID != nil

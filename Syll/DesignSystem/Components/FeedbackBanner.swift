@@ -30,8 +30,8 @@ struct FeedbackActionPanel<Action: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .transition(motion.reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             } else if let feedback, showsHeading {
-                VStack(alignment: .leading, spacing: Spacing.xs - 2) {
-                    HStack(spacing: Spacing.s - 2) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    HStack(spacing: Spacing.xs) {
                         Image(systemName: icon(feedback.kind))
                             .font(.system(size: 14, weight: .heavy))
                             .foregroundStyle(.white)
@@ -54,22 +54,20 @@ struct FeedbackActionPanel<Action: View>: View {
                 .transition(motion.reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             }
             if let mascot {
-                HStack(alignment: .bottom, spacing: Spacing.xs) {
-                    // The `Syllie` artboard (520×430) leaves room around his body for the bigger gestures.
-                    // Negative padding lets that margin overlap the gutter and the button, so his body sits
-                    // on the gutter and close to the button; the artboard is transparent there.
+                MascotActionRow {
+                    // The `Syllie` artboard (520×430) leaves room around his body for the bigger gestures: centred
+                    // in a column, that transparent room overhangs into the margin and the gutter.
                     SyllieReactionView(reaction: mascot)
                         .frame(width: 100, height: 83)
-                        .padding(.leading, -7)
-                        .padding(.trailing, -12)
-                    action
+                    VStack(spacing: 0) { action }
+                        .frame(maxWidth: .infinity)
                 }
             } else {
                 action
             }
         }
-        .padding(.horizontal, Spacing.practiceGutter)
-        .padding(.top, feedback == nil || (!showsHeading && detail == nil) ? Spacing.s : Spacing.l - 4)
+        .padding(.horizontal, Spacing.screenGutter)
+        .padding(.top, Spacing.m)
         .padding(.bottom, PinnedBarInset.bottom)
         .background {
             UnevenRoundedRectangle(

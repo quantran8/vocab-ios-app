@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Welcome → Level (optionally through the placement test) → Collection → Topics → Routine → Ready → Account
-/// (docs/app-redesign-v1.html, flow 0b). It runs before sign-up: nothing is saved until the account step.
+/// (docs/ui-mockup.html, flow 0b). It runs before sign-up: nothing is saved until the account step.
 /// Welcome, the test, Account and Ready are whole screens; the four questions share `SetupFlowView`'s frame.
 struct OnboardingView: View {
     private enum Screen {
@@ -215,7 +215,7 @@ private struct SetupHeader: View {
         HStack(spacing: Spacing.s) {
             BackButton(label: "Back", action: onBack)
 
-            HStack(spacing: Spacing.xs - 2) {
+            HStack(spacing: Spacing.xxs) {
                 ForEach(1...setupStepCount, id: \.self) { index in
                     Capsule()
                         .fill(index <= step ? Color.interactive : Color.track)
@@ -225,11 +225,10 @@ private struct SetupHeader: View {
             .animation(motion.animation(MotionTokens.progress), value: step)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Step \(step) of \(setupStepCount)"))
-
-            // Balances the back button so the bar stays centred.
-            Color.clear.frame(width: Spacing.minTouchTarget, height: 1)
         }
-        .padding(.horizontal, Spacing.screenGutter - (Spacing.minTouchTarget - Spacing.iconButton) / 2)
+        // The back button's circle starts on the margin; its touch target overhangs.
+        .padding(.leading, Spacing.screenGutter - (Spacing.minTouchTarget - Spacing.iconButton) / 2)
+        .padding(.trailing, Spacing.screenGutter)
         .padding(.top, Spacing.xs)
     }
 }
@@ -287,7 +286,7 @@ private struct LevelStep: View {
 
             Eyebrow(text: "Or choose it yourself")
                 .padding(.top, Spacing.l)
-                .padding(.bottom, Spacing.s - 2)
+                .padding(.bottom, Spacing.xs)
 
             LevelList(selected: store.level) { level in
                 motion.perform(MotionTokens.snap) { store.selectLevel(level) }
@@ -401,7 +400,7 @@ private struct RoutineStep: View {
 
             VStack(alignment: .leading, spacing: Spacing.l) {
                 // Asks for time, never a word count: the server splits each session (backend auto mode).
-                VStack(alignment: .leading, spacing: Spacing.s - 2) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
                     PlanSectionTitle(text: "How long do you want each session to be?")
                         .fixedSize(horizontal: false, vertical: true)
                     SessionMinutesPicker(selected: store.draft.sessionMinutes) { store.selectSessionMinutes($0) }
@@ -418,7 +417,7 @@ private struct RoutineStep: View {
                 )
                 ReminderPicker(preferences: $store.draft)
             }
-            .padding(.top, Spacing.l + 4)
+            .padding(.top, Spacing.l)
 
             SaveErrorText(message: store.errorMessage)
         }
@@ -469,7 +468,7 @@ private struct ReadyScreen: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, Spacing.screenGutter)
-            .padding(.top, Spacing.xl + Spacing.xs)
+            .padding(.top, Spacing.xl)
             .padding(.bottom, Spacing.l)
         }
         .scrollBounceBehavior(.basedOnSize)

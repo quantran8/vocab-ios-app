@@ -2,7 +2,7 @@ import SwiftUI
 
 struct FlowLayout: Layout {
     var spacing: CGFloat = Spacing.xs
-    var lineSpacing: CGFloat = Spacing.s
+    var lineSpacing: CGFloat = Spacing.xs
     /// `.leading` packs rows to the left edge; anything else centers each row.
     var alignment: HorizontalAlignment = .center
 

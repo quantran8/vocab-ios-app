@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Onboarding's account step after Ready (docs/app-redesign-v1.html, 0b.8): the plan is shown, an account keeps it.
+/// Onboarding's account step after Ready (docs/ui-mockup.html, 0b.8): the plan is shown, an account keeps it.
 /// Once signed in (here, after confirming an email, or on a relaunch) the plan is sent and the first lesson starts.
 struct OnboardingAccountScreen: View {
     @Environment(AuthStore.self) private var auth
@@ -55,7 +55,7 @@ private struct CreateAccountScreen: View {
                             .padding(.top, Spacing.s)
                     }
                 }
-                .padding(.horizontal, Spacing.practiceGutter)
+                .padding(.horizontal, Spacing.screenGutter)
                 .padding(.bottom, Spacing.l)
             }
             .background(Color.canvas)

@@ -158,7 +158,7 @@ struct PronunciationDetail: View {
                     Text(PronunciationSummary.text(for: syllables))
                         .font(Typography.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    HStack(spacing: 2) {
+                    HStack(spacing: Spacing.xxs) {
                         Text("Details")
                             .font(Typography.actionSmall)
                         Image(systemName: "chevron.down")

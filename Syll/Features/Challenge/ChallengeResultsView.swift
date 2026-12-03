@@ -62,7 +62,7 @@ struct ChallengeResultsView: View {
                     statGrid
                         .padding(.top, Spacing.l)
                 }
-                .padding(.horizontal, Spacing.screenGutter + 4)
+                .padding(.horizontal, Spacing.screenGutter)
                 .padding(.top, Spacing.s)
                 .padding(.bottom, Spacing.l)
                 .frame(minHeight: viewport.size.height)
@@ -185,9 +185,9 @@ struct ChallengeResultsView: View {
 
     private var statGrid: some View {
         let stats = stats
-        return VStack(spacing: Spacing.s) {
+        return VStack(spacing: Spacing.m) {
             ForEach(Array(stride(from: 0, to: stats.count, by: 2)), id: \.self) { start in
-                HStack(spacing: Spacing.s) {
+                HStack(spacing: Spacing.gridGutter) {
                     ForEach(stats[start..<min(start + 2, stats.count)]) { stat in
                         statTile(stat)
                     }
@@ -229,13 +229,13 @@ struct ChallengeResultsView: View {
                 SecondaryButton(title: "Map") { backToMap() }
             } else if let next = outcome.nextNode {
                 PrimaryButton(title: "Next Level", shimmers: true) { play(next) }
-                HStack(spacing: Spacing.s) {
+                HStack(spacing: Spacing.gridGutter) {
                     SecondaryButton(title: "Replay level") { play(outcome.node) }
                     SecondaryButton(title: "Map") { backToMap() }
                 }
             } else if nextChapterNeedsWords != nil {
                 PrimaryButton(title: "Continue Daily") { continueDaily() }
-                HStack(spacing: Spacing.s) {
+                HStack(spacing: Spacing.gridGutter) {
                     SecondaryButton(title: "Replay level") { play(outcome.node) }
                     SecondaryButton(title: "Map") { backToMap() }
                 }

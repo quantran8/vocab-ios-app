@@ -338,7 +338,7 @@ private struct MatchMadnessBoardView: View {
                 .font(Typography.emphasis.monospacedDigit())
                 .foregroundStyle(urgent ? Color.errorInk : Color.ink)
                 .padding(.horizontal, Spacing.s)
-                .padding(.vertical, Spacing.xxs + 2)
+                .padding(.vertical, Spacing.xxs)
                 .background(urgent ? Color.errorSurface : Color.neutralSurface, in: Capsule())
                 .frame(minWidth: Spacing.minTouchTarget, minHeight: Spacing.minTouchTarget)
                 .accessibilityElement(children: .ignore)
@@ -349,13 +349,13 @@ private struct MatchMadnessBoardView: View {
                 .font(Typography.micro.weight(.bold))
                 .foregroundStyle(Color.mutedInk)
                 .padding(.horizontal, Spacing.s)
-                .padding(.vertical, Spacing.xxs + 2)
+                .padding(.vertical, Spacing.xxs)
                 .background(Color.neutralSurface, in: Capsule())
         }
     }
 
     private func board(_ game: MatchMadnessState?) -> some View {
-        HStack(alignment: .top, spacing: Spacing.s) {
+        HStack(alignment: .top, spacing: Spacing.gridGutter) {
             column(
                 slots: displayed(wordSlots, order: game?.wordOrder),
                 side: .word,
@@ -402,7 +402,7 @@ private struct MatchMadnessBoardView: View {
     }
 
     private func column(slots: [String?], side: MatchMadnessTile.Side, selected: String?) -> some View {
-        VStack(spacing: Spacing.s) {
+        VStack(spacing: Spacing.xs) {
             ForEach(Array(slots.enumerated()), id: \.offset) { _, tileID in
                 ZStack {
                     if let tileID {

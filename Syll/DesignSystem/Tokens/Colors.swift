@@ -1,6 +1,6 @@
 import SwiftUI
 
-// App redesign v1 (docs/app-redesign-v1.html): 60 white · 30 Ink · 10 accent.
+// App redesign v1 (docs/ui-mockup.html): 60 white · 30 Ink · 10 accent.
 // The ramps are the source of truth; the semantic names below map onto them.
 extension Color {
     // MARK: Ramps

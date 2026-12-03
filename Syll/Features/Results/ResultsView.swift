@@ -13,10 +13,10 @@ struct ResultsView: View {
                 BrandBar()
 
                 hero
-                    .padding(.top, Spacing.xl + Spacing.s)
+                    .padding(.top, Spacing.xl)
 
                 Chip(text: "Flow complete", fill: .reward)
-                    .padding(.top, Spacing.xl + Spacing.xs)
+                    .padding(.top, Spacing.xl)
 
                 Text("Nice work.")
                     .font(Typography.display)
@@ -39,7 +39,7 @@ struct ResultsView: View {
                 reviewCard(result)
                     .padding(.top, Spacing.m)
             }
-            .padding(.horizontal, Spacing.screenGutter + 4)
+            .padding(.horizontal, Spacing.screenGutter)
             .padding(.top, Spacing.s)
             .padding(.bottom, Spacing.l)
         }
@@ -121,7 +121,7 @@ struct ResultsView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Spacing.l - 4)
+        .padding(Spacing.m)
         .cardSurface(radius: Radii.tile)
         .accessibilityElement(children: .combine)
     }
@@ -140,7 +140,7 @@ struct ResultsView: View {
             }
 
             ForEach(result.wordsToReview) { word in
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(verbatim: word.term)
                         .font(Typography.emphasis)
                         .foregroundStyle(Color.ink)

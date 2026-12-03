@@ -22,7 +22,7 @@ struct RecallInput: View {
                 .focused(isFocused)
                 .onSubmit(onSubmit)
                 .disabled(!isEnabled)
-                .padding(.horizontal, Spacing.m + 2)
+                .padding(.horizontal, Spacing.m)
                 .frame(minHeight: Spacing.tileMinHeight + 6)
                 .background(Color.surface, in: shape)
                 .overlay(shape.strokeBorder(isFocused.wrappedValue ? Color.focusRing : Color.stroke,

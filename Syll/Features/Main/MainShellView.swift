@@ -282,7 +282,7 @@ struct ToastView: View {
             .font(Typography.micro.weight(.bold))
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, Spacing.s + 1)
+            .padding(.vertical, Spacing.m)
             .padding(.horizontal, Spacing.m)
             .background(Color.ink, in: RoundedRectangle(cornerRadius: Radii.chip + 2, style: .continuous))
             .shadow(color: Color.ink.opacity(0.2), radius: 10, y: 6)

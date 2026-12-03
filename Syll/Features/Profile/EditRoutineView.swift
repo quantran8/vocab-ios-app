@@ -23,7 +23,7 @@ struct EditRoutineView: View {
 
                 SheetTitle("Your routine")
                     .padding(.top, Spacing.xs)
-                    .padding(.bottom, Spacing.l + Spacing.xxs)
+                    .padding(.bottom, Spacing.l)
 
                 VStack(alignment: .leading, spacing: Spacing.l) {
                     SessionSizeEditor(preferences: $draft)

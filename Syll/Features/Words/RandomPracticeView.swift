@@ -216,7 +216,7 @@ private struct SourceOptionRow: View {
                             .accessibilityHidden(true)
                     }
                 }
-                .frame(width: Spacing.screenGutter)
+                .frame(width: Spacing.l)
                 SourceText(title: entry.title, detail: entry.detail)
                 Spacer(minLength: 0)
                 SelectionMark(isOn: isSelected)
@@ -235,7 +235,7 @@ private struct SourceText: View {
     let detail: LocalizedStringKey?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs / 2) {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
             Text(title)
                 .font(Typography.emphasis)
                 .foregroundStyle(Color.ink)

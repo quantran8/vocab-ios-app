@@ -414,12 +414,12 @@ struct WordDetailSheet: View {
                 WordPronunciation(term: lemma, ipa: item.meaning.ipa,
                     playAudio: item.meaning.audio.map { clip in { playingMeaningID = item.meaningId; practice.playClip(clip) } },
                     isPlayingAudio: playingMeaningID == item.meaningId && practice.audio.isPlaying, style: .compact)
-                    .padding(.leading, Spacing.xl + Spacing.s)
+                    .padding(.leading, Spacing.xl)
                     .padding(.bottom, Spacing.xs)
             }
             if isExpanded {
                 expandedContent(item)
-                    .padding(.leading, Spacing.xl + Spacing.s)
+                    .padding(.leading, Spacing.xl)
                     .padding(.trailing, Spacing.m)
                     .padding(.bottom, Spacing.m)
                     .transition(.opacity)
@@ -441,7 +441,7 @@ struct WordDetailSheet: View {
             }
             if let example = sense.examples?.first {
                 field("Example") {
-                    VStack(alignment: .leading, spacing: Spacing.xs - 2) {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
                         HighlightedSentence(sentence: example.text, term: lemma)
                             .font(Typography.secondary)
                             .foregroundStyle(Color.ink)
@@ -495,7 +495,7 @@ struct WordDetailSheet: View {
     }
 
     private func field<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xs - 2) {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
             Eyebrow(text: title)
                 .accessibilityAddTraits(.isHeader)
             content()
@@ -548,7 +548,7 @@ struct WordDetailSheet: View {
     /// A tinted cell: the speaking status, coloured by it, over the scores when Azure scored the takes.
     private func speakingCell(_ speaking: MeaningSpeaking) -> some View {
         let tone = speakingTone(speaking.status)
-        return VStack(alignment: .leading, spacing: Spacing.xxs / 2) {
+        return VStack(alignment: .leading, spacing: Spacing.xxs) {
             HStack(spacing: Spacing.xxs) {
                 Text(speakingLabel(speaking.status))
                     .font(Typography.micro.weight(.bold))

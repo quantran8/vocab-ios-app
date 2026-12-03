@@ -35,7 +35,7 @@ struct RecordingTaskView: View {
             }
             .frame(maxWidth: .infinity)
         } action: {
-            VStack(spacing: Spacing.s) {
+            VStack(spacing: Spacing.xs) {
                 actions
             }
         }
@@ -414,7 +414,7 @@ private struct ListeningBars: View {
         TimelineView(.animation(paused: motion.reduceMotion)) { context in
             let time = context.date.timeIntervalSinceReferenceDate
             let loudness = motion.reduceMotion ? 0.5 : level()
-            HStack(spacing: 4) {
+            HStack(spacing: Spacing.xxs) {
                 ForEach(Self.peakHeights.indices, id: \.self) { index in
                     // A little per-bar wobble keeps the bars from moving as one block.
                     let wobble = motion.reduceMotion ? 1 : 0.75 + 0.25 * sin(time * 9 + Double(index) * 1.7)

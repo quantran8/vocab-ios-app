@@ -32,15 +32,15 @@ struct ProfileView: View {
                     .padding(.top, Spacing.l)
 
                 planCard
-                    .padding(.top, Spacing.screenGutter)
+                    .padding(.top, Spacing.m)
 
                 if let card = tierCard {
                     ProfileTierCard(summary: card.summary, next: card.next)
-                        .padding(.top, Spacing.screenGutter)
+                        .padding(.top, Spacing.m)
                 }
 
                 levelSection
-                    .padding(.top, Spacing.xl + Spacing.xxs)
+                    .padding(.top, Spacing.xl)
 
                 focusSection(preferences)
                     .padding(.top, Spacing.xl)
@@ -167,7 +167,7 @@ struct ProfileView: View {
             }
             FlowLayout(spacing: Spacing.xs, lineSpacing: Spacing.xs, alignment: .leading) {
                 ForEach(topics.prefix(Self.visibleTopicLimit)) { topic in
-                    HStack(spacing: Spacing.xs - 2) {
+                    HStack(spacing: Spacing.xxs) {
                         Image(systemName: topic.systemImage)
                             .font(Typography.micro.weight(.semibold))
                             .accessibilityHidden(true)
@@ -182,7 +182,7 @@ struct ProfileView: View {
                         Text("+\(hidden) more")
                             .font(Typography.secondary.weight(.semibold))
                             .foregroundStyle(Color.ink)
-                            .padding(.horizontal, Spacing.s + 2)
+                            .padding(.horizontal, Spacing.m)
                             .frame(minHeight: Spacing.buttonSmallHeight)
                             .background(Color.neutralSurface, in: Capsule())
                     }
@@ -269,7 +269,7 @@ struct ProfileView: View {
         )) {
             HStack(spacing: Spacing.s) {
                 CollectionMarkDot(color: CollectionMarkColor.color(for: collection), size: Spacing.s - 2)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(verbatim: collection.name)
                         .font(Typography.body.weight(.semibold))
                         .foregroundStyle(Color.ink)
@@ -309,7 +309,7 @@ struct ProfileView: View {
 
     private func overrideRow(_ override: NewWordOverride) -> some View {
         HStack(spacing: Spacing.s) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("Lowered to \(override.value) new words")
                     .font(Typography.body)
                     .foregroundStyle(Color.ink)

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Home's journey block, after "Learning" (docs/app-redesign-v1.html, 1.1): this week's new words and study days,
+/// Home's journey block, after "Learning" (docs/ui-mockup.html, 1.1): this week's new words and study days,
 /// the days drawn as a stamp card. History only. "See details" (and the whole card) opens `LearningJourneyView`.
 /// A failed load shows a retry line and never zeros (backend FRONTEND_FLOW §17).
 struct LearningJourneyCard: View {
@@ -96,7 +96,7 @@ private struct JourneyFigure: View {
     let caption: LocalizedStringKey
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs - 2) {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
             Text(verbatim: value)
                 .font(Typography.screenTitle.weight(.heavy).monospacedDigit())
                 .foregroundStyle(Color.ink)

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Beat 2 of the end of a session (docs/app-redesign-v1.html, 1.12b / 1.12c), after `SessionCelebrationView`:
+/// Beat 2 of the end of a session (docs/ui-mockup.html, 1.12b / 1.12c), after `SessionCelebrationView`:
 /// the "Summary" title, the result tiles that have something to show, the LP card and the scope card.
 /// Takes plain data so the Practice Lab can show it from fixtures.
 struct PracticeResultsView: View {
@@ -34,13 +34,13 @@ struct PracticeResultsView: View {
                 if let tiles = result.tiles {
                     if !tiles.isEmpty {
                         tileRow(tiles)
-                            .padding(.top, Spacing.l + Spacing.xxs)
+                            .padding(.top, Spacing.l)
                         detailsLink(opening: tiles[0].section)
                             .padding(.top, Spacing.xs)
                     }
                 } else {
                     LegacyResultGrid(summary: result.summary, firstTryCount: firstTryCount, hasAppeared: hasAppeared)
-                        .padding(.top, Spacing.l + Spacing.xxs)
+                        .padding(.top, Spacing.l)
                 }
 
                 if let effort {
@@ -53,13 +53,13 @@ struct PracticeResultsView: View {
                         .padding(.top, Spacing.s)
                 }
             }
-            .padding(.horizontal, Spacing.practiceGutter)
+            .padding(.horizontal, Spacing.screenGutter)
             .padding(.top, Spacing.l)
             .padding(.bottom, Spacing.l)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom) {
-            PracticeActionBar {
+            PinnedActionBar {
                 VStack(spacing: Spacing.s) {
                     if hasCompletion, let onChooseTopics {
                         PrimaryButton(title: "Choose another collection", action: onChooseTopics)
@@ -103,7 +103,7 @@ struct PracticeResultsView: View {
 
     /// Tiles of equal height and width; a part with nothing to report has no tile.
     private func tileRow(_ tiles: [ResultTile]) -> some View {
-        HStack(alignment: .top, spacing: Spacing.s) {
+        HStack(alignment: .top, spacing: Spacing.xs) {
             ForEach(Array(tiles.enumerated()), id: \.element.id) { index, tile in
                 ResultTileView(
                     tile: tile,

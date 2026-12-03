@@ -54,7 +54,7 @@ struct ContentReportSheet: View {
                 )
                 .padding(.top, Spacing.l)
             }
-            .padding(.horizontal, Spacing.practiceGutter)
+            .padding(.horizontal, Spacing.screenGutter)
             .padding(.top, Spacing.l)
             .padding(.bottom, Spacing.m)
         }

@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// The Learn word introduction: centered spelling hero (animated unless turned off) with IPA and audio.
-/// `.card` (live practice, docs/app-redesign-v1.html 1.10): the part of speech is an italic line under the word
-/// (it belongs to the word, not the meaning); one card without eyebrows holds the meaning and the example, and
-/// the English definition opens in place behind "See details".
+/// `.card` (live practice, docs/ui-mockup.html 1.10): the part of speech is an italic line under the word
+/// (it belongs to the word, not the meaning); one card, labelled new word or new meaning, holds the meaning and the
+/// example, and the English definition opens in place behind "See details".
 /// `.flat` (demo engine): Part of speech, Meaning, Definition and In context sections, each under an eyebrow.
 struct WordIntroContent: View {
     enum Style { case flat, card }
@@ -16,6 +16,8 @@ struct WordIntroContent: View {
     var isPlayingAudio = false
     var animatesWord = true
     var style: Style = .flat
+    /// Card style: what the card teaches, above the meaning.
+    var kindLabel: LocalizedStringKey?
     @Environment(SpeechPlayer.self) private var speech
     @Environment(\.motion) private var motion
     /// Card style: whether the definition is open. Presentation only; never affects the session.
@@ -43,14 +45,14 @@ struct WordIntroContent: View {
             }
             // Flat: with the first section's top padding, this makes the 32pt gap between hero and information.
             // Card: mt-7 above the card.
-            .padding(.bottom, style == .card ? Spacing.l + Spacing.xxs : Spacing.m)
+            .padding(.bottom, style == .card ? Spacing.l : Spacing.m)
 
             switch style {
             case .flat:
                 sections
             case .card:
                 cardSections
-                    .padding(.horizontal, Spacing.m + Spacing.xxs)
+                    .padding(.horizontal, Spacing.m)
                     .padding(.vertical, Spacing.xxs)
                     .cardSurface()
             }
@@ -62,14 +64,20 @@ struct WordIntroContent: View {
     /// Meaning, then the example; the definition stays closed until the learner asks for it.
     private var cardSections: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: word.meaningVi)
-                .font(Typography.wordMeaning)
-                .tracking(Typography.tightTracking)
-                .foregroundStyle(Color.ink)
-                .accessibilityLabel(Text("Vietnamese meaning: \(word.meaningVi)"))
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, Spacing.m)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                if let kindLabel {
+                    Eyebrow(text: kindLabel, color: .selectedInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(verbatim: word.meaningVi)
+                    .font(Typography.wordMeaning)
+                    .tracking(Typography.tightTracking)
+                    .foregroundStyle(Color.ink)
+                    .accessibilityLabel(Text("Vietnamese meaning: \(word.meaningVi)"))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, Spacing.m)
 
             if !word.example.isEmpty {
                 CardDivider()
@@ -197,7 +205,7 @@ struct WordIntroContent: View {
     }
 
     private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: style == .card ? Spacing.xs - 2 : Spacing.xs) {
+        VStack(alignment: .leading, spacing: style == .card ? Spacing.xxs : Spacing.xs) {
             Eyebrow(text: title)
                 .accessibilityAddTraits(.isHeader)
             content()

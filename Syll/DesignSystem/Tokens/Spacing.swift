@@ -1,16 +1,19 @@
 import CoreGraphics
 
+/// The layout grid and the spacing scale: docs/DESIGN_SYSTEM.md 4.3.
 enum Spacing {
     static let xxs: CGFloat = 4
     static let xs: CGFloat = 8
+    /// Inside a component only.
     static let s: CGFloat = 12
     static let m: CGFloat = 16
     static let l: CGFloat = 24
     static let xl: CGFloat = 32
 
-    static let screenGutter: CGFloat = 20
-    /// Practice screens use a wider gutter (px-6).
-    static let practiceGutter: CGFloat = 24
+    /// Left and right margin of every screen and sheet, practice included.
+    static let screenGutter: CGFloat = 16
+    /// Between the grid's columns: button pairs, two-column cards.
+    static let gridGutter: CGFloat = 16
     static let minTouchTarget: CGFloat = 44
     /// Every button face (50 pt); small buttons are `buttonSmallHeight`.
     static let buttonHeight: CGFloat = 50

@@ -12,7 +12,7 @@ struct ChoiceTaskView: View {
     var body: some View {
         TaskScaffold(attempt: attempt) {
             if case .choice(let options, _, let correct) = attempt.task.body {
-                VStack(spacing: Spacing.s) {
+                VStack(spacing: Spacing.xs) {
                     ForEach(options) { option in
                         ChoiceOptionButton(text: option.text, state: state(option.id, correct: correct)) {
                             selectedID = selectedID == option.id ? nil : option.id

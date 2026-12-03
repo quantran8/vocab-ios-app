@@ -13,6 +13,21 @@ struct HintControl: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
+            // One row that fills in: each hint opens the next letter of the same row.
+            if let hint = hints.last {
+                Text(verbatim: hint)
+                    .font(.system(.callout, design: .monospaced, weight: .bold))
+                    .tracking(3)
+                    .foregroundStyle(Color.blue700)
+                    .contentTransition(.numericText())
+                    .padding(.horizontal, Spacing.s)
+                    .frame(minHeight: 32)
+                    .background(Color.blue50, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel(Text("Hint: \(hint.replacingOccurrences(of: "_", with: "blank"))"))
+                    .transition(motion.popTransition)
+            }
+
             HStack {
                 Button(action: onHint) {
                     Text("Reveal hint \(hintsUsed)/\(maxHints)")
@@ -34,24 +49,7 @@ struct HintControl: View {
                 .disabled(!isEnabled || !canReveal)
                 .opacity(isEnabled && canReveal ? 1 : 0.4)
             }
-
-            // One row that fills in: each hint opens the next letter of the same row.
-            if let hint = hints.last {
-                Text(verbatim: hint)
-                    .font(.system(.callout, design: .monospaced, weight: .bold))
-                    .tracking(3)
-                    .foregroundStyle(Color.blue700)
-                    .contentTransition(.numericText())
-                    .padding(.horizontal, Spacing.s)
-                    .frame(minHeight: 32)
-                    .background(Color.blue50, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityLabel(Text("Hint: \(hint.replacingOccurrences(of: "_", with: "blank"))"))
-                    .transition(motion.popTransition)
-            }
         }
-        // Keeps the hint row clear of the Check button below.
-        .padding(.bottom, hints.isEmpty ? 0 : Spacing.m)
         .animation(motion.animation(MotionTokens.feedback), value: hints)
     }
 }

@@ -24,7 +24,7 @@ struct CustomWordsView: View {
                 }
                 SheetTitle("Words you added")
                 content
-                    .padding(.top, Spacing.screenGutter)
+                    .padding(.top, Spacing.m)
             }
             .padding(.horizontal, Spacing.screenGutter)
             .padding(.top, Spacing.xs)
@@ -134,7 +134,7 @@ struct CustomWordsView: View {
             Button {
                 if let editable { selected = editable }
             } label: {
-                VStack(alignment: .leading, spacing: Spacing.xxs / 2) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(verbatim: group.lemma)
                         .font(Typography.wordClass.weight(.bold))
                         .foregroundStyle(group.recalled ? Color.disabledInk : Color.ink)
@@ -168,7 +168,7 @@ struct CustomWordsView: View {
             .padding(.trailing, -Spacing.xs)
             .accessibilityLabel(Text("More actions"))
         }
-        .padding(.vertical, Spacing.s + 2)
+        .padding(.vertical, Spacing.m)
         .overlay(alignment: .bottom) {
             Rectangle().fill(Color.divider).frame(height: Borders.hairline)
         }
@@ -192,7 +192,7 @@ struct CustomWordsView: View {
             }
             if pending {
                 StatusPill("Translating", tone: .reward)
-                    .padding(.top, Spacing.xxs / 2)
+                    .padding(.top, Spacing.xxs)
                     .accessibilityHint(Text("It joins your sessions once the translation is ready."))
             }
         }

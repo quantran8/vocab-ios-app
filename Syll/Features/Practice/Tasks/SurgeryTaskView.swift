@@ -33,7 +33,7 @@ struct SurgeryTaskView: View {
                     .padding(.top, Spacing.m)
 
                     if selectedIndex != nil, isKeyboardOpen, !attempt.isFinished {
-                        VStack(alignment: .leading, spacing: Spacing.xs + 2) {
+                        VStack(alignment: .leading, spacing: Spacing.xs) {
                             Eyebrow(text: "Replace with")
                                 .padding(.horizontal, Spacing.xxs)
                             LetterKeyboard(
@@ -182,10 +182,10 @@ struct SurgeryTaskView: View {
     /// `MotionTokens.snap` mostly settles in this time; the slot then shows the letter for real.
     private static let incomingFlight: Double = 0.42
     private static let deleteSettle: Double = 0.3
-    /// A letter box: 38 × 50 at most, 6 pt apart.
+    /// A letter box: 38 × 50 at most, 4 pt apart.
     private static let letterWidth: CGFloat = 38
     private static let letterHeight: CGFloat = 50
-    private static let letterGap = Spacing.xxs + 2
+    private static let letterGap = Spacing.xxs
 
     private func letterBox(_ letter: String, index: Int, total: Int) -> some View {
         let isSelected = selectedIndex == index
@@ -242,7 +242,7 @@ private struct LetterKeyboard: View {
         ["z", "x", "c", "v", "b", "n", "m"],
     ]
     private static let gap = Spacing.xxs
-    private static let rowGap = Spacing.xxs + 2
+    private static let rowGap = Spacing.xxs
     private static let keyHeight: CGFloat = 46
     private static let keyRadius: CGFloat = 8
 

@@ -53,7 +53,7 @@ struct SessionEffortCard: View {
         Text(text)
             .font(Typography.caption.weight(.bold))
             .foregroundStyle(Color.ink700)
-            .padding(.horizontal, Spacing.s - 2)
+            .padding(.horizontal, Spacing.xs)
             .frame(minHeight: Spacing.l)
             .background(Color.neutralSurface, in: Capsule())
     }

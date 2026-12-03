@@ -21,7 +21,7 @@ struct ReorderTaskView: View {
     /// A letter tile's face: 54 × 54 at most; a single long word narrows the tiles to fit one line.
     private static let tileWidthMax: CGFloat = 54
     private static let tileHeight: CGFloat = 54
-    private static let tileSpacing = Spacing.xxs + 2
+    private static let tileSpacing = Spacing.xxs
     /// Keeps a tile's depth clear of the ruled line it sits above.
     private static let ruledLineGap = Spacing.xxs
     private static let ruledRowHeight = tileHeight + Spacing.tileDepth + Spacing.xs + ruledLineGap
@@ -62,7 +62,7 @@ struct ReorderTaskView: View {
             .onPreferenceChange(TileFramesKey.self) { frames = $0 }
             .overlay(alignment: .topLeading) { floatingTile }
         } action: {
-            VStack(spacing: 0) {
+            VStack(spacing: Spacing.xs) {
                 if attempt.status == .answering {
                     HintControl(
                         hintsUsed: attempt.hintsUsed,

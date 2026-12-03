@@ -1,6 +1,6 @@
 import Foundation
 
-/// Who scores a recording task. See memory recording-scoring-modes.
+/// Who scores a recording task.
 enum RecordingScoring: Equatable {
     /// Upload the audio to `recording-assess`; the receipt is committed.
     case backend

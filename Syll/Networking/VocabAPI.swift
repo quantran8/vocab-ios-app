@@ -630,7 +630,9 @@ struct LiveVocabAPI: VocabAPI {
     func changePassword(current: String, new: String) async throws {
         var request = try post("me/password", PasswordChange(currentPassword: current, newPassword: new))
         request.method = .put
-        _ = try await client.sendRaw(request)
+        let changed: PasswordChanged = try await client.send(request)
+        // Changing the password ends every older session, this device's included.
+        if let session = changed.session { await client.store(session) }
     }
 
     func signOut() async {
@@ -949,6 +951,11 @@ struct LiveVocabAPI: VocabAPI {
     private struct PasswordChange: Encodable {
         let currentPassword: String
         let newPassword: String
+    }
+
+    /// `session` is missing on an older backend.
+    private struct PasswordChanged: Decodable {
+        let session: AuthSession?
     }
 
     private struct Levels: Encodable {

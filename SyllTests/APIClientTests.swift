@@ -66,6 +66,12 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(tokens.load()?.refreshToken, "r2", "Refresh tokens are single use")
     }
 
+    func testChangingThePasswordKeepsThisDeviceSignedIn() async throws {
+        StubURLProtocol.responses = [(200, #"{"changed":true,"session":\#(Self.refreshed)}"#)]
+        try await LiveVocabAPI(client: makeClient()).changePassword(current: "old12345", new: "new12345")
+        XCTAssertEqual(tokens.load()?.refreshToken, "r2", "The old refresh token died with the old password")
+    }
+
     func testRejectedRefreshEndsTheSession() async {
         StubURLProtocol.responses = [(401, Self.unauthorized), (401, Self.unauthorized)]
         let client = makeClient()

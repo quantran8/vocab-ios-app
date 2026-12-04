@@ -20,8 +20,7 @@ No App Store Server API key is needed: the backend checks the signatures locally
 
 | Variable | Value |
 | --- | --- |
-| `FREEMIUM_ENABLED` | `true` once an app build with the paywall is live. Off, nobody is limited |
-| `FREE_MAX_TOPICS`, `FREE_MAX_NEW_WORDS` | Free plan limits (default 3 and 150) |
+| `FREE_MAX_TOPICS`, `FREE_MAX_NEW_WORDS` | Free plan limits (default 5 and 90). The free plan is always on |
 | `REDEEM_ENABLED` | `true` to let learners redeem codes |
 | `APPSTORE_BUNDLE_ID` | `com.visiongroup.syll` |
 | `APPSTORE_PRODUCT_IDS` | `syll.premium.monthly,syll.premium.yearly` |
@@ -32,7 +31,7 @@ Redeem codes (full admins): `POST /admin/redeem-codes {code, durationDays, maxUs
 ## Local testing
 
 1. Xcode → Product → Scheme → Edit Scheme → Run → Options → StoreKit Configuration: `Syll.storekit`.
-2. Run the local backend with `FREEMIUM_ENABLED=true` and `APPSTORE_ALLOW_XCODE=true`.
+2. Run the local backend with `APPSTORE_ALLOW_XCODE=true`.
 3. Buy in the simulator; `/me` should turn `premium`. Debug → StoreKit → Manage Transactions can refund or expire, but Xcode doesn't send server notifications: test renewals, expiry and refunds with Sandbox on a device.
 
 ## Sandbox (device)

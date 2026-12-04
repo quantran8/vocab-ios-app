@@ -8,7 +8,7 @@ Every sound effect in `Syll/Resources/Sounds`:
 | `celebrate_<variant>` | `python3 design/sounds/celebration.py` (needs numpy) | `SessionCelebrationView`, one per animation |
 
 Both give the same output on every run. To check a celebration against its animation, play it from the Syllie preview in the
-app's Settings.
+app's Settings, with Sound effects switched on there.
 
 ## Direction
 

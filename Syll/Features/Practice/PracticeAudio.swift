@@ -283,6 +283,40 @@ private actor CuePlayer {
     }
 }
 
+/// Forwards to another player only while sound effects are switched on in Settings. Word audio doesn't go through here.
+final class SettingsAwareSoundEffects: SoundEffectsPlaying {
+    var isEnabled = true
+    private let base: SoundEffectsPlaying
+
+    init(base: SoundEffectsPlaying) {
+        self.base = base
+    }
+
+    func playCorrect() {
+        if isEnabled { base.playCorrect() }
+    }
+
+    func playWrong() {
+        if isEnabled { base.playWrong() }
+    }
+
+    func playClick() {
+        if isEnabled { base.playClick() }
+    }
+
+    func prepareCues(_ names: [String]) {
+        if isEnabled { base.prepareCues(names) }
+    }
+
+    func playCue(_ name: String) {
+        if isEnabled { base.playCue(name) }
+    }
+
+    func stopCue(_ name: String) {
+        base.stopCue(name)
+    }
+}
+
 final class SilentSoundEffects: SoundEffectsPlaying {
     /// Nonisolated so it can be a default argument; conforming to the protocol makes the class main-actor.
     nonisolated init() {}

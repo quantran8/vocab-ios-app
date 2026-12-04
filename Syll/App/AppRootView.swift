@@ -194,7 +194,11 @@ private enum RouteID: Hashable {
             session: PracticeSessionStore(api: OfflineVocabAPI(), audio: SilentAudioClips(), recorder: NoVoiceRecorder(), haptics: NoOpFeedback(), transcriber: NoSpeechTranscriber())
         ))
         .environment(SpeechPlayer())
-        .environment(AppSettingsStore(feedback: SettingsAwareFeedback(base: NoOpFeedback()), defaults: nil))
+        .environment(AppSettingsStore(
+            feedback: SettingsAwareFeedback(base: NoOpFeedback()),
+            sounds: SettingsAwareSoundEffects(base: SilentSoundEffects()),
+            defaults: nil
+        ))
         .environment(plan)
         .environment(ProgressStore(defaults: nil))
         .environment(OnboardingStore(plan: plan, haptics: NoOpFeedback()))

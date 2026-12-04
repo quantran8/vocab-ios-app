@@ -169,7 +169,7 @@ Template hoặc variant lạ làm hỏng cả plan, có chủ ý: commit cần k
 - **Số lần thử** = 1 + `maxRetries` của task. Hết lượt thì task tính là sai.
 - **Gợi ý** (`HintControl`) và **Show answer** được ghi thành event `hint` / `reveal`.
 - **Syllie khi làm bài:** một vòng "suy nghĩ" ngẫu nhiên (`thinking` hoặc `deepThought`) khi đang trả lời; đúng thì một biến thể vui, sai thì một biến thể "oops", chỉ sau animation của câu trả lời (`MotionTokens.answerFeedbackSettle`), rồi tự về idle.
-- Haptic và âm thanh nhẹ cho đúng/sai, theo cài đặt Haptics.
+- Haptic và âm thanh nhẹ cho đúng/sai, theo cài đặt Haptics và Sound effects (hai công tắc riêng).
 
 ### 5.7. Recording và Speaking
 
@@ -314,7 +314,8 @@ Sheet **Routine** (`EditRoutineView`): `SessionSizeEditor` với segmented **By 
 
 | Nhóm | Mục | Tác dụng |
 |---|---|---|
-| Interaction | Haptics | Bật/tắt rung (`SettingsAwareFeedback`) |
+| Interaction | Sound effects | Bật/tắt tiếng bấm, đúng/sai và nhạc mừng cuối phiên (`SettingsAwareSoundEffects`, mặc định bật); không ảnh hưởng phát âm của từ |
+| | Haptics | Bật/tắt rung (`SettingsAwareFeedback`) |
 | | Reduce motion | Giảm chuyển động trong app, cộng với cài đặt hệ thống |
 | Leaderboard | Show me on the leaderboard | Bật/tắt hiện tên, avatar, Tier và LP tuần (khi hồ sơ có trường này) |
 | App | Language | Ngôn ngữ giao diện, áp dụng ngay |
@@ -376,7 +377,7 @@ Project dùng file-system synchronized groups (`objectVersion = 77`): file mới
 | Store | Trách nhiệm |
 |---|---|
 | `AuthStore` | Pha auth, đăng nhập/đăng ký/social, quên/đổi mật khẩu, đăng xuất, xóa tài khoản |
-| `AppSettingsStore` | Haptics, reduce motion, ngôn ngữ giao diện |
+| `AppSettingsStore` | Sound effects, haptics, reduce motion, ngôn ngữ giao diện |
 | `LearnerStore` | `GET /me` (quyết định onboarding), learn-home, catalog, thư viện từ và thống kê, gói và giới hạn free, cài đặt lưu ngay (speaking, nghĩa mở rộng, cân bằng, giảm tạm thời, tạm dừng ôn), "Learn this meaning", màn lựa chọn nợ ôn. Vẫn tải checkpoint/Journey cũ |
 | `OnboardingStore` | Các bước onboarding và bản nháp kế hoạch |
 | `PlacementTestStore` | Bài test xếp level |

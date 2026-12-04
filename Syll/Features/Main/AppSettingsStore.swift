@@ -12,6 +12,13 @@ final class AppSettingsStore {
         }
     }
 
+    var soundEffectsEnabled: Bool {
+        didSet {
+            defaults?.set(soundEffectsEnabled, forKey: Keys.soundEffects)
+            sounds.isEnabled = soundEffectsEnabled
+        }
+    }
+
     /// Adds to the system Reduce Motion setting; it never turns motion back on.
     var reduceMotion: Bool {
         didSet { defaults?.set(reduceMotion, forKey: Keys.reduceMotion) }
@@ -21,10 +28,12 @@ final class AppSettingsStore {
     private(set) var language: AppLanguage
 
     @ObservationIgnored let feedback: SettingsAwareFeedback
+    @ObservationIgnored let sounds: SettingsAwareSoundEffects
     @ObservationIgnored private let defaults: UserDefaults?
 
     private enum Keys {
         static let haptics = "settings.haptics"
+        static let soundEffects = "settings.soundEffects"
         static let reduceMotion = "settings.reduceMotion"
         static let language = "settings.language"
         /// The system's per-app language: read at launch for everything outside SwiftUI's
@@ -33,13 +42,16 @@ final class AppSettingsStore {
     }
 
     /// Pass `nil` defaults for an in-memory store (previews, tests).
-    init(feedback: SettingsAwareFeedback, defaults: UserDefaults? = .standard) {
+    init(feedback: SettingsAwareFeedback, sounds: SettingsAwareSoundEffects, defaults: UserDefaults? = .standard) {
         self.feedback = feedback
+        self.sounds = sounds
         self.defaults = defaults
         hapticsEnabled = defaults?.object(forKey: Keys.haptics) as? Bool ?? true
+        soundEffectsEnabled = defaults?.object(forKey: Keys.soundEffects) as? Bool ?? true
         reduceMotion = defaults?.bool(forKey: Keys.reduceMotion) ?? false
         language = Self.savedLanguage(in: defaults) ?? .device
         feedback.isEnabled = hapticsEnabled
+        sounds.isEnabled = soundEffectsEnabled
         AppLanguage.active = language
     }
 

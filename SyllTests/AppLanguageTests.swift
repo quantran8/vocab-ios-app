@@ -19,7 +19,11 @@ final class AppLanguageTests: XCTestCase {
     }
 
     private func makeSettings() -> AppSettingsStore {
-        AppSettingsStore(feedback: SettingsAwareFeedback(base: NoOpFeedback()), defaults: defaults)
+        AppSettingsStore(
+            feedback: SettingsAwareFeedback(base: NoOpFeedback()),
+            sounds: SettingsAwareSoundEffects(base: SilentSoundEffects()),
+            defaults: defaults
+        )
     }
 
     func testTheDeviceLanguageIsUsedUntilOneIsChosen() {

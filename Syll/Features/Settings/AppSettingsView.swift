@@ -24,6 +24,13 @@ struct AppSettingsView: View {
                         .padding(.top, Spacing.xs)
 
                     group("Interaction") {
+                        toggleRow(
+                            systemImage: "music.note",
+                            title: "Sound effects",
+                            subtitle: "Words are still read aloud when this is off",
+                            isOn: $settings.soundEffectsEnabled
+                        )
+                        CardDivider()
                         toggleRow(systemImage: "hand.tap", title: "Haptics", isOn: $settings.hapticsEnabled)
                         CardDivider()
                         toggleRow(systemImage: "figure.walk.motion", title: "Reduce motion", isOn: $settings.reduceMotion)

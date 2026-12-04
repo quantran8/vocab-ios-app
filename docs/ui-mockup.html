@@ -331,6 +331,7 @@ const I = {
   shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  music: '<path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>',
   vibrate: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 8v8M21 8v8"/>',
   motion: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="2 3"/>',
   globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',
@@ -1448,7 +1449,7 @@ function settings() {
   return `${status()}${backHeader}
   <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display mt-2">Cài đặt</h1>
-    ${group('Tương tác', [r('vibrate', 'Rung phản hồi', '<span class="switch on"></span>'), r('motion', 'Giảm chuyển động', '<span class="switch"></span>')])}
+    ${group('Tương tác', [r('music', 'Hiệu ứng âm thanh', '<span class="switch on"></span>', 'Khi tắt, bạn vẫn nghe được phát âm của từ'), r('vibrate', 'Rung phản hồi', '<span class="switch on"></span>'), r('motion', 'Giảm chuyển động', '<span class="switch"></span>')])}
     ${group('Bảng xếp hạng', [r('trophy', 'Hiện tôi trên bảng xếp hạng', '<span class="switch on"></span>', 'Tên, ảnh đại diện, Tier và LP tuần này của bạn sẽ công khai')])}
     ${group('Ứng dụng', [r('globe', 'Ngôn ngữ', chev('Tiếng Việt')), r('flask', 'Practice Lab', chev('')), r('info', 'Về Syll', '<span class="text-ink-500 text-[15px]">v1.0</span>')])}
     ${group('Tài khoản', [r('key', 'Đổi mật khẩu', chev(''))])}

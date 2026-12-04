@@ -21,16 +21,19 @@ struct VocabFlowApp: App {
     @State private var contentReports: ContentReportStore
     @State private var purchases: PurchaseStore
     @State private var ads: AdStore
-    private let sounds: SoundEffects
+    private let sounds: SettingsAwareSoundEffects
 
     init() {
         SystemBackButton.configureAppearance()
         let repository = DemoContentRepository()
         let content = repository.loadOrFail()
-        let settings = AppSettingsStore(feedback: SettingsAwareFeedback(base: FeedbackHaptics()))
+        let settings = AppSettingsStore(
+            feedback: SettingsAwareFeedback(base: FeedbackHaptics()),
+            sounds: SettingsAwareSoundEffects(base: SoundEffects())
+        )
         let haptics = settings.feedback
         let speech = SpeechPlayer()
-        let sounds = SoundEffects()
+        let sounds = settings.sounds
         let plan = LearningPlanStore(storage: UserDefaultsPreferencesStore(), reminders: NotificationReminderScheduler())
         let progress = ProgressStore()
         let client = APIClient(baseURL: APIConfiguration.baseURL, tokens: KeychainTokenStore())

@@ -1171,7 +1171,7 @@ function journeyCard() {
   </div>`;
 }
 
-/* `noWeak`: no word needs practice, so the Weak Words tile says so and has no button. */
+/* `noWeak`: no word needs practice, so the Weak Words tile says so and its button is disabled. */
 function myWords(noWeak = false) {
   const tile = (icon, tone, title, sub, btn) => `<div class="card p-4 flex flex-col"><span class="ico ${tone}">${ic(icon)}</span><div class="mt-3 font-bold">${title}</div><div class="text-[13px] text-ink-500">${sub}</div><div class="flex-1"></div>${btn}</div>`;
   const words = [['resilient', '/rɪˈzɪliənt/', 2, 3], ['meticulous', '/məˈtɪkjələs/', 1, 1], ['ambiguous', '/æmˈbɪɡjuəs/', 1, 2], ['commute', '/kəˈmjuːt/', 2, 2], ['negotiate', '/nɪˈɡoʊʃieɪt/', 1, 1], ['thrive', '/θraɪv/', 1, 1]];
@@ -1187,7 +1187,7 @@ function myWords(noWeak = false) {
     </div>
     <div class="mt-8">${sectionTitle('Luyện tập')}
       <div class="grid grid-cols-2 gap-4">
-        ${tile('target', 'bg-coral-50 text-coral-600', 'Từ còn yếu', noWeak ? 'Không có từ nào cần luyện' : 'Những từ bạn hay sai', noWeak ? '' : '<button class="btn btn-blue btn-sm w-full mt-4">Luyện ngay</button>')}
+        ${tile('target', 'bg-coral-50 text-coral-600', 'Từ còn yếu', noWeak ? 'Không có từ nào cần luyện' : 'Những từ bạn hay sai', `<button class="btn ${noWeak ? 'bg-ink-100 text-ink-400 cursor-default' : 'btn-blue'} btn-sm w-full mt-4">Luyện ngay</button>`)}
         ${tile('mic', 'bg-green-50 text-green-700', 'Luyện nói', 'Đọc to các từ của bạn', `<button class="btn btn-blue btn-sm w-full mt-4">${ic('mic', 'w-4 h-4')}Nói ngay</button>`)}
       </div>
       <div class="card mt-4"><div class="flex items-center gap-3 p-4"><span class="ico bg-blue-50 text-blue-600">${ic('shuffle')}</span><div class="flex-1"><div class="font-bold">Luyện tập ngẫu nhiên</div><div class="text-[13px] text-ink-500">Chọn bộ từ hoặc chủ đề để luyện</div></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div></div>
@@ -1341,8 +1341,9 @@ function customWordActions() {
     <div class="relative px-6 pt-6 pb-safe">
       <div class="text-[22px] font-extrabold tracking-tight">bank</div>
       <div class="mt-4 card overflow-hidden">${row('ngân hàng', true, true)}${row('bờ sông', false)}</div>
+      <div class="mt-2 h-11 flex items-center justify-center gap-1 text-[15px] font-semibold text-coral-700">${ic('trash', 'w-4 h-4')}Xóa tất cả nghĩa</div>
       ${menu}
-    </div>`, 560);
+    </div>`, 508);
 }
 
 /* ConfirmSheet (.destructive): a fitted sheet with a coral icon, Cancel and the destructive action side by side. */
@@ -1533,7 +1534,7 @@ function addResult() {
   return sheetOver(myWords(), `${addHeader()}
     <div class="flex-1 overflow-hidden px-6">
       ${wordHero()}
-      <div class="mt-6 flex items-baseline justify-between"><h3 class="text-[19px] font-bold">Chọn nghĩa muốn thêm</h3><span class="pill bg-ink-100 text-ink-600">Do AI tạo</span></div>
+      <div class="mt-6 flex items-baseline justify-between"><h3 class="text-[19px] font-bold">Chọn nghĩa muốn thêm</h3><span class="link">Chọn tất cả</span></div>
       <div class="mt-3 eyebrow">danh từ</div>
       ${addSense({ m: 'sự tình cờ may mắn', on: true, open: true, def: 'the fact of finding good things by chance', ex: `Meeting her was pure ${hlWord('serendipity')}.`, tr: 'Gặp cô ấy hoàn toàn là một sự tình cờ may mắn.' })}
       ${addSense({ m: 'khả năng tình cờ phát hiện', on: true, edited: true })}
@@ -1548,7 +1549,7 @@ function addResultHeteronym() {
   return sheetOver(myWords(), `${addHeader()}
     <div class="flex-1 overflow-hidden px-6">
       ${wordHero('tear', null)}
-      <div class="mt-6 flex items-baseline justify-between"><h3 class="text-[19px] font-bold">Chọn nghĩa muốn thêm</h3><span class="pill bg-ink-100 text-ink-600">Do AI tạo</span></div>
+      <div class="mt-6 flex items-baseline justify-between"><h3 class="text-[19px] font-bold">Chọn nghĩa muốn thêm</h3><span class="link">Chọn tất cả</span></div>
       <div class="mt-3 eyebrow">danh từ</div>
       ${addSense({ m: 'giọt nước mắt', ipa: '/tɪr/', on: true, open: true, def: 'a drop of liquid that comes from your eye when you cry', ex: `A ${hlWord('tear')} ran down her cheek.`, tr: 'Một giọt nước mắt lăn trên má cô ấy.' })}
       ${addSense({ m: 'vết rách', ipa: '/ter/', on: false })}
@@ -2509,8 +2510,8 @@ document.getElementById('flows').innerHTML = [
     ], 1200),
     go('Không còn từ yếu'),
     frame('2.1a', 'Từ của tôi · không có từ yếu', myWordsV2(true), [
-      'Cần luyện thêm = 0: số chuyển Ink 400; ô Từ còn yếu ghi "Không có từ nào cần luyện" và không có nút (vẫn cao bằng ô bên cạnh), chạm vào không làm gì (không mở phiên rỗng).',
-      'Luyện nói luôn có nút: chưa học từ nào thì cả khối Luyện tập ẩn (Từ của tôi hiện màn trống).',
+      'Cần luyện thêm = 0: số chuyển Ink 400; ô Từ còn yếu ghi "Không có từ nào cần luyện", nút "Luyện ngay" vẫn ở chỗ cũ nhưng vô hiệu (Ink 100, chữ Ink 400), không mở phiên rỗng.',
+      'Luyện nói luôn bấm được: chưa học từ nào thì cả khối Luyện tập ẩn (Từ của tôi hiện màn trống).',
       'Spot giữ nguyên khi không có từ yếu.',
     ], 1200),
     frame('2.1b', 'Từ của tôi · chưa có từ', myWordsEmpty(), [
@@ -2569,12 +2570,14 @@ document.getElementById('flows').innerHTML = [
       'Chỉ cho từ có nhiều nghĩa đã thêm. Sheet vừa chiều cao nội dung: tên từ, rồi một card, mỗi nghĩa đã thêm là một dòng.',
       'Nghĩa đã sửa có pill "Đã sửa"; nghĩa đang dịch hiện pill "Đang dịch", nghĩa không còn khả dụng hiện dòng coral.',
       'Nút ⋯ cuối dòng (vùng chạm 44pt) là Menu gốc của iOS: Sửa, Khôi phục bản gốc (chỉ khi đã sửa), Xóa (destructive). Nghĩa đang dịch hoặc không còn khả dụng chỉ có Xóa.',
+      'Link Coral 700 "Xóa tất cả nghĩa" dưới card: gỡ mọi nghĩa đã thêm của từ trong một lần, có hỏi lại (2.6).',
       'Chọn một mục thì sheet đóng trước, rồi mới mở màn Sửa hoặc sheet xác nhận Xóa.',
     ]),
     go('Chạm Xóa'),
     frame('2.6', 'Xóa (sheet xác nhận)', customWordRemove(), [
       'ConfirmSheet kiểu phá hủy: icon thùng rác nền coral-50, nút viền "Hủy" và nút Coral "Xóa" cạnh nhau.',
       'Tiêu đề "Xóa từ này?" khi từ chỉ có một nghĩa đã thêm, "Xóa nghĩa này?" khi còn nghĩa khác.',
+      'Từ "Xóa tất cả nghĩa": tiêu đề "Xóa tất cả nghĩa của “bank”?", nút "Xóa tất cả". App gửi lần lượt từng nghĩa; gặp lỗi thì dừng, nghĩa chưa xóa vẫn ở danh sách kèm dòng lỗi phía trên.',
     ]),
   ]),
   flow('flow-addword', 'Luồng 3 · Thêm từ', 'Mở từ nút "Thêm từ" ở Từ của tôi. Cả luồng nằm trong một sheet duy nhất, các bước chuyển bên trong sheet (nút quay lại tròn), thay vì chồng tới ba sheet như hiện tại.', [
@@ -2588,7 +2591,8 @@ document.getElementById('flows').innerHTML = [
     frame('3.3', 'Kết quả · chọn nhiều nghĩa', addResult(), [
       'Thêm được nhiều nghĩa một lần: mỗi nghĩa là một card chọn được (dấu tick tròn như Nguồn từ); đang chọn thì viền Blue 500, nền Blue 50.',
       'Chạm dấu tick để chọn/bỏ; chạm phần còn lại của card để mở xem Định nghĩa, Ví dụ và link "Sửa nghĩa này". Nghĩa đã sửa có pill "Đã sửa".',
-      'Nhóm theo loại từ (eyebrow). Nhãn nguồn ("Do AI tạo") ghi một lần cạnh tiêu đề, không lặp trên từng card.',
+      'Nhóm theo loại từ (eyebrow). Không có nhãn "Do AI tạo" hay "Do AI dịch". Nhãn "Chỉ mình bạn thấy" (nghĩa tìm thêm) ghi một lần dưới tiêu đề, không lặp trên từng card.',
+      'Link "Chọn tất cả" cạnh tiêu đề chọn mọi nghĩa còn thêm được; đã chọn hết thì đổi thành "Bỏ chọn tất cả". Chỉ hiện khi có từ hai nghĩa chọn được.',
       'Nghĩa đầu tiên được chọn sẵn. Nghĩa đã có trong lộ trình hoặc đã học: không có dấu tick, pill "Đã có trong lộ trình" / "Đã học" (Ink 100), không chọn được.',
       'Nút đếm số nghĩa đã chọn ("Thêm 2 nghĩa"; một nghĩa: "Thêm từ"); chưa chọn nghĩa nào thì nút vô hiệu. "Tìm nghĩa khác" là link dưới danh sách.',
       'API thêm từng nghĩa (<code>POST /custom-words</code>, gọi lại an toàn): app gửi lần lượt; một nghĩa lỗi thì giữ màn này, các nghĩa đã thêm hiện "Đã có trong lộ trình" và chỉ thử lại nghĩa lỗi.',

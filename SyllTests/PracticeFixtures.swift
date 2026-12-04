@@ -88,6 +88,7 @@ final class StubVocabAPI: VocabAPI, @unchecked Sendable {
     var addResults: [Result<CustomWordAdded, APIError>] = []
     var customWordList: [CustomWord] = []
     var removeError: APIError?
+    var removeErrors: [String: APIError] = [:]
     var deleteAccountError: APIError?
     private(set) var deleteAccountCalls = 0
     private(set) var signOutCalls = 0
@@ -175,7 +176,7 @@ final class StubVocabAPI: VocabAPI, @unchecked Sendable {
     func customWords() async throws -> [CustomWord] { customWordList }
 
     func removeCustomWord(meaningID: String) async throws {
-        if let removeError { throw removeError }
+        if let error = removeErrors[meaningID] ?? removeError { throw error }
         removed.append(meaningID)
     }
 

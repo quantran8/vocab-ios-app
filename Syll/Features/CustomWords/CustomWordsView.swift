@@ -12,8 +12,9 @@ struct CustomWordsView: View {
     @State private var selected: CustomWord?
     @State private var editing: CustomWord?
     @State private var acting: CustomWordGroup?
-    @State private var pendingAction: (word: CustomWord, action: RowAction)?
+    @State private var pendingAction: (() -> Void)?
     @State private var removing: CustomWord?
+    @State private var removingAll: CustomWordGroup?
 
     var body: some View {
         ScrollView {
@@ -63,6 +64,18 @@ struct CustomWordsView: View {
             ) {
                 removing = nil
                 Task { await store.remove(word) }
+            }
+        }
+        .sheet(item: $removingAll) { group in
+            ConfirmSheet(
+                style: .destructive(systemImage: "trash"),
+                title: "Remove all meanings of “\(group.lemma)”?",
+                message: "It won’t be scheduled for review and your edits will be deleted. Your learning history stays.",
+                cancelTitle: "Cancel",
+                confirmTitle: "Remove all"
+            ) {
+                removingAll = nil
+                Task { await store.removeAll(group.meanings) }
             }
         }
         .presentationDetents([.large])
@@ -202,6 +215,7 @@ struct CustomWordsView: View {
     // MARK: Actions
 
     /// The ⋯ sheet: the word, then one card with a row per added meaning; each row's ⋯ is a menu of its actions.
+    /// Below the card, one link removes them all.
     private func actionSheet(_ group: CustomWordGroup) -> some View {
         FittedSheet {
             VStack(alignment: .leading, spacing: 0) {
@@ -218,6 +232,11 @@ struct CustomWordsView: View {
                 }
                 .cardSurface()
                 .padding(.top, Spacing.m)
+                TextLink(title: "Remove all meanings", color: .destructiveInk, systemImage: "trash") {
+                    closeActionSheet { removingAll = group }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, Spacing.xs)
             }
             .padding(.horizontal, Spacing.screenGutter)
             .padding(.top, Spacing.l)
@@ -235,7 +254,7 @@ struct CustomWordsView: View {
                 StatusPill("Edited")
             }
             Menu {
-                actionMenu(word) { choose($0, for: word) }
+                actionMenu(word) { action in closeActionSheet { perform(action, on: word) } }
             } label: {
                 moreIcon
             }
@@ -270,15 +289,15 @@ struct CustomWordsView: View {
     }
 
     /// From the sheet: the action waits until the sheet is gone, so the next sheet can present.
-    private func choose(_ action: RowAction, for word: CustomWord) {
-        pendingAction = (word, action)
+    private func closeActionSheet(then action: @escaping () -> Void) {
+        pendingAction = action
         acting = nil
     }
 
     private func runPendingAction() {
-        guard let pending = pendingAction else { return }
+        let action = pendingAction
         pendingAction = nil
-        perform(pending.action, on: pending.word)
+        action?()
     }
 
     private func perform(_ action: RowAction, on word: CustomWord) {

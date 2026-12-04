@@ -76,7 +76,7 @@ struct AddWordView: View {
                 search: .otherMeaning
             )
         case .draft(let draft):
-            WordReview(lemma: draft.lemma, senses: ReviewSense.senses(of: draft, tag: "AI-generated"), search: .otherMeaning)
+            WordReview(lemma: draft.lemma, senses: ReviewSense.senses(of: draft), search: .otherMeaning)
         case .newMeaningDraft(let draft):
             WordReview(lemma: draft.lemma, senses: ReviewSense.senses(of: draft, tag: "Private to you"), search: .searchAgain)
         case .invalid:
@@ -386,7 +386,7 @@ private struct ReviewSense: Identifiable {
     let id: String
     let partOfSpeech: String
     let ipa: String?
-    let tag: LocalizedStringKey?
+    var tag: LocalizedStringKey?
     /// Nil when the meaning is already learned or on the path.
     let addition: CustomWordAddition?
     let standing: ExistingMeaning.Standing?
@@ -399,7 +399,6 @@ private struct ReviewSense: Identifiable {
                 id: meaning.id,
                 partOfSpeech: meaning.partOfSpeech,
                 ipa: meaning.ipa,
-                tag: meaning.status == .translationDraft ? "AI-translated" : nil,
                 addition: meaning.canBeAdded ? meaning.addition : nil,
                 standing: meaning.standing,
                 draft: CustomWordEditDraft(lemma: word.lemma, meaning: meaning)
@@ -407,7 +406,7 @@ private struct ReviewSense: Identifiable {
         }
     }
 
-    static func senses(of draft: WordDraft, tag: LocalizedStringKey) -> [ReviewSense] {
+    static func senses(of draft: WordDraft, tag: LocalizedStringKey? = nil) -> [ReviewSense] {
         draft.senses.enumerated().map { index, sense in
             ReviewSense(
                 id: String(index),
@@ -502,19 +501,37 @@ private struct WordReview: View {
     }
 
     private var pronunciationsDiffer: Bool { Set(senses.map { $0.ipa ?? "" }).count > 1 }
+    private var selectable: [ReviewSense] {
+        senses.filter { $0.addition != nil && !store.addedSenseIDs.contains($0.id) }
+    }
     private var pending: [ReviewSense] {
-        senses.filter { selectedIDs.contains($0.id) && !store.addedSenseIDs.contains($0.id) && $0.addition != nil }
+        selectable.filter { selectedIDs.contains($0.id) }
+    }
+
+    private var selectionHeader: some View {
+        let hasAll = pending.count == selectable.count
+        return VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                Text("Choose meanings to add").font(Typography.emphasis)
+                Spacer(minLength: 0)
+                if selectable.count > 1 {
+                    TextLink(title: hasAll ? "Deselect all" : "Select all") {
+                        selectedIDs = hasAll ? [] : Set(selectable.map(\.id))
+                    }
+                    .fixedSize()
+                    .padding(.vertical, -Spacing.s)
+                }
+            }
+            .staticLabelRow()
+            if let tag = senses.compactMap(\.tag).first { StatusPill(tag) }
+        }
     }
 
     private var details: some View {
         AddWordScaffold(onBack: store.goBack) {
             WordHeroHeader(lemma: lemma, ipa: senses.first?.ipa, showsPronunciation: !pronunciationsDiffer)
-            HStack {
-                Text("Choose meanings to add").font(Typography.emphasis)
-                Spacer()
-                if let tag = senses.compactMap(\.tag).first { StatusPill(tag) }
-            }
-            .padding(.top, Spacing.m)
+            selectionHeader
+                .padding(.top, Spacing.m)
             ForEach(PartOfSpeechGroup.grouping(senses) { $0.partOfSpeech }) { group in
                 Text(verbatim: VocabularyItem.localizedPartOfSpeech(group.partOfSpeech))
                     .font(Typography.eyebrow).foregroundStyle(Color.mutedInk)

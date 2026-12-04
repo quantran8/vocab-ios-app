@@ -140,7 +140,7 @@ struct MyWordsView: View {
         Task { await practice.start(mode) }
     }
 
-    /// Weak Words and Speaking start at once (a button each; Weak Words only when it has words); Random needs one more step (›).
+    /// Weak Words and Speaking start at once (a button each; disabled for Weak Words when it has none); Random needs one more step (›).
     private func practiceSection(needPractice: Int) -> some View {
         VStack(spacing: Spacing.m) {
             HStack(alignment: .top, spacing: Spacing.gridGutter) {
@@ -149,9 +149,8 @@ struct MyWordsView: View {
                     title: "Weak Words",
                     subtitle: needPractice > 0 ? "Words you keep missing" : "No words need practice"
                 ) {
-                    if needPractice > 0 {
-                        SmallButton(title: "Practice now", kind: .practice, fillsWidth: true) { startPractice(.weakWordsPractice) }
-                    }
+                    SmallButton(title: "Practice now", kind: .practice, fillsWidth: true) { startPractice(.weakWordsPractice) }
+                        .disabled(needPractice == 0)
                 }
                 PracticeTile(art: .speaking, title: "Speaking Practice", subtitle: "Say your words out loud") {
                     SmallButton(title: "Speak now", systemImage: "mic.fill", kind: .practice, fillsWidth: true) {

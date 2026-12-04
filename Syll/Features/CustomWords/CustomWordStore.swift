@@ -193,6 +193,26 @@ final class CustomWordStore {
         await onRoadmapChanged?()
     }
 
+    /// One request per meaning. Stops at the first failure: the meanings left stay in the list, with the error above it.
+    func removeAll(_ meanings: [CustomWord]) async {
+        let ids = Set(meanings.map(\.meaningId))
+        busyMeaningIDs.formUnion(ids)
+        defer { busyMeaningIDs.subtract(ids) }
+        listError = nil
+        for meaning in meanings {
+            do {
+                try await api.removeCustomWord(meaningID: meaning.meaningId)
+            } catch {
+                let failure = error.asAPIError
+                if failure.status == 404 { continue }
+                listError = failure.userMessage
+                break
+            }
+        }
+        await loadWords()
+        await onRoadmapChanged?()
+    }
+
     func saveOverride(_ edits: CustomWordEdits, for word: CustomWord) async {
         await change(word) { [api] in
             try await api.overrideCustomWord(meaningID: word.meaningId, edits: edits)

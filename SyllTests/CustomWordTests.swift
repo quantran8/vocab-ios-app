@@ -302,6 +302,32 @@ final class CustomWordStoreTests: XCTestCase {
         XCTAssertTrue(store.words.isEmpty)
     }
 
+    func testRemoveAllSkipsMeaningsAlreadyGone() async {
+        let meanings = ["a", "b", "c"].map { CustomWordFixtures.word(id: $0) }
+        api.customWordList = meanings
+        await store.loadWords()
+        api.customWordList = []
+        api.removeErrors = ["b": CustomWordFixtures.error(404, "NOT_FOUND")]
+        await store.removeAll(meanings)
+        XCTAssertEqual(api.removed, ["a", "c"])
+        XCTAssertNil(store.listError)
+        XCTAssertTrue(store.words.isEmpty)
+        XCTAssertTrue(store.busyMeaningIDs.isEmpty)
+    }
+
+    func testRemoveAllStopsAtAFailureAndShowsWhatIsLeft() async {
+        let meanings = ["a", "b", "c"].map { CustomWordFixtures.word(id: $0) }
+        api.customWordList = meanings
+        await store.loadWords()
+        api.customWordList = Array(meanings.dropFirst())
+        api.removeErrors = ["b": .transport]
+        await store.removeAll(meanings)
+        XCTAssertEqual(api.removed, ["a"])
+        XCTAssertNotNil(store.listError)
+        XCTAssertEqual(store.words.map(\.meaningId), ["b", "c"])
+        XCTAssertTrue(store.busyMeaningIDs.isEmpty)
+    }
+
     func testFailedChangeKeepsTheList() async {
         api.customWordList = [CustomWordFixtures.word()]
         await store.loadWords()

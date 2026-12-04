@@ -60,6 +60,12 @@ tailwind.config = {
 .score-sweep { color: transparent; background: linear-gradient(90deg, #C8C8D0 35%, #F7F7F9 50%, #C8C8D0 65%); background-size: 250% 100%;
   -webkit-background-clip: text; background-clip: text; animation: scoreSweep 1.3s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .score-sweep { animation: none; color: #C8C8D0; background: none; } }
+/* Loading skeleton (9.4–9.4e): Ink 100 shapes, a white band crosses in 1.2 s every 1.6 s (MotionTokens.skeletonSweep / skeletonCycle).
+   Reduce Motion: the shapes stay still. */
+@keyframes skSweep { 0% { transform: translateX(-100%); } 75%, 100% { transform: translateX(200%); } }
+.sk { position: relative; overflow: hidden; }
+.sk::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 50%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); animation: skSweep 1.6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .sk::after { display: none; } }
 /* "Premium" word: the Premium signature gradient Grape 500 → Coral 400 as text with the Home Start button's shimmer (ShimmerSweep) running through the letters:
    a slanted white band crosses in 1.4 s (MotionTokens.shimmerSweep), then rests until the 4 s cycle ends (shimmerCycle).
    Reduce Motion: no band, the gradient stays. */
@@ -463,7 +469,7 @@ function lessonCardV4({ review = 0, newWords = 0, meanings = 0, minutes = 0, bac
     <div class="p-4">
       <div class="flex items-center gap-1"><span class="eyebrow">Bài học hôm nay</span><span class="text-ink-400">${ic('info', 'w-4 h-4')}</span>
         ${loading ? '<span class="ml-auto h-3.5 w-20 rounded bg-ink-100"></span>' : minutes ? `<span class="ml-auto text-[13px] text-ink-500 tabular-nums">Khoảng ${minutes} phút</span>` : ''}</div>
-      <div class="mt-4">${spots}</div>
+      <div class="mt-4 ${loading ? 'sk' : ''}">${spots}</div>
       <button class="btn btn-blue mt-4 ${loading ? 'opacity-50' : ''}">Bắt đầu</button>
     </div>
     ${backlog ? `<div class="flex items-center gap-3 px-4 py-4 border-t-[1.5px] border-ink-100"><span class="ico bg-green-50 text-green-700">${ic('rotate')}</span>
@@ -1197,6 +1203,41 @@ function myWords(noWeak = false) {
     </div>
   </div>${tabbar('Từ của tôi')}`;
 }
+
+/* ---------- Loading skeletons (9.4–9.4e, DESIGN_SYSTEM 5.7) ---------- */
+const skBox = (w, h, r = 6) => `<span class="block shrink-0 bg-ink-100" style="width:${typeof w === 'number' ? w + 'px' : w};height:${h}px;border-radius:${r}px;max-width:100%"></span>`;
+const skLines = (...ls) => `<div class="flex-1 min-w-0 flex flex-col gap-3">${ls.map(([w, h]) => skBox(w, h)).join('')}</div>`;
+const skRule = i => i ? 'border-t-[1.5px] border-ink-100' : '';
+const skWordRows = n => `<div class="sk">${Array.from({ length: n }, (_, i) => `<div class="flex items-center gap-3 py-4 border-b-[1.5px] border-ink-100">${skLines([[128, 96, 152, 112][i % 4], 14], [88, 12])}${skBox(24, 8, 4)}</div>`).join('')}</div>`;
+const skSearch = () => `${status()}<div class="flex-1 overflow-hidden px-6 pt-6">${sectionTitle('Tất cả từ', '<span class="link">Quản lý từ đã thêm</span>')}
+    <div class="field">${ic('search', 'w-5 h-5 text-ink-400')}<span>res</span></div><div class="mt-2">${skWordRows(6)}</div></div>${tabbar('Từ của tôi')}`;
+const skWordDetail = () => {
+  const head = w => `<div class="flex items-center gap-3 px-4 h-14">${skBox(16, 16)}${skLines([w, 14])}${skBox(72, 24, 12)}</div>`;
+  const field = `<div class="flex flex-col gap-2">${skBox(72, 10)}${skBox('100%', 12)}${skBox(176, 12)}</div>`;
+  return sheetOver(blankUnder, `<div class="px-6 pt-3"><div class="flex justify-end"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <h2 class="h-display text-center mt-2">resilient</h2><div class="mt-8">${sectionTitle('Nghĩa')}</div>
+    <div class="sk">${skBox(64, 10)}</div>
+    <div class="card sk mt-3">${head(144)}<div class="pl-8 pr-4 pb-4 flex flex-col gap-4">${field}${field}</div></div>
+    <div class="card sk mt-3">${head(112)}</div></div>`);
+};
+const skRanking = () => `${status()}<div class="flex-1 overflow-hidden px-6"><h1 class="h-display pt-6">Xếp hạng tuần</h1>
+    <div class="sk mt-3">${skBox(220, 12)}</div>
+    <div class="card sk mt-6 grid grid-cols-2">${[0, 1].map(i => `<div class="p-4 flex ${i ? 'border-l-[1.5px] border-ink-100' : ''}">${skLines([72, 28], [88, 10])}</div>`).join('')}</div>
+    <div class="sk mt-6">${skBox('100%', 32, 8)}</div>
+    <div class="card sk mt-4">${[120, 88, 136, 104, 120, 88].map((w, i) => `<div class="flex items-center gap-3 px-4 h-[60px] ${skRule(i)}">${skBox(16, 16)}${skBox(40, 40, 20)}${skLines([w, 14])}${skBox(48, 16)}</div>`).join('')}</div>
+  </div>${tabbar('Xếp hạng')}`;
+const skJourney = () => `${status()}<div class="flex-1 overflow-hidden px-6"><h1 class="h-display pt-6">Hành trình học tập</h1>
+    <div class="mt-4 seg"><span>Tuần</span><span class="on">Tháng</span><span>Tất cả</span></div>
+    <div class="mt-8">${sectionTitle('Vốn từ của bạn')}<div class="card sk p-4"><div class="flex">${skLines([176, 30], [208, 12])}</div>
+      <div class="mt-4 h-[164px] flex items-end gap-2">${[48, 80, 64, 112, 72].map(h => `<div class="flex-1 flex flex-col items-center gap-1">${skBox(28, h)}${skBox(28, 12, 4)}</div>`).join('')}</div></div></div>
+    <div class="mt-8">${sectionTitle('Từ mới tháng này')}<div class="card sk p-4 flex flex-wrap gap-2">${[88, 112, 72, 96, 120, 80, 104, 64].map(w => skBox(w, 35, 16)).join('')}</div></div>
+    <div class="mt-8">${sectionTitle('Hoạt động tháng này')}<div class="card sk">${[0, 1, 2].map(i => `<div class="flex items-center gap-3 p-4 ${skRule(i)}">${skBox(48, 44, 12)}${skLines([160, 14], [112, 12])}</div>`).join('')}</div></div></div>`;
+const skJourneyWords = () => sheetOver(blankUnder, `<div class="px-6 pt-3"><div class="flex justify-between items-start"><h2 class="text-[22px] font-extrabold tracking-tight">Từ mới tháng này</h2><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="sk mt-6 flex items-center gap-2">${skBox(28, 28, 8)}${skBox(144, 14)}</div>
+    <div class="card sk mt-3">${Array.from({ length: 8 }, (_, i) => `<div class="flex items-center gap-3 px-4 py-4 ${skRule(i)}"><span class="w-[96px] shrink-0">${skBox([72, 96, 64, 88][i % 4], 14)}</span>${skBox(176, 12)}</div>`).join('')}</div></div>`);
+const skPlans = () => `${status()}<div class="flex-1 overflow-hidden px-6"><h2 class="h-display text-center mt-8">Chọn gói Premium</h2>
+    <p class="mt-2 text-center text-[16px] text-ink-600">Học không giới hạn. Hủy bất cứ lúc nào.</p>
+    <div class="mt-6 space-y-4">${[0, 1].map(() => `<div class="card sk p-4 flex items-start">${skLines([80, 16], [152, 28], [184, 12])}${skBox(28, 28, 14)}</div>`).join('')}</div></div>`;
 
 /* Word detail. IPA and audio belong to a Meaning: when every meaning sounds the same the hero carries them,
    otherwise (heteronyms like lead /liːd/ · /led/) each meaning card does, already in its collapsed row. */
@@ -2045,27 +2086,39 @@ const activity = d => { const rows = [[hlDays, d.days], [hlPeak, d.peak], [hlRev
 /* Bars: [label, new words] per bucket, oldest first; null = a day still ahead (drawn as its label only).
    Month → one bar per week, Week → per day, All → per month up to 24 months, then per quarter, then per year.
    A label of '' leaves that bar unlabelled (All shows only each year's first bucket). */
-JOURNEY['Tháng'].vocab = '2.418'; JOURNEY['Tháng'].bars = [['3/11', 24], ['10/11', 33], ['17/11', 40], ['24/11', 31]];
+JOURNEY['Tháng'].vocab = '2.418'; JOURNEY['Tháng'].bars = [['3/11', 24], ['10/11', 33], ['17/11', 40], ['24/11', 31]]; JOURNEY['Tháng'].picked = [2, '17/11 – 23/11'];
 JOURNEY['Tất cả'].vocab = '2.418'; JOURNEY['Tất cả'].bars = [['2024', 40], ['', 260], ['', 310], ['', 180], ['2025', 220], ['', 240], ['', 300], ['', 190], ['2026', 170], ['', 160], ['', 200], ['', 148]];
 JOURNEY['Tuần · ít'].vocab = '2.418'; JOURNEY['Tuần · ít'].bars = [['T2', 0], ['T3', 0], ['T4', 3], ['T5', 0], ['T6', 0], ['T7', 0], ['CN', null]];
 JOURNEY['Tuần · trống'].vocab = '2.418'; JOURNEY['Tuần · trống'].bars = [['T2', 0], ['T3', 0], ['T4', 0], ['T5', 0], ['T6', 0], ['T7', 0], ['CN', null]];
-/* Total vocabulary leads; under it the period's new words; then one bar per bucket. Bars are Blue 300, the bucket in
-   progress Blue 500; the tallest bar carries its number. Zero is a 4pt Ink 200 stub (the bucket happened, nothing was
-   learned); a day ahead has only its label. No axes, no grid: the numbers live in the sentence and on the top bar. */
+/* Y-axis ticks: whole numbers from 0, step 1 / 2 / 5 × 10ⁿ, at most four steps (JourneyScale in the app). */
+const axisTicks = max => {
+  if (!max) return [0];
+  for (let m = 1; ; m *= 10) for (const f of [1, 2, 5]) if (f * m * 4 >= max)
+    return Array.from({ length: Math.ceil(max / (f * m)) + 1 }, (_, i) => i * f * m);
+};
+/* Total vocabulary leads; under it the period's new words; then one bar per bucket over a y-axis. Bars are Blue 300, the
+   bucket in progress Blue 500, the tapped one (d.picked = [index, range]) Blue 700 with its count in the band above the
+   plot. Zero is a 4pt Ink 200 stub (the bucket happened, nothing was learned); a day ahead has only its label. */
 function vocabCard(d) {
-  const max = Math.max(1, ...d.bars.map(b => b[1] || 0));
-  const top = d.bars.findIndex(b => b[1] === max && max > 0);
+  const ticks = axisTicks(Math.max(0, ...d.bars.map(b => b[1] || 0)));
+  const max = Math.max(1, ticks[ticks.length - 1]);
   const now = d.bars.map(b => b[1] !== null).lastIndexOf(true);
-  const H = 112;
-  const bar = ([label, n], i) => `<div class="flex-1 min-w-0 flex flex-col items-center justify-end gap-1" style="height:${H + 40}px">
-      ${i === top ? `<span class="text-[12px] font-bold text-ink-700 tabular-nums">${n.toLocaleString('vi-VN')}</span>` : ''}
+  const [picked, range] = d.picked || [-1, ''];
+  const H = 112, BAND = 32, y = t => BAND + H * (1 - t / max);
+  const num = n => n.toLocaleString('vi-VN');
+  const bar = ([label, n], i) => `<div class="relative flex-1 min-w-0 flex flex-col items-center ${d.bars.length > 8 ? 'px-[2px]' : 'px-1'}">
+      <div class="w-full flex flex-col items-center" style="height:${BAND + H}px"><span class="flex-1 w-px ${i === picked ? 'bg-ink-300' : ''}"></span>
       ${n === null ? '' : n === 0 ? '<span class="w-full max-w-[28px] h-1 rounded-full bg-ink-200"></span>'
-        : `<span class="w-full max-w-[28px] rounded-t-[6px] rounded-b-[2px] ${i === now ? 'bg-blue-500' : 'bg-blue-300'}" style="height:${Math.max(6, n / max * H)}px"></span>`}
-      <span class="h-4 text-[11px] text-ink-500 whitespace-nowrap">${label}</span></div>`;
+        : `<span class="w-full max-w-[28px] rounded-t-[6px] rounded-b-[2px] ${i === picked ? 'bg-blue-700' : i === now ? 'bg-blue-500' : 'bg-blue-300'}" style="height:${Math.max(6, n / max * H)}px"></span>`}</div>
+      <span class="mt-1 h-4 text-[12px] leading-4 text-ink-500 whitespace-nowrap">${label}</span></div>`;
+  const chart = `<div class="mt-4 flex gap-2" style="height:${BAND + H + 20}px">
+      <div class="relative text-[12px] leading-4 text-ink-500 tabular-nums"><span class="invisible">${num(max)}</span>${ticks.map(t => `<span class="absolute right-0" style="top:${y(t) - 8}px">${num(t)}</span>`).join('')}</div>
+      <div class="relative flex-1 flex">${ticks.map(t => `<span class="absolute inset-x-0 h-px ${t ? 'bg-ink-100' : 'bg-ink-200'}" style="top:${y(t)}px"></span>`).join('')}${d.bars.map(bar).join('')}
+        ${picked < 0 ? '' : `<span class="absolute top-0 -translate-x-1/2 h-6 px-2 rounded-lg bg-ink-800 text-white text-[12px] leading-6 whitespace-nowrap tabular-nums" style="left:${(picked + .5) / d.bars.length * 100}%"><b>+${num(d.bars[picked][1])} từ</b> · ${range}</span>`}</div></div>`;
   return `<div class="card p-4">
     <div class="text-[34px] font-extrabold tracking-tight tabular-nums leading-none">${d.vocab} <span class="text-[20px]">từ</span></div>
     <div class="mt-2 text-[15px] text-ink-500 tabular-nums">${d.total === '0' ? `Chưa có từ mới ${d.span}` : `<b class="text-ink-950">+${d.total}</b> từ mới ${d.span}`}${d.extraMeanings ? ` · <b class="text-ink-950">+${d.extraMeanings}</b> nghĩa mới` : ''}</div>
-    <div class="mt-4 flex items-end gap-${d.bars.length > 8 ? '1' : '2'}">${d.bars.map(bar).join('')}</div></div>`;
+    ${chart}</div>`;
 }
 function journeyDetail(period = 'Tháng') {
   const d = JOURNEY[period];
@@ -2241,7 +2294,7 @@ document.getElementById('flows').innerHTML = [
       'Người học mới: một cột (từ mới), đứng ở leading. Ít dữ liệu: hai cột, không có cột từ mới.',
       'Hết từ trong phạm vi (S4): hũ chữ đầy (Sun) thay icon cúp. Còn 1.284 từ ôn: con số chỉ nằm ở nút, hình không đổi.',
       'Thẻ Hành trình khi chưa có ngày học (S7): sổ tem mở, ô tem răng cưa còn trống, con tem đầu tiên nằm trên trang (Sun) thay icon đường đi. Từ ngày học đầu tiên là thẻ tem như 1.1, không còn Spot.',
-      'Đang tải: ô xám, số và nhãn xám, nút mờ; không hình, không hiện số 0 giả.',
+      'Đang tải (chỉ lần đầu, 5.7): ba ô, số, nhãn và số phút là khung xám có vệt sáng, nút mờ; không hình, không số tạm. Tải lỗi: hiện mục tiêu từ mới đã lưu và nút bấm được, để vẫn vào học được.',
     ], 2660),
     go('Chạm Bắt đầu'),
     frame('1.2', 'Mở đầu phần Ôn', partIntro('review'), [
@@ -2398,14 +2451,14 @@ document.getElementById('flows').innerHTML = [
       'Bay lên từ đáy, đáp lún → <b>hít một hơi phồng tròn</b> (~130%) → bay bổng lên như bóng bay, lơ lửng và xoay nhẹ, mắt lim dim thích thú.',
       '"Xì" hơi: xẹp dần về cỡ thường trong khi bay vòng vèo xuống, để lại vài vòng hơi nhạt; đáp lún, nảy, chớp mắt.',
       'Rive: một state machine, input enum <code>variant</code> (v1–v5), bool <code>perfect</code>, enum <code>kind</code> (session, collection); gửi sự kiện <code>land</code> để app hiện chữ. Mỗi biến thể bắt đầu và kết thúc ở tư thế nghỉ đầy đủ.',
-      '~2.8s tới lúc đáp. Âm thanh: tiếng hít hơi, tiếng "xì" kéo dài khi bay vòng vèo.',
+      '~2.8s tới lúc đáp. Âm thanh: các nốt dồn dần khi phồng, một hợp âm đúng lúc nổ màu, chuông thưa dần theo hạt màu (<code>design/sounds/README.md</code>).',
     ]),
     frame('V2', 'Pháo hoa', celebrate({ variant: 'v2' }), [
       replay,
       'Lấy đà rồi <b>bay vút ra khỏi màn</b> phía trên. Màn trống, bốn tràng pháo hoa nổ phía sau, lệch vị trí và lệch nhịp nhau ~0.3s; mỗi tràng là vòng chấm và sao bốn cánh Blue/Sun/Green/Coral.',
       'Giữa các tràng pháo, Syllie <b>bay ngang qua</b> từ trái sang phải, nhỏ như đang ở xa, nghiêng theo hướng bay.',
       'Rồi bay chúc xuống, đáp vào giữa màn: lún, nảy, lắc lư. ~3s tới lúc đáp, dài nhất trong năm biến thể vì có đoạn rời màn.',
-      'Âm thanh: tiếng "vút" khi bay ra, tiếng pháo nổ nhỏ theo từng tràng.',
+      'Âm thanh: mỗi chùm pháo nhỏ là một nốt đi lên, hợp âm chính ở chùm pháo lớn cuối cùng.',
     ]),
     frame('V3', 'Lộn nhào', celebrate({ variant: 'v3' }), [
       replay,
@@ -2692,7 +2745,7 @@ document.getElementById('flows').innerHTML = [
       'Segmented Tuần / Tháng / Tất cả (mặc định Tháng) ngay dưới tiêu đề, ngoài mọi card: bộ lọc của cả trang. Mỗi tiêu đề phần ghi rõ kỳ. Thẻ tem tuần chỉ có ở Trang chủ.',
       '<b>Nghĩa mới</b>: dòng của kỳ thêm " · <b>+13</b> nghĩa mới" = <code>newMeanings − newWords</code> (nghĩa học trong kỳ mà không phải nghĩa đầu tiên của một từ, tức đúng các nghĩa mở rộng). Bằng 0 thì bỏ phần này. Không hiện <code>newMeanings</code> thô: "141 nghĩa" cạnh "128 từ" khiến người học phải tự trừ.',
       '<b>Vốn từ</b>: thay đường cộng dồn (luôn đi lên, ai cũng thấy cùng một hình) bằng cột số từ mới theo từng khoảng. Số chính là tổng vốn từ "2.418 từ" (34pt ExtraBold): con số mang cảm giác thành tựu nhất trang, trước đây chỉ là "Hiện tại" nhỏ ở góc. Dưới: "<b>+128</b> từ mới tháng này". Bỏ dòng Đầu kỳ / Hiện tại.',
-      'Cột: Tháng → một cột mỗi tuần (nhãn là ngày đầu tuần, khớp nhóm tuần ở sheet 7.3), Tuần → mỗi ngày, Tất cả → mỗi tháng tới 24 tháng, rồi mỗi quý, rồi mỗi năm: số cột luôn có trần (≤ 24). Cột Blue 300, khoảng đang diễn ra Blue 500; chỉ cột cao nhất có số. Khoảng không học: gạch 4pt Ink 200 (có diễn ra, không có từ). Ngày chưa tới: chỉ có nhãn. Không trục, không lưới. Chạm một cột: số từ của khoảng đó (tooltip), và VoiceOver đọc từng cột.',
+      'Cột: Tháng → một cột mỗi tuần (nhãn là ngày đầu tuần, khớp nhóm tuần ở sheet 7.3), Tuần → mỗi ngày, Tất cả → mỗi tháng tới 24 tháng, rồi mỗi quý, rồi mỗi năm: số cột luôn có trần (≤ 24). Cột Blue 300, khoảng đang diễn ra Blue 500. Khoảng không học: gạch 4pt Ink 200 (có diễn ra, không có từ). Ngày chưa tới: chỉ có nhãn. Trục y bên trái: số nguyên từ 0, bước tròn 1 / 2 / 5 × 10ⁿ, tối đa 4 bước, lưới ngang 1pt Ink 100. Không có số trên đỉnh cột. Mở trang thì chưa cột nào được chọn; hình này vẽ lúc đã chạm cột 17/11: cột thành Blue 700, nhãn "+40 từ · 17/11 – 23/11" hiện ở dải 32pt luôn chừa sẵn phía trên (không che cột, không đẩy trang). Chạm lại để ẩn, chạm cột khác để chuyển. VoiceOver đọc từng cột.',
       'Card "Từ mới tháng này" hiện chính các từ, mới nhất trước, dạng ô từ (viền 2pt Ink 200, cạnh dày 4pt như ô từ trong bài luyện), chỉ có từ, không nghĩa. Tối đa 11 ô (thường 3 hàng; từ dài thì có thể thêm một hàng): card cao cố định dù kỳ có 10 hay 1.000 từ. Chạm một ô mở Chi tiết từ (2.2).',
       'Card hiện tối đa 11 ô từ mới nhất. Kỳ có nhiều từ hơn: ô cuối là "+117" (phẳng, nền Ink 100, không cạnh dày: không phải một từ) để thấy ngay còn bao nhiêu từ chưa hiện, và dòng cuối "Xem tất cả 128 từ ›" (Blue 600) mở sheet 7.3. Số trên link là tổng của kỳ, khớp với "+128" ở tiêu đề phần, nên không còn chuyện card hiện 11 từ mà link nói một số khác không rõ từ đâu.',
       'Mọi từ đã nằm trên card (≤ 11): không có ô "+N", link là "Xem nghĩa ›": ô chỉ có từ, nghĩa nằm trong sheet. Không có từ: một dòng chữ, không ô, không link.',
@@ -2730,11 +2783,11 @@ document.getElementById('flows').innerHTML = [
     frame('7.7', 'Hành trình · kỳ ít dữ liệu', journeyDetail('Tuần · ít'), [
       'Tuần mới học 1 ngày, 3 từ, chưa ôn từ nào. Card hiện đủ 3 ô, không có ô "+N", và link là "Xem nghĩa ›": ô chỉ có từ, muốn biết nghĩa phải có lối vào sheet.',
       'Hoạt động chỉ còn những dòng có điều để nói: "1 ngày học · 1/5 ngày mục tiêu". Ngày chăm nhất ẩn (mọi ngày đều 1 buổi); ôn lại 0 từ thì ẩn. Không bao giờ hiện "0 buổi" hay "Ôn lại 0 từ".',
-      'Cột: chỉ thứ Tư có cột (3 từ, kèm số vì là cột cao nhất); các ngày khác, kể cả hôm nay (thứ Bảy), là gạch Ink 200; Chủ nhật chưa tới chỉ có nhãn. Cột thấp nhất vẫn cao tối thiểu 6pt để không lẫn với gạch 0.',
+      'Cột: chỉ thứ Tư có cột (3 từ, trục y 0–3); các ngày khác, kể cả hôm nay (thứ Bảy), là gạch Ink 200; Chủ nhật chưa tới chỉ có nhãn. Cột thấp nhất vẫn cao tối thiểu 6pt để không lẫn với gạch 0.',
     ], 1400),
     frame('7.8', 'Hành trình · kỳ trống', journeyDetail('Tuần · trống'), [
       'Người học đã có lịch sử nhưng tuần này chưa học (khác 7.2: người học mới chưa có lịch sử, cả trang là một card giải thích).',
-      'Vốn từ: vẫn "2.418 từ" (vốn từ không mất đi), dưới là "Chưa có từ mới tuần này"; các cột là gạch Ink 200, không số. Không có đường ngang trống trơn.',
+      'Vốn từ: vẫn "2.418 từ" (vốn từ không mất đi), dưới là "Chưa có từ mới tuần này"; các cột là gạch Ink 200, trục y chỉ còn vạch 0.',
       'Từ mới: một dòng "Chưa có từ mới tuần này.", không có ô hay link. Hoạt động: một dòng "Chưa học buổi nào tuần này. Học xong một buổi, hoạt động sẽ hiện ở đây." Không có nút học: trang này không bắt đầu gì, Trang chủ làm việc đó. Không trách móc, không số 0 to.',
       'Tháng / Tất cả trống theo cùng quy tắc (Tất cả không thể trống khi đã có lịch sử).',
     ], 1100),
@@ -2766,6 +2819,15 @@ document.getElementById('flows').innerHTML = [
     frame('9.3a', 'Lỗi · tiến độ chưa được lưu', statusScene('error', 'Tiến độ của bạn chưa được lưu', 'Kết quả vẫn còn trên máy. Thử lưu lại khi có mạng.', '<button class="btn btn-ink">Thử lưu lại</button>'), [
       'X2 dùng lại X1.',
     ]),
+    frame('9.4', 'Đang tải · danh sách từ', skSearch(), [
+      'Khung xám thay vòng quay ở mọi chỗ chờ nội dung (DESIGN_SYSTEM 5.7): đúng hình của nội dung sắp hiện, vệt sáng trắng lướt qua.',
+      'Tìm từ: 6 dòng; tải thêm trang: 2 dòng ở cuối. "Từ bạn đã thêm" dùng cùng khung, dòng cao hơn.',
+    ]),
+    frame('9.4a', 'Đang tải · chi tiết từ', skWordDetail(), ['Từ và loa đã có sẵn nên hiện ngay; chỉ các card nghĩa là khung, card đầu mở sẵn.']),
+    frame('9.4b', 'Đang tải · xếp hạng', skRanking(), ['Chỉ ở lần tải đầu. Kéo để làm mới giữ nguyên bảng cũ. Bảng chưa mở: không có khung của bảng.']),
+    frame('9.4c', 'Đang tải · hành trình', skJourney(), ['Tiêu đề từng khối là chữ thật. Card Hành trình ở Trang chủ cùng kiểu: hai số, một dòng từ, ba ô tem.'], 1120),
+    frame('9.4d', 'Đang tải · mọi từ mới trong kỳ', skJourneyWords(), ['Trang đầu: nhãn nhóm và 8 dòng. Trang sau: card 2 dòng ở cuối.']),
+    frame('9.4e', 'Đang tải · các gói Premium', skPlans(), ['Hai card gói, không màu Grape cho tới khi có giá thật từ App Store.']),
   ]),
   flow('flow-report', 'Luồng 8 · Báo lỗi nội dung', 'Báo lỗi ngay tại chỗ thấy lỗi: thẻ học, bài luyện, từng nghĩa trong Chi tiết từ. Chỉ là phản hồi cho biên tập viên: không chấm lại, không đổi tiến độ, không đổi bài đang làm. Không có trong Thử thách, Practice Lab, bài kiểm tra trình độ (<code>POST /me/content-reports</code>, FRONTEND_FLOW §18).', [
     frame('8.1', 'Bài luyện · trước khi trả lời', selectTask('sel'), [

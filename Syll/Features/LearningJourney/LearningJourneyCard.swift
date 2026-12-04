@@ -77,16 +77,32 @@ struct LearningJourneyCard: View {
     }
 
     private var skeleton: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text(verbatim: "+00").font(Typography.screenTitle.weight(.heavy))
-            Text(verbatim: "New words this week").font(Typography.secondary)
-            Text(verbatim: "▢ ▢ ▢").font(Typography.screenTitle)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                figureSkeleton
+                SkeletonLine(font: Typography.secondary)
+            }
+            .padding(Spacing.m)
+            CardDivider()
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                figureSkeleton
+                HStack(spacing: Spacing.s) {
+                    ForEach(0..<3, id: \.self) { _ in EmptyStampSlot(width: 56) }
+                }
+            }
+            .padding(Spacing.m)
         }
-        .redacted(reason: .placeholder)
-        .padding(Spacing.m)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .skeletonSweep()
         .cardSurface()
-        .accessibilityHidden(true)
+        .skeletonAccessibility()
+    }
+
+    private var figureSkeleton: some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            SkeletonLine(font: Typography.screenTitle.weight(.heavy), width: 56)
+            SkeletonLine(font: Typography.micro, width: 136)
+        }
     }
 }
 

@@ -251,6 +251,48 @@ struct WordHeroHeader: View {
 
 // MARK: - Word detail (My Words)
 
+/// The meaning cards while the word loads: the first one open, as the sheet opens.
+private struct MeaningCardsSkeleton: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            SkeletonLine(font: Typography.eyebrow, width: 64)
+                .skeletonSweep()
+            card(isExpanded: true, textWidth: 144)
+            card(isExpanded: false, textWidth: 112)
+        }
+        .skeletonAccessibility()
+    }
+
+    private func card(isExpanded: Bool, textWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: Spacing.s) {
+                SkeletonBlock(width: Spacing.m, height: Spacing.m, radius: Radii.highlight)
+                SkeletonLine(font: Typography.emphasis, width: textWidth)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                SkeletonBlock(width: 72, height: Spacing.l)
+            }
+            .padding(.horizontal, Spacing.m)
+            .frame(minHeight: Spacing.rowMinHeight)
+            if isExpanded {
+                VStack(alignment: .leading, spacing: Spacing.m) {
+                    ForEach(0..<2, id: \.self) { _ in
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
+                            SkeletonLine(font: Typography.eyebrow, width: 72)
+                            SkeletonLine(font: Typography.secondary)
+                            SkeletonLine(font: Typography.secondary, width: 176)
+                        }
+                    }
+                }
+                .padding(.leading, Spacing.xl)
+                .padding(.trailing, Spacing.m)
+                .padding(.bottom, Spacing.m)
+            }
+        }
+        .skeletonSweep()
+        .cardSurface()
+    }
+}
+
 /// Every meaning of a word grouped by part of speech; progress belongs to each meaning, not the word.
 /// Each meaning is a card that opens to its definition, example and skills.
 struct WordDetailSheet: View {
@@ -354,9 +396,8 @@ struct WordDetailSheet: View {
 
         switch load {
         case .loading:
-            ProgressView()
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, Spacing.l)
+            MeaningCardsSkeleton()
+                .padding(.top, Spacing.s)
         case .failed:
             VStack(alignment: .leading, spacing: Spacing.s) {
                 Text("Couldn’t load this word")

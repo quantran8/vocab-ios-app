@@ -218,8 +218,8 @@ struct JourneyWordsSheet: View {
                 .padding(.vertical, Spacing.s)
         case .loading?, .idle?, nil:
             if words.isEmpty || words.count < expected {
-                ProgressView()
-                    .frame(maxWidth: .infinity, minHeight: words.isEmpty ? 120 : Spacing.minTouchTarget)
+                JourneyWordRowsSkeleton(count: words.isEmpty ? 8 : 2, showsHeader: words.isEmpty)
+                    .padding(.top, words.isEmpty ? 0 : Spacing.s)
             }
         default:
             EmptyView()
@@ -261,5 +261,44 @@ struct JourneyWordsSheet: View {
         }
         .font(Typography.secondary)
         .padding(.vertical, Spacing.xxs)
+    }
+}
+
+/// A group's label and its card of words; the next page only needs the card.
+private struct JourneyWordRowsSkeleton: View {
+    let count: Int
+    let showsHeader: Bool
+
+    private static let widths: [CGFloat] = [72, 96, 64, 88]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if showsHeader {
+                HStack(spacing: Spacing.xs) {
+                    SkeletonBlock(width: 28, height: 28, radius: Radii.badge)
+                    SkeletonLine(font: Typography.wordClass, width: 144)
+                }
+                .frame(minHeight: Spacing.minTouchTarget)
+                .skeletonSweep()
+                .padding(.top, Spacing.s)
+                .padding(.bottom, Spacing.xxs)
+            }
+            VStack(spacing: 0) {
+                ForEach(0..<count, id: \.self) { index in
+                    if index > 0 { CardDivider() }
+                    HStack(spacing: Spacing.s) {
+                        SkeletonLine(font: Typography.body, width: Self.widths[index % Self.widths.count])
+                            .frame(width: 96, alignment: .leading)
+                        SkeletonLine(font: Typography.secondary, width: 176)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.vertical, Spacing.s)
+                }
+            }
+            .padding(.horizontal, Spacing.m)
+            .skeletonSweep()
+            .cardSurface()
+        }
+        .skeletonAccessibility()
     }
 }

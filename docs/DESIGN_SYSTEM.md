@@ -387,6 +387,22 @@ Một họ nút, hai cấp. Cùng icon nét, cùng màu Blue, cùng cách báo t
 
 Icon loa có 3 vạch sóng. Gợn sóng quanh nút chỉ dành cho ghi âm, vì chỉ micro đo âm thanh thật; loa đang phát chỉ chạy vạch sóng trên icon. Reduce Motion: loa hiện đủ 3 vạch đứng yên; micro một vòng đứng yên, không gợn sóng. Âm thanh không tự phát.
 
+### 5.7 Trạng thái đang tải
+
+| Đang chờ | Hiện |
+| --- | --- |
+| **Nội dung** có hình dạng biết trước (danh sách, card, trang) | Khung xám (skeleton) |
+| **Thao tác** vừa bấm (đăng nhập, lưu, mua, đổi mã, chấm bản ghi) | Vòng quay của iOS cạnh nút, hoặc trạng thái riêng của bài |
+| **Cả màn** chưa biết sẽ ra gì (soạn buổi học, tra từ) | Syllie bay (`SyllieLoadingView`) |
+
+Quy tắc của khung xám (`Skeleton.swift`, frame 9.4–9.4e):
+
+- Khối ink-100, đúng bố cục của nội dung thật: cùng card, lề, chiều cao dòng (`SkeletonLine` lấy chiều cao từ font), để nội dung hiện ra mà không nhảy.
+- Chữ đã biết (tiêu đề màn, tiêu đề khối, từ đang xem) hiện thật, không thành khung. Không hiện số 0 giả.
+- Danh sách vẽ 6–8 dòng, trang tiếp theo 2 dòng. Đã có dữ liệu cũ thì giữ dữ liệu cũ khi tải lại, không quay về khung.
+- Vệt sáng trắng lướt theo chiều đọc, mọi card cùng nhịp; viền card đứng yên. Reduce Motion: khung đứng yên.
+- VoiceOver đọc mỗi khung là một mục "Đang tải".
+
 ---
 
 ## 6. Vùng luyện tập
@@ -522,6 +538,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 - **Trang chủ:**
   - Lời chào tách hai dòng: "Chào buổi sáng" (17pt Semibold, ink-500) và tên (26pt Heavy, ink-950) trên một dòng. Tên dài tự thu nhỏ tới 80% rồi cắt "…". Syllie rộng khoảng 88pt bên phải, không có bóng.
   - Card "Bài học hôm nay" chỉ nói buổi học kế tiếp có gì ("10 từ ôn · 5 từ mới") và nút Blue "Bắt đầu". Phần nào bằng 0 thì bỏ, không ghi "0 từ ôn": chỉ "5 từ mới" hoặc "10 từ ôn"; cả hai bằng 0 thì ẩn dòng. Không có thanh tiến độ.
+  - Lần tải đầu, card là khung xám (5.7): ba ô, số, nhãn và số phút; nút "Bắt đầu" mờ. Không hiện số tạm rồi đổi. Tải lỗi thì hiện mục tiêu từ mới đã lưu và nút bấm được; tải lại thì giữ số cũ.
   - Dòng phụ 15pt Ink 500 "Khoảng 10 phút · thêm 2 nghĩa mới": thời lượng từ `sessionSize.estimatedMinutes` ở cả hai chế độ (0 thì bỏ), luôn là "Khoảng", không đồng hồ; nghĩa mở rộng chỉ ở dòng phụ, không vào tiêu đề.
   - Thử thách tạm ẩn.
   - Khi số từ chờ ôn vượt ngưỡng, card Bài học hôm nay có thêm một dòng dưới đường kẻ: "Còn N từ khác chờ ôn" / "Ôn riêng 10 từ, không có từ mới" (N = số từ đến hạn trừ phần bài học đã lấy). Chạm để bắt đầu buổi chỉ ôn. Không đặt thành card riêng tên "Ôn thêm": tách khỏi bài học thì không đọc được mục đích.
@@ -541,7 +558,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - Nghĩa chưa học của một từ đã biết: card mở có nút viền nhỏ "+ Học nghĩa này" (cả chiều ngang card). Chạm thì pill thành "Buổi tới" (đồng hồ, Blue 50 / Blue 700), nút biến mất, không toast.
   - Mỗi nghĩa đang mở có link "Báo lỗi nội dung" (ink muted, icon cờ) ngay sau Ví dụ, trên đường chia, tức là ngay dưới thứ nó báo; nghĩa đang hiện bản người học tự sửa thì không có. Card đóng không có cờ.
 - **Hành trình học tập** (trang con từ Trang chủ, chỉ là lịch sử, không bắt đầu gì): tiêu đề lớn, ngay dưới là segmented Tuần / Tháng / Tất cả (mặc định Tháng) nằm ngoài mọi card vì nó lọc cả trang, rồi dòng "Theo dõi từ …" (13pt Ink 500); tiêu đề mỗi phần ghi kỳ đang chọn. Mọi khối giữ cùng hình dạng ở cả ba kỳ, chỉ đổi giá trị; không vẽ gì theo từng ngày hay từng tuần ngoài số cột có trần (xem 3.11).
-  - **Vốn từ của bạn:** số chính là tổng vốn từ ("2.418 từ", 34pt ExtraBold), dưới là "**+128** từ mới tháng này · **+13** nghĩa mới" (nghĩa mới = `newMeanings − newWords`, 0 thì bỏ). Cột số từ mới theo khoảng: Tuần → mỗi ngày, Tháng → mỗi tuần, Tất cả → mỗi tháng tới 24 tháng, rồi mỗi quý, rồi mỗi năm. Cột Blue 300, khoảng đang diễn ra Blue 500, chỉ cột cao nhất có số; khoảng không học là gạch 4pt Ink 200, ngày chưa tới chỉ có nhãn; không trục, không lưới. Không dùng đường cộng dồn (luôn đi lên, không nói gì riêng).
+  - **Vốn từ của bạn:** số chính là tổng vốn từ ("2.418 từ", 34pt ExtraBold), dưới là "**+128** từ mới tháng này · **+13** nghĩa mới" (nghĩa mới = `newMeanings − newWords`, 0 thì bỏ). Cột số từ mới theo khoảng: Tuần → mỗi ngày, Tháng → mỗi tuần, Tất cả → mỗi tháng tới 24 tháng, rồi mỗi quý, rồi mỗi năm. Cột Blue 300, khoảng đang diễn ra Blue 500; khoảng không học là gạch 4pt Ink 200, ngày chưa tới chỉ có nhãn. Trục y bên trái: số nguyên từ 0, bước tròn 1 / 2 / 5 × 10ⁿ, tối đa 4 bước (12pt Ink 500), lưới ngang 1pt Ink 100, vạch 0 Ink 200. Không có số trên đỉnh cột: chạm một cột (vùng chạm cao hết biểu đồ) thì cột thành Blue 700 và nhãn nền Ink 800 "**+40 từ** · 16/11 – 22/11" hiện ở dải 32pt luôn chừa sẵn phía trên, nên không che cột và không đẩy trang; chạm lại để ẩn, đổi kỳ thì bỏ chọn. VoiceOver đọc từng cột. Tất cả: 5–8 cột theo tháng thì cách một cột một nhãn, trên 8 cột chỉ ghi năm ở cột đầu mỗi năm. Không dùng đường cộng dồn (luôn đi lên, không nói gì riêng).
   - **Từ mới [kỳ]** ("+N" bên phải tiêu đề): tối đa 11 ô từ mới nhất (thường 3 hàng) (ô từ viền 2pt Ink 200, cạnh dày 4pt, chỉ có từ); còn nữa thì ô phẳng "+N" (Ink 100) cuối hàng và link "Xem tất cả N từ ›"; đủ trên card thì link "Xem nghĩa ›". Chạm ô mở Chi tiết từ. Không có thanh ghép, màu hay dòng theo chủ đề trên trang.
   - **Sheet mọi từ của kỳ** (detent lớn): hàng chip lọc cuộn ngang ("Tất cả N", rồi chủ đề nhiều từ trước; icon chủ đề tô `topics.color` đậm thêm 25% là chỗ duy nhất có màu chủ đề; chip chọn là `.chip.on` chung). Bảng từ (cột từ 96pt, nghĩa đã học trong kỳ nối " · ", tối đa 2 dòng; không có tiến độ nghĩa: đó là trạng thái hiện tại của từ, xem ở Chi tiết từ) nhóm theo thời gian (Tuần → ngày, Tháng → tuần, Tất cả → tháng): mỗi nhóm một card, nhãn ngoài card phía trên (ô lịch 28pt, khoảng ngày 17pt Bold, "+N từ"), dính khi cuộn. Mặc định mọi nhóm mở; chạm nhãn để đóng/mở một nhóm, không lưu.
   - **Hoạt động [kỳ]:** một card ba điểm nhấn, mỗi dòng một hình 48×44 (tem, cúp, thẻ trên vòng lặp) và một câu (17pt Bold + 14pt Ink 500): "13 ngày học · 3/4 tuần đạt mục tiêu", "Ngày chăm nhất: 5 buổi · 18 thg 11" (chỉ khi ngày đó vượt số buổi thường gặp nhất của kỳ), "Ôn lại 86 từ · trong 26 buổi học" (từ khác nhau; một buổi = một lần tới Tổng kết, chuỗi Daily là 1). Dòng không có gì để nói thì ẩn; không còn dòng nào thì một câu nhẹ.
@@ -601,6 +618,7 @@ Mọi chuyển động đi qua `MotionCoordinator`. Khi bật Reduce Motion: chu
 | Chuyển bước                    | 360ms                                          |
 | Ô từ ở màn mở đầu phần         | cách nhau 60ms, ô cuối không quá 500ms (6.1)   |
 | Thanh tiến độ                  | 400ms                                          |
+| Vệt sáng của khung đang tải    | 1,2s, lặp lại mỗi 1,6s (5.7)                   |
 | Lắc khi sai                    | 400ms, chỉ ở Chọn đáp án và Nối cặp            |
 | Ăn mừng cuối buổi              | Syllie bay vào, pháo giấy theo nhịp của Syllie |
 
@@ -625,6 +643,7 @@ Mọi chuyển động đi qua `MotionCoordinator`. Khi bật Reduce Motion: chu
 - [ ] Không có dấu "." xanh cuối tiêu đề?
 - [ ] Có phương án Reduce Motion? Vùng chạm từ 44pt?
 - [ ] Đã xem với không có dữ liệu, ít dữ liệu và dữ liệu cực lớn (xem 3.11), ở mọi kỳ của bộ lọc?
+- [ ] Chờ nội dung thì có khung xám đúng hình nội dung, không phải vòng quay (xem 5.7)?
 - [ ] Người học lần đầu thấy màn này có hiểu ngay mà không phải đoán, so sánh hay nhớ quy luật nào không (xem 3.12)?
 
 **Vùng luyện tập**

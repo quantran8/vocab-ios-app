@@ -82,7 +82,21 @@ struct LearningJourneyView: View {
             SectionTitle(JourneyCopy.activityTitle(period))
                 .padding(.top, Spacing.xl)
             JourneyActivityCard(period: period, data: data)
+        } else if !hasFailed {
+            SectionTitle(JourneyCopy.newWordsTitle(period))
+                .padding(.top, Spacing.xl)
+            JourneyTilesSkeleton()
+                .padding(Spacing.m)
+                .cardSurface()
+
+            SectionTitle(JourneyCopy.activityTitle(period))
+                .padding(.top, Spacing.xl)
+            JourneyActivitySkeleton()
         }
+    }
+
+    private var hasFailed: Bool {
+        if case .failed? = journey.periodLoads[period] { true } else { false }
     }
 
     // MARK: Vocabulary
@@ -102,8 +116,7 @@ struct LearningJourneyView: View {
                     }
                 }
             default:
-                ProgressView()
-                    .frame(maxWidth: .infinity, minHeight: 180)
+                JourneyVocabularySkeleton()
             }
         }
         .padding(Spacing.m)
@@ -143,6 +156,7 @@ struct LearningJourneyView: View {
         .accessibilityElement(children: .combine)
 
         JourneyBars(bars: JourneyBar.make(data, kind: period))
+            .id(period)
     }
 
     // MARK: New words
@@ -171,7 +185,7 @@ struct LearningJourneyView: View {
                                 .foregroundStyle(Color.mutedInk)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         } else {
-                            ProgressView().frame(maxWidth: .infinity, minHeight: 80)
+                            JourneyTilesSkeleton()
                         }
                     } else {
                         FlowLayout(spacing: Spacing.xs, lineSpacing: Spacing.xs, alignment: .leading) {
@@ -237,6 +251,70 @@ struct LearningJourneyView: View {
     }
 }
 
+// MARK: - Loading
+
+private struct JourneyVocabularySkeleton: View {
+    private static let bars: [CGFloat] = [48, 80, 64, 112, 72]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                SkeletonLine(font: Typography.display, width: 176)
+                SkeletonLine(font: Typography.secondary, width: 208)
+            }
+            HStack(alignment: .bottom, spacing: Spacing.xs) {
+                ForEach(Self.bars, id: \.self) { height in
+                    VStack(spacing: Spacing.xxs) {
+                        SkeletonBlock(width: 28, height: height, radius: Radii.highlight)
+                        SkeletonBlock(width: 28, height: Spacing.s, radius: Spacing.xxs)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(height: JourneyBars.frameHeight, alignment: .bottom)
+        }
+        .skeletonSweep()
+        .skeletonAccessibility()
+    }
+}
+
+private struct JourneyTilesSkeleton: View {
+    private static let widths: [CGFloat] = [88, 112, 72, 96, 120, 80, 104, 64]
+
+    var body: some View {
+        FlowLayout(spacing: Spacing.xs, lineSpacing: Spacing.xs, alignment: .leading) {
+            ForEach(Self.widths, id: \.self) { width in
+                SkeletonBlock(width: width, height: 32 + Spacing.tileDepth, radius: Radii.tile)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .skeletonSweep()
+        .skeletonAccessibility()
+    }
+}
+
+private struct JourneyActivitySkeleton: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(0..<3, id: \.self) { index in
+                if index > 0 { CardDivider() }
+                HStack(spacing: Spacing.s) {
+                    SkeletonBlock(width: 48, height: 44)
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        SkeletonLine(font: Typography.wordClass, width: 160)
+                        SkeletonLine(font: Typography.secondary, width: 112)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(Spacing.m)
+            }
+        }
+        .skeletonSweep()
+        .cardSurface()
+        .skeletonAccessibility()
+    }
+}
+
 /// The period-dependent copy of the page and its sheet.
 enum JourneyCopy {
     static func newWordsTitle(_ period: JourneyPeriod) -> LocalizedStringKey {
@@ -293,54 +371,155 @@ struct WordTileLabel: View {
     }
 }
 
-/// One bar of new words per bucket. Blue 300, the bucket in progress Blue 500, the tallest bar carries its number;
-/// a bucket with nothing learned is a 4 pt Ink 200 stub, a day still ahead only its label. No axes, no grid.
+/// One bar of new words per bucket over a y-axis. Blue 300, the bucket in progress Blue 500; a tap on a column shows
+/// its count in the band above the plot (Blue 700 bar), a second tap hides it. A bucket with nothing learned is a
+/// 4 pt Ink 200 stub, a day still ahead only its label.
 private struct JourneyBars: View {
+    @Environment(\.motion) private var motion
     let bars: [JourneyBar]
+    @State private var selectedID: String?
+
     private static let height: CGFloat = 112
+    private static let labelHeight: CGFloat = 16
+    /// Always reserved, so the callout never covers a bar or moves the page.
+    private static let calloutBand: CGFloat = 32
+    static let frameHeight: CGFloat = calloutBand + height + Spacing.xxs + labelHeight
 
     var body: some View {
-        let top = bars.compactMap(\.words).max() ?? 0
-        let topIndex = top > 0 ? bars.firstIndex { $0.words == top } : nil
-        HStack(alignment: .bottom, spacing: bars.count > 8 ? Spacing.xxs : Spacing.xs) {
-            ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
-                VStack(spacing: Spacing.xxs) {
-                    if index == topIndex, let words = bar.words {
-                        Text(words, format: .number.locale(AppLanguage.active.locale))
-                            .font(Typography.caption.weight(.bold).monospacedDigit())
-                            .foregroundStyle(Color.ink700)
-                            .lineLimit(1)
-                            .fixedSize()
-                    }
+        let ticks = JourneyScale.ticks(max: bars.compactMap(\.words).max() ?? 0)
+        let top = max(ticks.last ?? 0, 1)
+        HStack(alignment: .top, spacing: Spacing.xs) {
+            axis(ticks, top: top)
+            HStack(spacing: 0) {
+                ForEach(bars) { bar in
                     column(bar, top: top)
+                }
+            }
+            .background(alignment: .top) { grid(ticks, top: top) }
+            .overlay(alignment: .top) { callout }
+        }
+        .frame(height: Self.frameHeight)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("New words per period"))
+    }
+
+    /// Distance of a value's line from the top of the frame.
+    private func lineY(_ value: Int, top: Int) -> CGFloat {
+        Self.calloutBand + Self.height * (1 - CGFloat(value) / CGFloat(top))
+    }
+
+    private func axis(_ ticks: [Int], top: Int) -> some View {
+        ZStack(alignment: .topTrailing) {
+            ForEach(ticks, id: \.self) { tick in
+                Text(tick, format: .number.locale(AppLanguage.active.locale))
+                    .font(Typography.caption.monospacedDigit())
+                    .foregroundStyle(Color.mutedInk)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(height: Self.labelHeight)
+                    .offset(y: lineY(tick, top: top) - Self.labelHeight / 2)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func grid(_ ticks: [Int], top: Int) -> some View {
+        ZStack(alignment: .top) {
+            ForEach(ticks, id: \.self) { tick in
+                Rectangle()
+                    .fill(tick == 0 ? Color.ink200 : Color.ink100)
+                    .frame(height: 1)
+                    .offset(y: lineY(tick, top: top))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func column(_ bar: JourneyBar, top: Int) -> some View {
+        let isSelected = bar.id == selectedID
+        return VStack(spacing: Spacing.xxs) {
+            VStack(spacing: 0) {
+                Rectangle()
+                    .fill(isSelected ? Color.ink300 : Color.clear)
+                    .frame(width: 1)
+                    .frame(maxHeight: .infinity)
+                mark(bar, top: top, isSelected: isSelected)
+                    .padding(.horizontal, bars.count > 8 ? Spacing.xxs / 2 : Spacing.xxs)
+            }
+            .frame(height: Self.calloutBand + Self.height)
+            // A zero-width base lets a long label spill over its neighbours without widening the column.
+            Color.clear
+                .frame(height: Self.labelHeight)
+                .overlay {
                     Text(verbatim: bar.label)
                         .font(Typography.caption)
                         .foregroundStyle(Color.mutedInk)
                         .lineLimit(1)
                         .fixedSize()
-                        .frame(height: 16)
                 }
-                .frame(maxWidth: .infinity)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            motion.perform(MotionTokens.press) {
+                selectedID = isSelected || bar.words == nil ? nil : bar.id
             }
         }
-        .frame(height: Self.height + 44, alignment: .bottom)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("New words per period"))
-        .accessibilityValue(Text(verbatim: bars.compactMap { bar in bar.words.map { "\(bar.label) \($0)" } }.joined(separator: ", ")))
+        .accessibilityLabel(Text(verbatim: bar.title))
+        .accessibilityValue(Text("+\(bar.words ?? 0) words"))
+        .accessibilityHidden(bar.words == nil)
     }
 
     @ViewBuilder
-    private func column(_ bar: JourneyBar, top: Int) -> some View {
+    private func mark(_ bar: JourneyBar, top: Int, isSelected: Bool) -> some View {
         switch bar.words {
         case nil:
             Color.clear.frame(height: 0)
         case 0?:
-            Capsule().fill(Color.ink200).frame(maxWidth: 28).frame(height: 4)
+            Capsule().fill(isSelected ? Color.ink400 : Color.ink200).frame(maxWidth: 28).frame(height: 4)
         case let words?:
             UnevenRoundedRectangle(topLeadingRadius: 6, bottomLeadingRadius: 2, bottomTrailingRadius: 2, topTrailingRadius: 6, style: .continuous)
-                .fill(bar.isCurrent ? Color.blue500 : Color.blue300)
+                .fill(isSelected ? Color.blue700 : bar.isCurrent ? Color.blue500 : Color.blue300)
                 .frame(maxWidth: 28)
-                .frame(height: max(6, Self.height * CGFloat(words) / CGFloat(max(top, 1))))
+                .frame(height: max(6, Self.height * CGFloat(words) / CGFloat(top)))
+        }
+    }
+
+    @ViewBuilder
+    private var callout: some View {
+        if let index = bars.firstIndex(where: { $0.id == selectedID }), let words = bars[index].words {
+            CalloutLayout(center: (CGFloat(index) + 0.5) / CGFloat(bars.count)) {
+                (Text("+\(words) words").fontWeight(.bold) + Text(verbatim: " · \(bars[index].title)"))
+                    .font(Typography.caption.monospacedDigit())
+                    .foregroundStyle(Color.surface)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, Spacing.xs)
+                    .frame(height: 24)
+                    .background(Color.ink800, in: RoundedRectangle(cornerRadius: Radii.badge, style: .continuous))
+            }
+            .frame(height: 24)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .transition(.opacity)
+        }
+    }
+}
+
+/// Centres its child on a share of the width, kept inside both edges.
+private struct CalloutLayout: Layout {
+    let center: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for subview in subviews {
+            let width = min(subview.sizeThatFits(ProposedViewSize(bounds.size)).width, bounds.width)
+            let x = min(max(0, bounds.width * center - width / 2), bounds.width - width)
+            subview.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: bounds.height))
         }
     }
 }

@@ -91,6 +91,16 @@ final class LearningJourneyTests: XCTestCase {
         XCTAssertEqual(bars.map(\.isCurrent), [false, false, true, false, false, false, false])
     }
 
+    func testTheScaleUsesRoundWholeSteps() {
+        XCTAssertEqual(JourneyScale.ticks(max: 0), [0])
+        XCTAssertEqual(JourneyScale.ticks(max: 1), [0, 1])
+        XCTAssertEqual(JourneyScale.ticks(max: 3), [0, 1, 2, 3])
+        XCTAssertEqual(JourneyScale.ticks(max: 5), [0, 2, 4, 6])
+        XCTAssertEqual(JourneyScale.ticks(max: 40), [0, 10, 20, 30, 40])
+        XCTAssertEqual(JourneyScale.ticks(max: 310), [0, 100, 200, 300, 400])
+        XCTAssertEqual(JourneyScale.ticks(max: 12_345), [0, 5_000, 10_000, 15_000])
+    }
+
     func testTheMonthHasOneBarPerWeek() throws {
         // November 2026 starts on a Sunday: weeks 1, 2–8, 9–15, 16–22, 23–29, 30; today is the 25th.
         let json = #"""

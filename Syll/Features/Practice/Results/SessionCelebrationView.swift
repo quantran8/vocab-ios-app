@@ -15,7 +15,7 @@ struct SessionCelebrationView: View {
     @Environment(\.soundEffects) private var sounds
     @State private var variant: CelebrationVariant?
     @State private var showsCopy = false
-    /// Set once the artboard is playing; the sound cues count from then.
+    /// Set once the artboard is playing; the soundtrack starts then.
     @State private var animationStarted = false
 
     var body: some View {
@@ -54,31 +54,20 @@ struct SessionCelebrationView: View {
         }
         .task {
             let variant = fixedVariant ?? CelebrationVariant.next()
-            sounds.prepareCues(variant.soundCues.map(\.name))
+            sounds.prepareCues([variant.soundtrack])
             self.variant = variant
             if !motion.reduceMotion {
                 try? await Task.sleep(for: variant.landing)
             }
             reveal()
         }
-        // Cancelled with the view, so leaving early stops the remaining cues.
-        .task(id: animationStarted) {
-            guard animationStarted, let variant else { return }
-            await playSoundCues(variant.soundCues)
+        .onChange(of: animationStarted) {
+            guard let variant else { return }
+            sounds.playCue(variant.soundtrack)
         }
-    }
-
-    /// Each cue starts at its offset from the start of the animation.
-    private func playSoundCues(_ cues: [CelebrationVariant.SoundCue]) async {
-        let clock = ContinuousClock()
-        let start = clock.now
-        for cue in cues.sorted(by: { $0.at < $1.at }) {
-            do {
-                try await clock.sleep(until: start + cue.at)
-            } catch {
-                return
-            }
-            sounds.playCue(cue.name)
+        .onDisappear {
+            guard let variant else { return }
+            sounds.stopCue(variant.soundtrack)
         }
     }
 
@@ -225,41 +214,9 @@ enum CelebrationVariant: String, CaseIterable {
         }
     }
 
-    /// A sound in `Resources/Sounds` (`<name>.wav`) and when it starts, counted from the start of the animation.
-    struct SoundCue: Equatable {
-        let name: String
-        let at: Duration
-    }
-
-    /// Matched to the variant's timeline in `syllie.riv` (60 fps): keep in sync when the timing changes there.
-    var soundCues: [SoundCue] {
-        switch self {
-        case .puff: [ // inhale f20–58, pop f58, land f118
-            SoundCue(name: "celebrate_puff_inhale", at: .seconds(0.30)),
-            SoundCue(name: "celebrate_puff_pop", at: .seconds(0.95)),
-            SoundCue(name: "celebrate_puff_land", at: .seconds(1.95)),
-        ]
-        case .fireworks: [ // rise f0–120 with bursts behind, finale f126
-            SoundCue(name: "celebrate_fireworks_rise", at: .zero),
-            SoundCue(name: "celebrate_fireworks_finale", at: .seconds(2.08)),
-        ]
-        case .flip: [ // launch f38, double flip f48–120, land f130
-            SoundCue(name: "celebrate_flip_jump", at: .seconds(0.60)),
-            SoundCue(name: "celebrate_flip_spin", at: .seconds(0.85)),
-            SoundCue(name: "celebrate_flip_land", at: .seconds(2.15)),
-        ]
-        case .loop: [ // two loops f24–108, sparkle burst f150
-            SoundCue(name: "celebrate_loop_swoosh", at: .seconds(0.35)),
-            SoundCue(name: "celebrate_loop_sparkle", at: .seconds(2.45)),
-        ]
-        case .bounce: [ // hops land f48 and f84, launch f94, final landing f150
-            SoundCue(name: "celebrate_bounce_boing", at: .seconds(0.78)),
-            SoundCue(name: "celebrate_bounce_boing", at: .seconds(1.38)),
-            SoundCue(name: "celebrate_bounce_launch", at: .seconds(1.55)),
-            SoundCue(name: "celebrate_bounce_land", at: .seconds(2.48)),
-        ]
-        }
-    }
+    /// One sound for the whole animation, scored to its frames: when the timing changes in `syllie.riv`,
+    /// update `design/sounds/celebration.py` too (design/sounds/README.md).
+    var soundtrack: String { "celebrate_\(rawValue)" }
 
     private static let lastKey = "celebration.lastVariant"
 

@@ -110,6 +110,24 @@ struct HomeView: View {
         }
     }
 
+    /// `sessionParts` before the server answers: no picture and no number, so nothing is shown that may turn out wrong.
+    private var sessionPartsSkeleton: some View {
+        HStack(alignment: .top, spacing: Spacing.xs) {
+            ForEach(0..<3, id: \.self) { _ in
+                VStack(spacing: 0) {
+                    SkeletonBlock(width: 72, height: 72, radius: Radii.card)
+                    SkeletonLine(font: Typography.screenTitle.weight(.heavy), width: 32)
+                        .padding(.top, Spacing.xs)
+                    SkeletonLine(font: Typography.micro, width: 64)
+                        .padding(.top, Spacing.xxs)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .skeletonSweep()
+        .skeletonAccessibility()
+    }
+
     private func sessionCounts(_ status: DailyLessonStatus) -> Text? {
         let parts = [
             status.sessionReviews > 0 ? Text("\(status.sessionReviews) to review") : nil,
@@ -171,7 +189,12 @@ struct HomeView: View {
                         lessonInfoButton(status)
                             .padding(.vertical, -(Spacing.minTouchTarget - Spacing.l) / 2)
                     }
-                    if status.scope != .exhaustedNoCustom, let minutes = status.estimatedMinutes {
+                    if learner.isLoadingHome {
+                        Spacer(minLength: Spacing.xs)
+                        SkeletonLine(font: Typography.micro, width: 80)
+                            .skeletonSweep()
+                            .accessibilityHidden(true)
+                    } else if status.scope != .exhaustedNoCustom, let minutes = status.estimatedMinutes {
                         Spacer(minLength: Spacing.xs)
                         Text("About \(minutes) min")
                             .font(Typography.micro.monospacedDigit())
@@ -180,7 +203,10 @@ struct HomeView: View {
                 }
                 .frame(minHeight: Spacing.l)
 
-                if case .exhaustedNoCustom = status.scope {
+                if learner.isLoadingHome {
+                    sessionPartsSkeleton
+                        .padding(.top, Spacing.m)
+                } else if case .exhaustedNoCustom = status.scope {
                     HStack(alignment: .top, spacing: Spacing.s) {
                         SpotTile(art: .jarSpot)
                         VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -441,7 +467,9 @@ struct HomeView: View {
 
     @ViewBuilder
     private func actions(_ status: DailyLessonStatus, due: Int) -> some View {
-        if case .exhaustedNoCustom = status.scope {
+        if learner.isLoadingHome {
+            PrimaryButton(title: "Start", isEnabled: false, kind: .practice) {}
+        } else if case .exhaustedNoCustom = status.scope {
             VStack(spacing: Spacing.s) {
                 if due > 0 {
                     PrimaryButton(title: "Review \(status.sessionReviews) words", shimmers: true, kind: .practice) { startReviewOnly() }

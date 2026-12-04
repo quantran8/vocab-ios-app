@@ -29,9 +29,7 @@ struct RankingView: View {
                     statsCard(mine)
                         .padding(.top, Spacing.l)
                 } else if ranking.isLoading {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, Spacing.l)
+                    RankingSkeleton(showsBoard: !ranking.isBoardClosed)
                 }
                 if let error = ranking.error {
                     message(Text(verbatim: error))
@@ -324,6 +322,71 @@ struct RankingView: View {
                 notice = error.asAPIError.userMessage
             }
         }
+    }
+}
+
+/// The week's line, the stats card and the board while the first load runs.
+private struct RankingSkeleton: View {
+    let showsBoard: Bool
+
+    private static let nameWidths: [CGFloat] = [120, 88, 136, 104]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SkeletonLine(font: Typography.secondary, width: 220)
+                .skeletonSweep()
+                .padding(.top, Spacing.xs)
+
+            HStack(spacing: 0) {
+                figure
+                Rectangle()
+                    .fill(Color.divider)
+                    .frame(width: Borders.hairline)
+                figure
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .skeletonSweep()
+            .cardSurface()
+            .padding(.top, Spacing.l)
+
+            if showsBoard {
+                SkeletonBlock(height: Spacing.xl, radius: Radii.badge)
+                    .skeletonSweep()
+                    .padding(.top, Spacing.l)
+                VStack(spacing: 0) {
+                    ForEach(0..<6, id: \.self) { index in
+                        if index > 0 { CardDivider() }
+                        row(nameWidth: Self.nameWidths[index % Self.nameWidths.count])
+                    }
+                }
+                .skeletonSweep()
+                .cardSurface()
+                .padding(.top, Spacing.m)
+            }
+        }
+        .skeletonAccessibility()
+    }
+
+    private var figure: some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            SkeletonLine(font: Typography.stat, width: 72)
+            SkeletonLine(font: Typography.micro, width: 88)
+        }
+        .padding(Spacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func row(nameWidth: CGFloat) -> some View {
+        HStack(spacing: Spacing.s) {
+            SkeletonBlock(width: Spacing.m, height: Spacing.m, radius: Radii.highlight)
+                .frame(width: Spacing.l + Spacing.xxs)
+            SkeletonBlock(width: Spacing.iconBadge, height: Spacing.iconBadge, radius: Spacing.iconBadge / 2)
+            SkeletonLine(font: Typography.body, width: nameWidth)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            SkeletonBlock(width: 48, height: Spacing.m, radius: Radii.highlight)
+        }
+        .padding(.horizontal, Spacing.m)
+        .frame(minHeight: Spacing.tileMinHeight)
     }
 }
 

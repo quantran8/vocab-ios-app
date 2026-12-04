@@ -12,6 +12,9 @@ final class LearnerStore {
     private(set) var phase: Phase = .loading
     private(set) var profile: UserProfile?
     private(set) var home: LearnHome?
+    private var homeLoadFailed = false
+    /// The first answer is still on its way. False once it failed, so a lesson can start without the figures.
+    var isLoadingHome: Bool { home == nil && !homeLoadFailed }
     private(set) var challenges: [CheckpointChallenge] = []
     /// The pages loaded so far for `wordsQuery`, not the whole library.
     private(set) var words: [WordProgress] = []
@@ -76,7 +79,11 @@ final class LearnerStore {
         async let path: Void = refreshJourney()
         // Topic progress ("45/120", "Finished") moves with every session.
         async let catalog = try? api.catalog()
-        if let home = await home { self.home = home }
+        if let home = await home {
+            self.home = home
+        } else if !Task.isCancelled {
+            homeLoadFailed = true
+        }
         if let catalog = await catalog { TopicCatalog.update(with: catalog) }
         if let challenges = await challenges { self.challenges = challenges }
         if let stats = await stats { wordStats = stats }
@@ -328,6 +335,7 @@ final class LearnerStore {
         phase = .loading
         profile = nil
         home = nil
+        homeLoadFailed = false
         challenges = []
         wordsGeneration += 1
         words = []

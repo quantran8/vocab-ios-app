@@ -44,6 +44,9 @@ enum MotionTokens {
     static let shimmerSweep: Double = 1.4
     /// Time from one shimmer sweep to the next, including the pause between them.
     static let shimmerCycle: Double = 4
+    /// Time for the light to cross a loading skeleton, and from one sweep to the next.
+    static let skeletonSweep: Double = 1.2
+    static let skeletonCycle: Double = 1.6
 
     // Word introduction recipes (visual only — never a navigation gate)
     static let introLetter = Animation.spring(response: 0.38, dampingFraction: 0.82)

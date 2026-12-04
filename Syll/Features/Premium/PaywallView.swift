@@ -351,6 +351,29 @@ private struct PaywallCompareStep: View {
 
 // MARK: - Step 2: plans
 
+/// The yearly and monthly cards while the App Store answers.
+private struct PlanCardsSkeleton: View {
+    var body: some View {
+        VStack(spacing: Spacing.m) {
+            ForEach(0..<2, id: \.self) { _ in
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    HStack {
+                        SkeletonLine(font: Typography.wordClass, width: 80)
+                        Spacer(minLength: Spacing.s)
+                        SkeletonBlock(width: 28, height: 28, radius: 14)
+                    }
+                    SkeletonLine(font: Typography.stat, width: 152)
+                    SkeletonLine(font: Typography.secondary, width: 184)
+                }
+                .padding(Spacing.m)
+                .skeletonSweep()
+                .cardSurface()
+            }
+        }
+        .skeletonAccessibility()
+    }
+}
+
 private struct PaywallPlansStep: View {
     @Binding var selectedID: String?
     let onRedeem: () -> Void
@@ -378,8 +401,8 @@ private struct PaywallPlansStep: View {
 
                 if purchases.offers.isEmpty {
                     if purchases.activity == .loadingOffers {
-                        ProgressView()
-                            .frame(maxWidth: .infinity, minHeight: Spacing.rowMinHeight * 2)
+                        PlanCardsSkeleton()
+                            .padding(.top, Spacing.l)
                     }
                 } else {
                     VStack(spacing: Spacing.m) {

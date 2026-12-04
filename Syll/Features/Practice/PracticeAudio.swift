@@ -198,6 +198,8 @@ protocol SoundEffectsPlaying: AnyObject {
     func prepareCues(_ names: [String])
     /// Plays a named cue; it may overlap other cues. A missing file is skipped.
     func playCue(_ name: String)
+    /// Fades out a cue that is still playing.
+    func stopCue(_ name: String)
 }
 
 extension EnvironmentValues {
@@ -220,6 +222,7 @@ final class SoundEffects: SoundEffectsPlaying {
     func playClick() { Task { [player] in await player.playClick() } }
     func prepareCues(_ names: [String]) { Task { [player] in await player.prepare(names) } }
     func playCue(_ name: String) { Task { [player] in await player.playCue(name) } }
+    func stopCue(_ name: String) { Task { [player] in await player.stopCue(name) } }
 }
 
 /// Owns the cue players off the main thread: `play()` activates the audio session when it isn't active,
@@ -241,8 +244,14 @@ private actor CuePlayer {
     func playCue(_ name: String) {
         prepare([name])
         guard let player = cues[name] else { return }
+        player.volume = 1
         player.currentTime = 0
         player.play()
+    }
+
+    func stopCue(_ name: String) {
+        guard let player = cues[name], player.isPlaying else { return }
+        player.setVolume(0, fadeDuration: 0.25)
     }
 
     func load() {
@@ -283,6 +292,7 @@ final class SilentSoundEffects: SoundEffectsPlaying {
     func playClick() {}
     func prepareCues(_ names: [String]) {}
     func playCue(_ name: String) {}
+    func stopCue(_ name: String) {}
 }
 
 @MainActor

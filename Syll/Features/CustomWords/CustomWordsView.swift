@@ -75,10 +75,7 @@ struct CustomWordsView: View {
     private var content: some View {
         switch store.listPhase {
         case .loading:
-            ProgressView()
-                .controlSize(.large)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, Spacing.xl)
+            WordRowsSkeleton(count: 6, verticalPadding: Spacing.m)
         case .failed(let message):
             VStack(alignment: .leading, spacing: Spacing.m) {
                 errorText(message)

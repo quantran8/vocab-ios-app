@@ -86,7 +86,8 @@ struct MyWordsView: View {
     private func wordList(_ words: [WordProgress]) -> some View {
         if words.isEmpty {
             if learner.isSearchingWords {
-                loadingRow
+                WordRowsSkeleton(count: 6)
+                    .padding(.top, Spacing.xs)
             } else if let error = learner.wordsError {
                 retry(error) { await learner.loadWords(matching: trimmedQuery) }
             } else if !learner.wordsQuery.isEmpty {
@@ -106,7 +107,7 @@ struct MyWordsView: View {
                         }
                 }
                 if learner.isLoadingMoreWords {
-                    loadingRow
+                    WordRowsSkeleton(count: 2)
                 } else if let error = learner.wordsError {
                     retry(error) {
                         if learner.hasMoreWords {
@@ -120,12 +121,6 @@ struct MyWordsView: View {
             .opacity(learner.isSearchingWords ? 0.5 : 1)
             .padding(.top, Spacing.xs)
         }
-    }
-
-    private var loadingRow: some View {
-        ProgressView()
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Spacing.m)
     }
 
     private func retry(_ message: String, action: @escaping () async -> Void) -> some View {

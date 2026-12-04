@@ -165,6 +165,15 @@ enum JourneyDate {
         return formatter.string(from: from, to: to)
     }
 
+    /// "Apr – Jun 2025"; both ends included.
+    static func monthRange(from: Date, through: Date) -> String {
+        let formatter = DateIntervalFormatter()
+        formatter.locale = AppLanguage.active.locale
+        formatter.timeZone = calendar.timeZone
+        formatter.dateTemplate = "yMMM"
+        return formatter.string(from: from, to: through)
+    }
+
     /// "Thu, 26 Nov" for a day's group in the word sheet.
     static func dayTitle(_ date: Date) -> String {
         date.formatted(style(Date.FormatStyle().weekday(.abbreviated).day().month(.abbreviated)))
@@ -258,8 +267,10 @@ struct JourneyWord: Decodable, Equatable, Identifiable {
 struct JourneyBar: Equatable, Identifiable {
     /// The bucket's first day, `yyyy-MM-dd`.
     let start: String
-    /// "T2", "3/11", "2025"; empty when the bar goes unlabelled (All, between years).
+    /// "T2", "3/11", "2025"; empty when the bar goes unlabelled (All, with many bars).
     let label: String
+    /// The whole bucket, for the callout and VoiceOver: "Thu, 26 Nov", "23/11 – 29/11", "Apr – Jun 2025".
+    let title: String
     /// Nil for a bucket still ahead (drawn as its label only).
     let words: Int?
     /// The bucket in progress, today's.
@@ -293,6 +304,7 @@ struct JourneyBar: Equatable, Identifiable {
                       let next = calendar.date(byAdding: .day, value: 1, to: day) else { return nil }
                 let ahead = today.map { day > $0 } ?? true
                 return JourneyBar(start: JourneyDate.string(day), label: JourneyDate.stampLabel(JourneyDate.string(day)),
+                                  title: JourneyDate.dayTitle(day),
                                   words: ahead ? nil : words(from: day, to: next), isCurrent: today == day)
             }
         case .month:
@@ -307,6 +319,7 @@ struct JourneyBar: Equatable, Identifiable {
                 let ahead = today.map { weekStart > $0 } ?? true
                 let current = today.map { $0 >= weekStart && $0 < next } ?? false
                 bars.append(JourneyBar(start: JourneyDate.string(weekStart), label: JourneyDate.axis(weekStart, granularity: "day"),
+                                       title: JourneyDate.weekRange(start: JourneyDate.string(weekStart), endExclusive: JourneyDate.string(next)),
                                        words: ahead ? nil : words(from: weekStart, to: next), isCurrent: current))
                 weekStart = next
             }
@@ -320,19 +333,46 @@ struct JourneyBar: Equatable, Identifiable {
             for (index, point) in cumulative.enumerated() {
                 guard let to = calendar.date(byAdding: .day, value: 1, to: point.date) else { continue }
                 let year = calendar.component(.year, from: from)
-                // Few bars: every one labelled; many: only each year's first.
+                // Few bars: every one labelled, or every second when month names would collide; many: only each year's first.
                 let label: String
                 if count <= 8 {
-                    label = JourneyDate.axis(from, granularity: period.bucketGranularity)
+                    let isWide = !["day", "year"].contains(period.bucketGranularity)
+                    label = isWide && count > 4 && index % 2 == 1 ? "" : JourneyDate.axis(from, granularity: period.bucketGranularity)
                 } else {
                     label = year != lastYear ? String(year) : ""
                 }
                 lastYear = year
-                bars.append(JourneyBar(start: JourneyDate.string(from), label: label, words: words(from: from, to: to),
+                bars.append(JourneyBar(start: JourneyDate.string(from), label: label,
+                                       title: title(from: from, through: point.date, granularity: period.bucketGranularity),
+                                       words: words(from: from, to: to),
                                        isCurrent: index == count - 1))
                 from = to
             }
             return bars
+        }
+    }
+
+    private static func title(from: Date, through: Date, granularity: String) -> String {
+        switch granularity {
+        case "day": JourneyDate.dayTitle(from)
+        case "month": JourneyDate.monthTitle(from)
+        case "year": JourneyDate.axis(from, granularity: granularity)
+        default: JourneyDate.monthRange(from: from, through: through)
+        }
+    }
+}
+
+/// The y-axis of the bars: whole numbers from 0, a 1 / 2 / 5 × 10ⁿ step, at most four steps.
+enum JourneyScale {
+    static func ticks(max top: Int) -> [Int] {
+        guard top > 0 else { return [0] }
+        var magnitude = 1
+        while true {
+            for factor in [1, 2, 5] where factor * magnitude * 4 >= top {
+                let step = factor * magnitude
+                return Array(stride(from: 0, through: (top + step - 1) / step * step, by: step))
+            }
+            magnitude *= 10
         }
     }
 }

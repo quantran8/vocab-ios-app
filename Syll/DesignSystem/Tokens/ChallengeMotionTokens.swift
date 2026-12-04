@@ -20,3 +20,21 @@ extension MotionTokens {
     /// The "Start" callout over the current map level bobbing up and down.
     static let mapCalloutBob = Animation.easeInOut(duration: 0.9).repeatForever(autoreverses: true)
 }
+
+/// Daily Challenge (docs/daily-challenge.md §2).
+extension MotionTokens {
+    /// A matched pair flying into each other, after `matchCorrectHold`.
+    static let matchMergeDuration: Double = 0.2
+    static let matchMerge = Animation.easeIn(duration: matchMergeDuration)
+    /// The stressed syllable swelling while the word is read, and roughly how long a word takes to read.
+    static let stressSwell = Animation.spring(response: 0.28, dampingFraction: 0.55)
+    static let stressSwellScale: CGFloat = 1.18
+    static let stressSwellHold: Double = 0.35
+    static let spokenWord: Double = 0.7
+    /// "+20" rising from the score.
+    static let gainRise = Animation.easeOut(duration: 0.7)
+    /// A lost heart falling apart.
+    static let heartBreak = Animation.easeIn(duration: 0.5)
+    /// From one heartbeat of the wager to the next.
+    static let wagerPulse: Double = 1.1
+}

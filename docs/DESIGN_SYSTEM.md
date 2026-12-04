@@ -511,7 +511,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 ### 6.7 Quy tắc nội dung trong bài học
 
 - Không lộ đáp án trước khi bài tập kết thúc. Đáp án chỉ nằm trong panel đáy.
-- Âm thanh không tự phát.
+- Âm thanh không tự phát. Ngoại lệ: Thử thách mỗi ngày tự đọc từ ở hai câu trọng âm đầu và sau khi trả lời ([daily-challenge.md](daily-challenge.md) mục 2).
 - Mỗi lúc chỉ có một hành động chính.
 - Sai không bị phạt về cảm xúc: giọng trung tính, luôn có đường đi tiếp.
 

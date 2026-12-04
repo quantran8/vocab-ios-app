@@ -3,9 +3,11 @@ import SwiftUI
 struct PracticeLabView: View {
     @Environment(TemplateSandboxStore.self) private var sandbox
     @Environment(ChallengeRunStore.self) private var challengeRun
+    @Environment(DailyChallengeStore.self) private var dailyChallenge
     @Environment(\.motion) private var motion
     @State private var resultFixtures: [ResultLabFixture] = []
     @State private var shownResult: ResultLabFixture?
+    @State private var isPlayingDailyChallenge = false
 
     var body: some View {
         ScrollView {
@@ -35,6 +37,11 @@ struct PracticeLabView: View {
                         .font(Typography.emphasis)
                         .foregroundStyle(Color.ink)
                         .accessibilityAddTraits(.isHeader)
+                    if dailyChallenge.setCount > 0 {
+                        GameCard(title: "Daily Challenge", subtitle: "Matching, word stress and spelling in about two minutes.", systemImage: "puzzlepiece.fill") {
+                            isPlayingDailyChallenge = true
+                        }
+                    }
                     // A static plan on the same engine as a live run: no API, no commit, no stars.
                     GameCard(title: "Match Madness", subtitle: "A 90-second round with example words.", systemImage: "timer") {
                         motion.perform(MotionTokens.transition) { challengeRun.startSandbox(plan: .sandbox(), timed: true) }
@@ -63,6 +70,9 @@ struct PracticeLabView: View {
         .fullScreenCover(item: $shownResult) { fixture in
             PracticeResultsView(result: fixture.result, onDone: { shownResult = nil })
                 .background(Color.canvas)
+        }
+        .fullScreenCover(isPresented: $isPlayingDailyChallenge) {
+            DailyChallengeView { isPlayingDailyChallenge = false }
         }
         .safeAreaInset(edge: .top) {
             HStack {

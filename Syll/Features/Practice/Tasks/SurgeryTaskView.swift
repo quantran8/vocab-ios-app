@@ -15,15 +15,15 @@ struct SurgeryTaskView: View {
     /// The slot a letter is flying into; it is a grey stand-in until the letter lands.
     @State private var landingIndex: Int?
     @State private var isSwapping = false
-    @State private var frames: [FrameID: CGRect] = [:]
-    @State private var flyers: [Flyer] = []
+    @State private var frames: [LetterFrameID: CGRect] = [:]
+    @State private var flyers: [LetterFlyer] = []
 
     var body: some View {
         TaskScaffold(attempt: attempt) {
             if case .surgery(let word, _, _) = attempt.task.body {
                 let letters = PracticeAnswer.graphemes(word)
                 VStack(spacing: Spacing.l) {
-                    HStack(spacing: Self.letterGap) {
+                    HStack(spacing: LetterBox.gap) {
                         ForEach(Array(letters.enumerated()), id: \.offset) { index, letter in
                             letterBox(letter, index: index, total: letters.count)
                         }
@@ -48,10 +48,10 @@ struct SurgeryTaskView: View {
                         .transition(motion.reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     }
                 }
-                .coordinateSpace(name: Self.space)
-                .onPreferenceChange(FramePreference.self) { frames = $0 }
+                .coordinateSpace(name: LetterFlyer.space)
+                .onPreferenceChange(LetterFramePreference.self) { frames = $0 }
                 .overlay(alignment: .topLeading) {
-                    ForEach(flyers) { FlyingPiece(flyer: $0) }
+                    ForEach(flyers) { FlyingLetter(flyer: $0) }
                         .allowsHitTesting(false)
                 }
             }
@@ -110,21 +110,9 @@ struct SurgeryTaskView: View {
             return
         }
         isSwapping = true
-        let center = CGPoint(x: box.midX, y: box.midY)
 
         if !outgoing.isEmpty {
-            // Lobbed up in a parabola: the apex sits well above the box, then it drops away off one side.
-            let side: CGFloat = Bool.random() ? 1 : -1
-            let lift = CGFloat.random(in: 420...560)
-            launch(Flyer(
-                letter: outgoing,
-                from: center,
-                control: CGPoint(x: center.x + side * 260, y: center.y - lift * 2),
-                to: CGPoint(x: center.x + side * 640, y: center.y + 80),
-                size: box.size,
-                spin: Double(side) * Double.random(in: 120...240),
-                isThrown: true
-            ), for: Self.throwDuration)
+            launch(.thrown(outgoing, from: box), for: LetterFlyer.throwDuration)
         }
 
         guard !letter.isEmpty, let key = frames[.key(letter)] else {
@@ -135,20 +123,10 @@ struct SurgeryTaskView: View {
         landingIndex = index
         // The key's frame is already captured, so the keyboard can leave while the letter flies.
         apply()
-        let start = CGPoint(x: key.midX, y: key.midY)
-        // Rises from the key and arcs over into the slot.
-        let incoming = Flyer(
-            letter: letter,
-            from: start,
-            control: CGPoint(x: (start.x + center.x) / 2, y: min(start.y, center.y) - 60),
-            to: center,
-            size: box.size,
-            spin: 0,
-            isThrown: false
-        )
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.incomingDelay) {
+        let incoming = LetterFlyer.incoming(letter, from: key, to: box)
+        DispatchQueue.main.asyncAfter(deadline: .now() + LetterFlyer.incomingDelay) {
             flyers.append(incoming)
-            DispatchQueue.main.asyncAfter(deadline: .now() + Self.incomingFlight) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + LetterFlyer.incomingFlight) {
                 landingIndex = nil
                 flyers.removeAll { $0.id == incoming.id }
                 isSwapping = false
@@ -156,7 +134,7 @@ struct SurgeryTaskView: View {
         }
     }
 
-    private func launch(_ flyer: Flyer, for duration: Double) {
+    private func launch(_ flyer: LetterFlyer, for duration: Double) {
         flyers.append(flyer)
         DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
             flyers.removeAll { $0.id == flyer.id }
@@ -175,17 +153,7 @@ struct SurgeryTaskView: View {
         return letters.indices.contains(index) ? letters[index] : nil
     }
 
-    private static let space = "surgery"
-    private static let throwDuration: Double = 0.7
-    /// The key's letter leaves just after the old one is thrown, so the two don't overlap in the slot.
-    private static let incomingDelay: Double = 0.12
-    /// `MotionTokens.snap` mostly settles in this time; the slot then shows the letter for real.
-    private static let incomingFlight: Double = 0.42
     private static let deleteSettle: Double = 0.3
-    /// A letter box: 38 × 50 at most, 4 pt apart.
-    private static let letterWidth: CGFloat = 38
-    private static let letterHeight: CGFloat = 50
-    private static let letterGap = Spacing.xxs
 
     private func letterBox(_ letter: String, index: Int, total: Int) -> some View {
         let isSelected = selectedIndex == index
@@ -194,35 +162,18 @@ struct SurgeryTaskView: View {
         let shown = fix ?? letter
         // A deleted slot, or one a letter is landing in, is a grey stand-in like the reorder drop preview.
         let isPlaceholder = landingIndex == index || fix == ""
-        let isTinted = isSelected || isFixed
-        let shape = RoundedRectangle(cornerRadius: Radii.chip, style: .continuous)
         return Button {
             select(index)
         } label: {
-            Text(verbatim: isPlaceholder ? " " : shown)
-                .font(.system(.title2, design: .monospaced, weight: .bold))
-                .foregroundStyle(isTinted ? Color.selectedInk : Color.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.4)
-                .padding(.horizontal, 2)
-                .frame(minWidth: 0, maxWidth: Self.letterWidth, minHeight: Self.letterHeight)
-                .background(isPlaceholder ? Color.neutralSurface : (isTinted ? Color.selectedSurface : Color.surface), in: shape)
-                .overlay {
-                    if isSelected {
-                        shape.strokeBorder(Color.interactive, lineWidth: Borders.card)
-                    } else if !isPlaceholder {
-                        shape.strokeBorder(isFixed ? Color.selectedDepth : Color.stroke, lineWidth: Borders.card)
-                    }
-                }
-                // The selected box gets a 4 pt Blue 100 halo, like a focused field.
-                .background {
-                    if isSelected {
-                        shape.inset(by: -Borders.focusHalo).fill(Color.focusHalo)
-                    }
-                }
+            LetterBox(
+                text: shown,
+                tone: isSelected || isFixed ? .tinted : .plain,
+                isSelected: isSelected,
+                isPlaceholder: isPlaceholder
+            )
         }
         .buttonStyle(.plain)
-        .trackFrame(.letter(index))
+        .trackLetterFrame(.letter(index))
         .disabled(attempt.isFinished || attempt.status != .answering || isSwapping)
         .accessibilityLabel(Text("Letter \(index + 1) of \(total), \(shown)"))
         .accessibilityValue(fix == "" ? Text("Deleted") : Text(verbatim: ""))
@@ -261,7 +212,7 @@ private struct LetterKeyboard: View {
                             } action: {
                                 onLetter(letter)
                             }
-                            .trackFrame(.key(letter))
+                            .trackLetterFrame(.key(letter))
                             .accessibilityLabel(Text(verbatim: letter))
                         }
                         if rowIndex == Self.rows.count - 1 {
@@ -297,83 +248,5 @@ private struct LetterKeyboard: View {
                 .contentShape(shape)
         }
         .buttonStyle(PressScaleButtonStyle())
-    }
-}
-
-private enum FrameID: Hashable {
-    case letter(Int)
-    case key(String)
-}
-
-private struct Flyer: Identifiable {
-    let id = UUID()
-    let letter: String
-    let from: CGPoint
-    let control: CGPoint
-    let to: CGPoint
-    let size: CGSize
-    let spin: Double
-    /// True for the discarded letter (flies off screen); false for the key's letter flying into the slot.
-    let isThrown: Bool
-}
-
-private struct FlyingPiece: View {
-    let flyer: Flyer
-    @State private var arrived = false
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Radii.chip, style: .continuous)
-        // Both pieces wear the selected look: the slot they leave or land in is the selected one.
-        Text(verbatim: flyer.letter)
-            .font(.system(.title2, design: .monospaced, weight: .bold))
-            .foregroundStyle(Color.selectedInk)
-            .frame(width: flyer.size.width, height: flyer.size.height)
-            .background(Color.selectedSurface, in: shape)
-            .overlay(shape.strokeBorder(Color.interactive, lineWidth: Borders.card))
-            .scaleEffect(arrived ? (flyer.isThrown ? 1.4 : 1) : (flyer.isThrown ? 1.3 : 0.8))
-            .rotationEffect(.degrees(arrived ? flyer.spin : 0))
-            .opacity(arrived && flyer.isThrown ? 0 : 1)
-            .position(flyer.from)
-            .modifier(ArcEffect(progress: arrived ? 1 : 0, from: flyer.from, control: flyer.control, to: flyer.to))
-            .onAppear {
-                withAnimation(flyer.isThrown ? .easeIn(duration: 0.65) : MotionTokens.snap) { arrived = true }
-            }
-    }
-}
-
-/// Moves a view along a quadratic Bézier from `from` to `to`; `progress` is animatable.
-private struct ArcEffect: GeometryEffect {
-    var progress: CGFloat
-    let from: CGPoint
-    let control: CGPoint
-    let to: CGPoint
-
-    var animatableData: CGFloat {
-        get { progress }
-        set { progress = newValue }
-    }
-
-    func effectValue(size: CGSize) -> ProjectionTransform {
-        let t = progress, u = 1 - t
-        let x = u * u * from.x + 2 * u * t * control.x + t * t * to.x
-        let y = u * u * from.y + 2 * u * t * control.y + t * t * to.y
-        return ProjectionTransform(CGAffineTransform(translationX: x - from.x, y: y - from.y))
-    }
-}
-
-private struct FramePreference: PreferenceKey {
-    static var defaultValue: [FrameID: CGRect] = [:]
-    static func reduce(value: inout [FrameID: CGRect], nextValue: () -> [FrameID: CGRect]) {
-        value.merge(nextValue()) { $1 }
-    }
-}
-
-private extension View {
-    func trackFrame(_ id: FrameID) -> some View {
-        background(
-            GeometryReader { proxy in
-                Color.clear.preference(key: FramePreference.self, value: [id: proxy.frame(in: .named("surgery"))])
-            }
-        )
     }
 }

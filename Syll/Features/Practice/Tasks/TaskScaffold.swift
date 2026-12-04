@@ -253,7 +253,7 @@ struct TaskPromptView: View {
 }
 
 /// A meaning shown in place of the word, styled like a meaning prompt (Typing, Reorder).
-private struct MeaningCueText: View {
+struct MeaningCueText: View {
     let text: String
 
     var body: some View {

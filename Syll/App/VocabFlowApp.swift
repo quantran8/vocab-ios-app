@@ -21,6 +21,7 @@ struct VocabFlowApp: App {
     @State private var contentReports: ContentReportStore
     @State private var purchases: PurchaseStore
     @State private var ads: AdStore
+    @State private var dailyChallenge: DailyChallengeStore
     private let sounds: SettingsAwareSoundEffects
 
     init() {
@@ -109,6 +110,9 @@ struct VocabFlowApp: App {
         _contentReports = State(initialValue: contentReports)
         _purchases = State(initialValue: purchases)
         _ads = State(initialValue: ads)
+        _dailyChallenge = State(initialValue: DailyChallengeStore(
+            sets: (try? DailyChallengeLibrary.load())?.sets ?? [], haptics: haptics, sounds: sounds, speech: speech
+        ))
         _store = State(initialValue: store)
         _sandbox = State(initialValue: TemplateSandboxStore(
             templates: repository.loadLabOrFail().templates,
@@ -139,6 +143,7 @@ struct VocabFlowApp: App {
                 .environment(contentReports)
                 .environment(purchases)
                 .environment(ads)
+                .environment(dailyChallenge)
                 .environment(\.soundEffects, sounds)
         }
     }

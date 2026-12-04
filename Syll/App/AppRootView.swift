@@ -220,4 +220,11 @@ private enum RouteID: Hashable {
         .environment(ChallengeRunStore(api: OfflineVocabAPI(), haptics: NoOpFeedback(), defaults: nil))
         .environment(PurchaseStore(client: NoStoreKit(), api: OfflineVocabAPI(), learner: LearnerStore(api: OfflineVocabAPI(), plan: plan)))
         .environment(AdStore(provider: NoInterstitialAds(), learner: LearnerStore(api: OfflineVocabAPI(), plan: plan), defaults: nil))
+        .environment(DailyChallengeStore(
+            sets: (try? DailyChallengeLibrary.load())?.sets ?? [],
+            haptics: NoOpFeedback(),
+            sounds: SilentSoundEffects(),
+            speech: SilentSpeech(),
+            defaults: nil
+        ))
 }

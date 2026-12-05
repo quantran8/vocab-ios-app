@@ -61,6 +61,10 @@ Không thêm illustration: lỗi nhỏ trong trang (thẻ Journey "Couldn't load
 |---|---|---|---|---|---|
 | O1 | **Kiểm tra email của bạn** (đăng ký) | Syllie + icon thư | Phong bì dán sáp Sun đang bay, `envelope-fly` | Blue | Email dài: chữ xuống dòng, không đè lên hình |
 
+## Tranh ghép (không thuộc bộ illustration)
+
+12 bức tranh của Thử thách ghép tranh tạo bằng AI, có phong cách riêng, không theo §4.7. Yêu cầu, prompt và thời điểm làm: [daily-challenge.md](daily-challenge.md) mục 3.
+
 ## Giữ nguyên, không thêm illustration
 
 - **Syllie đã là hình chính:** Chào (onboarding), Sẵn sàng, đăng nhập, màn chờ (Syllie bay), Home (`HomeSyllie`), ăn mừng cuối buổi.

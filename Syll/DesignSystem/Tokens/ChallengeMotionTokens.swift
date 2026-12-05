@@ -21,18 +21,31 @@ extension MotionTokens {
     static let mapCalloutBob = Animation.easeInOut(duration: 0.9).repeatForever(autoreverses: true)
 }
 
-/// Daily Challenge (docs/daily-challenge.md §2).
+/// The puzzle gallery (docs/ui-mockup.html 10.17).
+extension MotionTokens {
+    /// A picture being hung: it settles from a small tilt with one swing.
+    static let galleryHang = Animation.spring(response: 0.7, dampingFraction: 0.45)
+    static let galleryHangTilt: Double = 2.5
+    /// The label appears once the picture hangs.
+    static let galleryLabel = Animation.easeOut(duration: 0.3).delay(0.35)
+    /// The picture opening full screen, and back.
+    static let galleryFullScreen = Animation.easeInOut(duration: 0.25)
+    static let galleryMaxZoom: CGFloat = 3
+}
+
+/// Puzzle Challenge (docs/daily-challenge.md §2).
 extension MotionTokens {
     /// A matched pair flying into each other, after `matchCorrectHold`.
     static let matchMergeDuration: Double = 0.2
     static let matchMerge = Animation.easeIn(duration: matchMergeDuration)
     /// The stressed syllable swelling while the word is read, and roughly how long a word takes to read.
     static let stressSwell = Animation.spring(response: 0.28, dampingFraction: 0.55)
-    static let stressSwellScale: CGFloat = 1.18
+    /// Small enough that the widest tile (two syllables) stays inside its 8 pt gap and the 16 pt margin.
+    static let stressSwellScale: CGFloat = 1.06
     static let stressSwellHold: Double = 0.35
     static let spokenWord: Double = 0.7
-    /// "+20" rising from the score.
-    static let gainRise = Animation.easeOut(duration: 0.7)
+    /// A placed puzzle piece turning over to show its part of the picture.
+    static let pieceFlip: Double = 0.5
     /// A lost heart falling apart.
     static let heartBreak = Animation.easeIn(duration: 0.5)
     /// From one heartbeat of the wager to the next.

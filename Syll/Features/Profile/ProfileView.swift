@@ -8,6 +8,8 @@ struct ProfileView: View {
     @Environment(LearningPlanStore.self) private var plan
     @Environment(LearnerStore.self) private var learner
     @Environment(RankingStore.self) private var ranking
+    @Environment(DailyChallengeStore.self) private var puzzle
+    @State private var isShowingPuzzleCollection = false
     @State private var saveError: String?
     @State private var isEditingPublicProfile = false
     @State private var paywallReason: PaywallReason?
@@ -37,6 +39,12 @@ struct ProfileView: View {
                 if let card = tierCard {
                     ProfileTierCard(summary: card.summary, next: card.next)
                         .padding(.top, Spacing.m)
+                }
+
+                // What the learner has won sits by the Tier; shown once a piece is placed, only to look at.
+                if let board = puzzle.board, board.hasPlacedAny {
+                    PuzzleShelf(board: board) { isShowingPuzzleCollection = true }
+                        .padding(.top, Spacing.xl)
                 }
 
                 levelSection
@@ -76,6 +84,10 @@ struct ProfileView: View {
         }
         .sheet(isPresented: $isShowingPlan) {
             PremiumPlanSheet()
+        }
+        .task { await puzzle.refresh() }
+        .fullScreenCover(isPresented: $isShowingPuzzleCollection) {
+            DailyChallengeView(startsAt: .collection) { isShowingPuzzleCollection = false }
         }
     }
 

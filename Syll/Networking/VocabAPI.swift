@@ -535,6 +535,18 @@ protocol VocabAPI: Sendable {
     /// One topic's new words in the period; `topic` is its id or `TopicNewWords.ownWordsKey` ("none").
     func learningJourneyWords(period: JourneyPeriod, topic: String?, limit: Int, offset: Int) async throws -> JourneyWordsPage
     func submitContentReport(_ report: ContentReportRequest) async throws -> ContentReportReceipt
+
+    // Puzzle Challenge (FRONTEND_FLOW §19). Nothing here changes learning.
+    func puzzleOverview() async throws -> PuzzleOverview
+    func puzzleCollection() async throws -> PuzzleCollectionResponse
+    /// Opens the ready turn (201), or returns the attempt still open (200).
+    func openPuzzleTurn() async throws -> PuzzleAttemptPlan
+    /// `grant` is "ad" or "ad_unavailable" when the overview says an ad is required.
+    func replayPuzzleTurn(turnID: String, grant: String?) async throws -> PuzzleAttemptPlan
+    /// `body` is sent as is: a retried commit must repeat the first attempt's bytes.
+    func commitPuzzleAttempt(attemptID: String, body: Data) async throws -> PuzzleCommitResponse
+    /// `picture` from 1.
+    func placePuzzlePiece(setID: String, picture: Int, piece: Int) async throws -> PuzzlePlacementResponse
 }
 
 /// Older test doubles and previews keep compiling: these calls just fail offline.
@@ -561,6 +573,13 @@ extension VocabAPI {
     func learningJourney(period: JourneyPeriod) async throws -> LearningJourney { throw APIError.transport }
     func learningJourneyWords(period: JourneyPeriod, topic: String?, limit: Int, offset: Int) async throws -> JourneyWordsPage { throw APIError.transport }
     func submitContentReport(_ report: ContentReportRequest) async throws -> ContentReportReceipt { throw APIError.transport }
+
+    func puzzleOverview() async throws -> PuzzleOverview { PuzzleOverview(state: .hidden) }
+    func puzzleCollection() async throws -> PuzzleCollectionResponse { throw APIError.transport }
+    func openPuzzleTurn() async throws -> PuzzleAttemptPlan { throw APIError.transport }
+    func replayPuzzleTurn(turnID: String, grant: String?) async throws -> PuzzleAttemptPlan { throw APIError.transport }
+    func commitPuzzleAttempt(attemptID: String, body: Data) async throws -> PuzzleCommitResponse { throw APIError.transport }
+    func placePuzzlePiece(setID: String, picture: Int, piece: Int) async throws -> PuzzlePlacementResponse { throw APIError.transport }
 }
 
 extension VocabAPI {
@@ -812,7 +831,7 @@ struct LiveVocabAPI: VocabAPI {
     }
 
     func issueChallengeRun(chapterNo: Int, levelNo: Int) async throws -> ChallengeRunPlan {
-        try await client.send(emptyPost("challenge/chapters/\(chapterNo)/levels/\(levelNo)/runs"))
+        try await client.send(post("challenge/chapters/\(chapterNo)/levels/\(levelNo)/runs", IssueChallengeRunBody()))
     }
 
     func startChallengeRun(runID: String) async throws {
@@ -912,6 +931,51 @@ struct LiveVocabAPI: VocabAPI {
     }
 
     /// A POST whose body is `{}`.
+    func puzzleOverview() async throws -> PuzzleOverview {
+        try await client.send(get("me/puzzle"))
+    }
+
+    func puzzleCollection() async throws -> PuzzleCollectionResponse {
+        try await client.send(get("me/puzzle/collection"))
+    }
+
+    func openPuzzleTurn() async throws -> PuzzleAttemptPlan {
+        // Safe to repeat: the server returns the attempt it already opened.
+        var request = emptyPost("puzzle/turns")
+        request.retries = Self.readRetries
+        return try await client.send(request)
+    }
+
+    func replayPuzzleTurn(turnID: String, grant: String?) async throws -> PuzzleAttemptPlan {
+        var request = try post("puzzle/turns/\(turnID)/replay", PuzzleReplayBody(grant: grant))
+        request.retries = Self.readRetries
+        return try await client.send(request)
+    }
+
+    func commitPuzzleAttempt(attemptID: String, body: Data) async throws -> PuzzleCommitResponse {
+        var request = APIRequest(method: .post, path: "puzzle/attempts/\(attemptID)/commit")
+        request.body = body
+        request.retries = Self.commitRetries
+        return try await client.send(request)
+    }
+
+    func placePuzzlePiece(setID: String, picture: Int, piece: Int) async throws -> PuzzlePlacementResponse {
+        // Placing a piece already placed answers as before, so a retry is safe.
+        var request = try post("puzzle/placements", PuzzlePlacementBody(setId: setID, picture: picture, piece: piece))
+        request.retries = Self.readRetries
+        return try await client.send(request)
+    }
+
+    private struct PuzzleReplayBody: Encodable {
+        let grant: String?
+    }
+
+    private struct PuzzlePlacementBody: Encodable {
+        let setId: String
+        let picture: Int
+        let piece: Int
+    }
+
     private func emptyPost(_ path: String) -> APIRequest {
         var request = APIRequest(method: .post, path: path)
         request.body = Data("{}".utf8)

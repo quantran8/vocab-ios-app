@@ -129,6 +129,22 @@ extension Color {
     static let rewardSurface = Color.sun50
     static let rewardInk = Color.sun800
 
+    // Puzzle picture gallery only (docs/ui-mockup.html 10.17–10.17c): an ivory wall, outside the five ramps on purpose, so
+    // the pictures hang like in a gallery; a light step from the white canvas, never a dark room.
+    static let galleryWall = Color(hex: 0xF5F0E6)
+    /// The frame's mat (warm paper white), its bevelled core, and an empty window for a picture not reached yet.
+    static let galleryMat = Color(hex: 0xFBF9F4)
+    static let galleryBevel = Color(hex: 0xEEE9DE)
+    static let galleryEmpty = Color(hex: 0xECE6DA)
+    /// The museum label's card.
+    static let galleryLabel = Color(hex: 0xFFFEFB)
+    /// Matte black moulding, lit from above: top, middle and bottom of its face.
+    static let galleryMouldingTop = Color(hex: 0x3B3A40)
+    static let galleryMoulding = Color(hex: 0x1E1D22)
+    static let galleryMouldingBottom = Color(hex: 0x121115)
+    /// Warm shadow of a frame or label on the wall.
+    static let galleryShadow = Color(hex: 0x3C2D14)
+
     // Stepped depth under tactile surfaces
     static let primaryDepth = Color.ink950
     static let interactiveDepth = Color.blue700

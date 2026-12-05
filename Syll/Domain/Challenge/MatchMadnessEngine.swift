@@ -8,8 +8,11 @@ struct MatchMadnessState: Equatable {
         case goalReached
     }
 
-    /// Pair IDs on the board, in the order they came on.
-    var activePairIDs: [String]
+    /// Pairs whose word tile is on the board, in the order they came on.
+    var wordPairIDs: [String] = []
+    /// Pairs whose meaning tile is on the board, in the order they came on. With `staggered` refill it may differ
+    /// from `wordPairIDs` by one pair on each side.
+    var meaningPairIDs: [String] = []
     /// Pair IDs still queued, in queue order. A pair that can't come on yet keeps its place.
     var pendingPairIDs: [String]
     /// Per meaning (`word`), the `correctCount` right after it was last matched.
@@ -29,6 +32,9 @@ struct MatchMadnessState: Equatable {
     /// Every complete attempt, in order: the commit body.
     var events: [MatchAttemptEvent] = []
     var phase = Phase.playing
+
+    /// Pairs with both tiles on the board: the only ones that can be matched.
+    var matchablePairIDs: [String] { wordPairIDs.filter(meaningPairIDs.contains) }
 }
 
 enum MatchMadnessAction: Equatable {
@@ -70,11 +76,10 @@ struct MatchMadnessEngine {
 
     func initialState() -> MatchMadnessState {
         var state = MatchMadnessState(
-            activePairIDs: [],
             pendingPairIDs: plan.pairs.map(\.pairId),
             provisionalScore: plan.score == nil ? nil : 0
         )
-        fill(&state)
+        fillTogether(&state)
         reorder(&state)
         return state
     }
@@ -148,9 +153,10 @@ struct MatchMadnessEngine {
         if let score = plan.score {
             next.provisionalScore = (next.provisionalScore ?? 0) + score.points(forCombo: next.combo)
         }
-        next.activePairIDs.removeAll { $0 == pairID }
+        next.wordPairIDs.removeAll { $0 == pairID }
+        next.meaningPairIDs.removeAll { $0 == pairID }
         next.matchedAt[pair.word] = next.correctCount
-        fill(&next)
+        if plan.refill == .staggered { fillStaggered(&next) } else { fillTogether(&next) }
         reorder(&next)
 
         if next.correctCount >= goal {
@@ -164,33 +170,58 @@ struct MatchMadnessEngine {
         return (next, .correct(pairID: pairID, combo: next.combo))
     }
 
-    /// Tops the board up to `visiblePairs` with the first queued pair whose meaning is neither on the board nor
+    /// Both tiles of each new pair, up to `visiblePairs`: the first queued pair whose meaning is neither on the board nor
     /// matched in the last `minMatchesBetweenRepeats` correct matches. If none qualifies and the board is empty, the
-    /// head of the queue comes on anyway.
-    private func fill(_ state: inout MatchMadnessState) {
-        while state.activePairIDs.count < plan.visiblePairs, !state.pendingPairIDs.isEmpty {
+    /// head of the queue comes on anyway. The first board and every `together` refill.
+    private func fillTogether(_ state: inout MatchMadnessState) {
+        while state.wordPairIDs.count < plan.visiblePairs, !state.pendingPairIDs.isEmpty {
             var index = state.pendingPairIDs.firstIndex { canShow($0, in: state) }
-            if index == nil, state.activePairIDs.isEmpty { index = 0 }
+            if index == nil, state.wordPairIDs.isEmpty, state.meaningPairIDs.isEmpty { index = 0 }
             guard let index else { return }
-            state.activePairIDs.append(state.pendingPairIDs.remove(at: index))
+            let pairID = state.pendingPairIDs.remove(at: index)
+            state.wordPairIDs.append(pairID)
+            state.meaningPairIDs.append(pairID)
         }
+    }
+
+    /// A pair's two tiles never come on in the same refill, so the tiles that just appeared never pair up.
+    private func fillStaggered(_ state: inout MatchMadnessState) {
+        // 1. A pair with one tile on the board gets the other. Each column just freed a slot, so it always fits.
+        let wordOnly = state.wordPairIDs.filter { !state.meaningPairIDs.contains($0) }
+        let meaningOnly = state.meaningPairIDs.filter { !state.wordPairIDs.contains($0) }
+        state.meaningPairIDs += wordOnly
+        state.wordPairIDs += meaningOnly
+        // An empty board starts over like the first one, or it would hold only unmatchable tiles.
+        if state.wordPairIDs.isEmpty { return fillTogether(&state) }
+        // 2. Each column with a free slot takes one tile of a different new pair: the word column first.
+        if state.wordPairIDs.count < plan.visiblePairs, let pairID = take(&state) {
+            state.wordPairIDs.append(pairID)
+        }
+        if state.meaningPairIDs.count < plan.visiblePairs, let pairID = take(&state) {
+            state.meaningPairIDs.append(pairID)
+        }
+    }
+
+    private func take(_ state: inout MatchMadnessState) -> String? {
+        guard let index = state.pendingPairIDs.firstIndex(where: { canShow($0, in: state) }) else { return nil }
+        return state.pendingPairIDs.remove(at: index)
     }
 
     /// "Same meaning" is the same `word`: a chapter never holds two meanings with one word.
     private func canShow(_ pairID: String, in state: MatchMadnessState) -> Bool {
         guard let pair = pairsByID[pairID] else { return false }
-        if state.activePairIDs.contains(where: { pairsByID[$0]?.word == pair.word }) { return false }
+        let sameWord = (state.wordPairIDs + state.meaningPairIDs).contains { pairsByID[$0]?.word == pair.word }
+        if sameWord { return false }
         guard let last = state.matchedAt[pair.word] else { return true }
         return state.correctCount - last >= plan.minMatchesBetweenRepeats
     }
 
     private func reorder(_ state: inout MatchMadnessState) {
-        let active = state.activePairIDs.compactMap { pairsByID[$0] }
         state.wordOrder = ChallengeBoardOrdering.order(
-            active.map(\.wordTileId), seed: plan.boardSeed, correctCount: state.correctCount, side: .word
+            state.wordPairIDs.compactMap { pairsByID[$0]?.wordTileId }, seed: plan.boardSeed, correctCount: state.correctCount, side: .word
         )
         state.meaningOrder = ChallengeBoardOrdering.order(
-            active.map(\.meaningTileId), seed: plan.boardSeed, correctCount: state.correctCount, side: .meaning
+            state.meaningPairIDs.compactMap { pairsByID[$0]?.meaningTileId }, seed: plan.boardSeed, correctCount: state.correctCount, side: .meaning
         )
     }
 
@@ -207,7 +238,9 @@ struct MatchMadnessEngine {
 extension ChallengeRunPlan {
     /// A local plan for previews, tests and the Practice Lab. Never committed. Values mirror the trial policy for
     /// level 2 so the round feels the same; they decide nothing.
-    static func sandbox(timeLimitMs: Int = 90_000, visiblePairs: Int = 4, goalMatches: Int = 12) -> ChallengeRunPlan {
+    static func sandbox(
+        timeLimitMs: Int = 90_000, visiblePairs: Int = 4, goalMatches: Int = 12, refill: ChallengeBoardRefill = .staggered
+    ) -> ChallengeRunPlan {
         let words: [(String, String)] = [
             ("reimburse", "hoàn trả chi phí"),
             ("allocate", "phân bổ"),
@@ -249,7 +282,8 @@ extension ChallengeRunPlan {
             ),
             boardSeed: "sandbox-seed",
             pairs: pairs,
-            score: ChallengeScoreRule(match: 100, streakStep: 10, maxStreakSteps: 5, mistake: 20, perSecondLeft: 5)
+            score: ChallengeScoreRule(match: 100, streakStep: 10, maxStreakSteps: 5, mistake: 20, perSecondLeft: 5),
+            refill: refill
         )
     }
 }

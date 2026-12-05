@@ -6,6 +6,7 @@ struct HomeView: View {
     @Environment(LearningPlanStore.self) private var plan
     @Environment(ChallengeMapStore.self) private var challengeMap
     @Environment(LearningJourneyStore.self) private var journey
+    @Environment(DailyChallengeStore.self) private var puzzle
     @Environment(\.motion) private var motion
     /// Pushes the Challenge Map onto Home's navigation stack.
     var onOpenChallengeMap: () -> Void = {}
@@ -14,6 +15,8 @@ struct HomeView: View {
     /// Opens the Focus sheet (topics and collection).
     var onChooseTopics: () -> Void = {}
     var onOpenRandomPractice: () -> Void = {}
+    /// Pushes the Puzzle Challenge onto Home's navigation stack.
+    var onOpenPuzzle: () -> Void = {}
     @State private var isChoosingReviewLoad = false
     @State private var isShowingLessonInfo = false
     @State private var showsAllTopics = false
@@ -29,6 +32,12 @@ struct HomeView: View {
 
                 dailyLesson(status, due: due)
                     .padding(.top, LessonMascot.bottomMargin)
+
+                // Learn first, play after. Hidden until the first session is saved, and whenever loading failed.
+                if puzzle.snapshot != nil, puzzle.status != .hidden {
+                    PuzzleEntryCard(action: onOpenPuzzle)
+                        .padding(.top, Spacing.m)
+                }
 
                 if let collection = TopicCatalog.collection(id: plan.current.collectionID) {
                     learningSection(collection)
@@ -46,7 +55,8 @@ struct HomeView: View {
             async let learnerRefresh: Void = learner.refresh()
             async let mapRefresh: Void = challengeMap.refresh()
             async let journeyRefresh: Void = journey.refreshSummary(force: true)
-            _ = await (learnerRefresh, mapRefresh, journeyRefresh)
+            async let puzzleRefresh: Void = puzzle.refresh()
+            _ = await (learnerRefresh, mapRefresh, journeyRefresh, puzzleRefresh)
         }
         // Never mid-session (Home isn't on screen then), at most once per launch.
         .task(id: learner.home?.reviewLoad?.promptChoice) {

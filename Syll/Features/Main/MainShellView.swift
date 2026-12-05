@@ -29,6 +29,7 @@ enum ShellPage: Hashable {
     case randomPractice
     case challengeMap
     case learningJourney
+    case puzzle
 }
 
 /// Plan editors Profile presents as bottom sheets.
@@ -48,6 +49,7 @@ struct MainShellView: View {
     @Environment(ChallengeRunStore.self) private var challengeRun
     @Environment(PracticeSessionStore.self) private var practice
     @Environment(LearningJourneyStore.self) private var journey
+    @Environment(DailyChallengeStore.self) private var puzzle
     @Environment(\.motion) private var motion
     /// Owned by the root: the route swap unmounts this view during a session, and closing one returns to this tab.
     @Binding var tab: MainTab
@@ -98,9 +100,11 @@ struct MainShellView: View {
             async let mapRefresh: Void = challengeMap.refresh()
             // The shell reappears after every session, so this also picks up a new commit.
             async let journeyRefresh: Void = journey.refreshSummary(force: true)
+            // Home's puzzle card shows only once the store has a snapshot; without this it waited for the Profile tab.
+            async let puzzleRefresh: Void = puzzle.refresh()
             // Settles a run the app was killed in; it refreshes the map again once done.
             await challengeRun.recoverPendingRun()
-            _ = await (learnerRefresh, mapRefresh, journeyRefresh)
+            _ = await (learnerRefresh, mapRefresh, journeyRefresh, puzzleRefresh)
         }
     }
 
@@ -110,7 +114,8 @@ struct MainShellView: View {
                 onOpenChallengeMap: { homePath.append(.challengeMap) },
                 onOpenJourney: { homePath.append(.learningJourney) },
                 onChooseTopics: openFocus,
-                onOpenRandomPractice: openRandomPractice
+                onOpenRandomPractice: openRandomPractice,
+                onOpenPuzzle: { homePath.append(.puzzle) }
             )
                 .background(Color.canvas)
                 // Hidden bar, but the title still names the back button for VoiceOver on pushed pages.
@@ -191,6 +196,15 @@ struct MainShellView: View {
             LearningJourneyView()
                 .toolbar(.hidden, for: .tabBar)
                 .iconOnlyBackButton()
+        case .puzzle:
+            // Pushed from Home; the game hides the bar and the back swipe itself once a turn is under way.
+            DailyChallengeView(isPushed: true, onStudy: {
+                homePath.removeAll { $0 == .puzzle }
+                Task { await practice.start(.daily) }
+            }, onClose: { homePath.removeAll { $0 == .puzzle } })
+                .toolbar(.hidden, for: .tabBar)
+                .iconOnlyBackButton()
+                .onDisappear { Task { await puzzle.refresh() } }
         }
     }
 

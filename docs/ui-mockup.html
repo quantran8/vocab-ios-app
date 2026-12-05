@@ -54,6 +54,8 @@ tailwind.config = {
 @keyframes celPop { 0% { transform: translateY(14px) scale(.85); opacity: 0; } 70% { transform: translateY(-2px) scale(1.04); opacity: 1; } 100% { transform: none; opacity: 1; } }
 .cel-pop { animation: celPop .42s cubic-bezier(.3,.7,.4,1) both; }
 .cel-rive { position: absolute; left: 0; top: 0; width: 390px; height: 844px; pointer-events: none; }
+/* Syllie reacting in place (Syllie artboard, `mood` set from data-mood), e.g. above a results title. */
+.syl-rive { display: block; width: 120px; height: 120px; margin: 0 auto; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .cel-pop { animation: none; } }
 /* T7b scoring: a light sweep over the Ink 300 word while the recording is scored. Reduce Motion: the word stays Ink 300. */
 @keyframes scoreSweep { from { background-position: 150% 0; } to { background-position: -50% 0; } }
@@ -153,6 +155,7 @@ tailwind.config = {
 
   /* Chrome */
   .status { @apply h-[50px] shrink-0 px-8 flex items-end justify-between pb-[10px] text-[16px] font-semibold; }
+  .frame:has([data-dark]) .home-ind { background: #fff; }
   .home-ind { @apply absolute bottom-2 left-1/2 -translate-x-1/2 w-[134px] h-[5px] rounded-full bg-ink-950 z-30; }
   /* Native UITabBar: hairline top, 10pt labels, system gray when unselected, app tint when selected. */
   .tabbar { @apply shrink-0 h-[83px] border-t-[0.5px] border-black/30 bg-white/95 flex justify-around pt-[6px]; }
@@ -185,6 +188,7 @@ tailwind.config = {
     <a href="#flow-premium" class="px-3 py-[6px] rounded-md hover:bg-ink-800">6 · Premium</a>
     <a href="#flow-journey" class="px-3 py-[6px] rounded-md hover:bg-ink-800">7 · Hành trình</a>
     <a href="#flow-report" class="px-3 py-[6px] rounded-md hover:bg-ink-800">8 · Báo lỗi</a>
+    <a href="#flow-challenge" class="px-3 py-[6px] rounded-md hover:bg-ink-800">10 · Thử thách</a>
   </nav>
 </header>
 
@@ -311,6 +315,11 @@ const I = {
   frame: '<path d="M22 6H2M22 18H2M6 2v20M18 2v20"/>',
   crown: '<path d="m2 7 5 5 5-8 5 8 5-5-2 12H4z"/>', sparkles: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/>',
   ticket: '<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  ad: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/>',
+  save: '<path d="M12 3v12M8 11l4 4 4-4M4 17v3h16v-3"/>',
+  puzzle: '<path d="M10 4a2 2 0 1 1 4 0v2h4a1 1 0 0 1 1 1v4h-1.5a2.2 2.2 0 1 0 0 4.4H19V20a1 1 0 0 1-1 1h-4v-1.5a2 2 0 1 0-4 0V21H5a1 1 0 0 1-1-1v-4.6h1.5a2.2 2.2 0 1 0 0-4.4H4V7a1 1 0 0 1 1-1h5z"/>',
+  scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M14.8 14.8 20 4 8.1 15.9"/>', pairs: '<rect x="3" y="4" width="12" height="9" rx="2" transform="rotate(-8 9 8.5)"/><rect x="9" y="11" width="12" height="9" rx="2" transform="rotate(-8 15 15.5)"/>',
+  share: '<path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/>',
   wave: '<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2"/>', card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', noads: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 3l18 18"/>',
   flag: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 8 2a6 6 0 0 0 3.6-1.2A1 1 0 0 1 21 3.6v11a1 1 0 0 1-.4.8A6 6 0 0 1 17 16c-3 0-5-2-8-2a8 8 0 0 0-5 1.6"/>',
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
@@ -811,8 +820,13 @@ const LONG_MEANING = { w: 'get', pos: 'động từ', ipa: '/ɡet/', m: 'hiểu 
 function replayCel(btn) {
   const f = btn.closest('.shrink-0').querySelector('.frame');
   f.querySelectorAll('.cel-pop, .tile-in, .letter-in').forEach(n => { n.style.animationName = 'none'; void n.offsetWidth; n.style.animationName = ''; });
-  const r = f.querySelector('canvas.cel-rive')?._rive;
-  r?.viewModelInstance?.trigger('play')?.trigger();
+  playCel(f.querySelector('canvas.cel-rive, canvas.syl-rive'));
+}
+/* CelebrateV2 has a `play` trigger; the older Celebrate (10.13) has no view model, so it is reset to its first frame. */
+function playCel(el) {
+  if (el?.dataset.mood) return el._rive?.viewModelInstance?.trigger('react')?.trigger();
+  if (el?.dataset.artboard) el._rive?.reset({ artboard: el.dataset.artboard, stateMachines: el.dataset.artboard, autoplay: true });
+  else el?._rive?.viewModelInstance?.trigger('play')?.trigger();
 }
 const replay = '<button onclick="replayCel(this)" class="mt-1 inline-flex items-center gap-1 h-7 px-3 rounded-full bg-ink-950 text-white text-[12px] font-bold">▶ Phát lại chuyển động</button>';
 const pop = (ms, html, cls = '') => `<div class="cel-pop ${cls}" style="animation-delay:${ms}ms">${html}</div>`;
@@ -856,23 +870,35 @@ async function syllieRiv() {
   return Uint8Array.from(atob(window.SYLLIE_RIV), ch => ch.charCodeAt(0)).buffer;
 }
 async function mountCelebrations() {
-  const canvases = [...document.querySelectorAll('canvas.cel-rive')];
+  const canvases = [...document.querySelectorAll('canvas.cel-rive, canvas.syl-rive')];
   if (!canvases.length || !window.rive) return;
   const buffer = await syllieRiv();
   const restart = el => {
     el.closest('.frame').querySelectorAll('.cel-pop').forEach(n => { n.style.animationName = 'none'; void n.offsetWidth; n.style.animationName = ''; });
-    el._rive?.viewModelInstance?.trigger('play')?.trigger();
+    playCel(el);
   };
   const seen = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { restart(e.target); seen.unobserve(e.target); } }), { threshold: .5 });
   canvases.forEach(el => {
+    if (el.dataset.mood) {
+      // Syllie's own artboard: the mood plays once, as in the app's SyllieReactionView.
+      const r = new rive.Rive({
+        buffer: buffer.slice(0), canvas: el, artboard: 'Syllie', stateMachines: 'Syllie', autoplay: true, autoBind: true,
+        layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
+        onLoad: () => { r.viewModelInstance?.enum('mood') && (r.viewModelInstance.enum('mood').value = el.dataset.mood); r.resizeDrawingSurfaceToCanvas(); seen.observe(el); },
+      });
+      el._rive = r;
+      return;
+    }
     const r = new rive.Rive({
-      buffer: buffer.slice(0), canvas: el, artboard: 'CelebrateV2', stateMachines: 'CelebrateV2', autoplay: true, autoBind: true,
+      buffer: buffer.slice(0), canvas: el, artboard: el.dataset.artboard || 'CelebrateV2', stateMachines: el.dataset.artboard || 'CelebrateV2', autoplay: true, autoBind: !el.dataset.artboard,
       layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.TopCenter }),
       onLoad: () => {
         const vm = r.viewModelInstance;
-        vm.enum('variant').value = el.dataset.variant;
-        vm.enum('kind').value = el.dataset.kind;
-        vm.boolean('perfect').value = el.dataset.perfect === 'true';
+        if (vm) {
+          vm.enum('variant').value = el.dataset.variant;
+          vm.enum('kind').value = el.dataset.kind;
+          vm.boolean('perfect').value = el.dataset.perfect === 'true';
+        }
         r.resizeDrawingSurfaceToCanvas();
         seen.observe(el);
       },
@@ -1079,7 +1105,8 @@ function recordingScored(overall, syl, open = false) {
 
 /* ===================== PRODUCT SCREENS (inspired by Brilliant) ===================== */
 /* done: every new word of the collection is learned (scope exhausted, all topics chosen, no added words left). */
-function home(done = false, free = false) {
+/* extra: a card right under the Daily card (10.0, the Daily Challenge entry). */
+function home(done = false, free = false, extra = '') {
   // No wordmark, no greeting: Syllie is the warmth, LP is the only number up top.
   const top = `<div class="flex items-center justify-between pt-2"><img src="${SYLLIE}" alt="" class="w-[104px]">
       <span class="pill h-8 px-3 text-[14px] bg-sun-50 text-sun-800">${ic('zap', 'w-4 h-4 text-sun-500', true)}1.240</span></div>`;
@@ -1096,7 +1123,7 @@ function home(done = false, free = false) {
   return `${status()}
   <div class="flex-1 overflow-hidden px-6">
     ${top}
-    ${daily}
+    ${daily}${extra}
     <div class="mt-8">${sectionTitle('Đang học', '<span class="link">Đổi</span>')}
       <div class="card">
         <div class="p-4">
@@ -1376,7 +1403,8 @@ function profileUpgradeCard() {
     <button class="btn btn-premium mt-4">${ic('crown', 'w-4 h-4')}Nâng cấp Premium</button>
   </div>`;
 }
-function profile(plan = 'free') {
+/* gallery: the puzzle collection's preview (10.19, not in the app yet). */
+function profile(plan = 'free', gallery = '') {
   const premium = plan === 'premium';
   return `${status()}
   <div class="flex-1 overflow-hidden px-6">
@@ -1394,6 +1422,7 @@ function profile(plan = 'free') {
       <div class="flex items-center gap-3"><span class="ico bg-sun-50 text-sun-600">${ic('trophy')}</span><div class="flex-1"><div class="font-bold">Silver</div><div class="text-[13px] text-ink-500">Tiến độ lên Gold</div></div><span class="text-[14px] font-bold tabular-nums">1.240 / 2.000 LP</span></div>
       <div class="mt-3">${bar(62, 'bg-sun-500', 'h-2.5')}</div>
     </div>
+    ${gallery ? `<div class="mt-8">${gallery}</div>` : ''}
     <div class="mt-8">${sectionTitle('Trình độ của bạn', '<span class="link">Sửa</span>')}<div class="card"><div class="row"><span class="flex-1">Trình độ tiếng Anh</span><span class="font-bold">B1</span></div></div></div>
     <div class="mt-8">${sectionTitle('Trọng tâm của bạn', '<span class="link">Sửa</span>')}
       <div class="flex items-center gap-2 text-[14px] font-semibold text-ink-600 mb-3"><i class="w-2 h-2 rounded-full" style="background:${MARK.everyday}"></i>Everyday</div>
@@ -1843,6 +1872,411 @@ function adInterstitial() {
     <div class="flex justify-between items-center px-4 pt-2"><span class="pill bg-white/15 text-white">Quảng cáo</span><span class="w-9 h-9 rounded-full bg-white/15 grid place-items-center">${ic('x', 'w-4 h-4')}</span></div>
     <div class="flex-1 grid place-items-center px-8 text-center text-white/60 text-[15px]">Nội dung quảng cáo của Google AdMob (SDK tự vẽ)</div></div>`;
 }
+
+/* ===================== PUZZLE CHALLENGE (docs/daily-challenge.md; Features/DailyChallenge) ===================== */
+/* `dc…` draws the questions, `pz…` the puzzle and everything around it. */
+const dcNote = t => `<p class="text-[15px] text-ink-600 text-center leading-snug">${t}</p>`;
+const dcClose = `<span class="w-11 h-11 shrink-0 grid place-items-center"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></span>`;
+
+/* A lost heart leaves its outline; `breaking` draws the two halves dropping away. */
+function dcHearts(left, breaking = false) {
+  const half = side => `<span class="absolute inset-0 text-coral-500 opacity-60" style="clip-path:inset(0 ${side < 0 ? '50% 0 0' : '0 0 50%'});transform:translate(${side * 5}px,14px) rotate(${side * 22}deg)">${ic('heart', 'w-[22px] h-[22px]', true)}</span>`;
+  return `<span class="flex gap-1 shrink-0">${[0, 1, 2].map(i => i < left ? `<span class="flex text-coral-500">${ic('heart', 'w-[22px] h-[22px]', true)}</span>`
+    : `<span class="relative flex text-ink-300">${ic('heart', 'w-[22px] h-[22px]')}${breaking && i === left ? half(-1) + half(1) : ''}</span>`).join('')}</span>`;
+}
+/* done: questions behind, of 13. answer: 'ok' | 'err' names the result at the bottom; no button, the next question comes by itself.
+   right: replaces the hearts (the wager's stake). */
+function dcPlay({ done, hearts = 3, breaking = false, stage, answer = '', say = '', over = '', right = '' }) {
+  const result = answer === 'ok' ? `<span class="flex items-center gap-2 text-green-800"><span class="w-6 h-6 rounded-full bg-green-800 text-white grid place-items-center">${ic('check', 'w-3.5 h-3.5')}</span>${say || 'Chính xác!'}</span>`
+    : answer === 'err' ? `<span class="flex items-center gap-2 text-coral-800"><span class="w-6 h-6 rounded-full bg-coral-800 text-white grid place-items-center">${ic('x', 'w-3.5 h-3.5')}</span>${say || 'Chưa đúng'}</span>` : '';
+  return `${status()}<div data-practice class="px-4 shrink-0 flex items-center gap-3">${dcClose}<div class="flex-1">${bar(done / 13 * 100)}</div>${right || dcHearts(hearts, breaking)}</div>
+  <div class="flex-1 overflow-hidden px-4 pt-4 flex flex-col">${stage}</div>
+  <div class="h-[84px] shrink-0 flex items-start justify-center pt-3 text-[19px] font-extrabold">${result}</div>${over}`;
+}
+const dcHeading = (t, sub = '') => `<div class="text-[22px] font-bold tracking-[-0.4px] leading-tight">${t}</div>${sub ? `<div class="mt-2 text-[15px] text-ink-500">${sub}</div>` : ''}`;
+const dcIntro = (icon, title, how) => `<div class="flex-1 flex flex-col items-center justify-center text-center">
+    <span class="text-blue-500 flex">${ic(icon, 'w-12 h-12')}</span><div class="mt-4 h-display">${title}</div><div class="mt-4 text-[16px] text-ink-600">${how}</div></div>`;
+/* A tile is 'word' or ['word', state]; null leaves the slot empty (no pair left for it). */
+function dcMatch(words, meanings) {
+  const col = list => `<div class="space-y-d3">${list.map(t => { if (!t) return '<div class="h-[84px]"></div>'; const [w, st] = [].concat(t);
+    return `<div class="min-h-[84px] rounded-2xl border-2 px-3 grid place-items-center text-center text-[19px] leading-tight ${TILE[st || 'rest']}">${w}</div>`; }).join('')}</div>`;
+  return `${dcHeading('Ghép các cặp từ')}<div class="mt-4 grid grid-cols-2 gap-4">${col(words)}${col(meanings)}</div>`;
+}
+/* The meaning a stress question asks about: [part of speech, meaning] for the main stage, or the wager's example sentence
+   (dcContext). A word's meanings may stress differently (REC·ord, re·CORD). */
+const dcCue = ([pos, meaning]) => `<div class="mt-6 text-center"><div class="eyebrow">${pos}</div><div class="mt-1 text-[15px] leading-snug">${meaning}</div></div>`;
+/* [before, word, after]: the wager's example sentence, on its stress step only, with the word marked. */
+const dcContext = ([before, w, after]) => `<div class="mt-6 text-center text-[15px] leading-snug">${before}<mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">${w}</mark>${after}</div>`;
+/* stressed / chosen are given only once answered. */
+function dcStress({ word, ipa, syl, heard = false, stressed = -1, chosen = -1, cue = null, context = null }) {
+  const answered = stressed >= 0;
+  const st = i => !answered ? 'rest' : i === stressed ? 'ok' : i === chosen ? 'err' : 'rest';
+  return `<div class="pt-2">${dcHeading('Chạm âm tiết được nhấn')}
+    ${context ? dcContext(context) : cue ? dcCue(cue) : ''}
+    <div class="mt-6 h-[136px] grid place-items-center">${heard ? `<span class="w-32 h-32 rounded-full bg-blue-500 text-white shadow-[0_5px_0_#28449E] grid place-items-center">${ic('vol', 'w-12 h-12')}</span>`
+      : `<span class="text-[36px] font-extrabold tracking-[-1.2px] leading-none">${word}</span>`}</div>
+    <div class="mt-2 h-6 text-center text-[19px] leading-6 text-ink-500">${answered ? ipa : ''}</div>
+    <div class="mt-6 flex gap-2">${syl.map((t, i) => `<div class="relative flex-1 min-w-0 h-[84px] rounded-2xl border-2 grid place-items-center text-[20px] font-semibold ${TILE[st(i)]} ${i === stressed ? 'z-10 scale-[1.06]' : ''}">${t}</div>`).join('')}</div></div>`;
+}
+/* letters: 'x' or ['x', tone]; fixes: ['x', tone] once the wrong letter is found. */
+function dcSpelling({ title = 'Chạm chữ viết sai', meaning = '', letters, all = '', fixes = null }) {
+  const TONE = { '': 'border-ink-200 bg-white', sel: 'border-blue-500 bg-blue-50 text-blue-700 ring-4 ring-blue-100', edit: 'border-blue-200 bg-blue-50 text-blue-700', ok: 'border-green-500 bg-green-50 text-green-800', err: 'border-coral-500 bg-coral-50 text-coral-800' };
+  return `<div class="pt-2">${dcHeading(title)}
+    ${meaning ? `<div class="mt-6 min-h-[96px] grid place-items-center text-center text-[30px] font-extrabold tracking-[-1.2px] leading-tight">${meaning}</div>` : ''}
+    <div class="mt-6 flex gap-1 justify-center">${letters.map(l => { const [c, tone] = Array.isArray(l) ? l : [l, all];
+      return `<span class="flex-1 min-w-0 max-w-[38px] h-[50px] rounded-xl border-2 grid place-items-center font-mono ${letters.length > 10 ? 'text-[20px]' : 'text-[22px]'} font-bold ${TONE[tone]}">${c}</span>`; }).join('')}</div>
+    ${fixes ? `<div class="mt-6"><div class="eyebrow mb-2">Thay bằng</div><div class="flex gap-2">${fixes.map(([c, tone = 'rest']) => `<span class="flex-1 h-[60px] rounded-2xl border-2 grid place-items-center font-semibold ${c ? 'text-[20px]' : 'text-[16px]'} ${TILE[tone]}">${c || 'Xóa'}</span>`).join('')}</div></div>` : ''}</div>`;
+}
+const dcSpell = w => w.split('');
+/* Stands in for the app's Lottie confetti: fixed places, so the frame never changes between loads. */
+const dcConfetti = `<svg viewBox="0 0 390 844" width="390" height="844" class="absolute inset-0 z-10 pointer-events-none">${Array.from({ length: 46 }, (_, i) => {
+  const x = Math.round((i * .618034 % 1) * 380) + 4, y = 30 + i * 15;
+  return `<rect x="${x}" y="${y}" width="${6 + i % 3 * 2}" height="${10 + i % 2 * 4}" rx="2" fill="${['#3E68DB', '#FFB800', '#2BC86A', '#FF5A3C'][i % 4]}" transform="rotate(${i * 47 % 180} ${x} ${y})"/>`; }).join('')}</svg>`;
+
+const dcBoard = [['screen', ['price', 'sel'], 'password', 'salary'], ['giá', 'lương', 'màn hình', 'mật khẩu']];
+const dcLeave = () => sheetOver(dcPlay({ done: 1, stage: dcMatch(...dcBoard) }), `
+    <div class="px-6 pt-6 pb-safe text-center">
+      <img src="${SYLLIE}" alt="" class="w-20 mx-auto">
+      <div class="mt-3 text-[22px] font-extrabold tracking-tight">Tạm dừng?</div>
+      <p class="mt-2 text-[15px] text-ink-600 leading-snug">Bạn có thể chơi tiếp từ chỗ này bất cứ lúc nào.</p>
+      <div class="mt-6 space-y-3"><button class="btn btn-ink">Chơi tiếp</button><button class="btn btn-line text-coral-700">Thoát</button></div>
+    </div>`, 490);
+/* ---------- The puzzle ---------- */
+/* Four cuts shared by all 12 pictures. Rows of columns on a 220 × 220 picture; every inner edge gets one knob, so a piece fits only its own place.
+   `order`: how pieces come to the tray, background first and the subject last (each real picture sets its own). */
+const PZ = {
+  5: { r: 12, rows: [[.46, .54], [.36, .3, .34]], order: [3, 2, 4, 0, 1] },
+  8: { r: 9.5, rows: [[.3, .36, .34], [.46, .54], [.34, .3, .36]], order: [6, 5, 7, 4, 3, 0, 2, 1] },
+  10: { r: 8.5, rows: [[.3, .36, .34], [.27, .24, .23, .26], [.36, .3, .34]], order: [8, 7, 9, 3, 6, 5, 4, 0, 2, 1] },
+  15: { r: 7, rows: [[.27, .22, .23, .28], [.36, .3, .34], [.25, .27, .22, .26], [.22, .28, .26, .24]], order: [11, 14, 12, 13, 7, 10, 9, 8, 4, 6, 0, 3, 5, 1, 2] },
+};
+const PZ_SIZE = 220;
+/* An edge as cubic segments [c1, c2, end] from `a`; knob of radius r on one side. Reversing it gives the neighbour the same edge. */
+function pzEdge(a, b, r, seed) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+  const rnd = k => { const v = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+  const side = rnd(1) < .5 ? -1 : 1, c = L * (.42 + rnd(2) * .16), P = (u, v) => [a[0] + ux * u - uy * v * side, a[1] + uy * u + ux * v * side];
+  const line = (p, q) => [p, q, q];
+  if (!r || L < r * 3.6) return { a, segs: [line(a, b)] };
+  const k = r, from = P(c - .62 * k, 0), to = P(c + .62 * k, 0);
+  return { a, segs: [line(a, from),
+    [P(c - .3 * k, 0), P(c - .34 * k, .3 * k), P(c - .55 * k, .62 * k)], [P(c - .98 * k, 1.12 * k), P(c - .6 * k, 1.72 * k), P(c, 1.72 * k)],
+    [P(c + .6 * k, 1.72 * k), P(c + .98 * k, 1.12 * k), P(c + .55 * k, .62 * k)], [P(c + .34 * k, .3 * k), P(c + .3 * k, 0), to], line(to, b)] };
+}
+const pzReverse = ({ a, segs }) => ({ a: segs.at(-1)[2], segs: segs.map(([c1, c2], i) => [c2, c1, i ? segs[i - 1][2] : a]).reverse() });
+const pzCuts = {};
+/* Pieces of a cut: outline `d`, centre, and box (knobs included), in picture units. */
+function pzPieces(total) {
+  if (pzCuts[total]) return pzCuts[total];
+  const { r, rows } = PZ[total], Z = PZ_SIZE, H = Z / rows.length;
+  const xs = rows.map(w => w.reduce((s, x) => [...s, s.at(-1) + x * Z], [0]).map((x, i, all) => i === all.length - 1 ? Z : x));
+  let seed = total;
+  const across = Array.from({ length: rows.length + 1 }, (_, b) => {
+    const outer = b === 0 || b === rows.length, cuts = outer ? xs[b ? b - 1 : 0] : [...new Set([...xs[b - 1], ...xs[b]])].sort((p, q) => p - q);
+    return cuts.slice(1).map((x, i) => ({ from: cuts[i], to: x, edge: pzEdge([cuts[i], b * H], [x, b * H], outer ? 0 : r, ++seed) }));
+  });
+  const down = xs.map((x, row) => x.map((v, i) => pzEdge([v, row * H], [v, (row + 1) * H], i === 0 || i === x.length - 1 ? 0 : r, ++seed)));
+  return pzCuts[total] = xs.flatMap((x, row) => x.slice(1).map((right, i) => {
+    const left = x[i], span = b => across[b].filter(e => e.from >= left - .01 && e.to <= right + .01).map(e => e.edge);
+    const loop = [...span(row), down[row][i + 1], ...span(row + 1).reverse().map(pzReverse), pzReverse(down[row][i])];
+    const pts = loop.flatMap(e => e.segs.flat()), X = pts.map(p => p[0]), Y = pts.map(p => p[1]), f = p => p.map(n => n.toFixed(1)).join(' ');
+    const box = [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)];
+    return { d: `M${f(loop[0].a)}${loop.flatMap(e => e.segs.map(s => 'C' + s.map(f).join(' '))).join('')}Z`, box, cx: (left + right) / 2, cy: (row + .5) * H };
+  }));
+}
+/* Stand-in pictures: the one demo painting, whole or cropped [x, y, side]. */
+const PZ_FULL = [0, 0, 1];
+const PZ_CROPS = [PZ_FULL, [.03, .58, .36], [.6, .48, .26], [.34, .68, .32], [.54, .04, .45], [0, 0, .4], [.7, .4, .3], [.66, .62, .34], [.28, .46, .3], [0, .34, .4], [.22, .7, .3], [.18, .02, .6]];
+const pzTotal = i => [5, 8, 10, 15][Math.floor(i / 3)];
+const PZ_NAMES = ['Cá voi trên bến cảng', 'Mèo tam thể canh mái ngói', 'Thuyền về bến', 'Dây phơi trong gió chiều', 'Nụ cười của cá voi', 'Chiếc đuôi sau tầng mây', 'Bến tàu lên đèn', 'Xóm nhỏ bên vịnh', 'Sóng vỗ chân phố', 'Khói bếp ban chiều', 'Giấc ngủ của mèo đen', 'Bay qua thành phố'];
+const PZ_NAME = PZ_NAMES[0];
+/* A set is an edition named by its year; it never expires. */
+const PZ_SET = 'bộ tranh năm 2027';
+/* All 12 pictures as one framed poster: the mark of a finished set. */
+const pzPoster = (w, gap = 4) => { const s = (w - gap * 2) / 3; return `<div class="grid grid-cols-3" style="width:${w}px;gap:${gap}px">${PZ_CROPS.map((crop, i) => `<span class="relative block overflow-hidden rounded-[8px]" style="width:${s}px;height:${s}px">${pzArt({ total: pzTotal(i), placed: pzFirst(pzTotal(i), pzTotal(i)), crop, S: s })}</span>`).join('')}</div>`; };
+let pzId = 0;
+const pzFirst = (total, n) => PZ[total].order.slice(0, n);
+const pzImage = ([x, y, s], clip = '') => `<image href="puzzle/whale-demo.jpg" x="${-x / s * PZ_SIZE}" y="${-y / s * PZ_SIZE}" width="${PZ_SIZE / s}" height="${PZ_SIZE / s}" preserveAspectRatio="none" ${clip ? `clip-path="url(#${clip})"` : ''}/>`;
+/* The picture at side S with `placed` pieces face up. Empty places keep their outline; small sizes only a light seam. */
+function pzArt({ total, placed, crop = PZ_FULL, S, glow = -1, fresh = -1, square = false }) {
+  const all = pzPieces(total), done = placed.length === total, small = S < 150, id = `pz${++pzId}`;
+  const hole = (p, i) => `<path data-slot="${i}" d="${p.d}" fill="${i === glow ? '#FFF4C5' : small ? '#EFEFF2' : '#F7F7F9'}" stroke="${i === glow ? '#E09A00' : small ? '#FFFFFF' : '#C8C8D0'}" stroke-width="${small ? 3 : i === glow ? 2 : 1.2}"/>`;
+  return `<svg class="absolute inset-0 pz-board" width="${S}" height="${S}" viewBox="0 0 ${PZ_SIZE} ${PZ_SIZE}">${done ? '' : `<clipPath id="${id}">${placed.map(i => `<path d="${all[i].d}"/>`).join('')}</clipPath>`}
+    ${done ? pzImage(crop) : all.map((p, i) => placed.includes(i) || i === glow ? '' : hole(p, i)).join('') + (glow >= 0 ? hole(all[glow], glow) : '') + (placed.length ? pzImage(crop, id) : '')
+      + placed.map(i => `<path d="${all[i].d}" fill="none" stroke="#FFF" stroke-opacity=".7" stroke-width="${small ? 2 : .9}"/>`).join('')}
+    ${done || small ? '' : `<clipPath id="${id}e">${all.filter((_, i) => !placed.includes(i)).map(p => `<path d="${p.d}"/>`).join('')}</clipPath>
+      <rect x=".9" y=".9" width="${PZ_SIZE - 1.8}" height="${PZ_SIZE - 1.8}" rx="${square ? 0 : 20 * PZ_SIZE / S}" fill="none" stroke="#C8C8D0" stroke-width="1.8" clip-path="url(#${id}e)"/>`}
+    ${fresh >= 0 ? `<path d="${all[fresh].d}" fill="none" stroke="#FFB800" stroke-width="2.4"/>` : ''}</svg>`;
+}
+/* A face-down piece: shape only, Sun with a depth edge. `k`: points per picture unit. */
+function pzBack(total, i, k, cls = '', style = '') {
+  const { d, box: [l, t, r, b] } = pzPieces(total)[i], m = 2, w = r - l + m * 2, h = b - t + m * 2 + 3;
+  return `<svg class="pz-piece ${cls}" data-piece="${i}" style="${style}" width="${(w * k).toFixed(1)}" height="${(h * k).toFixed(1)}" viewBox="${(l - m).toFixed(1)} ${(t - m).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}">
+    <path d="${d}" fill="#E09A00" transform="translate(0 2.5)"/><path d="${d}" fill="#FFD84A" stroke="#E09A00" stroke-width="1.2"/></svg>`;
+}
+/* One stand-alone piece for "a piece to place" (wager, counters). */
+const pzIcon = (w, cls = '') => pzBack(15, 8, w / 62, cls);
+/* Tray pieces share one scale, so their sizes can be compared; never larger than on the board. */
+function pzTrayScale(total, tray) {
+  const s = tray.map(i => { const [l, t, r, b] = pzPieces(total)[i].box; return Math.min(96 / (r - l + 4), 112 / (b - t + 7)); });
+  return Math.min(342 / PZ_SIZE, ...s);
+}
+const pzFrame = (inner, S, extra = '') => `<div class="relative shrink-0 rounded-[20px] overflow-hidden" style="width:${S}px;height:${S}px">${inner}</div>${extra}`;
+/* Placing screen. drag: { i, x, y } centre of the lifted piece, in frame points. */
+function pzPlace({ total, placed, tray, left = 1, crop = PZ_FULL, glow = -1, fresh = -1, drag = null, name = PZ_NAME, hint = '', over = '' }) {
+  const k = 342 / PZ_SIZE, done = placed.length === total, ts = tray.length ? pzTrayScale(total, tray) : 1;
+  const lifted = () => { const { box: [l, t, r, b] } = pzPieces(total)[drag.i]; return pzBack(total, drag.i, k, 'absolute z-10', `left:${drag.x - (r - l + 4) * k / 2}px;top:${drag.y - (b - t + 7) * k / 2}px;filter:drop-shadow(0 10px 12px rgba(19,18,23,.3))`) + `<span class="absolute z-10 w-9 h-9 rounded-full bg-ink-950/20 border-2 border-white" style="left:${drag.x - 10}px;top:${drag.y - 4}px"></span>`; };
+  const sub = hint || (left ? 'Chọn một mảnh, rồi kéo vào ô khớp hình.' : 'Các mảnh còn lại để dành cho lượt sau.');
+  return `${status()}<div class="px-6 shrink-0 flex items-center justify-between">${dcClose}<span class="h-8 px-3 rounded-full bg-sun-100 text-sun-900 text-[14px] font-bold flex items-center gap-2 tabular-nums">${left ? `${pzIcon(18)}Còn ${left} mảnh để ghép` : `${ic('check', 'w-4 h-4')}Đã ghép xong`}</span></div>
+  <div class="flex-1 px-6 pt-4 flex flex-col">
+    <h1 class="h-sheet text-center">${done ? 'Ghép xong tranh!' : 'Ghép tranh'}</h1><p class="mt-2 h-10 text-[15px] text-ink-600 text-center leading-snug">${done ? '' : sub}</p>
+    <div class="mt-3">${pzFrame(pzArt({ total, placed, crop, S: 342, glow, fresh }), 342)}</div>
+    <div class="mt-3 text-center ${done ? 'text-[17px] font-bold' : 'text-[15px] font-semibold text-sun-800 tabular-nums'}">${done ? name : `Mảnh tranh: ${placed.length}/${total}`}</div>
+    ${left && tray.length ? `<div class="mt-4 h-[136px] rounded-[20px] bg-ink-50 px-3 flex items-center justify-around pz-tray">${tray.map(i => drag?.i === i ? pzBack(total, i, ts, 'opacity-25') : pzBack(total, i, ts)).join('')}</div>` : ''}
+  </div>${left ? '' : '<div class="px-6 pb-safe"><button class="btn btn-ink">Tiếp tục</button></div>'}${drag ? lifted() : ''}${over}`;
+}
+/* Playable frame: drag a piece (or tap it, then tap a place). The wrong place sends it back; after three misses its place lights up. */
+const pzLive = () => `<div class="shrink-0 w-[390px]">${frame('10.13P', 'Ghép thử · kéo thả được', '<div id="pz-live" class="absolute inset-0 flex flex-col"></div>', [
+  '<b>Thử ngay trên frame này:</b> kéo mảnh vào ô, hoặc chạm mảnh rồi chạm ô. Không giới hạn số mảnh; app thật chỉ cho ghép số mảnh vừa kiếm được.',
+  'Đổi độ khó bằng bốn nút 5, 8, 10, 15 dưới frame.',
+])}<div class="mt-2 flex gap-2" data-pz-controls>${[5, 8, 10, 15].map(n => `<button data-pz="${n}" class="h-8 px-3 rounded-full bg-ink-950 text-white text-[13px] font-bold">${n} mảnh</button>`).join('')}</div></div>`;
+function pzStart(total) {
+  const root = document.getElementById('pz-live'), st = { total, placed: [], order: [...PZ[total].order], miss: {}, pick: -1, glow: -1, hint: '', busy: false };
+  const all = pzPieces(total), k = 342 / PZ_SIZE, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  st.tray = st.order.splice(0, 3);
+  document.querySelectorAll('[data-pz]').forEach(b => { b.style.opacity = +b.dataset.pz === total ? 1 : .45; });
+  const draw = (fresh = -1) => {
+    root.innerHTML = pzPlace({ total, placed: st.placed, tray: st.tray, left: total - st.placed.length, glow: st.glow, hint: st.hint, fresh });
+    root.querySelectorAll('.pz-tray [data-piece]').forEach(p => { p.style.cursor = 'grab'; p.style.touchAction = 'none'; if (+p.dataset.piece === st.pick) p.style.filter = 'drop-shadow(0 0 0 #3E68DB) drop-shadow(0 0 5px #3E68DB)'; });
+  };
+  const point = e => { const r = root.getBoundingClientRect(), z = r.width / 390; return [(e.clientX - r.left) / z, (e.clientY - r.top) / z]; };
+  const board = () => { const r = root.getBoundingClientRect(), b = root.querySelector('.pz-board').getBoundingClientRect(), z = r.width / 390; return [(b.left - r.left) / z, (b.top - r.top) / z]; };
+  const attempt = (i, slot) => {
+    st.pick = -1;
+    if (slot !== i) { st.miss[i] = (st.miss[i] || 0) + 1; st.hint = 'Chưa khớp. Thử ô khác nhé.'; if (st.miss[i] >= 3) { st.glow = i; st.hint = 'Ô đúng đang sáng lên.'; } draw(); return false; }
+    st.glow = -1; st.hint = ''; st.placed.push(i);
+    const at = st.tray.indexOf(i), next = st.order.shift();
+    if (next === undefined) st.tray.splice(at, 1); else st.tray[at] = next;
+    draw(i);
+    if (still) return true;
+    /* The piece lies face down for a moment, then turns over. */
+    const svg = root.querySelector('.pz-board'), g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.innerHTML = `<path d="${all[i].d}" fill="#FFD84A" stroke="#E09A00" stroke-width="1.2"/>`; svg.append(g);
+    g.style.transformBox = 'fill-box'; g.style.transformOrigin = 'center';
+    g.animate([{ transform: 'scale(1.08)' }, { transform: 'scale(1)', offset: .35 }, { transform: 'scaleX(0)' }], { duration: 420, easing: 'ease-in-out' }).onfinish = () => g.remove();
+    return true;
+  };
+  root.onpointerdown = e => {
+    const el = e.target.closest('.pz-tray [data-piece]'); if (!el || e.button) return;
+    e.stopPropagation(); e.preventDefault();
+    const i = +el.dataset.piece, start = point(e), { box: [l, t, r, b], cx, cy } = all[i]; let ghost = null;
+    const at = p => { ghost.style.left = `${p[0] - (r - l + 4) * k / 2}px`; ghost.style.top = `${p[1] - (b - t + 7) * k / 2}px`; };
+    const move = ev => { const p = point(ev);
+      if (!ghost) { if (Math.hypot(p[0] - start[0], p[1] - start[1]) < 5) return;
+        root.insertAdjacentHTML('beforeend', pzBack(total, i, k, 'absolute z-10', 'pointer-events:none;filter:drop-shadow(0 10px 12px rgba(19,18,23,.3))')); ghost = root.lastElementChild; el.style.opacity = .25; }
+      at(p); };
+    const up = ev => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      if (!ghost) { st.pick = st.pick === i ? -1 : i; draw(); return; }
+      /* Where the piece's cell would land, against every empty place. */
+      const p = point(ev), o = board(), x = (p[0] - o[0]) / k - (l + r) / 2 + cx, y = (p[1] - o[1]) / k - (t + b) / 2 + cy; ghost.remove();
+      const near = all.map((q, j) => [Math.hypot(q.cx - x, q.cy - y), j]).filter(([, j]) => !st.placed.includes(j)).sort((m, n) => m[0] - n[0])[0];
+      if (ev.type === 'pointerup' && near && near[0] < 30) attempt(i, near[1]); else draw(); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  };
+  root.onclick = e => { const s = e.target.closest('[data-slot]'); if (s && st.pick >= 0) attempt(st.pick, +s.dataset.slot); };
+  draw();
+}
+
+/* Picture on the results screen: 220 pt, then the count or the name. */
+function pzPicture({ total = 5, n = 0, crop = PZ_FULL }) {
+  return `<div class="flex flex-col items-center gap-3">${pzFrame(pzArt({ total, placed: pzFirst(total, n), crop, S: 220 }), 220)}
+    ${n === total ? `<div class="text-[17px] leading-snug font-bold text-center">${PZ_NAME}</div>` : `<div class="text-[15px] font-semibold text-sun-800 tabular-nums">Mảnh tranh: ${n}/${total}</div>`}</div>`;
+}
+/* Home's entry card. One line says what is next; the whole card opens 10.1. */
+const PZ_LINE = { piece: 'Có mảnh tranh chờ ghép', progress: 'Đang chơi dở', ready: 'Có lượt chơi mới', retry: 'Còn 1 lần chơi lại', today: 'Học hôm nay để chơi tiếp', wait: 'Học thêm 2 ngày để chơi tiếp', locked: 'Học thêm 4 từ để mở' };
+function pzCard({ state = 'ready', total = 5, n = 3, crop = PZ_FULL, reward = '' } = {}) {
+  if (state === 'complete') return `<div class="card p-4 flex items-center gap-4"><span class="grid grid-cols-2 gap-[2px] shrink-0 w-16 h-16 rounded-[16px] overflow-hidden">${[0, 2, 4, 1].map(i => `<span class="relative block overflow-hidden">${pzArt({ total: 5, placed: pzFirst(5, 5), crop: PZ_CROPS[i], S: 31 })}</span>`).join('')}</span>
+    <div class="flex-1 min-w-0"><div class="text-[16px] font-bold leading-snug">Thử thách ghép tranh</div>
+      <div class="mt-1 text-[14px] font-semibold text-sun-800 leading-snug">Bạn đã sưu tập đủ ${PZ_SET}</div></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>`;
+  if (state === 'loading') return `<div class="card p-4 sk flex items-center gap-4">${skBox(64, 64, 16)}${skLines([160, 16], [128, 12], [96, 12])}</div>`;
+  const can = !['today', 'wait', 'locked'].includes(state);
+  return `<div class="card p-4 flex items-center gap-4"><span class="relative block shrink-0 w-16 h-16 rounded-[16px] overflow-hidden">${pzArt({ total, placed: pzFirst(total, n), crop, S: 64 })}</span>
+    <div class="flex-1 min-w-0"><div class="text-[16px] font-bold leading-snug">Thử thách ghép tranh</div>
+      <div class="mt-1 text-[14px] leading-snug ${can ? 'text-ink-950 font-semibold' : 'text-ink-600'}">${PZ_LINE[state]}</div>
+      ${state === 'locked' ? '' : `<div class="mt-1 text-[13px] font-semibold text-sun-800 tabular-nums leading-snug">${reward || `Mảnh tranh: ${n}/${total}`}</div>`}</div>
+    ${state === 'locked' ? '' : ic('chev', 'w-5 h-5 text-ink-400')}</div>`;
+}
+const pzCases = () => `${status()}<div class="flex-1 overflow-hidden px-6 pt-3 space-y-6">
+  ${[['Có lượt mới', pzCard()], ['Có mảnh chưa ghép', pzCard({ state: 'piece' })], ['Đang chơi dở', pzCard({ state: 'progress' })], ['Hết mạng, chưa chơi lại', pzCard({ state: 'retry' })],
+     ['Còn thiếu 1 ngày, hôm nay chưa học', pzCard({ state: 'today', n: 4 })], ['Vừa chơi xong', pzCard({ state: 'wait', n: 4 })], ['Vừa ghép xong một bức', pzCard({ state: 'wait', n: 5, reward: 'Đã ghép xong tranh' })],
+     ['Chơi lâu: bức 15 mảnh', pzCard({ total: 15, n: 9 })], ['Đã sưu tập đủ bộ', pzCard({ state: 'complete' })],
+     ['Chưa đủ từ đã học', pzCard({ state: 'locked', n: 0 })], ['Đang tải', pzCard({ state: 'loading' })]]
+    .map(([t, html]) => `<div><div class="mb-2 text-[12px] font-semibold text-ink-500">${t}</div>${html}</div>`).join('')}</div>`;
+/* What this turn holds ([pairs, stress, spelling, wager], zeros left out); how words are picked is only behind its ⓘ. */
+function pzTurn([pairs, stress, spelling, wager], why) {
+  const parts = [[pairs, 'cặp từ'], [stress, 'câu trọng âm'], [spelling, 'câu chính tả'], [wager, 'câu cược']].filter(([n]) => n)
+    .map(([n, t], i, all) => `<span class="whitespace-nowrap">${n} ${t}${i < all.length - 1 ? ',' : ''}</span>`).join(' ');
+  const popover = why ? `<div class="absolute right-0 bottom-[calc(100%+10px)] z-20 w-[280px] rounded-[20px] bg-white p-4 flex flex-col gap-2 text-[15px] text-ink-700 leading-snug shadow-[0_8px_32px_rgba(19,18,23,.2)]">
+      <p>Câu hỏi lấy từ những từ bạn đã học.</p>
+      <p>Vài từ sẽ gặp lại vì bạn chưa học nhiều từ phù hợp. Học thêm từ mới để gặp nhiều từ khác hơn.</p>
+      <p>Lượt này ít câu hơn vì chưa đủ từ phù hợp cho mọi phần chơi.</p>
+      <span class="absolute right-[5px] -bottom-[6px] w-3 h-3 rotate-45 bg-white"></span></div>` : '';
+  return `<div class="relative flex items-start gap-3"><span class="w-6 shrink-0 grid place-items-center text-blue-500">${ic('layers', 'w-[18px] h-[18px]')}</span>
+    <span class="flex-1">Lượt này: ${parts}</span><span class="shrink-0 text-ink-400">${ic('info', 'w-5 h-5')}</span>${popover}</div>`;
+}
+const pzAd = `<button class="btn btn-blue">${ic('ad', 'w-5 h-5')}Xem quảng cáo để chơi lại</button>`;
+/* Out of hearts on the first try (10.8a): a fitted sheet over the play screen, once the last answer has shown. The replay is the
+   unfinished round from its first question with 3 new hearts; rounds already passed are kept. */
+const pzRetrySheet = (round = 'Trọng âm') => sheetOver(
+  dcPlay({ done: 9, hearts: 0, answer: 'err', stage: dcStress({ heard: true, syl: ['hos', 'pi', 'tal'], ipa: '/ˈhɑːspɪtl/', stressed: 0, chosen: 1 }) }), `
+    <div class="px-6 pt-6 pb-safe text-center">
+      <canvas class="syl-rive" width="240" height="240" data-mood="oopsSquish"></canvas>
+      <div class="mt-2 text-[22px] font-extrabold tracking-tight">Tiếc quá, hết mạng rồi</div>
+      <p class="mt-2 text-[15px] text-ink-700 leading-snug">Chơi lại chặng “${round}” với 3 mạng mới. Chặng đã qua được giữ nguyên.</p>
+      <div class="mt-6 flex flex-col gap-3">${pzAd}<button class="btn btn-line3d">Để sau</button></div>
+    </div>`, 412);
+/* Gallery preview, on the main screen and on Profile: four places around the current picture; "Xem tất cả" opens the full page (10.16). */
+function pzShelf(album, n) {
+  const from = Math.max(0, Math.min(album - 2, 8));
+  return `<div><div class="flex items-baseline justify-between"><h3 class="text-[19px] font-bold tracking-tight">Bộ sưu tập <span class="ml-1 text-[15px] font-semibold text-ink-500 tabular-nums">${album}/12 bức</span></h3><span class="link">Xem tất cả</span></div>
+    <div class="mt-3 grid grid-cols-4 gap-4">${[0, 1, 2, 3].map(j => { const i = from + j, total = pzTotal(i), isDone = i < album, now = i === album;
+      return `<span class="relative block aspect-square rounded-[16px] overflow-hidden bg-ink-100">${isDone || now ? pzArt({ total, placed: pzFirst(total, isDone ? total : n), crop: PZ_CROPS[i], S: 73.5 }) : ''}</span>`; }).join('')}</div></div>`;
+}
+/* state: ready | progress | piece | retry | today | wait */
+function pzHome({ turn = [6, 4, 3, 1], why = false, total = 5, n = 0, state = 'ready', album = 0, crop = PZ_FULL } = {}) {
+  const rule = (icon, color, text, fill = true) => `<div class="flex items-start gap-3"><span class="w-6 shrink-0 grid place-items-center ${color}">${ic(icon, 'w-[18px] h-[18px]', fill)}</span><span class="flex-1">${text}</span></div>`;
+  const head = { ready: () => pzTurn(turn, why), progress: () => pzTurn(turn, why), piece: () => rule('puzzle', 'text-sun-500', '<b>Bạn có 1 mảnh tranh chờ ghép.</b>'), retry: () => rule('rotate', 'text-blue-500', '<b>Còn 1 lần chơi lại chặng “Trọng âm”</b>, với 3 mạng mới.', false),
+    today: () => rule('calendar', 'text-blue-500', '<b>Học hôm nay để chơi tiếp.</b>', false), wait: () => rule('calendar', 'text-blue-500', '<b>Học thêm 2 ngày để chơi tiếp.</b>', false) }[state]();
+  const action = { ready: '<button class="btn btn-blue">Bắt đầu</button>', progress: '<button class="btn btn-blue">Chơi tiếp</button>', piece: '<button class="btn btn-ink">Ghép mảnh</button>', retry: pzAd,
+    today: '<button class="btn btn-blue">Học ngay</button>', wait: '<button class="btn btn-ink">Xong</button>' }[state];
+  return `${status()}${backHeader}
+  <div class="flex-1 px-6 pt-2 flex flex-col gap-6"><h1 class="h-sheet">Thử thách ghép tranh</h1>
+    <div class="card p-4 flex flex-col gap-3 text-[15px] leading-snug">
+      <div class="flex flex-col items-center gap-2">${pzFrame(pzArt({ total, placed: pzFirst(total, n), crop, S: 190 }), 190)}
+        ${n === total ? `<div class="text-[17px] leading-snug font-bold text-center">${PZ_NAME}</div>` : `<div class="text-[15px] font-semibold text-sun-800 tabular-nums">Mảnh tranh: ${n}/${total}</div>`}</div>
+      <div class="h-[1.5px] bg-ink-100"></div>${head}
+      ${rule('heart', 'text-coral-500', 'Có 3 mạng, mỗi lần sai mất một.')}
+      ${rule('puzzle', 'text-sun-500', 'Qua ba chặng để ghép một mảnh.')}</div>
+    ${pzShelf(album, n)}</div>
+  <div class="px-6 pt-4 pb-safe">${action}</div>`;
+}
+/* Main screen once the set is complete: no picture in progress, no rules. The finished set is the screen; playing on is the second action. */
+function pzHomeComplete() {
+  return `${status()}${backHeader}
+  <div class="flex-1 px-6 pt-2 flex flex-col items-center text-center">
+    <span class="w-12 h-12 rounded-full bg-sun-100 text-sun-600 grid place-items-center">${ic('trophy', 'w-6 h-6', true)}</span>
+    <h1 class="mt-3 h-sheet">Bạn đã sưu tập đủ<br>${PZ_SET}</h1>
+    <p class="mt-2 text-[15px] text-ink-600 tabular-nums">12 bức tranh, 114 mảnh tự tay bạn ghép</p>
+    <div class="mt-6 p-3 rounded-[20px] bg-sun-50 border-2 border-sun-400">${pzPoster(256)}</div></div>
+  <div class="px-6 pt-4 pb-safe flex flex-col gap-3"><button class="btn btn-ink">Xem bộ sưu tập</button><button class="btn btn-line3d">Chơi một lượt</button></div>`;
+}
+/* Right after the last piece of the 12th picture: congratulations and all 12 pictures. */
+const pzSetDone = () => `${status()}<div class="flex-1 px-6 pt-4 text-center"><h1 class="h-display">Chúc mừng bạn!</h1>
+    <p class="mt-2 text-[17px] text-ink-600 leading-snug">Bạn đã sưu tập đủ ${PZ_SET}.</p>
+    <div class="mt-6 grid grid-cols-3 gap-4">${PZ_CROPS.map((crop, i) => `<span class="tile-in relative block w-[103px] h-[103px] rounded-[16px] overflow-hidden" style="animation-delay:${i * 90}ms">${pzArt({ total: pzTotal(i), placed: pzFirst(pzTotal(i), pzTotal(i)), crop, S: 103 })}</span>`).join('')}</div></div>
+  <div class="px-6 pt-4 pb-safe bg-white"><button class="btn btn-ink">Tiếp tục</button></div>${dcConfetti}`;
+/* The stake in the header of the wager question, where the hearts were. */
+const pzStake = (n = 1) => `<span class="shrink-0 h-8 px-3 rounded-full bg-sun-100 text-sun-900 text-[14px] font-bold flex items-center gap-2">${pzIcon(18)}${n} mảnh</span>`;
+function pzWager() {
+  const row = (t, sub, pic) => `<div class="flex items-center gap-3 min-h-[52px]"><div class="flex-1"><div class="text-[13px] font-semibold text-ink-500">${t}</div><div class="text-[17px] font-bold leading-snug">${sub}</div></div>${pic}</div>`;
+  return `<div class="absolute inset-0 bg-sun-50"></div><div class="relative flex-1 flex flex-col">${status()}
+    <div class="flex-1 px-6 flex flex-col justify-center items-center text-center">
+      <span class="w-[176px] h-[176px] rounded-full bg-sun-100 grid place-items-center">${pzIcon(104)}</span>
+      <h1 class="mt-6 h-sheet">Bạn đã có 1 mảnh tranh</h1><p class="mt-2 text-[17px] text-ink-600">Giữ lại, hay thử lấy hai mảnh?</p>
+      <div class="mt-6 w-full card p-4 text-left"><div class="text-[13px] font-semibold text-ink-500">Câu cuối</div>
+        <div class="mt-1 text-[16px] leading-snug">Một từ dài 12 chữ cái: sửa hết lỗi chính tả, rồi tìm trọng âm.</div><div class="my-3 h-[1.5px] bg-ink-100"></div>
+        ${row('Đúng hết', '<span class="text-green-800">Được 2 mảnh</span>', `<span class="flex gap-1">${pzIcon(30)}${pzIcon(30)}</span>`)}
+        ${row('Sai một chỗ', '<span class="text-coral-700">Mất mảnh vừa có</span>', `<span class="flex opacity-25 grayscale">${pzIcon(30)}</span>`)}</div>
+    </div>
+    <div class="px-6 pb-safe flex flex-col gap-3"><button class="btn btn-blue">Chơi tiếp</button><button class="btn btn-line3d">Dừng, ghép 1 mảnh</button></div></div>`;
+}
+/* The learner decides when the word is right: the app never says how many letters are wrong. */
+const pzSure = '<div class="absolute inset-x-4 bottom-[46px]"><button class="btn btn-ink">Từ này đúng rồi</button></div>';
+const pzSub = '<div class="mt-2 text-[15px] text-ink-500">Chạm một chữ để thay.</div>';
+const PZ_WORD = { word: 'prescription', ipa: '/prɪˈskrɪpʃn/', syl: ['pre', 'scrip', 'tion'] };
+/* attribute: the noun stresses AT, the verb TRIB, so the wager hints at the meaning with an example sentence. */
+const PZ_VARIES = { word: 'attribute', ipa: '/əˈtrɪbjuːt/', syl: ['at', 'trib', 'ute'], context: ['They attribute the delay to the weather.'.slice(0, 5), 'attribute', ' the delay to the weather.'] };
+/* Missed words, then how the next turn opens. picture: { total, n } after placing. */
+function pzResults({ picture = null, mood = '', title, line = '', missed = [], next = 'Học thêm 2 ngày để chơi tiếp.', actions = '<button class="btn btn-ink">Xong</button>', over = '' }) {
+  return `${status()}<div class="flex-1 overflow-hidden px-6 pt-6 flex flex-col gap-6">${picture ? pzPicture(picture) : ''}
+    <div class="text-center">${mood ? `<canvas class="syl-rive mb-2" width="240" height="240" data-mood="${mood}"></canvas>` : ''}<h1 class="h-display">${title}</h1>${line ? `<p class="mt-2 text-[16px] text-ink-600 leading-snug">${line}</p>` : ''}</div>
+    ${missed.length ? `<div><h3 class="text-[19px] font-bold">Từ nên xem lại</h3><div class="mt-3 card">${missed.map(([w, a], i) => `<div class="flex items-center gap-3 p-4 ${i ? 'border-t-[1.5px] border-ink-100' : ''}"><div class="flex-1 min-w-0"><div class="text-[16px] font-bold leading-tight">${w}</div><div class="mt-1 text-[15px] leading-tight text-ink-600">${a}</div></div>${soundInline('l')}</div>`).join('')}</div></div>` : ''}
+  </div><div class="px-6 pt-4 pb-safe flex flex-col gap-3 bg-white">${next ? dcNote(next) : ''}${actions}</div>${over}`;
+}
+const PZ_MISSED = [['campaign', 'cam · PAIGN'], ['pharmacy', 'PHAR · ma · cy'], ['benefit', 'phúc lợi']];
+/* A finished picture: confetti only. No Syllie: he would fly over the picture just earned. */
+const pzCheer = dcConfetti;
+/* The collection, a pushed page: always 12 places. `done` finished pictures, then `n` pieces of the next one. */
+function pzAlbum(done, n = 0, finishedSets = 0, year = 0) {
+  const grid = (done, n) => `<div class="grid grid-cols-2 gap-x-4 gap-y-6">${PZ_CROPS.map((crop, i) => { const total = pzTotal(i), isDone = i < done, now = i === done;
+    const label = isDone ? `<span class="text-ink-950 font-bold line-clamp-2">${PZ_NAMES[i]}</span>` : now ? `<span class="text-sun-800">${n}/${total} mảnh</span>` : `<span class="text-ink-500">${total} mảnh</span>`;
+    return `<div class="flex flex-col items-center gap-2"><span class="relative block w-[163px] h-[163px] rounded-[20px] overflow-hidden bg-ink-100">${isDone || now ? pzArt({ total, placed: pzFirst(total, isDone ? total : n), crop, S: 163 }) : ''}</span><span class="text-[14px] leading-5 text-center font-semibold tabular-nums">${label}</span></div>`; }).join('')}</div>`;
+  const head = (t, right) => `<div class="mb-4 flex items-baseline justify-between"><h2 class="text-[22px] font-extrabold tracking-tight">${t}</h2>${right}</div>`;
+  /* "Xem tất cả" opens it as a full-screen sheet, closed by ✕; from the Profile it keeps the back chevron. */
+  const title = `${status()}<div class="px-6 h-11 flex items-center">${dcClose}</div><div class="px-6 pt-2 pb-8"><h1 class="h-display">Bộ sưu tập</h1>`;
+  if (!finishedSets) return `${title}<p class="mt-2 mb-6 text-[16px] text-ink-600 tabular-nums">${done === 12 ? `Bạn đã sưu tập đủ ${PZ_SET}.` : `Đã ghép ${done}/12 bức`}</p>${grid(done, n)}</div>`;
+  /* From the second set on: a chip per year, newest first and chosen on opening; one set at a time, so the page stays 12 pictures long. */
+  const years = Array.from({ length: finishedSets + 1 }, (_, i) => [2028 - i, i > 0]);
+  const chips = `<div class="mt-6 flex gap-2 overflow-hidden">${years.map(([y, finished], i) => `<span class="chip shrink-0 tabular-nums ${i === year ? 'on' : 'text-ink-950'}">${finished ? ic('trophy', 'w-4 h-4', true) : ''}${y}</span>`).join('')}</div>`;
+  const shown = year === 0 ? [done, n] : [12, 0];
+  return `${title}${chips}<p class="mt-6 mb-6 text-[16px] text-ink-600 tabular-nums">${year === 0 ? `Đã ghép ${done}/12 bức` : `Bạn đã sưu tập đủ ${PZ_SET.replace(/\d{4}/, years[year][0])}.`}</p>${grid(...shown)}</div>`;
+}
+/* The picture view as a gallery wall (10.17–10.17c): an ivory wall (GALLERY_WALL, this screen only), one framed picture at a time
+   with a museum label. No lamp: it read as an unrelated object. Neighbours wait off screen and slide in with the wall.
+   Pictures of the set: 0–3 finished, 4 in progress (5 of 8 pieces), the rest not reached. at: centred picture; offset: points
+   the wall has slid (mid-swipe). */
+/* A gallery frame: a moulding with depth (lit on top by the room's light, darker below), a wide warm-white mat whose bevelled
+   window shows a thin light core, the picture set back under the mat's edge, and a two-layer shadow on the wall. */
+const GW = { pic: 260, mat: 26, bevel: 2, moulding: 10 };
+const GALLERY_WALL = '#F5F0E6';
+const gwSide = GW.pic + 2 * (GW.mat + GW.bevel + GW.moulding);
+/* Matte black moulding: neutral with every set, whatever its medium. */
+const GW_MOULDING = { face: 'linear-gradient(160deg,#3B3A40 0%,#1E1D22 38%,#121115 100%)', lip: 'rgba(255,255,255,.22)' };
+function gwPicture(i) {
+  const total = pzTotal(i), done = i < 4, now = i === 4, f = GW_MOULDING;
+  const art = done || now ? pzArt({ total, placed: pzFirst(total, done ? total : 5), crop: PZ_CROPS[i], S: GW.pic, square: true }) : '';
+  const window = done || now
+    ? `<span class="relative block" style="width:${GW.pic}px;height:${GW.pic}px">${art}<span class="absolute inset-0 pointer-events-none" style="box-shadow:inset 0 3px 4px -2px rgba(40,30,10,.35),inset 2px 0 3px -2px rgba(40,30,10,.2)"></span></span>`
+    : `<span class="block" style="width:${GW.pic}px;height:${GW.pic}px;background:#ECE6DA;box-shadow:inset 0 3px 4px -2px rgba(40,30,10,.25)"></span>`;
+  return `<div class="relative mx-auto" style="width:${gwSide}px;height:${gwSide}px;padding:${GW.moulding}px;background:${f.face};
+      box-shadow:inset 0 1px 0 ${f.lip},inset 0 -1px 0 rgba(0,0,0,.35),inset 1px 0 0 rgba(255,255,255,.06),0 1px 2px rgba(40,30,10,.3),0 24px 30px -16px rgba(60,45,20,.45),0 8px 12px -6px rgba(60,45,20,.2)">
+      <div class="w-full h-full grid place-items-center" style="background:#FBF9F4;box-shadow:inset 0 3px 5px -2px rgba(30,20,5,.35),inset 0 0 0 1px rgba(30,20,5,.12)">
+        <span class="block" style="padding:${GW.bevel}px;background:linear-gradient(135deg,#FFFFFF,#EEE9DE);box-shadow:0 0 0 .5px rgba(30,20,5,.18)">${window}</span></div></div>`;
+}
+/* Museum label: a small square-cornered card set below the frame's right edge, text ranged left; title, the set, then the
+   pieces. Same height for every picture, so the wall doesn't jump while swiping. */
+function gwPlaque(i, opacity = 1) {
+  // A museum label, two lines: the title (italic, the label's one focus), then where it hangs and what it is made of.
+  const done = i < 4, now = i === 4, total = pzTotal(i);
+  const title = done ? PZ_NAMES[i] : now ? 'Bức đang ghép' : 'Chưa ghép';
+  const how = now ? `<span class="text-sun-800 font-semibold">đã ghép 5/${total}</span>` : `${total} mảnh`;
+  return `<div class="mt-6 mx-auto flex justify-end" style="width:${gwSide}px;opacity:${opacity}">
+    <div class="w-[208px] px-4 py-3 bg-[#FFFEFB] rounded-[2px] shadow-[0_1px_1px_rgba(40,30,10,.22)]">
+      <div class="text-[16px] leading-5 line-clamp-1 ${done ? 'font-semibold italic text-ink-950' : 'text-ink-500'}">${title}</div>
+      <div class="mt-1 text-[13px] leading-[18px] text-ink-600 tabular-nums whitespace-nowrap">Bức ${i + 1}/12 · ${how}</div></div></div>`;
+}
+function pzGallery({ at = 2, offset = 0, plaque = 1, actions = true } = {}) {
+  // A screen's width apart, so only the picture being viewed is on screen until a swipe slides the next one in.
+  const step = 390;
+  const wall = PZ_CROPS.map((_, i) => {
+    const x = (i - at) * step + offset;
+    if (Math.abs(x) >= step) return '';
+    return `<div class="absolute top-0 left-1/2 w-0" style="transform:translateX(${x}px)"><div class="absolute top-0 -translate-x-1/2" style="width:${gwSide}px">${gwPicture(i)}</div></div>`;
+  }).join('');
+  const near = Math.round(at - offset / step), done = near < 4;
+  const dots = `<div class="mt-4 flex justify-center gap-2">${PZ_CROPS.map((_, i) => `<i class="block w-[7px] h-[7px] rounded-full ${i === near ? 'bg-ink-800' : i < 5 ? 'bg-ink-400' : 'bg-ink-200'}"></i>`).join('')}</div>`;
+  const buttons = actions && done ? `<div class="px-6 pb-safe grid grid-cols-2 gap-4"><button class="btn btn-line">${ic('save', 'w-5 h-5')}Lưu ảnh</button><button class="btn btn-line">${ic('share', 'w-5 h-5')}Chia sẻ</button></div>` : '<div class="pb-safe h-[96px]"></div>';
+  return `<div class="absolute inset-0 flex flex-col" style="background:${GALLERY_WALL}">${status()}${backHeader}<div class="relative flex-1 overflow-hidden flex flex-col justify-center pb-8">
+      <div class="relative" style="height:${gwSide + 24}px">${wall}</div>
+      ${gwPlaque(near, plaque)}${dots}</div>${buttons}</div>`;
+}
+/* Full screen: the picture alone, edge to edge, zoomed by a pinch; a tap goes back to the wall. */
+const pzGalleryFull = () => `<div class="absolute inset-0 flex flex-col" style="background:${GALLERY_WALL}">${status()}<div class="px-4 h-11 flex items-center justify-end">${dcClose}</div>
+  <div class="flex-1 grid place-items-center overflow-hidden"><span class="relative block w-[390px] h-[390px] overflow-hidden"><span class="absolute" style="width:702px;height:702px;left:-200px;top:-120px">${pzArt({ total: pzTotal(2), placed: pzFirst(pzTotal(2), pzTotal(2)), crop: PZ_CROPS[2], S: 702 })}</span></span></div>
+  <div class="pb-safe h-[96px] text-center text-[14px] text-ink-500">Chụm hai ngón để phóng to</div></div>`;
+const pzCutsFrame = () => `${status()}<div class="px-6 pt-4 grid grid-cols-2 gap-x-4 gap-y-6">${[[5, 'Bức 1–3 · 5 mảnh'], [8, 'Bức 4–6 · 8 mảnh'], [10, 'Bức 7–9 · 10 mảnh'], [15, 'Bức 10–12 · 15 mảnh']].map(([total, t]) =>
+    `<div><div class="mb-2 text-[12px] font-semibold text-ink-500">${t}</div><div class="flex flex-col gap-3">${[Math.floor(total * .6)].map(n => pzFrame(pzArt({ total, placed: pzFirst(total, n), S: 163 }), 163)).join('')}
+      <div class="h-[92px] flex items-center justify-center gap-2 rounded-[16px] bg-ink-50">${(tray => tray.map(i => pzBack(total, i, pzTrayScale(total, tray) * .44)).join(''))(PZ[total].order.slice(0, 3))}</div></div></div>`).join('')}</div>`;
 
 /* ===================== FLOWS ===================== */
 /* ===================== ONBOARDING (product area) ===================== */
@@ -2882,7 +3316,128 @@ document.getElementById('flows').innerHTML = [
       'Nghĩa người học đã tự sửa không có link: chỉ nội dung gốc mới đến tay biên tập viên.',
     ]),
   ]),
+  flow('flow-challenge', 'Luồng 10 · Thử thách ghép tranh', 'Cứ 2 ngày có học thì mở một lượt: ba chặng với 3 mạng, qua được thì ghép một mảnh tranh hoặc cược để lấy hai. Luật ở <a class="link" href="daily-challenge.md">daily-challenge.md</a>. Card ở Trang chủ (10.0) <b>push</b> màn chính (10.1) lên stack của Trang chủ, như Hành trình học; khối ở Hồ sơ (10.19) và Practice Lab vẫn mở trò chơi phủ toàn màn. Tranh là <b>ảnh demo</b>. Hàng này là một lượt liền mạch, từ Trang chủ đến lúc ghép xong hai mảnh.', [
+    frame('10.0', 'Lối vào ở Trang chủ', home(false, false, `<div class="mt-4">${pzCard({ n: 0 })}</div>`), [
+      'Ngay dưới Bài học hôm nay, cách 16pt: học trước, chơi sau.',
+      'Cả card bấm được, không có nút: "Bắt đầu" bài học là nút Blue duy nhất của Trang chủ.',
+      'Hình là bức tranh đang ghép, thu còn 64pt, nên card tự đổi sau mỗi lượt.',
+      'Không chấm đỏ, đếm ngược hay chuỗi ngày.',
+    ], 1492),
+    frame('10.0a', 'Card lối vào · các trường hợp', pzCases(), [
+      'Dòng giữa nói <b>việc tiếp theo</b>: đậm khi có thứ để làm ngay, xám khi phải học thêm.',
+      'Số ngày học còn thiếu do server trả, app không ghi cứng.',
+      'Chưa xong buổi học đầu tiên: không có card, Trang chủ như 1.1.',
+      'Tải lỗi và không có dữ liệu cũ: ẩn card, không báo lỗi.',
+    ], 1716),
+    go('Chạm card'),
+    frame('10.1', 'Màn chính · lần đầu', pzHome(), [
+      '<b>Push từ Trang chủ:</b> nút back hệ thống ở thanh điều hướng, vuốt mép để quay lại, không có tab bar. Chỉ màn chính có thanh này; từ lúc vào lượt chơi (chơi, lưu, ghép mảnh, kết quả, Bộ sưu tập) thanh và cử chỉ vuốt back bị tắt để không lỡ tay thoát giữa lượt, mỗi màn giữ ✕ hoặc back riêng. Mở từ Hồ sơ hay Lab thì vẫn là ✕.',
+      '<b>Hai phần:</b> trên là bức đang ghép và lượt chơi, dưới là xem trước Bộ sưu tập. Lượt chơi đứng trước vì là việc làm ngay; nút của nó ghim ở đáy.',
+      'Bộ sưu tập chỉ xem trước 4 ô quanh bức đang ghép. "Xem tất cả" mở Bộ sưu tập (10.16) thành <b>sheet toàn màn</b>, đóng bằng ✕ là về đúng màn chính.',
+      'Đường viền ô trống cho thấy còn bao nhiêu mảnh, không lộ hình.',
+      'Câu cược và lượt chơi lại chỉ giải thích khi gặp.',
+    ]),
+    go('Bắt đầu'),
+    frame('10.2', 'Vào chặng', dcPlay({ done: 0, stage: dcIntro('pairs', 'Ghép các cặp từ', 'Chạm một từ, rồi chạm nghĩa của nó.') }), [
+      'Khoảng 1,4 giây rồi tự vào; chạm để bỏ qua. Hai chặng kia: 10.2a, 10.2b.',
+      'Khung cố định cả lượt: ✕, tiến độ 13 câu, 3 mạng. <b>Không còn điểm.</b>',
+    ]),
+    frame('10.3', 'Ghép cặp · đang chọn', dcPlay({ done: 1, stage: dcMatch(...dcBoard) }), ['Bảng 4 cặp, đề có 6: nối xong cặp nào thì hai chỗ vừa trống nhận hai thẻ không cùng cặp (lần nối đầu: từ của cặp 5 và nghĩa của cặp 6; lần sau: hai nửa còn lại), các thẻ khác đứng yên. Không đoán được cặp nhờ thẻ vừa hiện.']),
+    frame('10.4', 'Ghép cặp · đúng', dcPlay({ done: 2, stage: dcMatch(['screen', ['price', 'ok'], 'password', 'salary'], [['giá', 'ok'], 'lương', 'màn hình', 'mật khẩu']) }), ['Hai thẻ xanh 0,3 giây, bay vào nhau rồi tan. Vẫn chạm được thẻ khác trong lúc đó.']),
+    frame('10.5', 'Ghép cặp · sai', dcPlay({ done: 2, hearts: 2, breaking: true, stage: dcMatch(['screen', 'cheap', 'password', ['salary', 'err']], ['rẻ', 'lương', 'màn hình', ['mật khẩu', 'err']]) }), ['Hai thẻ lắc và đỏ 0,3 giây, một mạng vỡ đôi rơi xuống, để lại viền. Thẻ vẫn trên bảng để nối lại.']),
+    go('Xong 6 cặp, vào Trọng âm'),
+    frame('10.6', 'Trọng âm · nghe trước', dcPlay({ done: 6, hearts: 2, stage: dcStress({ heard: true, syl: ['fe', 'ver'] }) }), ['Mọi câu trọng âm của ba chặng: từ tự đọc sau 0,4 giây, chạm loa để nghe lại. Không hiện chữ của từ, chỉ có các âm tiết.', 'Không có dòng nghĩa: mọi nghĩa của <i>fever</i> nhấn cùng một chỗ. Từ nhấn theo nghĩa: 10.6a.', 'Chỉ câu cược mới hiện chữ mà không cho nghe trước (10.12d).']),
+    frame('10.6a', 'Trọng âm · từ nhấn theo nghĩa', dcPlay({ done: 7, hearts: 2, stage: dcStress({ heard: true, syl: ['rec', 'ord'], cue: ['động từ', 'thu âm'] }) }), ['<b>Từ loại và nghĩa đang hỏi</b> nằm trên loa, chỉ khi các nghĩa của từ nhấn khác nhau (danh từ REC·ord, động từ re·CORD), tính cả nghĩa chưa học. Từ khác không có dòng này: nêu nghĩa không giúp gì.']),
+    frame('10.7', 'Trọng âm · đúng', dcPlay({ done: 7, hearts: 2, answer: 'ok', stage: dcStress({ heard: true, syl: ['fe', 'ver'], ipa: '/ˈfiːvər/', stressed: 0 }) }), ['Âm tiết nhấn xanh và phồng nhẹ 1,06 lần, IPA hiện ở dòng đã chừa sẵn.', 'Không có nút Tiếp tục: tự sang câu sau 0,6 giây, không đọc lại vì đã nghe.']),
+    frame('10.8', 'Trọng âm · sai', dcPlay({ done: 9, hearts: 1, breaking: true, answer: 'err', stage: dcStress({ heard: true, syl: ['hos', 'pi', 'tal'], ipa: '/ˈhɑːspɪtl/', stressed: 0, chosen: 1 }) }), ['Sai: ô đã chọn lắc và đỏ, ô đúng xanh và phồng theo giọng đọc lại. Giữ 1,9 giây để kịp thấy đáp án.']),
+    go('Vào Chính tả'),
+    frame('10.9', 'Chính tả · tìm chữ sai', dcPlay({ done: 11, hearts: 1, stage: dcSpelling({ meaning: 'thuốc', letters: dcSpell('medecine') }) }), ['Nghĩa làm gợi ý. Chạm nhầm chữ là sai luôn câu này (10.9a).']),
+    frame('10.10', 'Chính tả · chọn cách sửa', dcPlay({ done: 11, hearts: 1, stage: dcSpelling({ title: 'Chọn cách sửa', meaning: 'thuốc', letters: ['m', 'e', 'd', ['e', 'sel'], 'c', 'i', 'n', 'e'], fixes: [['y'], ['a'], ['i']] }) }), ['Chạm đúng chữ: tiêu đề đổi, ba cách sửa trượt lên. Một chạm là xong.', 'Ba cách sửa là thẻ đáp án 60pt, không phải phím bàn phím.']),
+    frame('10.11', 'Chính tả · đúng', dcPlay({ done: 12, hearts: 1, answer: 'ok', stage: dcSpelling({ title: 'Chọn cách sửa', meaning: 'thuốc', letters: dcSpell('medicine'), all: 'ok', fixes: [['y'], ['a'], ['i', 'ok']] }) }), ['Chữ sai bị ném đi, chữ đúng bay từ thẻ vào ô, cả từ chuyển xanh. Tự sang sau 0,75 giây.']),
+    go('Qua ba chặng, còn mạng'),
+    frame('10.12', 'Giữ hay cược', pzWager(), [
+      'Nền Sun 50 thay nền đen: vẫn khác hẳn các màn câu hỏi, nhưng là cảm giác phần thưởng, không phải đe doạ. Mảnh úp phồng nhẹ theo nhịp trầm.',
+      'Nói phải làm gì, được gì, mất gì. <b>Không nói có mấy chữ sai.</b> Từ chỉ hiện sau khi chọn.',
+      '"Mất mảnh vừa có": chỉ mảnh này, mảnh đã ghép vào tranh không bao giờ mất.',
+    ]),
+    go('Chơi tiếp'),
+    frame('10.12a', 'Cược · bước 1, tự tìm lỗi', dcPlay({ done: 13, right: pzStake(), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: dcSpell('priscribtion') }), over: pzSure }), ['<b>Không gợi ý số chữ sai</b> ở bất kỳ đâu, không có nghĩa hay câu ví dụ: chính tả không phụ thuộc nghĩa, và gợi nghĩa là gợi từ. Mỗi lượt có 1 đến 3 chữ sai nên không đoán được.', '<b>Chưa chấm gì cho tới khi bấm "Từ này đúng rồi".</b> Nút có ngay từ đầu: chỉ hiện sau khi sửa sẽ thành gợi ý.', 'Chỗ 3 mạng đổi thành mảnh đang cược.']),
+    frame('10.12b', 'Cược · chạm một chữ', dcPlay({ done: 13, right: pzStake(), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: ['p', 'r', ['i', 'sel'], 's', 'c', 'r', 'i', 'b', 't', 'i', 'o', 'n'], fixes: [['a'], ['e'], ['o']] }) }), ['Chữ nào cũng mở 3 cách thay, kể cả chữ đúng: nếu chỉ chữ sai mới có thì việc hiện ra đã là gợi ý. Chữ đúng có 3 chữ trông hoặc đọc gần giống.', 'Chạm lại chữ đó để đóng. Lúc này nút chấm tạm ẩn.']),
+    frame('10.12c', 'Cược · đã thay một chữ', dcPlay({ done: 13, right: pzStake(), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: ['p', 'r', ['e', 'edit'], 's', 'c', 'r', 'i', 'b', 't', 'i', 'o', 'n'] }), over: pzSure }), ['Chữ đã thay chỉ tô xanh nhạt để biết mình đã đổi chỗ nào, <b>không báo đúng hay sai</b>.', 'Chạm lại chữ đã thay thì chữ gốc nằm trong 3 lựa chọn, để đổi ý.', 'Còn lỗi thì sửa tiếp; tự thấy đúng rồi thì bấm. Ở đây còn chữ b.']),
+    frame('10.12d', 'Cược · bước 2, trọng âm', dcPlay({ done: 13, right: pzStake(), stage: dcStress(PZ_WORD) }), ['Từ vừa sửa xong tách thành âm tiết. Không được nghe trước.', 'Không có câu ví dụ: mọi nghĩa của <i>prescription</i> nhấn cùng một chỗ. Từ nhấn theo nghĩa: 10.12d2.']),
+    frame('10.12d2', 'Cược · bước 2, từ nhấn theo nghĩa', dcPlay({ done: 13, right: pzStake(), stage: dcStress(PZ_VARIES) }), ['Chỉ khi các nghĩa của từ nhấn khác nhau (<i>attribute</i>: danh từ AT·trib·ute, động từ at·TRIB·ute): một câu ví dụ của đúng nghĩa được hỏi, từ được tô, để người chơi tự đoán nghĩa, thay cho dòng nghĩa của câu thường (10.6a).', 'Chỉ có ở bước này: bước sửa chính tả không có, vì câu sẽ gợi ra từ. Từ đã viết đúng nên không cần che.']),
+    frame('10.12e', 'Cược · thắng', dcPlay({ done: 13, right: pzStake(2), answer: 'ok', say: 'Bạn được ghép 2 mảnh!', stage: dcStress({ ...PZ_WORD, stressed: 1 }), over: dcConfetti }), ['Mảnh đang cược tách thành hai, pháo giấy, tiếng thắng. Giữ 1,9 giây rồi sang màn ghép.']),
+    go('Tự chuyển'),
+    frame('10.13', 'Ghép tranh · chọn mảnh', pzPlace({ total: 5, placed: [], tray: [3, 2, 4], left: 2 }), [
+      '<b>Ba mảnh úp mặt:</b> chỉ thấy hình dáng, không lộ tranh. Ba mảnh cùng một tỉ lệ để so được với nhau.',
+      'Khung hiện viền mọi ô trống, không ô nào được gợi ý. Mảnh nền và viền ra trước, đầu cá voi ra sau cùng.',
+      'Đóng ✕ lúc này không mất mảnh: lần sau mở ra ghép tiếp.',
+    ]),
+    frame('10.13a', 'Ghép tranh · đang kéo', pzPlace({ total: 5, placed: [], tray: [3, 2, 4], left: 2, drag: { i: 3, x: 196, y: 440 } }), ['Nhấc lên thì mảnh phóng tới đúng cỡ của ô. Chỗ cũ trong khay mờ đi.']),
+    frame('10.13b', 'Ghép tranh · khớp và lật', pzPlace({ total: 5, placed: [3], tray: [0, 2, 4], left: 1, fresh: 3 }), ['Khớp thì mảnh lật lên, lộ phần tranh; viền Sun mờ dần. Một mảnh úp mới vào thay chỗ trống trong khay.', 'Khớp sai: mảnh bật về khay, không mất gì (10.13c).']),
+    pzLive(),
+    go('Ghép xong hai mảnh'),
+    frame('10.14', 'Kết quả', pzResults({ picture: { total: 5, n: 2 }, title: 'Đã ghép 2 mảnh', missed: [['salary', 'lương'], ['hospital', 'HOS · pi · tal']] }), ['Từ sai hiện đáp án của đúng kiểu câu đã sai: nghĩa, hoặc âm tiết nhấn viết HOA.', 'Dòng cuối nói luôn cách mở lượt sau.']),
+  ]),
+  flow('flow-challenge-cases', 'Luồng 10 · Các trường hợp', 'Các trạng thái khác của màn chính, câu hỏi, ghép tranh và kết quả.', [
+    frame('10.1a', 'Màn chính · chưa có lượt, hôm nay chưa học', pzHome({ state: 'today', total: 8, n: 5, album: 4, crop: PZ_CROPS[4] }), ['Chỉ thiếu một ngày và hôm nay chưa học: nút Blue "Học ngay" mở thẳng bài học. Trò chơi kéo người ta về học.', 'Vẫn xem được tranh và bộ sưu tập.']),
+    frame('10.1b', 'Màn chính · vừa chơi xong', pzHome({ state: 'wait', n: 2 }), ['Không có gì để làm ngay nên nút chỉ đóng màn.']),
+    frame('10.1c', 'Màn chính · còn lần chơi lại', pzHome({ state: 'retry', n: 2 }), ['Chọn "Để sau" ở 10.14a thì lời mời nằm ở đây, đến khi lượt mới mở. Premium: nút "Chơi lại", không có quảng cáo.']),
+    frame('10.1d', 'Màn chính · có mảnh chưa ghép', pzHome({ state: 'piece', n: 2 }), ['Ghép trước rồi mới chơi lượt mới.']),
+    frame('10.1e', 'Màn chính · chạm ⓘ', pzHome({ turn: [6, 2, 3, 0], why: true }), ['Cách chọn từ chỉ hiện khi chạm ⓘ. Đây là trường hợp nhiều chữ nhất.']),
+    frame('10.1f', 'Màn chính · đã sưu tập đủ bộ', pzHomeComplete(), ['Không còn tranh đang ghép, mạng hay luật chơi: cả màn là thành quả. 12 bức ghép thành một tấm poster có khung Sun.', 'Nút chính là xem bộ sưu tập. "Chơi một lượt" là nút phụ: vẫn chơi để luyện từ, không còn mảnh để giành. Chưa có lượt thì nút này ẩn.']),
+    frame('10.2a', 'Vào chặng · Trọng âm', dcPlay({ done: 6, hearts: 2, stage: dcIntro('wave', 'Trọng âm', 'Chạm âm tiết được nhấn') })),
+    frame('10.2b', 'Vào chặng · Chính tả', dcPlay({ done: 10, hearts: 1, stage: dcIntro('scissors', 'Sửa chính tả', 'Chạm chữ viết sai') })),
+    frame('10.3a', 'Ghép cặp · còn 2 cặp, nghĩa dài', dcPlay({ done: 4, stage: dcMatch(['employer', null, 'sample', null], [null, 'hàng mẫu', null, 'người sử dụng lao động']) }), ['Hết cặp để thay thì chỗ trống giữ nguyên. Nghĩa dài xuống dòng trong thẻ.']),
+    frame('10.9a', 'Chính tả · chạm nhầm chữ', dcPlay({ done: 13, hearts: 1, breaking: true, answer: 'err', stage: dcSpelling({ meaning: 'khách hàng', letters: [['c', 'ok'], ['u', 'err'], ['s', 'ok'], ['t', 'ok'], ['o', 'ok'], ['m', 'ok'], ['e', 'ok'], ['r', 'ok']] }) }), ['Câu kết thúc ngay: ô chạm nhầm đỏ, chữ sai tự được sửa, rồi từ được đọc.']),
+    frame('10.10a', 'Chính tả · thừa một chữ', dcPlay({ done: 4, stage: dcSpelling({ title: 'Chọn cách sửa', meaning: 'lợi nhuận', letters: ['p', 'r', 'o', ['f', 'sel'], 'f', 'i', 't'], fixes: [['v'], ['b'], ['']] }) }), ['"Xóa" luôn đứng cuối. Chạm chữ nào trong cặp ff cũng được.']),
+    frame('10.12f', 'Cược · thua', dcPlay({ done: 13, right: pzStake(0), answer: 'err', stage: dcStress({ ...PZ_WORD, stressed: 1, chosen: 0 }) }), ['Sai ở đâu cũng thua ngay. Mảnh đang cược mờ dần, không có hiệu ứng buồn. Mảnh đã ghép không bị động tới.']),
+    frame('10.12g', 'Cược · bấm "Từ này đúng rồi" khi còn lỗi', dcPlay({ done: 13, right: pzStake(0), answer: 'err', say: 'Vẫn còn lỗi', stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: ['p', 'r', 'e', 's', 'c', 'r', 'i', ['p', 'err'], 't', 'i', 'o', 'n'] }) }), ['Chỉ lúc này mới chấm: từ hiện đúng chính tả, những chỗ người chơi để sai hoặc sửa sai tô đỏ. Giữ 1,9 giây rồi sang 10.14c.']),
+    frame('10.13c', 'Ghép tranh · sai ô', pzPlace({ total: 15, placed: pzFirst(15, 6), tray: [10, 9, 8], left: 1, hint: 'Chưa khớp. Thử ô khác nhé.' }), ['Một câu ngắn, không màu đỏ, không đếm số lần. Bức 15 mảnh: hình các mảnh gần giống nhau nên phải nhìn kỹ.']),
+    frame('10.13d', 'Ghép tranh · sai 3 lần với một mảnh', pzPlace({ total: 15, placed: pzFirst(15, 6), tray: [10, 9, 8], left: 1, glow: 10, hint: 'Ô đúng đang sáng lên.' }), ['Không ai bị kẹt.']),
+    frame('10.13e', 'Ghép tranh · mảnh cuối', pzPlace({ total: 10, placed: pzFirst(10, 9), tray: [1], left: 1 }), ['Chỉ còn một ô và một mảnh, đúng chỗ có mắt cá voi.']),
+    `<div class="shrink-0 w-[390px]">${frame('10.13f', 'Ghép xong một bức', pzPlace({ total: 10, placed: pzFirst(10, 10), tray: [], left: 0, over: pzCheer }), ['Các khe khép lại, tên tranh hiện ra cùng pháo giấy. Không có Syllie: phần thưởng là bức tranh, Syllie bay ngang chỉ che mất nó. Bức 12 thì "Tiếp tục" mở màn chúc mừng đủ bộ (10.14e).'])}${replay}</div>`,
+    `<div class="shrink-0 w-[390px]">${frame('10.8a', 'Hết mạng · mời chơi lại', pzRetrySheet(), [
+      '<b>Mời ngay lúc vừa hết mạng</b>, không bắt qua màn kết quả. Sheet mở sau khi câu cuối hiện xong đáp án đúng (1,9 giây như 10.8): không che lúc học.',
+      '<b>Chơi lại từ đầu chặng đang dở</b> (ở đây Trọng âm) với 3 mạng mới; chặng đã qua được giữ. Vẫn những từ đó, đổi thứ tự câu và vị trí đáp án. Không hồi mạng để chơi tiếp câu đang dở: mạng vẫn có nghĩa, muốn có mảnh phải qua trọn một chặng.',
+      '<b>Một luật cho mọi lối vào:</b> xem ở sheet, ở màn kết quả (10.14a) hay ở màn chính sau khi thoát ra đều chơi lại đúng chặng đó. Không có "xem ngay mới được lợi hơn".',
+      'Không đếm ngược, không ép: "Để sau" là nút rõ ràng; vuốt sheet xuống cũng là "Để sau" → 10.14a.',
+      'Chỉ ở lần chơi đầu, một lần mỗi lượt. Chơi lại vẫn hết mạng, hoặc thua cược: không có sheet, sang thẳng kết quả (10.14c).',
+      'Premium: nút "Chơi lại", không quảng cáo (như 10.14b). Không tải được quảng cáo thì vào chơi luôn; tự đóng quảng cáo giữa chừng thì về sheet.',
+      'Chơi lại xong, màn kết quả chỉ hiện từ sai của lần chơi lại: từ sai lần đầu đã có đáp án lúc chơi.',
+      'Syllie <code>oopsSquish</code> 120pt, như 10.14a.'])}${replay}</div>`,
+    `<div class="shrink-0 w-[390px]">${frame('10.14a', 'Hết mạng · gói free', pzResults({ mood: 'oopsSquish', title: 'Tiếc quá, hết mạng rồi', line: 'Lần này chưa có mảnh tranh. Xem lại ba từ này rồi thử lại nhé.', missed: PZ_MISSED, next: 'Chơi lại chặng “Trọng âm” với 3 mạng mới. Chặng đã qua được giữ nguyên.', actions: `${pzAd}<button class="btn btn-line3d">Để sau</button>` }), ['Tới đây sau "Để sau" ở sheet 10.8a (hoặc vuốt sheet xuống). Lời mời vẫn còn, cùng một luật với sheet: chơi lại chặng đang dở, chặng đã qua được giữ. Từ sai luôn xem miễn phí: đó là phần ôn.', 'Quảng cáo đổi lấy một lần chơi lại chặng đang dở, không đổi lấy mạng giữa chừng hay mảnh. Nút nói rõ là quảng cáo.', 'Không tải được quảng cáo thì vào chơi luôn.', '<b>Syllie phản ứng</b> (120pt, trên tiêu đề): <code>oopsSquish</code> một lần rồi về idle, cùng cách cậu ấy phản ứng khi trả lời sai trong bài. Cảm xúc nằm ở Syllie và ở lời ("Tiếc quá…"), không ở đồ vật: tim rỗng chỉ lặp lại tiêu đề. Giảm chuyển động: chỉ tư thế, không chạy.'])}${replay}</div>`,
+    frame('10.14b', 'Hết mạng · Premium', pzResults({ mood: 'oopsSquish', title: 'Tiếc quá, hết mạng rồi', line: 'Lần này chưa có mảnh tranh. Xem lại ba từ này rồi thử lại nhé.', missed: PZ_MISSED, next: 'Chơi lại chặng “Trọng âm” với 3 mạng mới. Chặng đã qua được giữ nguyên.', actions: '<button class="btn btn-blue">Chơi lại</button><button class="btn btn-line3d">Để sau</button>' })),
+    `<div class="shrink-0 w-[390px]">${frame('10.14c', 'Thua cược', pzResults({ mood: 'oopsSlip', title: 'Tiếc ghê, suýt nữa là hai mảnh', line: 'Lượt này không có mảnh tranh.', missed: [['prescription', 'pre · SCRIP · tion']] }), ['Không hiện tranh, để không nhắc lại thứ vừa hụt. Không có chơi lại. Chơi lại mà vẫn hết mạng cũng như màn này, tiêu đề "Tiếc quá, hết mạng rồi" và Syllie <code>oopsSquish</code>.', 'Syllie <code>oopsSlip</code> (trượt chân), hợp với "suýt nữa".'])}${replay}</div>`,
+    frame('10.14d', 'Kết quả · không sai câu nào', pzResults({ picture: { total: 5, n: 1 }, title: 'Đã ghép 1 mảnh', line: 'Không sai câu nào. Quá giỏi!' })),
+    `<div class="shrink-0 w-[390px]">${frame('10.14e', 'Vừa sưu tập đủ bộ · chúc mừng', pzSetDone(), ['Ngay sau khi ghép mảnh cuối của bức 12 (10.13f). 12 bức lần lượt hiện ra, pháo giấy, chỉ xảy ra một lần.', '"Tiếp tục" sang danh sách từ sai của lượt này (nếu có), rồi về 10.1f.'])}${replay}</div>`,
+    frame('10.14f', 'Kết quả · các lượt sau khi đủ bộ', pzResults({ title: 'Qua cả ba chặng!', missed: [['salary', 'lương']] }), ['Lượt chơi để luyện từ, không có mảnh nên không hiện tranh.']),
+    frame('10.15', 'Tạm dừng', dcLeave(), ['Lượt đang dở không hết hạn.']),
+  ]),
+  flow('flow-challenge-album', 'Luồng 10 · Bộ sưu tập', 'Một màn riêng, mở từ "Xem tất cả" ở màn chính hoặc ở Hồ sơ. Một bộ 12 bức, ghép xong là đủ; từ bộ thứ hai có chip năm. Chỉ có một ảnh demo, nên bức 2–12 là các góc cắt từ chính ảnh đó.', [
+    frame('10.16', 'Bộ sưu tập', pzAlbum(1, 2, 3), ['Từ màn chính ("Xem tất cả"): sheet toàn màn, ✕ đóng. Từ Hồ sơ: giữ như cũ, nút quay lại. Hai cột, tranh 163pt bo 20, đủ lớn để ngắm. Luôn đủ 12 ô, nên không dài thêm dù chơi bao lâu.', 'Bức đã ghép: dưới tranh là <b>tên bức tranh</b>, tối đa 2 dòng, chạm để mở phòng tranh (10.17). Bức đang ghép: các mảnh đã có và "2/5 mảnh" (Sun 800). Bức chưa tới: ô trống, chỉ ghi tổng số mảnh, không lộ hình hay tên. Chỉ bức đã ghép bấm được.', '<b>Chỉ có một bộ:</b> không có chip; dưới tiêu đề là "Đã ghép n/12 bức", hoặc "Bạn đã sưu tập đủ bộ tranh năm 2027." khi đủ. <b>Chưa có gì:</b> 12 ô trống, mỗi ô chỉ ghi số mảnh.','Từ bộ thứ hai có hàng chip năm, mới nhất trước và được chọn khi mở. Năm chỉ là tên của bộ: ai chưa xong bộ cũ thì ghép tiếp, xong mới sang bộ mới.', '<b>Mỗi lúc một bộ, không có "Tất cả"</b>: màn luôn dài 12 bức dù chơi bao nhiêu năm. Nhiều năm thì hàng chip cuộn ngang.', 'Bộ đã đủ mang cúp trong chip. Dòng dưới chip giống màn chỉ có một bộ.', 'Ở đây bốn năm: chip vẫn một hàng, chật thì cuộn ngang.', 'Xem một bức rồi quay lại thì vẫn ở năm đã chọn; mở lại màn thì về bộ mới nhất.'], 1570),
+    go('Chạm một bức'),
+    frame('10.17', 'Phòng tranh · một bức', pzGallery(), [
+      '<b>Tường màu ngà</b> (#F5F0E6, token riêng của màn này, ngoài năm ramp; Sun 50 ngả vàng quá) như tường phòng tranh. Trắng sang ngà là bước chuyển nhẹ, không gắt như trắng sang tối: nền chuyển dần trong lúc tranh bay lên. Không vẽ phòng, không có đèn: cảm giác đến từ tường, khung và biển tên.',
+      '<b>Khung kiểu phòng triển lãm</b>: nẹp 10pt có độ dày (cạnh trên bắt ánh sáng chung của phòng, tối dần xuống dưới); mat trắng giấy ấm 26pt, nẹp đổ bóng nhẹ lên mép mat; đường cắt vát quanh ô tranh lộ một viền lõi giấy sáng 2pt; tranh lùi sau mép mat (bóng mờ ở mép trên); bóng trên tường hai lớp, sát chân khung và mềm đổ xuống. Tranh 260pt. Nẹp đen mờ: trung tính với mọi bộ tranh, dù mỗi năm đổi chất liệu.',
+      'Chỉ một bức trên màn, không lộ khung bức bên cạnh.',
+      '<b>Biển tên kiểu bảo tàng</b>, chỉ hai dòng: tên tranh là thứ duy nhất cần đọc, phần còn lại gọn một dòng. Dòng 1 tên tranh <b>in nghiêng</b> (16pt Semibold Italic Ink 950, một dòng, dài thì cắt …; tên đầy đủ ở VoiceOver và ảnh chia sẻ); dòng 2 "Bức 3/12 · 5 mảnh" (13pt Ink 600, số tabular), giữ chữ "Bức" để hai con số không lẫn. Không năm (đã có ở chip bộ sưu tập), không ngày ghép xong. Thẻ 208pt, lề 16/12, ôm sát chữ, cùng cao ở mọi bức nên khung không nhảy khi vuốt; góc vuông (bo 2pt), nền trắng giấy, đặt dưới mép phải khung, chữ căn trái. <b>Không gạch ngang, không bóng mềm</b> (đó là ngôn ngữ của card): chỉ một bóng sát 1pt như dán phẳng lên tường. Không vẽ độ dày tấm biển: cạnh dày trong app nghĩa là bấm được.',
+      'Chấm dưới biển là thứ duy nhất báo vuốt được: 12 bức, Ink 800 là bức đang xem, Ink 400 là đã có tranh, Ink 200 là chưa tới (Ink 100 không thấy trên tường ngà).',
+      '<b>Mở, iOS 18 trở lên:</b> zoom transition của hệ thống, cả màn phòng tranh phóng ra từ ô tranh trong lưới (10.16); đóng (nút quay lại hoặc kéo xuống) thì thu về ô của bức đang xem, kể cả sau khi đã vuốt sang bức khác. <b>iOS 17:</b> phòng tranh trượt lên như sheet toàn màn, tranh hơi nghiêng rồi đung đưa một nhịp quanh mép trên như vừa được treo (<code>galleryHang</code>), biển tên hiện sau. Giảm chuyển động: hệ thống tự làm dịu zoom; trên iOS 17 chỉ mờ dần.']),
+    frame('10.17a', 'Phòng tranh · đang vuốt', pzGallery({ at: 2, offset: -150, plaque: .5 }), ['Vuốt thì cả bức tường trượt theo ngón tay; bức kế bên đi vào từ ngoài mép màn, cách một màn hình nên lúc đứng yên không thấy. Biển tên treo cùng bức của nó nên trượt theo.', 'Thả tay thì tường dừng đúng một bức, không dừng giữa chừng. Không có nút mũi tên.']),
+    frame('10.17b', 'Phòng tranh · bức đang ghép', pzGallery({ at: 4 }), ['Bức đang ghép vẫn treo, với những mảnh đã ghép; dòng 1 "Bức đang ghép" (Ink 500, không nghiêng: chưa phải tên, vì tên chỉ lộ khi xong), dòng 2 "Bức 5/12 · <b>đã ghép 5/8</b>" (phần sau Semibold Sun 800; chữ "đã ghép" để hai phân số không lẫn).', 'Bức chưa tới (vuốt tiếp sang phải): khung trống, mat Ink 100; biển "Chưa ghép" (Ink 500) và "Bức 6/12 · 8 mảnh". Không lộ hình hay tên.', 'Không có Lưu và Chia sẻ, chỉ bức đã ghép mới có.']),
+    frame('10.17c', 'Phòng tranh · xem toàn màn', pzGalleryFull(), ['Chạm vào tranh: chỉ còn tranh, sát hai mép, vẫn trên tường ngà. Chụm hai ngón để phóng to xem nét vẽ (đến 3 lần), chạm hoặc ✕ để về tường.']),
+    frame('10.19', 'Hồ sơ · có Bộ sưu tập', profile('premium', pzShelf(4, 5)), [
+      'Cùng khối xem trước như màn chính, ngay dưới card Tier: hai thứ người học đã giành được đứng cạnh nhau. "Xem tất cả" mở đúng màn 10.16.',
+      'Chỉ hiện khi đã ghép ít nhất một mảnh. Chưa có gì thì không thêm khối trống vào Hồ sơ.',
+      'Ở Hồ sơ chỉ để ngắm, không có nút chơi. Vào chơi từ Trang chủ.',
+    ], 1558),
+    frame('10.18', 'Bốn khuôn cắt', pzCutsFrame(), ['Bốn khuôn dùng chung cho cả 12 bức, app tự cắt. Dưới mỗi tranh là ba mảnh đầu vào khay.', 'Càng nhiều mảnh thì hình càng gần giống nhau.']),
+  ]),
 ].join('');
+
+document.querySelectorAll('[data-pz]').forEach(b => b.addEventListener('click', () => pzStart(+b.dataset.pz)));
+pzStart(5);
 
 /* ---------- foundations: ramps ---------- */
 const C = tailwind.config.theme.extend.colors;

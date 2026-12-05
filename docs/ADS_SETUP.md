@@ -18,6 +18,7 @@ File → Add Package Dependencies → `https://github.com/googleads/swift-packag
 | --- | --- |
 | `GADApplicationIdentifier` | Your AdMob app ID. The checked-in value is Google's **test** app ID |
 | `AdMobInterstitialUnitID` | Your interstitial unit ID. The checked-in value is Google's **test** unit |
+| `AdMobRewardedUnitID` | Rewarded unit for the Puzzle Challenge's second try (`AdMobRewardedAds`). Google's test unit is `ca-app-pub-3940256099942544/1712485313`. Without it, a free learner replays without an ad (sent as `ad_unavailable`) |
 | `SKAdNetworkItems` | Google's `cstr6suwn9.skadnetwork` is in; add Google's full list of third-party buyers from the AdMob docs |
 | `NSUserTrackingUsageDescription` | The ATT prompt text, translated in `InfoPlist.xcstrings` |
 

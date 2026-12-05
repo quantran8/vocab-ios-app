@@ -1,58 +1,124 @@
 import Foundation
 import Observation
+import OSLog
 
-/// The Practice Lab trial of the Daily Challenge (docs/daily-challenge.md §6), saved on the device only.
-/// The rules are in `DailyChallengeRun`; this adds the day, the pacing, sound and speech.
+/// The Puzzle Challenge (docs/daily-challenge.md; flow 10 of docs/ui-mockup.html). The rules of a run are in `DailyChallengeRun`;
+/// turns, commits and pieces come from a `PuzzleSource`: the server, or the Practice Lab's on-device trial. This adds the screens,
+/// pacing, sound and speech, and keeps an unfinished run and an unsent commit on the device.
 @Observable
 @MainActor
 final class DailyChallengeStore {
-    static let piecesPerPicture = 5
-
-    enum Screen { case home, playing, results }
-
-    enum Status: Equatable {
-        case ready
-        case inProgress
-        case doneToday
-        case allPlayed
+    enum Screen: Equatable {
+        /// `collection` is a screen only when the game opens on it (from the Profile); from the main screen it is a sheet.
+        case home, playing, saving, placing, setComplete, results, collection
     }
 
-    /// One played set, kept for the trial's log.
+    /// What the learner can do next, most urgent first.
+    enum Status: Equatable {
+        case hidden
+        case locked(wordsNeeded: Int)
+        case placePiece
+        case inProgress
+        case ready
+        case replay(needsAd: Bool)
+        /// `days` is nil when nothing is counted (the challenge turned off).
+        case waiting(days: Int?, studyTodayCounts: Bool)
+    }
+
+    /// `notSaved`: the server refused a piece shown as placed, which is back in the tray.
+    enum PlacingHint { case wrongPlace, shownPlace, notSaved }
+
+    /// A piece placed on screen whose placement hasn't reached the server yet.
+    private struct Placement: Codable, Equatable {
+        let setID: String
+        /// From 0, as on screen.
+        let picture: Int
+        let piece: Int
+    }
+
+    private static let log = Logger(subsystem: "Syll", category: "Puzzle")
+
+    /// A finished run whose result hasn't reached the server yet.
+    enum Saving: Equatable { case sending, failed }
+
+    /// One finished run, kept for the Lab trial's log.
     struct Entry: Codable, Equatable {
         let setID: Int
-        let day: String
-        let score: Int
+        let isReplay: Bool
+        let date: Date
+        let outcome: DailyChallengeRun.Outcome
+        let pieces: Int
         let heartsLeft: Int
-        let wager: DailyChallengeRun.Wager?
+        /// Letters that were wrong in the wagered word; nil when it wasn't played.
+        let wagerErrors: Int?
+        let missed: [DailyChallengeSet.Missed]
         let segmentSeconds: [String: Double]
-        /// False when the day ended first: no picture piece.
-        let isCompleted: Bool
     }
 
-    struct ActiveRun: Codable, Equatable {
-        let day: String
+    private struct ActiveRun: Codable {
         var run: DailyChallengeRun
+        let attemptID: String
         var segmentSeconds: [String: Double] = [:]
     }
 
+    /// Encoded once: a retry sends the same bytes.
+    private struct Pending: Codable {
+        let attemptID: String
+        let body: Data
+        let run: DailyChallengeRun
+    }
+
     private struct Saved: Codable {
-        var entries: [Entry] = []
         var active: ActiveRun?
+        var pending: Pending?
+        var entries: [Entry] = []
+        /// Kept until the server answers, so a placement is never undone by a lost connection. Optional: older saves lack it.
+        var unsentPlacements: [Placement]?
     }
 
     private(set) var screen: Screen = .home
-    private(set) var active: ActiveRun?
-    private(set) var entries: [Entry] = []
-    /// The run on the results screen.
+    /// Nil until the first load answers.
+    private(set) var snapshot: PuzzleSnapshot?
+    private(set) var loadFailed = false
+    /// The questions of the ready turn, fetched when the main screen opens (that freezes them on the server).
+    private(set) var prepared: PuzzleTurnPlan?
+    private(set) var isOpening = false
+    private(set) var openFailed = false
+    private(set) var saving: Saving?
+    /// Every set begun, newest first, for the collection.
+    private(set) var collection: [PuzzleBoard]?
+    private(set) var collectionFailed = false
+    /// The collection's year chip; nil shows the newest set.
+    var collectionYear: String?
+    /// The collection as a full-screen sheet over the main screen ("See all").
+    var isCollectionPresented = false
+    /// The run behind the results screen.
     private(set) var finishedRun: DailyChallengeRun?
-    /// The last run was still open when its day ended.
-    private(set) var closedAtMidnight = false
-    /// The new piece has dropped into the picture.
-    private(set) var pieceLanded = false
-    private(set) var celebratesPicture = false
+    /// A first try that ran out of hearts, its last answer still on screen while the result is saved and the replay offered
+    /// (flow 10.8a).
+    private(set) var frozenRun: DailyChallengeRun?
+    /// The replay sheet over the last answer: shown once, right after the first try runs out of hearts.
+    private(set) var offersReplay = false
+    /// The run as shown before its last `advance`, which may finish it.
+    @ObservationIgnored private var lastShownRun: DailyChallengeRun?
+    /// The Lab's stand-in for the rewarded ad.
+    private(set) var isShowingAd = false
     /// Bumped when the stressed syllable should swell: with the word being read, or at once if it was heard before.
     private(set) var stressCueCount = 0
-    private(set) var gain: (points: Int, count: Int) = (0, 0)
+
+    // Placing
+    /// Face-down pieces where they lie; nil is a place freed by the last piece, until the next one arrives.
+    private(set) var tray: [Int?] = []
+    private(set) var hint: PlacingHint?
+    /// The piece turning over, or the last one that did.
+    private(set) var freshPiece: Int?
+    /// A picture just finished, on screen until "Continue".
+    private(set) var completedPicture: Int?
+    private(set) var celebratesPicture = false
+    private(set) var placedCount = 0
+    private var lastPicture = 0
+    private var misses: [Int: Int] = [:]
+    @ObservationIgnored private var isSendingPlacements = false
 
     private enum Cue {
         static let segment = "challenge_segment"
@@ -70,130 +136,289 @@ final class DailyChallengeStore {
         var readAfter = 0.0
         let hold: Double
 
-        init(run: DailyChallengeRun, correct: Bool, wonWager: Bool) {
+        init(run: DailyChallengeRun, correct: Bool) {
+            switch run.phase {
+            case .wagerAnswered:
+                word = run.content.wager?.word
+                readAfter = correct ? 0.9 : 0.35
+                hold = 1.9
+                return
+            case .wagerSpelled:
+                hold = 0.9
+                return
+            default:
+                break
+            }
             switch run.question {
             case .stress(let item):
                 word = correct && run.isHeardFirst ? nil : item.word
-                hold = wonWager ? 1.9 : (correct ? (run.isHeardFirst ? 0.6 : 1.1) : 1.9)
+                hold = correct ? (run.isHeardFirst ? 0.6 : 1.1) : 1.9
             case .spelling(let item):
                 word = correct ? nil : item.word
-                hold = wonWager ? 1.9 : (correct ? 0.75 : 1.9)
+                hold = correct ? 0.75 : 1.9
             case nil:
                 hold = 0.7
                 return
             }
-            readAfter = wonWager ? 0.9 : 0.35
+            readAfter = 0.35
         }
     }
 
-    private static let key = "dailyChallenge.trial"
+    private static let missesBeforeHelp = 3
 
-    /// The rule of the real game. Off in the Lab, where the sets follow one another.
-    let isOneSetADay: Bool
-    private let sets: [DailyChallengeSet]
+    let isLab: Bool
+    private let source: PuzzleSource
+    private var saved: Saved
     private let haptics: FeedbackProviding
     private let sounds: SoundEffectsPlaying
     private let speech: SpeechProviding
+    private let ads: RewardedAdProviding
+    /// The server's recordings of each word; the device's voice when there is none or it fails.
+    private let audio: AudioClipPlaying?
     private let defaults: UserDefaults?
+    private let key: String
     private let now: () -> Date
-    private let calendar: Calendar
     private var segmentStartedAt: Date?
     /// The timed step in progress (intro, reading a word, the wager's pulse). At most one.
     @ObservationIgnored private var flow: Task<Void, Never>?
 
     init(
-        sets: [DailyChallengeSet],
+        source: PuzzleSource,
         haptics: FeedbackProviding,
         sounds: SoundEffectsPlaying,
         speech: SpeechProviding,
-        isOneSetADay: Bool = false,
+        ads: RewardedAdProviding? = nil,
+        audio: AudioClipPlaying? = nil,
         defaults: UserDefaults? = .standard,
-        now: @escaping () -> Date = Date.init,
-        calendar: Calendar = .autoupdatingCurrent
+        now: @escaping () -> Date = Date.init
     ) {
-        self.sets = sets
+        self.source = source
+        isLab = source is LabPuzzleSource
         self.haptics = haptics
         self.sounds = sounds
         self.speech = speech
-        self.isOneSetADay = isOneSetADay
+        self.ads = ads ?? NoRewardedAds()
+        self.audio = audio
         self.defaults = defaults
         self.now = now
-        self.calendar = calendar
-        if let data = defaults?.data(forKey: Self.key), let saved = try? JSONDecoder().decode(Saved.self, from: data) {
-            entries = saved.entries
-            active = saved.active
-        }
+        key = source is LabPuzzleSource ? "puzzleChallenge.trial" : "puzzleChallenge.live"
+        saved = defaults?.data(forKey: key).flatMap { try? JSONDecoder().decode(Saved.self, from: $0) } ?? Saved()
     }
 
     // MARK: State
 
-    var run: DailyChallengeRun? { active?.run }
-    var setCount: Int { sets.count }
-    var canSpeak: Bool { speech.isAvailable }
+    var lab: LabPuzzleSource? { source as? LabPuzzleSource }
+    var run: DailyChallengeRun? { saved.active?.run }
+    var board: PuzzleBoard? { snapshot?.board }
+    var entries: [Entry] { saved.entries }
+    var canSpeak: Bool { speech.isAvailable || audio?.canPlay == true }
 
     var status: Status {
-        if active != nil { return .inProgress }
-        if entries.count >= sets.count { return .allPlayed }
-        return isOneSetADay && entries.contains { $0.day == today } ? .doneToday : .ready
+        guard let snapshot else { return saved.active == nil ? .hidden : .inProgress }
+        if snapshot.waitingPieces > 0 { return .placePiece }
+        if saved.active != nil { return .inProgress }
+        switch snapshot.state {
+        case .hidden: return .hidden
+        case .piece: return .placePiece
+        case .ready: return snapshot.turnID == nil ? .ready : .inProgress
+        case .replay: return .replay(needsAd: snapshot.replayRequiresAd)
+        case .locked: return .locked(wordsNeeded: snapshot.wordsNeeded)
+        case .waiting: return .waiting(days: snapshot.studyDaysNeeded, studyTodayCounts: snapshot.studyTodayCounts)
+        }
     }
 
-    /// 1-based, for the set being played or next up.
-    var setNumber: Int { min(entries.count + 1, sets.count) }
-    var pieces: Int { entries.filter(\.isCompleted).count }
-    var bestScore: Int? { entries.map(\.score).max() }
+    var isSetComplete: Bool { board?.isComplete ?? false }
 
-    var isNewBest: Bool {
-        guard let last = entries.last, let previous = entries.dropLast().map(\.score).max() else { return false }
-        return last.score > previous
+    /// The picture on the main screen: the one in progress, or the last once the set is complete.
+    var currentPicture: Int { board?.current ?? max(0, (board?.pictures.count ?? 1) - 1) }
+
+    /// The picture on the placing screen: it stays after its last piece, until the learner goes on.
+    var shownPicture: Int { completedPicture ?? ((snapshot?.waitingPieces ?? 0) == 0 ? lastPicture : currentPicture) }
+
+    /// The questions of the turn in progress, or of the ready one.
+    var upcoming: DailyChallengeSet? { saved.active?.run.content ?? prepared?.content }
+    var upcomingHasWager: Bool {
+        if let run = saved.active?.run { return run.content.wager != nil && run.reward.wagerPieces > 0 && !run.isReplay }
+        return prepared.map { $0.content.wager != nil && $0.reward.wagerPieces > 0 } ?? false
+    }
+
+    var notice: PuzzleAttemptPlan.Notice? { prepared?.notice }
+
+    /// The round a replay starts at; nil when the whole turn is replayed (an older backend).
+    var replaySegment: DailyChallengeSet.Segment? {
+        guard case .replay = status else { return nil }
+        return snapshot?.replaySegment
+    }
+
+    /// The place to light up: the learner has missed with this piece often enough.
+    var shownPlace: Int? {
+        tray.compactMap { $0 }.first { misses[$0, default: 0] >= Self.missesBeforeHelp }
+    }
+
+    var isPremium: Bool {
+        get { lab?.isPremium ?? false }
+        set {
+            lab?.isPremium = newValue
+            Task { await refresh() }
+        }
     }
 
     /// Plain JSON for a tester to send back; it holds no account data.
     var trialLog: String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        return (try? encoder.encode(entries)).map { String(decoding: $0, as: UTF8.self) } ?? ""
+        encoder.dateEncodingStrategy = .iso8601
+        return (try? encoder.encode(saved.entries)).map { String(decoding: $0, as: UTF8.self) } ?? ""
     }
 
-    private var today: String {
-        let parts = calendar.dateComponents([.year, .month, .day], from: now())
-        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    // MARK: Loading
+
+    /// For Home and the Profile: sends a waiting result first, then reads the state. A failed load keeps what was shown.
+    func refresh() async {
+        if saved.pending != nil, saving == nil { await sendPending() }
+        await sendPlacements()
+        do {
+            let next = try await source.snapshot()
+            apply(withUnsentPlacements(next))
+            loadFailed = false
+        } catch {
+            loadFailed = snapshot == nil
+        }
+    }
+
+    private func apply(_ next: PuzzleSnapshot) {
+        let pictureChanged = next.board?.current != snapshot?.board?.current || next.board?.id != snapshot?.board?.id
+        snapshot = next
+        tray = pictureChanged ? (next.board?.tray ?? []) : Self.steady(tray, next.board?.tray ?? [])
+    }
+
+    /// Pieces stay where they lie; a new one takes the first free place.
+    private static func steady(_ old: [Int?], _ new: [Int]) -> [Int?] {
+        var tray = old.map { piece in piece.flatMap { new.contains($0) ? $0 : nil } }
+        for piece in new where !tray.contains(piece) {
+            if let free = tray.firstIndex(where: { $0 == nil }) { tray[free] = piece } else { tray.append(piece) }
+        }
+        while tray.last == .some(nil) { tray.removeLast() }
+        return tray
     }
 
     // MARK: Opening and leaving
 
-    func open() {
+    /// The main screen opened: a ready turn is fetched now, which freezes its questions.
+    func open(at screen: Screen = .home) async {
         sounds.prepareCues(Cue.all)
-        screen = .home
-        closedAtMidnight = false
-        closeExpiredRun()
+        goHome()
+        if screen == .collection { showCollection() }
+        await refresh()
+        // Only the main screen freezes a turn; looking at the collection doesn't.
+        if screen == .home { await prepare() }
     }
 
-    /// Back in the foreground, maybe on another day.
-    func becameActive() {
-        if closeExpiredRun() { screen = .home }
+    private func prepare() async {
+        guard status == .ready || (status == .inProgress && saved.active == nil), prepared == nil else { return }
+        do {
+            prepared = try await source.openTurn()
+            openFailed = false
+        } catch {
+            await handle(error)
+        }
     }
 
-    @discardableResult
-    private func closeExpiredRun() -> Bool {
-        guard isOneSetADay, let active, active.day != today else { return false }
+    func show(_ screen: Screen) {
+        self.screen = screen
+    }
+
+    func goHome() {
         stopFlow()
-        record(active, isCompleted: false)
-        closedAtMidnight = true
-        return true
+        finishedRun = nil
+        frozenRun = nil
+        offersReplay = false
+        celebratesPicture = false
+        screen = .home
     }
 
-    func play() {
-        closeExpiredRun()
+    /// "See all" on the main screen: the collection as a full-screen sheet over it.
+    func presentCollection() {
+        isCollectionPresented = true
+        loadCollection()
+    }
+
+    /// The game opened on the collection (from the Profile).
+    func showCollection() {
+        screen = .collection
+        loadCollection()
+    }
+
+    /// Opens on the newest set.
+    private func loadCollection() {
+        collectionYear = nil
+        Task {
+            do {
+                collection = try await source.collection()
+                collectionFailed = false
+            } catch {
+                collectionFailed = collection == nil
+            }
+        }
+    }
+
+    /// The main screen's action when there is something to play.
+    func play() async {
         switch status {
-        case .ready:
-            active = ActiveRun(day: today, run: DailyChallengeRun(content: sets[entries.count]))
-        case .inProgress:
-            // The answer was already given and counted.
-            active?.run.advance()
-        case .doneToday, .allPlayed:
+        case .ready, .inProgress:
+            break
+        case .hidden, .locked, .placePiece, .replay, .waiting:
             return
         }
-        closedAtMidnight = false
+        isOpening = true
+        defer { isOpening = false }
+        do {
+            let plan: PuzzleTurnPlan
+            if let prepared { plan = prepared } else { plan = try await source.openTurn() }
+            prepared = nil
+            if saved.active?.attemptID == plan.attemptID {
+                // Answers already given are counted, so a run left on one goes on to what follows.
+                saved.active?.run.advance()
+            } else {
+                saved.active = ActiveRun(run: Self.run(plan), attemptID: plan.attemptID)
+            }
+            openFailed = false
+            startPlaying()
+        } catch {
+            await handle(error)
+        }
+    }
+
+    private static func run(_ plan: PuzzleTurnPlan) -> DailyChallengeRun {
+        DailyChallengeRun(
+            content: plan.content, rules: plan.rules, reward: plan.reward, isReplay: plan.isReplay, startSegment: plan.startSegment
+        )
+    }
+
+    /// The word's own recording when there is one, else the device's voice.
+    private func say(_ word: String) {
+        let content = saved.active?.run.content ?? finishedRun?.content
+        guard let url = content?.audioURL(for: word), let audio, audio.canPlay else {
+            _ = speech.speak(word)
+            return
+        }
+        Task {
+            if await !audio.play(url) { _ = speech.speak(word) }
+        }
+    }
+
+    private func stopVoice() {
+        speech.stop()
+        audio?.stop()
+    }
+
+    private func startPlaying() {
+        if let urls = saved.active?.run.content.audioURLs, !urls.isEmpty, let audio {
+            Task { await audio.preload(urls) }
+        }
+        finishedRun = nil
+        frozenRun = nil
+        offersReplay = false
         save()
         screen = .playing
         enterPhase()
@@ -201,31 +426,94 @@ final class DailyChallengeStore {
 
     /// Keeps the place.
     func leave() {
-        stopFlow()
         stopSegmentClock()
         save()
-        screen = .home
+        goHome()
     }
 
-    func closeResults() {
-        stopFlow()
-        finishedRun = nil
-        celebratesPicture = false
-        screen = .home
+    /// The server said no: its state moved on (another device, a new day), so read it again.
+    private func handle(_ error: Error) async {
+        let api = error.asAPIError
+        if api.code == "PUZZLE_NOT_FOUND" { saved.active = nil }
+        openFailed = api.code == nil
+        prepared = nil
+        if api.code != nil { await refresh() }
     }
 
-    func playNext() {
-        closeResults()
-        play()
+    // MARK: A second try
+
+    func askForReplay() async {
+        guard case .replay(let needsAd) = status else { return }
+        guard needsAd else { return await replay(grant: nil) }
+        if isLab {
+            isShowingAd = true
+            return
+        }
+        switch await ads.present() {
+        case .earned: await replay(grant: .ad)
+        case .unavailable: await replay(grant: .adUnavailable)
+        case .dismissed: return
+        }
     }
 
-    /// Back to set 1: clears the pieces, the best score and the log.
-    func startOver() {
-        stopFlow()
-        entries = []
-        active = nil
+    /// The Lab's sample ad is over.
+    func closeAd() async {
+        guard isShowingAd else { return }
+        isShowingAd = false
+        await replay(grant: .ad)
+    }
+
+    private func replay(grant: PuzzleReplayGrant?) async {
+        guard let turnID = snapshot?.turnID else { return }
+        isOpening = true
+        defer { isOpening = false }
+        do {
+            let plan = try await source.replay(turnID: turnID, grant: grant)
+            saved.active = ActiveRun(run: Self.run(plan), attemptID: plan.attemptID)
+            startPlaying()
+        } catch {
+            await handle(error)
+        }
+    }
+
+    /// "Later" on the replay sheet, or swiping it away: the results, which keep the offer.
+    func declineReplay() {
+        guard offersReplay else { return }
+        offersReplay = false
+        frozenRun = nil
+        screen = .results
+    }
+
+    /// Lab only: lets the second try go, and the next turn opens.
+    func skipReplay() async {
+        lab?.skipReplay()
+        offersReplay = false
+        frozenRun = nil
+        await refresh()
+        await prepare()
+    }
+
+    // MARK: Lab tools
+
+    /// One place left in the current picture, or in the whole set, and a piece to put there.
+    func skipAhead(wholeSet: Bool) async {
+        lab?.skipAhead(wholeSet: wholeSet)
+        // The turn prepared before was rewarded for the pieces left then: with fewer left now it may promise a wager of two
+        // pieces when one is all there is room for. Plan it again.
+        prepared = nil
+        await refresh()
+        await prepare()
+    }
+
+    /// Clears pieces, turns and the log.
+    func startOver() async {
+        lab?.startOver()
+        saved = Saved()
+        prepared = nil
         save()
-        open()
+        goHome()
+        await refresh()
+        await prepare()
     }
 
     // MARK: Playing
@@ -258,24 +546,30 @@ final class DailyChallengeStore {
         answer { $0.pickFix(fix) }
     }
 
+    func tapWagerLetter(_ index: Int) {
+        answer { $0.tapWagerLetter(index) }
+    }
+
+    func pickWagerFix(_ fix: String) {
+        answer { $0.pickWagerFix(fix) }
+    }
+
+    func confirmWagerWord() {
+        answer { $0.confirmWagerWord() }
+    }
+
     func decideWager(plays: Bool) {
         guard run?.phase == .wagerOffer else { return }
         stopFlow()
         picked()
-        active?.run.decideWager(plays: plays)
+        saved.active?.run.decideWager(plays: plays)
         save()
         enterPhase()
     }
 
     func hear(_ word: String) {
-        _ = speech.speak(word)
-    }
-
-    private var isAnswered: Bool {
-        switch run?.phase {
-        case .answered, .wagerAnswered: true
-        default: false
-        }
+        stopVoice()
+        say(word)
     }
 
     @discardableResult
@@ -283,31 +577,35 @@ final class DailyChallengeStore {
         guard var run else { return nil }
         let before = run
         guard let correct = apply(&run) else { return nil }
-        active?.run = run
+        saved.active?.run = run
         save()
-        let earned = run.score - before.score
-        if earned > 0 { gain = (earned, gain.count + 1) }
 
-        // The right letter found: the fix is still to come.
-        if run.phase == before.phase, run.foundLetter, !before.foundLetter {
+        // A wrong letter found, the fix still to come; or a letter of the wagered word changed, which is judged only at the end.
+        if (run.foundLetter && !before.foundLetter && run.phase == .question) || run.phase == .wagerSpelling {
             picked()
             return correct
         }
-        let wonWager = run.phase == .wagerAnswered(correct: true)
         if correct {
             haptics.success()
-            if wonWager { sounds.playCue(Cue.wagerWin) } else { sounds.playCorrect() }
+            if run.phase == .wagerAnswered(correct: true) { sounds.playCue(Cue.wagerWin) } else { sounds.playCorrect() }
         } else {
             haptics.error()
             sounds.playWrong()
         }
-        if isAnswered { settle(run, correct: correct, wonWager: wonWager) }
+        if isSettled(run.phase) { settle(run, correct: correct) }
         return correct
     }
 
+    private func isSettled(_ phase: DailyChallengeRun.Phase?) -> Bool {
+        switch phase {
+        case .answered, .wagerSpelled, .wagerAnswered: true
+        case .intro, .question, .wagerOffer, .wagerSpelling, .wagerStress, .finished, nil: false
+        }
+    }
+
     /// Every answer moves on by itself: a right one almost at once, a wrong one once the right answer has been seen.
-    private func settle(_ run: DailyChallengeRun, correct: Bool, wonWager: Bool) {
-        let pace = Pace(run: run, correct: correct, wonWager: wonWager)
+    private func settle(_ run: DailyChallengeRun, correct: Bool) {
+        let pace = Pace(run: run, correct: correct)
         // The word was heard before answering, so the syllable swells without another reading.
         if correct, run.isHeardFirst { stressCueCount += 1 }
         startFlow { store in
@@ -321,21 +619,22 @@ final class DailyChallengeStore {
     }
 
     private func read(_ word: String) {
-        speech.stop()
-        _ = speech.speak(word)
-        if isAnswered { stressCueCount += 1 }
+        stopVoice()
+        say(word)
+        if isSettled(run?.phase) { stressCueCount += 1 }
     }
 
     func advance() {
         guard let before = run else { return }
-        active?.run.advance()
+        lastShownRun = before
+        saved.active?.run.advance()
         if run?.phase != .question { stopSegmentClock(of: before.segment) }
         save()
         enterPhase()
     }
 
     private func beginSegment() {
-        active?.run.beginSegment()
+        saved.active?.run.beginSegment()
         save()
         enterPhase()
     }
@@ -365,25 +664,185 @@ final class DailyChallengeStore {
             }
         case .finished:
             finish()
-        case .answered, .wagerQuestion, .wagerAnswered:
+        case .answered, .wagerSpelling, .wagerSpelled, .wagerStress, .wagerAnswered:
             break
         }
     }
 
     private func finish() {
-        guard let active else { return }
-        finishedRun = active.run
-        record(active, isCompleted: true)
-        pieceLanded = false
-        celebratesPicture = false
-        screen = .results
+        guard let active = saved.active, let outcome = active.run.outcome else { return }
+        let run = active.run
+        finishedRun = run
+        saved.active = nil
+        segmentStartedAt = nil
+        if isLab {
+            saved.entries.append(Entry(
+                setID: run.content.id, isReplay: run.isReplay, date: now(), outcome: outcome, pieces: run.pieces,
+                heartsLeft: run.hearts,
+                wagerErrors: outcome == .wagerWon || outcome == .wagerLost ? run.content.wager?.errors.count : nil,
+                missed: run.missed, segmentSeconds: active.segmentSeconds
+            ))
+        }
+        let body = PuzzleCommitBody(endedAt: now(), segmentSeconds: active.segmentSeconds, events: run.events)
+        saved.pending = (try? body.encoded()).map { Pending(attemptID: active.attemptID, body: $0, run: run) }
+        save()
+        stopFlow()
+        // A first try out of hearts keeps its last answer on screen: the replay is offered over it once the result is saved.
+        if outcome == .outOfHearts, !run.isReplay, run.earnsPieces, let shown = lastShownRun {
+            frozenRun = shown
+        } else {
+            screen = .saving
+        }
+        lastShownRun = nil
+        Task { await sendPending() }
+    }
+
+    /// Sends the waiting result; on a network failure it stays on the device for the next try.
+    func sendPending() async {
+        guard let pending = saved.pending, saving != .sending else { return }
+        saving = .sending
+        do {
+            let result = try await source.commit(attemptID: pending.attemptID, body: pending.body, run: pending.run)
+            saved.pending = nil
+            save()
+            saving = nil
+            await refresh()
+            if frozenRun != nil, screen == .playing {
+                if result.canReplay, case .replay = status { offersReplay = true } else { frozenRun = nil; screen = .results }
+                return
+            }
+            guard screen == .saving else { return }
+            if result.waitingPieces > 0 { startPlacing() } else { screen = .results }
+        } catch {
+            let code = error.asAPIError.code
+            guard code == "PUZZLE_INVALID_EVENTS" || code == "PUZZLE_COMMIT_CONFLICT" || code == "PUZZLE_NOT_FOUND" else {
+                saving = .failed
+                // Not saved: the saving screen offers to try again; its results keep the replay offer.
+                if frozenRun != nil, screen == .playing {
+                    frozenRun = nil
+                    screen = .saving
+                }
+                return
+            }
+            // The server won't take this result again; it already settled the turn.
+            saved.pending = nil
+            save()
+            saving = nil
+            await refresh()
+            if frozenRun != nil, screen == .playing { frozenRun = nil; screen = .results }
+            if screen == .saving { screen = .results }
+        }
+    }
+
+    // MARK: Placing pieces
+
+    func startPlacing() {
+        guard (snapshot?.waitingPieces ?? 0) > 0 else { return }
+        misses = [:]
+        hint = nil
+        freshPiece = nil
+        completedPicture = nil
+        placedCount = 0
+        screen = .placing
+    }
+
+    /// False when the piece doesn't fit: it goes back to the tray and nothing is lost.
+    @discardableResult
+    func place(_ piece: Int, at place: Int) -> Bool {
+        guard completedPicture == nil, var snapshot, var board = snapshot.board, let picture = board.current,
+              snapshot.waitingPieces > 0, let slot = tray.firstIndex(of: piece),
+              !board.pictures[picture].placed.contains(place) else { return false }
+        guard piece == place else {
+            misses[piece, default: 0] += 1
+            hint = shownPlace == nil ? .wrongPlace : .shownPlace
+            haptics.selectionChanged()
+            return false
+        }
+        // At once on screen; the server is told in the background.
+        board.pictures[picture].placed.append(piece)
+        board.tray.removeAll { $0 == piece }
+        snapshot.board = board
+        snapshot.waitingPieces -= 1
+        self.snapshot = snapshot
+        tray[slot] = nil
+        misses = [:]
+        hint = nil
+        freshPiece = piece
+        lastPicture = picture
+        placedCount += 1
+        haptics.success()
+        sounds.playCue(Cue.piece)
+        if board.pictures[picture].isComplete {
+            completedPicture = picture
+            tray = []
+            celebratePicture()
+        }
+        // Saved first: until the server has it, the piece stays placed here and is sent again on the next refresh.
+        saved.unsentPlacements = (saved.unsentPlacements ?? []) + [Placement(setID: board.id, picture: picture, piece: piece)]
+        save()
+        Task { await sendPlacements() }
+        return true
+    }
+
+    /// Sends the placements the server hasn't confirmed, in order. A lost connection or a server failure keeps them for the
+    /// next refresh; a refusal drops the piece back into the tray and says so, rather than undoing it silently.
+    private func sendPlacements() async {
+        guard !isSendingPlacements else { return }
+        isSendingPlacements = true
+        defer { isSendingPlacements = false }
+        while let placement = saved.unsentPlacements?.first {
+            do {
+                let next = try await source.place(setID: placement.setID, picture: placement.picture, piece: placement.piece)
+                saved.unsentPlacements?.removeFirst()
+                save()
+                applyTray(next, setID: placement.setID, picture: placement.picture)
+            } catch {
+                let error = error.asAPIError
+                Self.log.error("Placing piece \(placement.piece) of picture \(placement.picture) failed: \(String(describing: error), privacy: .public)")
+                if error.isRetryable { return }
+                saved.unsentPlacements?.removeFirst()
+                save()
+                do {
+                    apply(withUnsentPlacements(try await source.snapshot()))
+                    if (snapshot?.waitingPieces ?? 0) > 0 {
+                        completedPicture = nil
+                        hint = .notSaved
+                    }
+                } catch {}
+                return
+            }
+        }
+    }
+
+    /// The server's tray after a placement; pieces still lying keep their places.
+    private func applyTray(_ next: [Int], setID: String, picture: Int) {
+        guard var current = snapshot, current.board?.id == setID else { return }
+        current.board?.tray = next
+        if current.board?.current == picture {
+            tray = Self.steady(tray, next)
+        } else if completedPicture == nil {
+            tray = next
+        }
+        snapshot = current
+    }
+
+    /// The server's state with the placements it hasn't confirmed yet laid over it, so they don't come back to the tray.
+    private func withUnsentPlacements(_ next: PuzzleSnapshot) -> PuzzleSnapshot {
+        guard let unsent = saved.unsentPlacements, !unsent.isEmpty, var board = next.board else { return next }
+        var result = next
+        for placement in unsent where placement.setID == board.id && board.pictures.indices.contains(placement.picture)
+            && !board.pictures[placement.picture].placed.contains(placement.piece) {
+            board.pictures[placement.picture].placed.append(placement.piece)
+            board.tray.removeAll { $0 == placement.piece }
+            result.waitingPieces = max(0, result.waitingPieces - 1)
+        }
+        result.board = board
+        return result
+    }
+
+    private func celebratePicture() {
         startFlow { store in
-            try await Task.sleep(for: .seconds(0.6))
-            store.pieceLanded = true
-            store.sounds.playCue(Cue.piece)
-            store.haptics.success()
-            guard store.pieces.isMultiple(of: Self.piecesPerPicture) else { return }
-            try await Task.sleep(for: .seconds(0.6))
+            try await Task.sleep(for: .seconds(MotionTokens.pieceFlip + 0.3))
             store.celebratesPicture = true
             store.sounds.playCue(Cue.picture)
             try await Task.sleep(for: .seconds(MotionTokens.challengeCelebrationHold))
@@ -391,19 +850,39 @@ final class DailyChallengeStore {
         }
     }
 
-    private func record(_ active: ActiveRun, isCompleted: Bool) {
-        entries.append(Entry(
-            setID: active.run.content.id,
-            day: active.day,
-            score: active.run.score,
-            heartsLeft: active.run.hearts,
-            wager: active.run.wager,
-            segmentSeconds: active.segmentSeconds,
-            isCompleted: isCompleted
-        ))
-        self.active = nil
-        segmentStartedAt = nil
-        save()
+    /// From the placing screen: the next piece, the finished set, or the results.
+    func continueAfterPlacing() {
+        stopFlow()
+        celebratesPicture = false
+        if (snapshot?.waitingPieces ?? 0) > 0 {
+            completedPicture = nil
+            freshPiece = nil
+            tray = board?.tray ?? []
+        } else if completedPicture != nil, isSetComplete {
+            completedPicture = nil
+            sounds.playCue(Cue.picture)
+            screen = .setComplete
+        } else {
+            showResults()
+        }
+    }
+
+    /// The results of the turn behind the pieces; there are none when old pieces were placed from the main screen.
+    func showResults() {
+        completedPicture = nil
+        if finishedRun == nil || (screen == .setComplete && finishedRun?.missed.isEmpty == true) {
+            goHome()
+            Task { await prepare() }
+        } else {
+            screen = .results
+        }
+    }
+
+    /// The results screen's "Next turn" (the Lab plays on).
+    func playNext() async {
+        goHome()
+        await prepare()
+        await play()
     }
 
     // MARK: Timing and storage
@@ -419,18 +898,18 @@ final class DailyChallengeStore {
     private func stopFlow() {
         flow?.cancel()
         flow = nil
-        speech.stop()
+        stopVoice()
         sounds.stopCue(Cue.pulse)
     }
 
     private func stopSegmentClock(of segment: DailyChallengeSet.Segment? = nil) {
         guard let start = segmentStartedAt, let name = (segment ?? run?.segment)?.rawValue else { return }
-        active?.segmentSeconds[name, default: 0] += now().timeIntervalSince(start)
+        saved.active?.segmentSeconds[name, default: 0] += now().timeIntervalSince(start)
         segmentStartedAt = nil
     }
 
     private func save() {
-        guard let defaults, let data = try? JSONEncoder().encode(Saved(entries: entries, active: active)) else { return }
-        defaults.set(data, forKey: Self.key)
+        guard let defaults, let data = try? JSONEncoder().encode(saved) else { return }
+        defaults.set(data, forKey: key)
     }
 }

@@ -4,6 +4,8 @@
 <dict>
 	<key>AdMobInterstitialUnitID</key>
 	<string>ca-app-pub-3940256099942544/4411468910</string>
+	<key>AdMobRewardedUnitID</key>
+	<string>ca-app-pub-3940256099942544/1712485313</string>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>GoogleClientID</key>
@@ -13,6 +15,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Syll saves the pictures you finish to your photo library.</string>
 	<key>PrivacyPolicyURL</key>
 	<string></string>
 	<key>SKAdNetworkItems</key>

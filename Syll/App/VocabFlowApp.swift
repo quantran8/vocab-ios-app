@@ -21,7 +21,9 @@ struct VocabFlowApp: App {
     @State private var contentReports: ContentReportStore
     @State private var purchases: PurchaseStore
     @State private var ads: AdStore
-    @State private var dailyChallenge: DailyChallengeStore
+    /// The live Puzzle Challenge, and the Practice Lab's trial of it.
+    @State private var puzzle: DailyChallengeStore
+    @State private var labPuzzle: DailyChallengeStore
     private let sounds: SettingsAwareSoundEffects
 
     init() {
@@ -65,7 +67,19 @@ struct VocabFlowApp: App {
         challengeRun.onSettled = { [challengeMap] in await challengeMap.refresh() }
         let ranking = RankingStore(api: api)
         let journey = LearningJourneyStore(api: api)
-        practice.onCommitted = { [journey] in journey.invalidate() }
+        #if canImport(GoogleMobileAds)
+        let rewardedAds: RewardedAdProviding = AdMobRewardedAds() ?? NoRewardedAds()
+        #else
+        let rewardedAds: RewardedAdProviding = NoRewardedAds()
+        #endif
+        let puzzle = DailyChallengeStore(
+            source: LivePuzzleSource(api: api), haptics: haptics, sounds: sounds, speech: speech, ads: rewardedAds, audio: AudioClipPlayer()
+        )
+        // A finished session can open the next turn.
+        practice.onCommitted = { [journey, puzzle] in
+            journey.invalidate()
+            Task { await puzzle.refresh() }
+        }
         let contentReports = ContentReportStore(api: api)
         ranking.onProfileChanged = { [learner] in await learner.reloadProfile() }
         auth.onSignedOut = { [learner, practice, onboarding, customWords, placement, challengeMap, challengeRun, ranking, journey, contentReports] in
@@ -110,9 +124,13 @@ struct VocabFlowApp: App {
         _contentReports = State(initialValue: contentReports)
         _purchases = State(initialValue: purchases)
         _ads = State(initialValue: ads)
-        _dailyChallenge = State(initialValue: DailyChallengeStore(
-            sets: (try? DailyChallengeLibrary.load())?.sets ?? [], haptics: haptics, sounds: sounds, speech: speech
+        _labPuzzle = State(initialValue: DailyChallengeStore(
+            source: LabPuzzleSource(
+                sets: (try? DailyChallengeLibrary.load())?.sets ?? [], puzzle: (try? PuzzleSet.load()) ?? PuzzleSet(id: "", pictures: [])
+            ),
+            haptics: haptics, sounds: sounds, speech: speech
         ))
+        _puzzle = State(initialValue: puzzle)
         _store = State(initialValue: store)
         _sandbox = State(initialValue: TemplateSandboxStore(
             templates: repository.loadLabOrFail().templates,
@@ -143,7 +161,8 @@ struct VocabFlowApp: App {
                 .environment(contentReports)
                 .environment(purchases)
                 .environment(ads)
-                .environment(dailyChallenge)
+                .environment(puzzle)
+                .environment(\.labPuzzle, labPuzzle)
                 .environment(\.soundEffects, sounds)
         }
     }

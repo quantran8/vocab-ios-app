@@ -221,7 +221,7 @@ private enum RouteID: Hashable {
         .environment(PurchaseStore(client: NoStoreKit(), api: OfflineVocabAPI(), learner: LearnerStore(api: OfflineVocabAPI(), plan: plan)))
         .environment(AdStore(provider: NoInterstitialAds(), learner: LearnerStore(api: OfflineVocabAPI(), plan: plan), defaults: nil))
         .environment(DailyChallengeStore(
-            sets: (try? DailyChallengeLibrary.load())?.sets ?? [],
+            source: LivePuzzleSource(api: OfflineVocabAPI()),
             haptics: NoOpFeedback(),
             sounds: SilentSoundEffects(),
             speech: SilentSpeech(),

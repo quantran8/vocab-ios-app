@@ -43,7 +43,7 @@ final class ChallengeBoardOrderingTests: XCTestCase {
 }
 
 final class MatchMadnessEngineTests: XCTestCase {
-    private let plan = ChallengeRunPlan.sandbox(visiblePairs: 4, goalMatches: 6)
+    private let plan = ChallengeRunPlan.sandbox(visiblePairs: 4, goalMatches: 6, refill: .together)
     private var engine: MatchMadnessEngine { MatchMadnessEngine(plan: plan) }
 
     private func run(_ actions: [MatchMadnessAction], from state: MatchMadnessState? = nil) -> (MatchMadnessState, [MatchMadnessFeedback]) {
@@ -59,7 +59,8 @@ final class MatchMadnessEngineTests: XCTestCase {
 
     func testInitialBoardShowsTheFirstVisiblePairsInSeededOrder() {
         let state = engine.initialState()
-        XCTAssertEqual(state.activePairIDs, ["p1", "p2", "p3", "p4"])
+        XCTAssertEqual(state.wordPairIDs, ["p1", "p2", "p3", "p4"])
+        XCTAssertEqual(state.meaningPairIDs, ["p1", "p2", "p3", "p4"])
         XCTAssertEqual(state.pendingPairIDs, ["p5", "p6"])
         XCTAssertEqual(state.wordOrder, ["w4", "w3", "w2", "w1"])
         XCTAssertEqual(state.meaningOrder, ["m2", "m4", "m1", "m3"])
@@ -121,7 +122,7 @@ final class MatchMadnessEngineTests: XCTestCase {
 
     func testCorrectPairIsReplacedFromTheQueueAndColumnsReorder() {
         let (state, _) = run([.tapWord(tileID: "w1", elapsedMs: 100), .tapMeaning(tileID: "m1", elapsedMs: 200)])
-        XCTAssertEqual(state.activePairIDs, ["p2", "p3", "p4", "p5"])
+        XCTAssertEqual(state.matchablePairIDs, ["p2", "p3", "p4", "p5"])
         XCTAssertEqual(state.pendingPairIDs, ["p6"])
         XCTAssertEqual(state.wordOrder, ["w3", "w4", "w5", "w2"])
         XCTAssertEqual(state.meaningOrder, ["m4", "m3", "m5", "m2"])
@@ -151,7 +152,7 @@ final class MatchMadnessEngineTests: XCTestCase {
         // Same word twice in a row of the queue: the second waits, and nothing behind it jumps ahead of the rule.
         let engine = MatchMadnessEngine(plan: repeatPlan([occurrence("a", "allocate"), occurrence("b", "allocate"), occurrence("c", "clarify")], visible: 2))
         let state = engine.initialState()
-        XCTAssertEqual(state.activePairIDs, ["a", "c"])
+        XCTAssertEqual(state.matchablePairIDs, ["a", "c"])
         XCTAssertEqual(state.pendingPairIDs, ["b"])
         XCTAssertNil(state.provisionalScore)
     }
@@ -161,19 +162,19 @@ final class MatchMadnessEngineTests: XCTestCase {
                      occurrence("a2", "one"), occurrence("e", "five")]
         let engine = MatchMadnessEngine(plan: repeatPlan(pairs, visible: 2))
         var state = engine.initialState()
-        XCTAssertEqual(state.activePairIDs, ["a", "b"])
+        XCTAssertEqual(state.matchablePairIDs, ["a", "b"])
         func match(_ id: String) {
             state = engine.reduce(state, .tapWord(tileID: "w-\(id)", elapsedMs: state.events.count * 100)).state
             state = engine.reduce(state, .tapMeaning(tileID: "m-\(id)", elapsedMs: state.events.count * 100)).state
         }
         match("a")   // "one" matched at count 1
-        XCTAssertEqual(state.activePairIDs, ["b", "c"])
+        XCTAssertEqual(state.matchablePairIDs, ["b", "c"])
         match("b")
-        XCTAssertEqual(state.activePairIDs, ["c", "d"])
+        XCTAssertEqual(state.matchablePairIDs, ["c", "d"])
         match("c")   // count 3: "one" still too recent, so "five" comes on first
-        XCTAssertEqual(state.activePairIDs, ["d", "e"])
+        XCTAssertEqual(state.matchablePairIDs, ["d", "e"])
         match("d")   // count 4: 4 − 1 ≥ 3, the repeat may come back
-        XCTAssertEqual(state.activePairIDs, ["e", "a2"])
+        XCTAssertEqual(state.matchablePairIDs, ["e", "a2"])
     }
 
     func testRepeatedWordsAreMatchedByOccurrenceNotText() {
@@ -228,5 +229,84 @@ final class MatchMadnessEngineTests: XCTestCase {
         XCTAssertEqual(events[0]["type"] as? String, "match")
         // Encoding is stable, so a retry is byte-identical.
         XCTAssertEqual(try body.encoded(), try body.encoded())
+    }
+}
+
+/// `staggered` refill (FRONTEND_FLOW §12.3 rule 1): a new pair comes on one tile at a time.
+final class MatchMadnessStaggeredRefillTests: XCTestCase {
+    private func match(_ id: Int, _ state: inout MatchMadnessState, _ engine: MatchMadnessEngine) -> MatchMadnessFeedback {
+        state = engine.reduce(state, .tapWord(tileID: "w\(id)", elapsedMs: state.events.count * 100 + 50)).state
+        let step = engine.reduce(state, .tapMeaning(tileID: "m\(id)", elapsedMs: state.events.count * 100 + 100))
+        state = step.state
+        return step.feedback
+    }
+
+    func testTheSpecExample() {
+        let engine = MatchMadnessEngine(plan: .sandbox(visiblePairs: 4, goalMatches: 6, refill: .staggered))
+        var state = engine.initialState()
+        XCTAssertEqual(state.wordPairIDs, ["p1", "p2", "p3", "p4"])
+        XCTAssertEqual(state.meaningPairIDs, ["p1", "p2", "p3", "p4"])
+
+        _ = match(2, &state, engine)
+        XCTAssertEqual(state.wordPairIDs, ["p1", "p3", "p4", "p5"])
+        XCTAssertEqual(state.meaningPairIDs, ["p1", "p3", "p4", "p6"], "the new word and the new meaning are not a pair")
+        XCTAssertEqual(state.matchablePairIDs, ["p1", "p3", "p4"])
+
+        _ = match(1, &state, engine)
+        XCTAssertEqual(state.wordPairIDs, ["p3", "p4", "p5", "p6"])
+        XCTAssertEqual(state.meaningPairIDs, ["p3", "p4", "p6", "p5"])
+        XCTAssertEqual(state.matchablePairIDs, ["p3", "p4", "p5", "p6"])
+    }
+
+    func testATileWhosePartnerIsNotOnTheBoardIsAWrongMatch() {
+        let engine = MatchMadnessEngine(plan: .sandbox(visiblePairs: 4, goalMatches: 6, refill: .staggered))
+        var state = engine.initialState()
+        _ = match(2, &state, engine)
+        state = engine.reduce(state, .tapWord(tileID: "w5", elapsedMs: 1_000)).state
+        let wrong = engine.reduce(state, .tapMeaning(tileID: "m6", elapsedMs: 1_100))
+        XCTAssertEqual(wrong.feedback, .wrong(wordTileID: "w5", meaningTileID: "m6"))
+        XCTAssertEqual(wrong.state.wrongCount, 1)
+        XCTAssertEqual(engine.reduce(wrong.state, .tapMeaning(tileID: "m5", elapsedMs: 1_200)).feedback, MatchMadnessFeedback.none,
+                       "w5's meaning isn't on the board yet")
+    }
+
+    func testEveryBoardSizeRunsToTheGoalWithoutPairingNewTiles() {
+        for visible in 3...5 {
+            let engine = MatchMadnessEngine(plan: .sandbox(visiblePairs: visible, goalMatches: 16, refill: .staggered))
+            var state = engine.initialState()
+            var feedback = MatchMadnessFeedback.none
+            while state.phase == .playing {
+                XCTAssertFalse(state.matchablePairIDs.isEmpty, "\(visible) pairs: the board never stalls")
+                XCTAssertLessThanOrEqual(state.wordPairIDs.filter { !state.meaningPairIDs.contains($0) }.count, 1)
+                XCTAssertLessThanOrEqual(state.meaningPairIDs.filter { !state.wordPairIDs.contains($0) }.count, 1)
+                let before = (words: Set(state.wordPairIDs), meanings: Set(state.meaningPairIDs))
+                let pairID = state.matchablePairIDs.last!
+                feedback = match(Int(pairID.dropFirst())!, &state, engine)
+                guard before.words.count > 1 else { continue }
+                let newWords = Set(state.wordPairIDs).subtracting(before.words)
+                let newMeanings = Set(state.meaningPairIDs).subtracting(before.meanings)
+                XCTAssertTrue(newWords.isDisjoint(with: newMeanings), "\(visible) pairs after \(state.correctCount) matches")
+            }
+            XCTAssertEqual(feedback, .goalReached)
+            XCTAssertEqual(state.correctCount, 16)
+        }
+    }
+
+    func testPlansWithoutRefillKeepTheOldRule() throws {
+        var plan = ChallengeRunPlan.sandbox(visiblePairs: 4, goalMatches: 6, refill: .together)
+        plan.refill = nil
+        let engine = MatchMadnessEngine(plan: plan)
+        var state = engine.initialState()
+        _ = match(2, &state, engine)
+        XCTAssertEqual(state.wordPairIDs, ["p1", "p3", "p4", "p5"])
+        XCTAssertEqual(state.meaningPairIDs, ["p1", "p3", "p4", "p5"])
+
+        let json = #"{"runId":"r","gameMode":"match_madness","chapterNo":1,"levelNo":1,"policyVersion":"v","explanationLocale":null,"goalMatches":1,"visiblePairs":3,"timeLimitMs":90000,"minMatchesBetweenRepeats":3,"starCriteria":{"two":{"maxElapsedMs":1,"maxMistakes":1},"three":{"maxElapsedMs":1,"maxMistakes":1}},"boardSeed":"s","pairs":[]}"#
+        XCTAssertNil(try JSONDecoder().decode(ChallengeRunPlan.self, from: Data(json.utf8)).refill)
+    }
+
+    func testIssueAsksForEveryRefillTheEngineCanReplay() throws {
+        let body = try JSONSerialization.jsonObject(with: JSONEncoder().encode(IssueChallengeRunBody())) as? [String: [String]]
+        XCTAssertEqual(body, ["boardRefills": ["together", "staggered"]])
     }
 }

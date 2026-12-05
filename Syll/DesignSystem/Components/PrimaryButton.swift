@@ -279,6 +279,8 @@ struct PinnedActionBar<Content: View>: View {
     /// The bar ends with a text action, whose touch target already leaves room under the words.
     var endsWithText = false
     var gutter: CGFloat = Spacing.screenGutter
+    /// The screen's own background, for the few screens that aren't on the canvas (the puzzle gallery).
+    var background: Color = .canvas
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -286,7 +288,7 @@ struct PinnedActionBar<Content: View>: View {
             .padding(.horizontal, gutter)
             .padding(.top, Spacing.m)
             .padding(.bottom, endsWithText ? 0 : PinnedBarInset.bottom)
-            .background(Color.canvas)
+            .background(background)
     }
 }
 

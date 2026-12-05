@@ -248,6 +248,7 @@ Style "vẽ tay từng vật" (bảng so sánh các hướng: [illustration-styl
 | Spot  | 40–72pt    | Trong card, trên ô bo 20 nền bậc 50 của ramp chính: các phần của Daily card, lối vào luyện tập ở Từ của tôi, bước Lịch học của onboarding, thẻ Tier. Hình 48×44 đứng đầu mỗi dòng của khối Hoạt động ở Hành trình |
 | Scene | 160–220pt  | Màn trống, màn "xong" (hết từ trong phạm vi, đã ôn hết), lỗi (mất kết nối, server), xin quyền thông báo, giới thiệu bài kiểm tra trình độ |
 
+- **Tranh ghép** của Thử thách ghép tranh (đã duyệt, chưa làm) không theo mục này: đó là tranh để sưu tầm, có chất hội hoạ, cảnh và màu tự do, kể cả tím. Một bộ 12 bức chung một chất liệu, bộ sau đổi chất liệu. Yêu cầu ở [daily-challenge.md](daily-challenge.md) mục 3. Tranh chỉ xuất hiện trong trò chơi, ở card của nó trên Trang chủ và khối Bộ sưu tập ở Hồ sơ.
 - Chỉ ở vùng sản phẩm. Vùng luyện tập (bài tập, giới thiệu từ, kết quả) chỉ có Syllie. Ngoại lệ:
   - Màn trạng thái toàn màn (`StatusScreen`: không có gì để luyện, đã học hết, lỗi) dùng Scene cả trong buổi học, vì không hỏi người học trả lời gì. Màn chờ (Syllie bay) giữ nguyên.
   - Tổng kết (1.12b): mỗi ô kết quả đứng đầu bằng Spot 40pt (không nền ô) của đúng phần đó, cùng hình ở Daily card và ô Luyện nói, để buổi học mở và đóng bằng một hình. Không vẽ hình mới cho kết quả; LP giữ icon tia.
@@ -360,7 +361,7 @@ Mặt nút Ink dùng ink-800 trên cạnh ink-950 (đổi từ ink-700 ngày 14/
 
 ### 5.5 Thẻ đáp án
 
-Cao 60pt (thẻ nối cặp 84pt), viền 2pt, luôn có cạnh dày 3pt. Chữ căn giữa, 22pt (thẻ nối cặp 19pt), Regular ở mọi trạng thái: không in đậm khi chọn, vì chữ đậm hơn làm dòng chữ nhảy. Màu đổi ngay khi chạm. Đúng/sai chỉ thể hiện bằng màu thẻ, không có dấu ✓/✕.
+Cao 60pt (thẻ nối cặp 84pt), viền 2pt, luôn có cạnh dày 3pt. Ba cách sửa chính tả của Thử thách ghép tranh cũng là thẻ này, xếp ngang, không có card bao ngoài: chữ cái 20pt Semibold, "Xóa" 16pt. Chữ căn giữa, 22pt (thẻ nối cặp 19pt), Regular ở mọi trạng thái: không in đậm khi chọn, vì chữ đậm hơn làm dòng chữ nhảy. Màu đổi ngay khi chạm. Đúng/sai chỉ thể hiện bằng màu thẻ, không có dấu ✓/✕.
 
 | Trạng thái          | Giao diện                                                       |
 | ------------------- | --------------------------------------------------------------- |
@@ -511,7 +512,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 ### 6.7 Quy tắc nội dung trong bài học
 
 - Không lộ đáp án trước khi bài tập kết thúc. Đáp án chỉ nằm trong panel đáy.
-- Âm thanh không tự phát. Ngoại lệ: Thử thách mỗi ngày tự đọc từ ở hai câu trọng âm đầu và sau khi trả lời ([daily-challenge.md](daily-challenge.md) mục 2).
+- Âm thanh không tự phát. Ngoại lệ: Thử thách ghép tranh tự đọc từ ở hai câu trọng âm đầu và sau khi trả lời ([daily-challenge.md](daily-challenge.md) mục 2).
 - Mỗi lúc chỉ có một hành động chính.
 - Sai không bị phạt về cảm xúc: giọng trung tính, luôn có đường đi tiếp.
 
@@ -540,7 +541,20 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - Card "Bài học hôm nay" chỉ nói buổi học kế tiếp có gì ("10 từ ôn · 5 từ mới") và nút Blue "Bắt đầu". Phần nào bằng 0 thì bỏ, không ghi "0 từ ôn": chỉ "5 từ mới" hoặc "10 từ ôn"; cả hai bằng 0 thì ẩn dòng. Không có thanh tiến độ.
   - Lần tải đầu, card là khung xám (5.7): ba ô, số, nhãn và số phút; nút "Bắt đầu" mờ. Không hiện số tạm rồi đổi. Tải lỗi thì hiện mục tiêu từ mới đã lưu và nút bấm được; tải lại thì giữ số cũ.
   - Dòng phụ 15pt Ink 500 "Khoảng 10 phút · thêm 2 nghĩa mới": thời lượng từ `sessionSize.estimatedMinutes` ở cả hai chế độ (0 thì bỏ), luôn là "Khoảng", không đồng hồ; nghĩa mở rộng chỉ ở dòng phụ, không vào tiêu đề.
-  - Thử thách tạm ẩn.
+  - Thử thách (Match Madness) tạm ẩn.
+  - **Card Thử thách ghép tranh** (đã duyệt, chưa có trong app; 10.0 và 10.0a trong `ui-mockup.html`): ngay dưới card Bài học hôm nay, cách 16pt. Một hàng: bức đang ghép 64pt, tên, một dòng việc tiếp theo (14pt: Semibold Ink 950 khi làm được ngay, Ink 600 khi phải học thêm), một dòng mảnh tranh (13pt Semibold Sun 800), dấu ›. Cả card bấm được, không có nút. Không chấm đỏ, đếm ngược, chuỗi ngày.
+    - Ẩn đến khi người học xong buổi học đầu tiên; sau đó luôn hiện.
+    - Dòng mảnh tranh đếm trong bức hiện tại ("Mảnh tranh: 9/15"). Đủ bộ thì hình là 4 bức ghép ô vuông, và một câu Sun 800 "Bạn đã sưu tập đủ bộ tranh năm 2027" thay cả hai dòng.
+    - Chưa đủ từ: "Học thêm N từ để mở", không dấu ›, không bấm được. Lần tải đầu: khung xám. Tải lỗi mà không có dữ liệu cũ: ẩn card.
+  - **Thử thách ghép tranh** (luồng 10; mới có bản thử trong Practice Lab). Chữ trên màn hình gọi là "lượt", không gọi là "đề" và không đánh số.
+    - Từ Trang chủ, màn chính (10.1) được push như mọi trang của Trang chủ (back hệ thống, ẩn tab bar); vào lượt chơi thì ẩn thanh điều hướng và tắt vuốt back. Từ Hồ sơ và Lab vẫn phủ toàn màn với ✕.
+    - Màn chính (10.1) có hai phần: card lượt chơi (bức đang ghép 190pt, tình trạng lượt, luật) và khối xem trước Bộ sưu tập (4 ô bo 16, "Xem tất cả"). Nút ghim ở đáy. Cách chọn từ chỉ nằm trong popover ⓘ.
+    - Bộ sưu tập (10.16): từ màn chính của trò chơi là sheet toàn màn (✕), từ Hồ sơ là màn riêng có nút quay lại; hai cột ô 163pt bo 20, luôn đủ 12 ô. Nhãn dưới ô: tên tranh khi đã ghép (14pt Bold Ink 950, tối đa 2 dòng), "5/8 mảnh" (Sun 800), "8 mảnh" (Ink 500). Chỉ bức đã ghép bấm được: mở phòng tranh (10.17–10.17c, `PuzzleGalleryView`), màn duy nhất không nằm trên nền canvas. Tường ngà `galleryWall` (ngoài năm ramp, chỉ màn này; trắng sang ngà là bước chuyển nhẹ, không bao giờ là phòng tối), mỗi lúc một bức trong `GalleryFrame` (nẹp đen mờ 10pt có độ dày, mat trắng giấy 26pt, đường cắt vát 2pt, tranh lùi sau mép mat, bóng ấm hai lớp), `GalleryLabel` kiểu biển bảo tàng (208pt, hai dòng cùng cao ở mọi bức: tên tranh 16pt Semibold Italic, rồi "Bức 3/12 · 5 mảnh" 13pt Ink 600; không gạch ngang, không bóng mềm, chỉ bóng sát 1pt; góc vuông, chữ căn trái, dưới mép phải khung), chấm vị trí là dấu hiệu vuốt duy nhất. Không vẽ phòng, không có đèn. Lưu là tranh trơn, chia sẻ là tranh trong khung kèm biển tên. Từ bộ thứ hai: hàng chip năm (`SelectChip`, bộ đã đủ mang cúp) dưới tiêu đề, mới nhất được chọn khi mở, mỗi lúc một bộ, không có "Tất cả" (10.16). Khối xem trước dùng lại ở Hồ sơ, dưới card Tier, khi đã ghép ít nhất một mảnh (10.19).
+    - Mảnh úp: Sun 300, viền và cạnh dày Sun 600; chỉ thấy hình dáng, không thấy tranh. Khung ghép 342pt, ô trống Ink 50 viền Ink 300. Khay Ink 50 bo 20, tối đa 3 mảnh cùng tỉ lệ. Khớp thì mảnh lật lên. Sai thì bật về khay, không màu đỏ; ô gợi ý sau 3 lần sai: Sun 100 viền Sun 600.
+    - Đã đủ bộ: màn chính (10.1f) là poster 12 bức, nền Sun 50, viền 2pt Sun 400, không có luật chơi. Lúc vừa đủ có màn chúc mừng liệt kê 12 bức (10.14e).
+    - Màn giữ hay cược (10.12) có nền Sun 50, không dùng nền tối. Không bao giờ cho biết số chữ sai. Ở câu cược, mảnh đang cược (pill Sun 100) thay chỗ 3 mạng.
+    - Ghép xong một bức (10.13f): pháo giấy, không có Syllie (cậu ấy bay ngang sẽ che bức tranh vừa ghép).
+    - Hết mạng ở lần chơi đầu (10.8a): sheet vừa khít (`FittedSheet`) mở ngay trên câu cuối, sau khi đáp án đúng đã hiện: Syllie phản ứng 120pt, tiêu đề, một dòng nói chơi lại chặng nào, nút quảng cáo rồi "Để sau" bên dưới. Không đếm ngược, không ép; vuốt xuống là "Để sau" → kết quả (10.14a), vẫn còn lời mời. Màn kết quả không có mảnh (10.14a–c): Syllie 120pt trên tiêu đề, `oopsSquish` khi hết mạng, `oopsSlip` khi thua cược, chạy một lần rồi về idle.
   - Khi số từ chờ ôn vượt ngưỡng, card Bài học hôm nay có thêm một dòng dưới đường kẻ: "Còn N từ khác chờ ôn" / "Ôn riêng 10 từ, không có từ mới" (N = số từ đến hạn trừ phần bài học đã lấy). Chạm để bắt đầu buổi chỉ ôn. Không đặt thành card riêng tên "Ôn thêm": tách khỏi bài học thì không đọc được mục đích.
   - **Đã học hết Collection:** card Bài học hôm nay nói thẳng trạng thái (icon cúp nền sun-50, "Bạn đã học hết …", một dòng hướng dẫn), nút Blue "Ôn N từ" (không có từ đến hạn thì "Luyện tập") và nút viền "Chọn bộ từ khác". Không hiện "Ôn thêm". Khối Đang học: dòng dưới thanh tiến độ đổi thành pill "Hoàn thành" kèm tổng số từ. Chỉ hết các Topic đang chọn thì nút viền là "Chọn thêm chủ đề".
   - Khối "Đang học": tiến độ Collection và các Topic; mọi thanh tiến độ dùng màu dấu của Collection. Dòng tên Collection chỉ có chấm màu và tên (tên dài thu nhỏ tới 80% rồi cắt "…"); số từ "128 / 600 từ" nằm dưới thanh.

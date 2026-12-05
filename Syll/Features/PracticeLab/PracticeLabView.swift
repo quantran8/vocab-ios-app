@@ -3,7 +3,7 @@ import SwiftUI
 struct PracticeLabView: View {
     @Environment(TemplateSandboxStore.self) private var sandbox
     @Environment(ChallengeRunStore.self) private var challengeRun
-    @Environment(DailyChallengeStore.self) private var dailyChallenge
+    @Environment(\.labPuzzle) private var labPuzzle
     @Environment(\.motion) private var motion
     @State private var resultFixtures: [ResultLabFixture] = []
     @State private var shownResult: ResultLabFixture?
@@ -37,10 +37,11 @@ struct PracticeLabView: View {
                         .font(Typography.emphasis)
                         .foregroundStyle(Color.ink)
                         .accessibilityAddTraits(.isHeader)
-                    if dailyChallenge.setCount > 0 {
-                        GameCard(title: "Daily Challenge", subtitle: "Matching, word stress and spelling in about two minutes.", systemImage: "puzzlepiece.fill") {
-                            isPlayingDailyChallenge = true
-                        }
+                    if let labPuzzle, labPuzzle.lab?.isAvailable == true {
+                        // The card Home shows, on the Lab's trial.
+                        PuzzleEntryCard { isPlayingDailyChallenge = true }
+                            .environment(labPuzzle)
+                            .task { await labPuzzle.refresh() }
                     }
                     // A static plan on the same engine as a live run: no API, no commit, no stars.
                     GameCard(title: "Match Madness", subtitle: "A 90-second round with example words.", systemImage: "timer") {
@@ -72,7 +73,10 @@ struct PracticeLabView: View {
                 .background(Color.canvas)
         }
         .fullScreenCover(isPresented: $isPlayingDailyChallenge) {
-            DailyChallengeView { isPlayingDailyChallenge = false }
+            if let labPuzzle {
+                DailyChallengeView { isPlayingDailyChallenge = false }
+                    .environment(labPuzzle)
+            }
         }
         .safeAreaInset(edge: .top) {
             HStack {

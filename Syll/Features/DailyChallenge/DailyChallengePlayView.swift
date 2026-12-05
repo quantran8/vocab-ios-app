@@ -8,10 +8,11 @@ struct DailyChallengePlayView: View {
     @State private var confirmsLeave = false
 
     var body: some View {
-        if let run = store.run {
+        // After a first try runs out of hearts its last answer stays here, under the replay sheet.
+        if let run = store.run ?? store.frozenRun {
             ZStack {
                 if run.phase == .wagerOffer {
-                    WagerOfferView(run: run)
+                    WagerOfferView(letterCount: run.content.wager?.word.count ?? 0)
                         .transition(.opacity)
                 } else {
                     play(run)
@@ -24,14 +25,16 @@ struct DailyChallengePlayView: View {
                 ConfirmSheet(
                     style: .leavePractice,
                     title: "Leave for now?",
-                    message: store.isOneSetADay
-                        ? "You can pick up where you left off until midnight." : "You can pick up where you left off.",
+                    message: "You can pick up where you left off.",
                     cancelTitle: "Keep playing",
                     confirmTitle: "Exit"
                 ) {
                     confirmsLeave = false
                     store.leave()
                 }
+            }
+            .sheet(isPresented: Binding(get: { store.offersReplay }, set: { if !$0 { store.declineReplay() } })) {
+                ReplayOfferSheet()
             }
         }
     }
@@ -42,9 +45,8 @@ struct DailyChallengePlayView: View {
                 CloseRunButton(label: "Exit challenge") { confirmsLeave = true }
                 ProgressTrack(fraction: run.progress)
                     .accessibilityHidden(true)
-                HeartRow(hearts: run.hearts)
+                if run.isWager { WagerStake(phase: run.phase) } else { HeartRow(hearts: run.hearts, total: run.rules.hearts) }
             }
-            ScoreLabel(score: run.score, gain: store.gain)
 
             ZStack {
                 stage(run)
@@ -55,7 +57,20 @@ struct DailyChallengePlayView: View {
             .animation(motion.animation(MotionTokens.transition), value: stageID(run))
         }
         .padding(.horizontal, Spacing.practiceGutter)
-        .safeAreaInset(edge: .bottom) { AnswerLabel(run: run) }
+        .safeAreaInset(edge: .bottom) {
+            if run.phase == .wagerSpelling {
+                // There from the start: showing it only after a change would hint that something is wrong. Hidden while a
+                // letter's choices are open.
+                PrimaryButton(title: "This word is right") { store.confirmWagerWord() }
+                    .disabled(!run.canConfirmWagerWord)
+                    .opacity(run.canConfirmWagerWord ? 1 : 0)
+                    .padding(.horizontal, Spacing.practiceGutter)
+                    .padding(.bottom, PinnedBarInset.bottom)
+            } else {
+                AnswerLabel(run: run)
+            }
+        }
+        .animation(motion.animation(MotionTokens.snap), value: run.canConfirmWagerWord)
         .overlay {
             if run.phase == .wagerAnswered(correct: true) { ConfettiBurst() }
         }
@@ -63,11 +78,13 @@ struct DailyChallengePlayView: View {
 
     @ViewBuilder
     private func stage(_ run: DailyChallengeRun) -> some View {
-        if run.phase == .intro {
+        if run.isWager, let wager = run.content.wager {
+            WagerStage(run: run, wager: wager)
+        } else if run.phase == .intro {
             SegmentIntro(segment: run.segment) { store.skipIntro() }
         } else if let question = run.question {
             switch question {
-            case .stress(let item): StressStage(run: run, item: item)
+            case .stress(let item): StressStage(item: item, isAnswered: run.phase != .question, isHeardFirst: run.isHeardFirst, isCorrect: run.phase == .answered(correct: true))
             case .spelling(let item): SpellingStage(run: run, item: item)
             }
         } else if run.phase != .finished {
@@ -86,13 +103,76 @@ struct DailyChallengePlayView: View {
         let text: String? = switch phase {
         case .answered(correct: true), .wagerAnswered(correct: true): String(localized: "Correct", bundle: .appLanguage)
         case .answered(correct: false), .wagerAnswered(correct: false): String(localized: "Not quite", bundle: .appLanguage)
-        case .intro, .question, .wagerOffer, .wagerQuestion, .finished: nil
+        case .intro, .question, .wagerOffer, .wagerSpelling, .wagerSpelled, .wagerStress, .finished: nil
         }
         if let text { UIAccessibility.post(notification: .announcement, argument: text) }
     }
 }
 
+/// Offered at once when the first try runs out of hearts, over its last answer (flow 10.8a). No countdown and no pressure:
+/// "Later" (or a swipe) leads to the results, which keep the same offer.
+private struct ReplayOfferSheet: View {
+    @Environment(DailyChallengeStore.self) private var store
+
+    var body: some View {
+        FittedSheet {
+            VStack(spacing: 0) {
+                SyllieReactionView(reaction: .oopsSquish)
+                    .frame(width: 120, height: 120)
+                    .accessibilityHidden(true)
+                Text("Too bad, you’re out of hearts")
+                    .font(Typography.screenTitle.weight(.heavy))
+                    .tracking(Typography.tightTracking)
+                    .foregroundStyle(Color.ink)
+                    .padding(.top, Spacing.xs)
+                    .accessibilityAddTraits(.isHeader)
+                ReplayRoundText(segment: store.replaySegment)
+                    .font(Typography.secondary)
+                    .foregroundStyle(Color.bodyInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Spacing.xs)
+                VStack(spacing: Spacing.s) {
+                    ReplayButton()
+                    SecondaryButton(title: "Later") { store.declineReplay() }
+                }
+                .padding(.top, Spacing.l)
+            }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, Spacing.screenGutter)
+            .padding(.top, Spacing.l)
+            .padding(.bottom, Spacing.m)
+        }
+        .actionContext(.practice)
+        // The Lab's sample ad, presented from here: the game's own cover can't open over this sheet.
+        .fullScreenCover(isPresented: Binding(get: { store.isShowingAd }, set: { if !$0 { Task { await store.closeAd() } } })) {
+            SampleAdView { Task { await store.closeAd() } }
+        }
+    }
+}
+
+/// What a replay plays: the round the hearts ran out in, or (from an older backend) the whole turn again.
+struct ReplayRoundText: View {
+    let segment: DailyChallengeSet.Segment?
+
+    var body: some View {
+        if let segment {
+            Text("Play the “\(segment.name)” round again with 3 new hearts. Rounds you’ve cleared stay cleared.")
+        } else {
+            Text("Same words, 3 new hearts. Clear all three rounds to place 1 piece.")
+        }
+    }
+}
+
 extension DailyChallengeSet.Segment {
+    /// The title, as a string for a sentence.
+    var name: String {
+        switch self {
+        case .match: String(localized: "Match the pairs", bundle: .appLanguage)
+        case .stress: String(localized: "Word stress", bundle: .appLanguage)
+        case .spelling: String(localized: "Fix the spelling", bundle: .appLanguage)
+        }
+    }
+
     var title: LocalizedStringKey {
         switch self {
         case .match: "Match the pairs"
@@ -122,28 +202,37 @@ extension DailyChallengeSet.Segment {
 
 private struct HeartRow: View {
     let hearts: Int
+    let total: Int
 
     var body: some View {
         HStack(spacing: Spacing.xxs) {
-            ForEach(0..<DailyChallengeRun.maxHearts, id: \.self) { index in
+            ForEach(0..<total, id: \.self) { index in
                 HeartIcon(isLost: index >= hearts)
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Hearts"))
-        .accessibilityValue(Text("\(hearts) of \(DailyChallengeRun.maxHearts)"))
+        .accessibilityValue(Text("\(hearts) of \(total)"))
     }
 }
 
 /// A lost heart splits down the middle and both halves drop away from its outline.
+/// The halves overlap a little at the middle, so a whole heart reads as one piece:
+/// two masks meeting edge to edge leave an anti-aliased seam down the centre.
 private struct HeartIcon: View {
     let isLost: Bool
     @Environment(\.motion) private var motion
 
+    /// Share of the width each half reaches past the middle.
+    private static let seamOverlap: CGFloat = 0.04
+
     var body: some View {
         ZStack {
+            // Only shown once the heart is lost: under a whole heart its edge
+            // would fringe the filled shape in grey.
             Image(systemName: "heart")
                 .foregroundStyle(Color.ink300)
+                .opacity(isLost ? 1 : 0)
             half(leading: true)
             half(leading: false)
         }
@@ -157,7 +246,7 @@ private struct HeartIcon: View {
         return Image(systemName: "heart.fill")
             .foregroundStyle(Color.error)
             .mask(alignment: leading ? .leading : .trailing) {
-                Rectangle().scaleEffect(x: 0.5, anchor: leading ? .leading : .trailing)
+                Rectangle().scaleEffect(x: 0.5 + Self.seamOverlap, anchor: leading ? .leading : .trailing)
             }
             .rotationEffect(.degrees(falls ? (leading ? -35 : 35) : 0))
             .offset(x: falls ? (leading ? -8 : 8) : 0, y: falls ? 24 : 0)
@@ -165,44 +254,24 @@ private struct HeartIcon: View {
     }
 }
 
-private struct ScoreLabel: View {
-    let score: Int
-    let gain: (points: Int, count: Int)
+/// What the last question is played for, in the hearts' place: they no longer count.
+private struct WagerStake: View {
+    let phase: DailyChallengeRun.Phase
     @Environment(\.motion) private var motion
-    @State private var rising: Int?
-    @State private var hasRisen = false
-    /// The gain already counted when this label appeared isn't news.
-    @State private var seenCount: Int?
 
     var body: some View {
-        Text("Score \(score)")
-            .font(Typography.emphasis.monospacedDigit())
-            .foregroundStyle(Color.ink)
-            .contentTransition(.numericText(value: Double(score)))
-            .animation(motion.animation(MotionTokens.snap), value: score)
-            .overlay(alignment: .trailing) {
-                if let rising, !motion.reduceMotion {
-                    Text(verbatim: "+\(rising)")
-                        .font(Typography.emphasis)
-                        .foregroundStyle(Color.green700)
-                        .fixedSize()
-                        .offset(x: 44, y: hasRisen ? -16 : 8)
-                        .opacity(hasRisen ? 0 : 1)
-                        .accessibilityHidden(true)
-                }
-            }
-            .task(id: gain.count) {
-                guard let seen = seenCount, gain.count > seen else {
-                    seenCount = gain.count
-                    return
-                }
-                seenCount = gain.count
-                rising = gain.points
-                hasRisen = false
-                try? await Task.sleep(for: .seconds(0.05))
-                guard !Task.isCancelled else { return }
-                withAnimation(motion.travel(MotionTokens.gainRise)) { hasRisen = true }
-            }
+        PuzzlePiecesPill(text: Text("\(count) pieces"))
+            .contentTransition(.numericText(value: Double(count)))
+            .opacity(count == 0 ? 0.5 : 1)
+            .scaleEffect(count == 2 && !motion.reduceMotion ? 1.08 : 1)
+            .animation(motion.animation(MotionTokens.entrance), value: count)
+    }
+
+    private var count: Int {
+        switch phase {
+        case .wagerAnswered(let correct): correct ? 2 : 0
+        default: 1
+        }
     }
 }
 
@@ -240,9 +309,9 @@ private struct AnswerLabel: View {
 
     var body: some View {
         ZStack {
-            if run.question != nil, let correct {
+            if let correct {
                 Label {
-                    Text(correct ? "Correct!" : "Not quite")
+                    Text(title(correct))
                 } icon: {
                     Image(systemName: correct ? "checkmark.circle.fill" : "xmark.circle.fill")
                 }
@@ -256,10 +325,17 @@ private struct AnswerLabel: View {
         .accessibilityHidden(true)
     }
 
+    private func title(_ correct: Bool) -> LocalizedStringKey {
+        if run.phase == .wagerAnswered(correct: true) { return "You get to place 2 pieces!" }
+        return correct ? "Correct!" : "Not quite"
+    }
+
     private var correct: Bool? {
-        switch run.phase {
+        // A finished match board shows its own result.
+        if run.question == nil, !run.isWager { return nil }
+        return switch run.phase {
         case .answered(let correct), .wagerAnswered(let correct): correct
-        case .intro, .question, .wagerOffer, .wagerQuestion, .finished: nil
+        case .intro, .question, .wagerOffer, .wagerSpelling, .wagerSpelled, .wagerStress, .finished: nil
         }
     }
 }
@@ -410,14 +486,16 @@ private struct MatchStage: View {
 // MARK: - Stress
 
 private struct StressStage: View {
-    let run: DailyChallengeRun
     let item: DailyChallengeSet.StressItem
+    let isAnswered: Bool
+    let isHeardFirst: Bool
+    let isCorrect: Bool
+    /// The wager's hint at the meaning, shown in place of `item.meaning`.
+    var context: DailyChallengeSet.Context? = nil
     @Environment(DailyChallengeStore.self) private var store
     @Environment(\.motion) private var motion
     @State private var chosen: Int?
     @State private var isSwelling = false
-
-    private var isAnswered: Bool { run.phase != .question && run.phase != .wagerQuestion }
 
     /// Both prompts are this tall, so the syllables sit in the same place in every question.
     private static let promptHeight: CGFloat = 136
@@ -425,10 +503,15 @@ private struct StressStage: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.l) {
-                ExerciseHeading(
-                    "Tap the stressed syllable",
-                    subtitle: run.isHeardFirst ? "Listen to the word first." : "You’ll hear the word after you answer."
-                )
+                // No subtitle: the word plays by itself and the large speaker says the rest.
+                ExerciseHeading("Tap the stressed syllable")
+
+                // Several learned meanings may stress differently, so the question names the one it asks about.
+                if let context {
+                    ChallengeContextText(context: context)
+                } else if let meaning = item.meaning {
+                    StressMeaningCue(partOfSpeech: item.partOfSpeech, meaning: meaning)
+                }
 
                 VStack(spacing: Spacing.xs) {
                     prompt
@@ -452,7 +535,7 @@ private struct StressStage: View {
                         } label: {
                             EmptyView()
                         }
-                        .buttonStyle(SyllableTileStyle(text: syllable, state: state(index)))
+                        .buttonStyle(AnswerTileStyle(text: syllable, state: state(index)))
                         .allowsHitTesting(!isAnswered)
                         .scaleEffect(isSwelling && index == item.stressedIndex ? MotionTokens.stressSwellScale : 1)
                         .zIndex(index == item.stressedIndex ? 1 : 0)
@@ -473,7 +556,7 @@ private struct StressStage: View {
     /// The word's sound, or the word itself: one prompt, as in every practice task.
     @ViewBuilder
     private var prompt: some View {
-        if run.isHeardFirst {
+        if isHeardFirst {
             AudioPlayButton(isSpeaking: false, isAvailable: store.canSpeak, isLarge: true) { store.hear(item.word) }
                 .allowsHitTesting(!isAnswered)
         } else {
@@ -495,7 +578,7 @@ private struct StressStage: View {
     /// The synthesizer reports no syllable times, so the moment is estimated from the syllable's place in the word.
     private func swell() async {
         guard isAnswered, !motion.reduceMotion else { return }
-        let isSilent = run.isHeardFirst && run.phase == .answered(correct: true)
+        let isSilent = isHeardFirst && isCorrect
         let delay = isSilent ? 0 : MotionTokens.spokenWord * Double(item.stressedIndex) / Double(item.syllables.count)
         do {
             try await Task.sleep(for: .seconds(delay))
@@ -506,23 +589,66 @@ private struct StressStage: View {
     }
 }
 
-private struct SyllableTileStyle: ButtonStyle {
+/// The app's answer tile for syllables and spelling fixes.
+/// "NOUN  tác động": the meaning a stress question asks about.
+private struct StressMeaningCue: View {
+    let partOfSpeech: String?
+    let meaning: String
+
+    var body: some View {
+        VStack(spacing: Spacing.xxs) {
+            if let partOfSpeech {
+                Text(verbatim: VocabularyItem.localizedPartOfSpeech(partOfSpeech))
+                    .font(Typography.eyebrow)
+                    .tracking(Typography.eyebrowTracking)
+                    .textCase(.uppercase)
+                    .foregroundStyle(Color.mutedInk)
+            }
+            Text(verbatim: meaning)
+                .font(Typography.secondary)
+                .foregroundStyle(Color.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The wager's example sentence, with the word marked. Only on the stress step: spelling doesn't depend on the meaning, and on
+/// the spelling step the sentence would hint at the word.
+private struct ChallengeContextText: View {
+    let context: DailyChallengeSet.Context
+
+    var body: some View {
+        HighlightedSentence(sentence: context.text, locator: context.locator)
+        .font(Typography.secondary)
+        .foregroundStyle(Color.ink)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct AnswerTileStyle: ButtonStyle {
     let text: String
     let state: WordTileVisualState
+    var minHeight: CGFloat = Spacing.matchTileMinHeight
+    var font: Font = Typography.tileLarge
 
     func makeBody(configuration: Configuration) -> some View {
         WordTile(
             text: text,
             visualState: configuration.isPressed && state == .idle ? .pressed : state,
-            minHeight: Spacing.matchTileMinHeight,
-            font: Typography.tileLarge
+            minHeight: minHeight,
+            font: font
         )
     }
 }
 
 // MARK: - Spelling
 
-/// The surgery task's letters and flight, with three fixes in place of its keyboard so a fix is one tap.
+/// The surgery task's letters and flight, with three answer tiles in place of its keyboard so a fix is one tap.
 private struct SpellingStage: View {
     let run: DailyChallengeRun
     let item: DailyChallengeSet.SpellingItem
@@ -535,15 +661,13 @@ private struct SpellingStage: View {
     /// The right letter has landed (or the extra one is gone): the word now reads correctly.
     @State private var isRepaired = false
 
-    private var isAnswered: Bool { run.phase != .question && run.phase != .wagerQuestion }
+    private var isAnswered: Bool { run.phase != .question }
 
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.l) {
                 ExerciseHeading(title: run.foundLetter ? Text("Pick the fix") : Text("Tap the wrong letter"))
-                if !run.isWager {
-                    MeaningCueText(text: item.meaning)
-                }
+                MeaningCueText(text: item.meaning)
 
                 HStack(spacing: LetterBox.gap) {
                     ForEach(Array(item.letters.enumerated()), id: \.offset) { index, letter in
@@ -579,41 +703,25 @@ private struct SpellingStage: View {
     private var fixes: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Eyebrow(text: "Replace with")
-                .padding(.horizontal, Spacing.xxs)
             HStack(spacing: Spacing.xs) {
                 ForEach(item.fixes, id: \.self) { fix in
-                    fixKey(fix)
+                    fixTile(fix)
                 }
             }
         }
-        .padding(.vertical, Spacing.s)
-        .padding(.horizontal, Spacing.xs)
-        .cardSurface()
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
-    /// A key of the surgery keyboard, wide enough for three in a row.
-    private func fixKey(_ fix: String) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Radii.badge, style: .continuous)
+    /// An answer tile, not a keyboard key: one tap settles the question. "Remove" is set smaller, so it reads as an
+    /// action beside the letters.
+    private func fixTile(_ fix: String) -> some View {
         let isRight = isAnswered && fix == item.correctFix
         let isWrong = isAnswered && fix == pickedFix && !isRight
-        return Button {
+        return FixTile(fix: fix, state: isRight ? .correct : (isWrong ? .incorrect : .idle)) {
             pickedFix = fix
             store.pickFix(fix)
-        } label: {
-            (fix.isEmpty ? Text("Remove") : Text(verbatim: fix))
-                .font(Typography.tileLarge)
-                .foregroundStyle(isRight ? Color.successInk : (isWrong ? Color.errorInk : Color.ink))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity, minHeight: Spacing.buttonHeight)
-                .background(isRight ? Color.green100 : (isWrong ? Color.coral100 : Color.neutralSurface), in: shape)
-                .contentShape(shape)
         }
-        .buttonStyle(PressScaleButtonStyle())
-        .trackLetterFrame(.key(fix))
         .allowsHitTesting(!isAnswered)
-        .modifier(ShakeEffect(animatableData: isWrong ? 1 : 0))
-        .animation(motion.travel(MotionTokens.shake), value: isWrong)
     }
 
     @ViewBuilder
@@ -668,71 +776,222 @@ private struct SpellingStage: View {
     }
 }
 
+/// One way to repair the letter: another letter, or "remove".
+private struct FixTile: View {
+    let fix: String
+    let state: WordTileVisualState
+    let action: () -> Void
+    @Environment(\.motion) private var motion
+
+    var body: some View {
+        let label = fix.isEmpty ? String(localized: "Remove", bundle: .appLanguage) : fix
+        Button(action: action) { EmptyView() }
+            .buttonStyle(AnswerTileStyle(
+                text: label,
+                state: state,
+                minHeight: Spacing.tileMinHeight,
+                font: fix.isEmpty ? Typography.tile : Typography.tileLarge
+            ))
+            .trackLetterFrame(.key(fix))
+            .modifier(ShakeEffect(animatableData: state == .incorrect ? 1 : 0))
+            .animation(motion.travel(MotionTokens.shake), value: state == .incorrect)
+            .accessibilityLabel(Text(verbatim: label))
+    }
+}
+
 // MARK: - Wager
 
-/// Dark and bare: only the score and the two ways on. The kind of question is known before deciding, the word is not.
+/// The piece just earned, and the two ways on. What the question asks is known before deciding; the word and how many letters are
+/// wrong are not.
 private struct WagerOfferView: View {
-    let run: DailyChallengeRun
+    let letterCount: Int
     @Environment(DailyChallengeStore.self) private var store
     @Environment(\.motion) private var motion
     @State private var beats = false
 
     var body: some View {
-        ZStack {
-            Color.ink900.ignoresSafeArea()
-            VStack(spacing: Spacing.l) {
-                Spacer()
-                Text("One last question?")
-                    .font(Typography.screenTitle)
-                    .accessibilityAddTraits(.isHeader)
-                Text(verbatim: "\(run.score)")
-                    .font(Typography.scoreHero.monospacedDigit())
-                    .foregroundStyle(Color.reward)
-                    .scaleEffect(beats ? 1.06 : 1)
-                    .accessibilityLabel(Text("Score \(run.score)"))
-                kind
-                    .font(Typography.body)
-                    .foregroundStyle(Color.ink300)
-                VStack(spacing: Spacing.s) {
-                    outcome("If you’re right", run.score + run.stake, color: .green400)
-                    outcome("If you’re wrong", run.score - run.stake, color: .coral400)
+        GeometryReader { geometry in
+            ScrollView {
+                VStack(spacing: Spacing.l) {
+                    PuzzlePieceIcon(width: 112)
+                        .scaleEffect(beats ? 1.06 : 1)
+                        .frame(width: 176, height: 176)
+                        .background(Color.sun100, in: Circle())
+                    VStack(spacing: Spacing.xs) {
+                        SheetTitle("You have 1 puzzle piece")
+                        Text("Keep it, or try for two?")
+                            .font(Typography.ipaCard)
+                            .foregroundStyle(Color.bodyInk)
+                    }
+                    .multilineTextAlignment(.center)
+                    terms
                 }
-                .padding(Spacing.m)
-                .background(Color.ink800, in: RoundedRectangle(cornerRadius: Radii.card, style: .continuous))
-                Spacer()
-                VStack(spacing: Spacing.s) {
-                    PrimaryButton(title: "Play on", kind: .practice) { store.decideWager(plays: true) }
-                    SecondaryButton(title: "Stop with \(run.score)", kind: .outline) { store.decideWager(plays: false) }
-                }
+                .padding(.horizontal, Spacing.screenGutter)
+                .padding(.vertical, Spacing.l)
+                .frame(maxWidth: .infinity, minHeight: geometry.size.height)
             }
-            .foregroundStyle(Color.white)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, Spacing.screenGutter)
-            .padding(.bottom, Spacing.m)
+            .scrollBounceBehavior(.basedOnSize)
         }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: Spacing.s) {
+                PrimaryButton(title: "Play on", kind: .practice) { store.decideWager(plays: true) }
+                SecondaryButton(title: "Stop and place 1 piece") { store.decideWager(plays: false) }
+            }
+            .padding(.horizontal, Spacing.screenGutter)
+            .padding(.top, Spacing.m)
+            .padding(.bottom, PinnedBarInset.bottom)
+        }
+        .background(Color.rewardSurface.ignoresSafeArea())
         .onAppear {
             guard !motion.reduceMotion else { return }
             withAnimation(.easeInOut(duration: MotionTokens.wagerPulse / 2).repeatForever(autoreverses: true)) { beats = true }
         }
     }
 
-    private var kind: Text {
-        if let item = run.content.wager.stress {
-            return Text("Word stress · syllables: \(item.syllables.count)")
+    private var terms: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                label("Last question")
+                Text("One long word of \(letterCount) letters: fix the spelling, then find the stress.")
+                    .font(Typography.body)
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            CardDivider()
+            outcome("All correct", "You get 2 pieces", color: .successInk, pieces: 2)
+            outcome("One mistake", "You lose this piece", color: .destructiveInk, pieces: 0)
         }
-        return Text("Spelling · no meaning shown")
+        .padding(Spacing.m)
+        .cardSurface()
     }
 
-    private func outcome(_ label: LocalizedStringKey, _ points: Int, color: Color) -> some View {
-        HStack {
-            Text(label)
-            Spacer()
-            Text(verbatim: "\(points)")
-                .fontWeight(.heavy)
-                .monospacedDigit()
-                .foregroundStyle(color)
+    private func label(_ text: LocalizedStringKey) -> some View {
+        Text(text)
+            .font(Typography.micro.weight(.semibold))
+            .foregroundStyle(Color.mutedInk)
+    }
+
+    private func outcome(_ condition: LocalizedStringKey, _ result: LocalizedStringKey, color: Color, pieces: Int) -> some View {
+        HStack(spacing: Spacing.xxs) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                label(condition)
+                Text(result)
+                    .font(Typography.emphasis)
+                    .foregroundStyle(color)
+            }
+            Spacer(minLength: Spacing.s)
+            ForEach(0..<max(pieces, 1), id: \.self) { _ in
+                PuzzlePieceIcon(width: 30)
+            }
+            .grayscale(pieces == 0 ? 1 : 0)
+            .opacity(pieces == 0 ? 0.3 : 1)
         }
-        .font(Typography.body)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The wagered word's two steps. No step counter: each has its own heading, and the wager screen said what comes.
+private struct WagerStage: View {
+    let run: DailyChallengeRun
+    let wager: DailyChallengeSet.Wager
+    @Environment(\.motion) private var motion
+    /// Stays on step 2 once it has begun, so its answer is shown where it was given.
+    @State private var isStress = false
+
+    var body: some View {
+        ZStack {
+            if isStress {
+                StressStage(
+                    item: wager.stress, isAnswered: run.phase != .wagerStress, isHeardFirst: false,
+                    isCorrect: run.phase == .wagerAnswered(correct: true), context: wager.context
+                )
+                .transition(motion.stepTransition)
+            } else {
+                WagerSpellingStage(run: run, wager: wager)
+                    .transition(motion.stepTransition)
+            }
+        }
+        .animation(motion.animation(MotionTokens.transition), value: isStress)
+        .onChange(of: run.phase, initial: true) { _, phase in
+            if phase == .wagerStress { isStress = true }
+        }
+    }
+}
+
+/// Like `SpellingStage`, but nothing is judged until the learner says the word is right: any letter can be replaced, a replaced
+/// letter stays neutral, and nothing tells how many letters are wrong.
+private struct WagerSpellingStage: View {
+    let run: DailyChallengeRun
+    let wager: DailyChallengeSet.Wager
+    @Environment(DailyChallengeStore.self) private var store
+    @Environment(\.motion) private var motion
+
+    private var isLost: Bool { run.phase == .wagerAnswered(correct: false) }
+    private var isSpelled: Bool { run.phase == .wagerSpelled }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: Spacing.l) {
+                ExerciseHeading("Fix the spelling", subtitle: "Tap a letter to replace it.")
+
+                HStack(spacing: LetterBox.gap) {
+                    ForEach(wager.letters.indices, id: \.self) { letterButton($0) }
+                }
+                .frame(maxWidth: .infinity)
+                .environment(\.layoutDirection, .leftToRight)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+
+                if let pick = run.wagerPick {
+                    options(at: pick)
+                        .id(pick)
+                        .transition(motion.reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .padding(.vertical, Spacing.xs)
+            .animation(motion.animation(MotionTokens.snap), value: run.wagerPick)
+            .animation(motion.animation(MotionTokens.snap), value: run.wagerEdits)
+            .animation(motion.animation(MotionTokens.snap), value: run.phase)
+        }
+        .scrollClipDisabled()
+    }
+
+    private func options(at index: Int) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Eyebrow(text: "Replace with")
+            HStack(spacing: Spacing.xs) {
+                ForEach(wager.options(at: index, showing: run.wagerLetters[index]), id: \.self) { option in
+                    FixTile(fix: option, state: .idle) { store.pickWagerFix(option) }
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    /// While answering: the learner's letters, replaced ones tinted. Once judged: the right word, with the learner's mistakes in red.
+    @ViewBuilder
+    private func letterButton(_ index: Int) -> some View {
+        let mine = run.wagerLetters[index]
+        let right = wager.errors.first { $0.wrongIndex == index }?.correctFix ?? wager.letters[index]
+        let isWrong = isLost && mine != right
+        let text = isLost ? right : mine
+        if !text.isEmpty {
+            let isSelected = run.wagerPick == index
+            let isEdited = run.wagerEdits[index] != nil
+            Button {
+                store.tapWagerLetter(index)
+            } label: {
+                LetterBox(
+                    text: text,
+                    tone: isWrong ? .wrong : isSpelled ? .correct : !isLost && (isEdited || isSelected) ? .tinted : .plain,
+                    isSelected: isSelected
+                )
+            }
+            .buttonStyle(.plain)
+            .allowsHitTesting(run.phase == .wagerSpelling)
+            .modifier(ShakeEffect(animatableData: isWrong ? 1 : 0))
+            .animation(motion.travel(MotionTokens.shake), value: isWrong)
+            .accessibilityLabel(Text("Letter \(index + 1) of \(wager.letters.count), \(text)"))
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+        }
     }
 }

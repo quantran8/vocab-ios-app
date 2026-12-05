@@ -28,8 +28,27 @@ struct ChallengeRunPlan: Codable, Equatable {
     /// Display-only rule for the live score, frozen with the plan. Nil only for plans issued before the backend sent it,
     /// and then the live score stays hidden.
     var score: ChallengeScoreRule? = nil
+    /// How the board refills, frozen with the plan. Nil on plans issued before the backend sent it: `together`.
+    var refill: ChallengeBoardRefill? = nil
 
     static let matchMadness = "match_madness"
+}
+
+/// The plan's `refill` (FRONTEND_FLOW §12.3 rule 1). The client asks only for the rules it can replay
+/// (`supported`), so any other value is a broken plan, not one to guess at.
+enum ChallengeBoardRefill: String, Codable, CaseIterable {
+    /// Both tiles of a new pair come on together: the two tiles that just appeared are always a pair.
+    case together
+    /// A new pair comes on one tile at a time, so the tiles that just appeared never pair with each other.
+    case staggered
+
+    /// Sent as `boardRefills` when issuing a run.
+    static let supported: [ChallengeBoardRefill] = allCases
+}
+
+/// `POST /v1/challenge/chapters/{chapterNo}/levels/{levelNo}/runs` body.
+struct IssueChallengeRunBody: Encodable {
+    var boardRefills = ChallengeBoardRefill.supported
 }
 
 /// One star is any clear. Two and three need both their time and their mistake bound.

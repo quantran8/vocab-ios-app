@@ -36,4 +36,8 @@ enum Spacing {
     static let buttonDepth: CGFloat = 4
     static let dropHitInset: CGFloat = 12
     static let slotMinWidth: CGFloat = 132
+    /// A one-line toast; its corner radius is half of this, so one line is a capsule.
+    static let toastMinHeight: CGFloat = 48
+    /// The filled circle leading a toast.
+    static let toastIcon: CGFloat = 24
 }

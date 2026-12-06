@@ -50,7 +50,7 @@ struct MainShellView: View {
     @Environment(PracticeSessionStore.self) private var practice
     @Environment(LearningJourneyStore.self) private var journey
     @Environment(DailyChallengeStore.self) private var puzzle
-    @Environment(\.motion) private var motion
+    @Environment(\.showToast) private var showToast
     /// Owned by the root: the route swap unmounts this view during a session, and closing one returns to this tab.
     @Binding var tab: MainTab
     /// Owned by the root: a session or challenge started from the Challenge Map comes back to it.
@@ -61,8 +61,6 @@ struct MainShellView: View {
     @State private var rankingPath: [ShellPage] = []
     @State private var planSheet: PlanSheet?
     @State private var paywallReason: PaywallReason?
-    @State private var toast: String?
-    @State private var toastToken = UUID()
 
     var body: some View {
         TabView(selection: $tab) {
@@ -166,15 +164,6 @@ struct MainShellView: View {
                 .presentationDragIndicator(.visible)
                 .presentationBackground(Color.canvas)
         }
-        // Sits above the tab bar because the tab bar is part of this stack's safe area.
-        .overlay(alignment: .bottom) {
-            if let toast {
-                ToastView(text: toast)
-                    .padding(.horizontal, Spacing.screenGutter)
-                    .padding(.bottom, Spacing.s)
-                    .transition(motion.popTransition)
-            }
-        }
     }
 
     @ViewBuilder
@@ -213,44 +202,28 @@ struct MainShellView: View {
         switch sheet {
         case .level:
             EditLevelView(initial: learner.profile?.proficiencyLevel) { level in
-                saveLevel(level)
+                try await learner.updateLevel(level)
+                saved(String(localized: "Level updated", bundle: .appLanguage))
             } onPlaced: {
-                planSheet = nil
-                showToast(String(localized: "Level updated", bundle: .appLanguage))
+                saved(String(localized: "Level updated", bundle: .appLanguage))
             }
         case .focus:
             EditFocusView(initial: plan.current) { preferences in
-                save(preferences, toast: String(localized: "Focus updated", bundle: .appLanguage))
+                try await learner.savePlan(preferences)
+                saved(String(localized: "Focus updated", bundle: .appLanguage))
             }
         case .routine:
             EditRoutineView(initial: plan.current) { preferences in
-                save(preferences, toast: String(localized: "Routine updated", bundle: .appLanguage))
-            }
-        }
-    }
-
-    private func save(_ preferences: LearningPreferences, toast text: String) {
-        planSheet = nil
-        Task {
-            do {
                 try await learner.savePlan(preferences)
-                showToast(text)
-            } catch {
-                showToast(error.asAPIError.userMessage)
+                saved(String(localized: "Routine updated", bundle: .appLanguage))
             }
         }
     }
 
-    private func saveLevel(_ level: CEFRLevel) {
+    /// A plan sheet saved: it closes and the toast confirms. A failed save never gets here; the sheet shows it.
+    private func saved(_ text: String) {
         planSheet = nil
-        Task {
-            do {
-                try await learner.updateLevel(level)
-                showToast(String(localized: "Level updated", bundle: .appLanguage))
-            } catch {
-                showToast(error.asAPIError.userMessage)
-            }
-        }
+        showToast(.success(text))
     }
 
     /// The plan sheets hang off the Profile stack, so the Focus editor opens there.
@@ -263,17 +236,6 @@ struct MainShellView: View {
         tab = .words
         wordsPath = [.randomPractice]
     }
-
-    private func showToast(_ text: String) {
-        let token = UUID()
-        toastToken = token
-        motion.perform(MotionTokens.feedback) { toast = text }
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2.4))
-            guard toastToken == token else { return }
-            motion.perform(MotionTokens.press) { toast = nil }
-        }
-    }
 }
 
 private extension View {
@@ -285,23 +247,5 @@ private extension View {
         } else {
             self
         }
-    }
-}
-
-struct ToastView: View {
-    let text: String
-
-    var body: some View {
-        Text(verbatim: text)
-            .font(Typography.micro.weight(.bold))
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Spacing.m)
-            .padding(.horizontal, Spacing.m)
-            .background(Color.ink, in: RoundedRectangle(cornerRadius: Radii.chip + 2, style: .continuous))
-            .shadow(color: Color.ink.opacity(0.2), radius: 10, y: 6)
-            .onAppear {
-                UIAccessibility.post(notification: .announcement, argument: text)
-            }
     }
 }

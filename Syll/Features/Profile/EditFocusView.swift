@@ -2,14 +2,15 @@ import SwiftUI
 
 /// Sheet editing the collection and its topics; the routine is untouched. Dismissing discards the draft.
 struct EditFocusView: View {
-    let onSave: (LearningPreferences) -> Void
+    /// Saves the scope; throwing keeps the sheet open with the error.
+    let onSave: @MainActor (LearningPreferences) async throws -> Void
     @Environment(AppSettingsStore.self) private var settings
     @Environment(LearnerStore.self) private var learner
     @State private var draft: LearningPreferences
     @State private var paywallReason: PaywallReason?
     private let initial: LearningPreferences
 
-    init(initial: LearningPreferences, onSave: @escaping (LearningPreferences) -> Void) {
+    init(initial: LearningPreferences, onSave: @escaping @MainActor (LearningPreferences) async throws -> Void) {
         self.onSave = onSave
         self.initial = initial
         _draft = State(initialValue: initial)
@@ -102,13 +103,11 @@ struct EditFocusView: View {
                             .foregroundStyle(Color.mutedInk)
                             .contentTransition(.numericText())
                     }
-                    PrimaryButton(
-                        title: "Save changes",
+                    PlanSaveButton(
                         requirement: "Choose at least one topic",
                         isEnabled: draft.isComplete && withinTopicLimit
                     ) {
-                        settings.feedback.success()
-                        onSave(draft)
+                        try await onSave(draft)
                     }
                 }
             }

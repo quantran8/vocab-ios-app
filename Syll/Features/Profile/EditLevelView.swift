@@ -2,7 +2,8 @@ import SwiftUI
 
 /// Sheet changing the English level. Dismissing discards the draft.
 struct EditLevelView: View {
-    let onSave: (CEFRLevel) -> Void
+    /// Saves the level; throwing keeps the sheet open with the error.
+    let onSave: @MainActor (CEFRLevel) async throws -> Void
     /// The placement test saved a new level and the learner accepted it.
     let onPlaced: () -> Void
     @Environment(AppSettingsStore.self) private var settings
@@ -13,7 +14,7 @@ struct EditLevelView: View {
     @State private var draft: CEFRLevel?
     @State private var isTakingTest = false
 
-    init(initial: CEFRLevel?, onSave: @escaping (CEFRLevel) -> Void, onPlaced: @escaping () -> Void) {
+    init(initial: CEFRLevel?, onSave: @escaping @MainActor (CEFRLevel) async throws -> Void, onPlaced: @escaping () -> Void) {
         self.onSave = onSave
         self.onPlaced = onPlaced
         _saved = State(initialValue: initial)
@@ -53,14 +54,12 @@ struct EditLevelView: View {
         }
         .safeAreaInset(edge: .bottom) {
             PinnedActionBar {
-                PrimaryButton(
-                    title: "Save changes",
+                PlanSaveButton(
                     requirement: "Choose your level",
                     isEnabled: draft != nil && draft != saved
                 ) {
                     guard let draft else { return }
-                    settings.feedback.success()
-                    onSave(draft)
+                    try await onSave(draft)
                 }
             }
         }

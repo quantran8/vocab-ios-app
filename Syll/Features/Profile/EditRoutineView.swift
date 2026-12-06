@@ -4,11 +4,12 @@ import SwiftUI
 /// Speaking practice and "Learn more meanings" are switches on the Profile card instead.
 /// Dismissing discards the draft.
 struct EditRoutineView: View {
-    let onSave: (LearningPreferences) -> Void
+    /// Saves the routine; throwing keeps the sheet open with the error.
+    let onSave: @MainActor (LearningPreferences) async throws -> Void
     @Environment(AppSettingsStore.self) private var settings
     @State private var draft: LearningPreferences
 
-    init(initial: LearningPreferences, onSave: @escaping (LearningPreferences) -> Void) {
+    init(initial: LearningPreferences, onSave: @escaping @MainActor (LearningPreferences) async throws -> Void) {
         self.onSave = onSave
         _draft = State(initialValue: initial)
     }
@@ -52,13 +53,11 @@ struct EditRoutineView: View {
 
     private var saveBar: some View {
         PinnedActionBar {
-            PrimaryButton(
-                title: "Save changes",
+            PlanSaveButton(
                 requirement: "Choose at least one learning day",
                 isEnabled: draft.isComplete
             ) {
-                settings.feedback.success()
-                onSave(draft)
+                try await onSave(draft)
             }
         }
     }

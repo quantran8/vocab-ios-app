@@ -1519,6 +1519,11 @@ const minuteOptions = (on = 10) => `<div class="grid grid-cols-3 gap-2">${[[5, '
     <div class="text-[26px] font-extrabold tracking-tight tabular-nums ${m === on ? 'text-blue-700' : ''}">${m}<span class="text-[15px] font-bold"> phút</span></div>
     <div class="text-[13px] font-semibold ${m === on ? 'text-blue-700' : 'text-ink-500'}">${t}</div></div>`).join('')}</div>`;
 /* mode: 'auto' (session length, server splits it) or 'fixed' (new words per session, kept exactly). */
+/* The routine sheet after a failed save: still open, the draft kept, the error right above the button. */
+function editRoutineSaveFailed() {
+  return editRoutine('auto').replace('<div class="px-6 pt-4 pb-safe"><button class="btn btn-ink">Lưu thay đổi</button></div>',
+    `<div class="px-6 pt-4 pb-safe"><p class="mb-3 text-center text-[13px] font-semibold text-coral-800">Không kết nối được Syll. Kiểm tra mạng rồi thử lại.</p><button class="btn btn-ink">Lưu thay đổi</button></div>`);
+}
 function editRoutine(mode = 'auto') {
   const stepper = n => `<div class="card p-3 flex items-center gap-4"><span class="w-12 h-12 rounded-full bg-ink-100 grid place-items-center">${ic('minus')}</span><div class="flex-1 text-center"><span class="text-[30px] font-extrabold tracking-tight">${n}</span> <span class="text-ink-500 font-semibold">từ</span></div><span class="w-12 h-12 rounded-full bg-ink-100 grid place-items-center">${ic('plus')}</span></div>`;
   const auto = mode === 'auto';
@@ -2690,8 +2695,30 @@ function reportTask(on, extra = {}) {
 function reportTaskBeforeAnswer() {
   return sheetOver(selectTask('sel'), reportContent({ subtitle: 'Từ này nghĩa là gì?', reasons: pick(['Câu hỏi hoặc đáp án chưa hợp lý', 'Nghĩa hoặc bản dịch chưa đúng', 'Vấn đề khác'], null) }), 230);
 }
-const toast = t => `<div class="absolute inset-x-6 bottom-[230px] z-30 rounded-[12px] bg-ink-950 text-white text-[13px] font-bold text-center py-3 shadow-[0_6px_10px_rgba(18,17,24,0.2)]">${t}</div>`;
+/* Toast (DESIGN_SYSTEM 5.8): a white capsule at the top, hugging its text, with a filled 24pt icon in front.
+   One toast at a time (a new one replaces it), no ✕: it goes by itself or with a swipe up. `top` is its offset below the status bar. */
+const TOAST_KIND = { success: ['bg-green-500', 'check'], info: ['bg-blue-500', 'info'], error: ['bg-coral-500', 'bang'] };
+const toast = (t, kind = 'success', top = 4) => {
+  const [bg, icon] = TOAST_KIND[kind];
+  const glyph = icon === 'bang'
+    ? `<span class="text-[15px] font-extrabold leading-none">!</span>`
+    : icon === 'info' ? `<span class="text-[14px] font-extrabold leading-none font-serif italic">i</span>` : ic('check', 'w-[14px] h-[14px]');
+  return `<div class="absolute inset-x-6 z-30 flex justify-center pointer-events-none" style="top:${50 + top}px">
+    <div class="max-w-full min-h-[48px] rounded-[24px] bg-white pl-3 pr-4 py-3 flex items-center gap-3 shadow-[0_8px_24px_rgba(18,17,24,0.12)]" style="outline:2px solid #E2E2E7;outline-offset:-2px">
+      <span class="w-6 h-6 rounded-full ${bg} text-white grid place-items-center shrink-0 [&_svg]:stroke-[3]">${glyph}</span>
+      <span class="text-[15px] font-semibold text-ink-900 leading-snug">${t}</span>
+    </div></div>`;
+};
 function reportSent() { return `${selectTask('wrong')}${toast('Đã gửi báo cáo. Cảm ơn bạn!')}`; }
+function profileSaved() { return `${profile('free')}${toast('Đã cập nhật lịch học')}`; }
+/* Every kind on one screen, stacked only to compare them: the app never shows two at once. */
+function toastKinds() {
+  return `${profile('free')}<div class="absolute inset-0 bg-white/70 z-20"></div>
+    ${toast('Đã cập nhật trình độ', 'success', 4)}
+    ${toast('Đã thêm vào buổi học tới', 'info', 64)}
+    ${toast('Không kết nối được Syll. Kiểm tra mạng rồi thử lại.', 'error', 124)}
+    ${toast('Đã gửi báo cáo. Cảm ơn bạn đã giúp Syll tốt hơn cho mọi người học!', 'success', 208)}`;
+}
 function reportWordDetail() {
   return sheetOverTop(wordDetail(), reportContent({ subtitle: 'resilient · kiên cường',
     reasons: pick(['Nghĩa hoặc bản dịch chưa đúng', 'Định nghĩa chưa đúng', 'Ví dụ chưa đúng hoặc thiếu tự nhiên', 'Âm thanh hoặc phát âm có vấn đề', 'Vấn đề khác'], 'Ví dụ chưa đúng hoặc thiếu tự nhiên'),
@@ -3187,6 +3214,11 @@ document.getElementById('flows').innerHTML = [
       '"Từ ôn / buổi" chỉ có ở chế độ này.',
       'Người học cũ ở lại chế độ này với đúng số đã chọn; app không tự chuyển sang Theo thời gian.',
     ], 1000),
+    frame('4.2b', 'Sửa lịch học · lưu lỗi', editRoutineSaveFailed(), [
+      'Đang lưu: nút thành "Đang lưu…", không vuốt đóng sheet được cho tới khi có kết quả.',
+      'Lỗi: sheet ở lại, những gì đã chọn giữ nguyên, lỗi Coral 800 ngay trên nút; chạm Lưu lại để thử lại. Không có toast lỗi.',
+      'Thành công: sheet đóng, toast "Đã cập nhật lịch học" ở trên (8.6b). Sheet Trình độ và Trọng tâm cùng quy tắc.',
+    ], 1000),
     go('Từ 4.1: ⚙'),
     frame('4.3', 'Cài đặt', settings(), [
       'Thanh điều hướng và Toggle giữ bản iOS.',
@@ -3416,7 +3448,24 @@ document.getElementById('flows').innerHTML = [
       'Nghĩa đang hiện bản người học tự sửa thì không báo lỗi được: "Nghĩa này đang hiển thị bản bạn tự sửa nên không thể báo lỗi."',
     ]),
     go('Gửi'),
-    frame('8.6', 'Đã gửi', reportSent(), ['Sheet đóng, toast Ink 950 "Đã gửi báo cáo. Cảm ơn bạn!" (VoiceOver đọc), quay lại đúng bài đang làm. Không có màn cảm ơn, không tự chuyển bài.']),
+    frame('8.6', 'Đã gửi', reportSent(), [
+      'Sheet đóng, quay lại đúng bài đang làm. Không có màn cảm ơn, không tự chuyển bài.',
+      'Toast ở <b>trên</b>, ngay dưới thanh trạng thái, đè tạm lên ✕ và thanh tiến độ: không bao giờ che nút Check/Continue hay tab bar.',
+      'Capsule trắng ôm vừa chữ (rộng tối đa = màn trừ lề 24), viền thẻ 2pt Ink 200 cộng bóng mềm: thứ duy nhất nổi trên nội dung nên có bóng; viền giữ nó tách khỏi card trắng bên dưới.',
+      'Icon tròn đặc 24pt ở đầu: biết loại trước khi đọc chữ. Chữ 15pt semibold Ink 900, căn đầu dòng.',
+      'Không có ✕, không chồng: toast mới thay toast cũ. Tự ẩn sau 2 s + theo độ dài chữ (lâu hơn khi VoiceOver bật), vuốt lên để ẩn sớm. Thành công kèm haptic success.',
+      'Trượt xuống từ trên (motion.popTransition hướng trên); Giảm chuyển động: chỉ mờ dần.',
+    ]),
+    frame('8.6b', 'Hồ sơ · đã lưu', profileSaved(), [
+      'Cùng một toast cho mọi chỗ trong app: lưu Trình độ, Trọng tâm, Lịch học ở Hồ sơ. Lưu lỗi thì sheet ở lại (4.2b), không có toast.',
+      'Toast sống ở gốc app nên vẫn còn khi sheet vừa đóng hay đổi màn.',
+    ]),
+    frame('8.6c', 'Toast · các loại', toastKinds(), [
+      'Xếp chồng ở đây chỉ để so sánh; app chỉ hiện một toast mỗi lúc.',
+      'Thành công: Green 500 ✓. Thông tin: Blue 500 i. Lỗi: Coral 500 !, chỉ khi không có chỗ nào để báo lỗi tại chỗ (lỗi trong sheet hiện tại chỗ, như 8.5 và 4.2b).',
+      'Chữ dài xuống tối đa 2 dòng; khi đó capsule thành khung bo 24 (bằng nửa chiều cao một dòng), icon căn giữa theo chiều dọc.',
+      'Không có loại cảnh báo: chưa có trường hợp nào cần, và Sun trên nền trắng không đủ tương phản.',
+    ]),
     frame('8.7', 'Chi tiết từ · báo lỗi một nghĩa', reportWordDetail(), [
       'Mỗi nghĩa đang mở có link "Báo lỗi nội dung" ngay sau Ví dụ, trên phần tiến độ (xem 2.2). Báo theo từng nghĩa, không báo cả từ.',
       'Sheet báo lỗi mở chồng lên Chi tiết từ (ngoại lệ duy nhất của quy tắc không chồng sheet) để sheet cha giữ nguyên nghĩa đang mở.',

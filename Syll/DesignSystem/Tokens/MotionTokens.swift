@@ -75,6 +75,14 @@ enum MotionTokens {
     /// One pass of the light sweeping over the word while a take is scored.
     static let scoringSweepPeriod: Double = 1.3
 
+    // Toast (`Toast.swift`)
+    /// How long a toast stays: this, plus `toastHoldPerCharacter` for each character, at most `toastMaxHold`.
+    static let toastHold: Double = 2
+    static let toastHoldPerCharacter: Double = 0.04
+    static let toastMaxHold: Double = 6
+    /// Added while VoiceOver runs, which reads the toast aloud.
+    static let toastVoiceOverExtraHold: Double = 3
+
     // End-of-session results (visual only)
     static let celebrationStatsDelay: Double = 0.25
     static let celebrationStagger: Double = 0.08

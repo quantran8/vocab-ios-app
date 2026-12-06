@@ -404,6 +404,17 @@ Quy tắc của khung xám (`Skeleton.swift`, frame 9.4–9.4e):
 - Vệt sáng trắng lướt theo chiều đọc, mọi card cùng nhịp; viền card đứng yên. Reduce Motion: khung đứng yên.
 - VoiceOver đọc mỗi khung là một mục "Đang tải".
 
+### 5.8 Toast
+
+Một dòng xác nhận việc người học vừa làm đã xong (`Toast.swift`, frame 8.6–8.6c; lưu lỗi trong sheet: 4.2b): "Đã cập nhật lịch học", "Đã gửi báo cáo. Cảm ơn bạn!".
+
+- **Ở trên**, ngay dưới thanh trạng thái, trượt xuống từ mép trên (Reduce Motion: chỉ mờ dần). Không bao giờ ở dưới: chỗ đó là của nút chính và tab bar.
+- Capsule trắng ôm vừa chữ (rộng tối đa bằng màn trừ lề 24), viền thẻ 2pt Ink 200 và một bóng mềm: thứ duy nhất nổi trên nội dung nên là card duy nhất có bóng; viền giữ nó tách khỏi card trắng bên dưới. Cao tối thiểu 48, bo 24: một dòng là capsule, hai dòng (tối đa) giữ góc bo đó.
+- Đầu dòng là icon tròn đặc 24pt nói loại toast, để biết trước khi đọc: **thành công** Green 500 ✓, **thông tin** Blue 500 i, **lỗi** Coral 500 !. Chữ callout semibold Ink 900, căn đầu dòng. Không có loại cảnh báo (Sun trên nền trắng không đủ tương phản).
+- Lỗi đi bằng toast chỉ khi không có chỗ nào báo tại chỗ. Lưu trong một sheet mà lỗi thì sheet ở lại, lỗi hiện ngay trên nút, giữ nháp (sheet Trình độ / Trọng tâm / Lịch học, báo lỗi nội dung).
+- Một toast mỗi lúc: toast mới thay toast cũ, không xếp chồng. Không có ✕: tự ẩn sau 2 s + 0,04 s mỗi ký tự (tối đa 6 s, thêm 3 s khi VoiceOver bật), vuốt lên để ẩn sớm. Thành công kèm haptic success, lỗi kèm haptic error; VoiceOver đọc ngay khi hiện.
+- Host đặt ở gốc app nên toast còn khi màn đổi bên dưới; một view có thể nằm trong sheet (báo lỗi nội dung từ Chi tiết từ) có host riêng, vì sheet che host gốc.
+
 ---
 
 ## 6. Vùng luyện tập
@@ -584,6 +595,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 - **Hồ sơ:** Tier, LP và tiến độ lên Tier kế gộp trong một card dưới tên.
   - Lịch học: "Mỗi buổi học · Khoảng 10 phút" (Theo thời gian) hoặc "· 10 từ mới" (Theo số từ); "Từ ôn / buổi" và "Tự cân bằng ôn và từ mới" chỉ ở Theo số từ. Toggle "Học thêm nghĩa mới" (lưu ngay, ⓘ) ở cả hai.
   - Sheet Sửa lịch học: segmented "Theo thời gian / Theo số từ" (không trộn "Tự động" vào hàng số). Theo thời gian: ba ô 5 / 10 / 15 phút. Theo số từ: stepper từ mới mỗi buổi, rồi "Từ ôn / buổi". Không có toggle "Học thêm nghĩa mới" trong sheet: như "Luyện nói", nó chỉ là dòng Toggle trên card Hồ sơ, lưu ngay.
+  - Các sheet Trình độ / Trọng tâm / Lịch học: "Lưu thay đổi" thành "Đang lưu…" (không vuốt đóng được) cho tới khi có kết quả. Thành công: sheet đóng, toast thành công (5.8). Lỗi: sheet ở lại, lỗi Coral ngay trên nút, giữ nguyên những gì đã chọn.
 - **Cài đặt:** nhóm thành card; chỉ giữ dòng phụ có nghĩa; bỏ dòng không chọn được.
 - **Xếp hạng:**
   - Segmented control của iOS.

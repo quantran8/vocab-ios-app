@@ -59,11 +59,10 @@ struct DailyChallengePlayView: View {
         .padding(.horizontal, Spacing.practiceGutter)
         .safeAreaInset(edge: .bottom) {
             if run.phase == .wagerSpelling {
-                // There from the start: showing it only after a change would hint that something is wrong. Hidden while a
-                // letter's choices are open.
+                // There from the start, and always usable: showing it only after a change would hint that something is wrong,
+                // and the keyboard stays on screen, so nothing has to be closed first.
                 PrimaryButton(title: "This word is right") { store.confirmWagerWord() }
                     .disabled(!run.canConfirmWagerWord)
-                    .opacity(run.canConfirmWagerWord ? 1 : 0)
                     .padding(.horizontal, Spacing.practiceGutter)
                     .padding(.bottom, PinnedBarInset.bottom)
             } else {
@@ -635,13 +634,17 @@ private struct AnswerTileStyle: ButtonStyle {
     let state: WordTileVisualState
     var minHeight: CGFloat = Spacing.matchTileMinHeight
     var font: Font = Typography.tileLarge
+    var systemImage: String? = nil
+    var isFunctionKey = false
 
     func makeBody(configuration: Configuration) -> some View {
         WordTile(
             text: text,
             visualState: configuration.isPressed && state == .idle ? .pressed : state,
             minHeight: minHeight,
-            font: font
+            font: font,
+            systemImage: systemImage,
+            isFunctionKey: isFunctionKey
         )
     }
 }
@@ -701,15 +704,7 @@ private struct SpellingStage: View {
     }
 
     private var fixes: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Eyebrow(text: "Replace with")
-            HStack(spacing: Spacing.xs) {
-                ForEach(item.fixes, id: \.self) { fix in
-                    fixTile(fix)
-                }
-            }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        FixChoices(fixes: item.fixes) { fixTile($0) }
     }
 
     /// An answer tile, not a keyboard key: one tap settles the question. "Remove" is set smaller, so it reads as an
@@ -776,7 +771,66 @@ private struct SpellingStage: View {
     }
 }
 
-/// One way to repair the letter: another letter, or "remove".
+/// The ways to repair a letter, in one row: four letters under "Replace with", then "Or" over the ⌫ key (icon only, a grey
+/// function key), so "Remove" never reads as a letter to put in. All are answer tiles of one width, one tap each.
+private struct FixChoices<Tile: View>: View {
+    let fixes: [String]
+    @ViewBuilder let tile: (String) -> Tile
+
+    var body: some View {
+        let swaps = fixes.filter { !$0.isEmpty }
+        let removes = fixes.filter(\.isEmpty)
+        let groups = removes.isEmpty ? [swaps.count] : [swaps.count, removes.count]
+        TileGroupRow(tilesPerGroup: groups, groupSpacing: Spacing.m, tileSpacing: Spacing.xs) {
+            group("Replace with", swaps)
+            if !removes.isEmpty { group("Or", removes) }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    private func group(_ title: LocalizedStringKey, _ group: [String]) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Eyebrow(text: title)
+            HStack(spacing: Spacing.xs) {
+                ForEach(group, id: \.self) { tile($0) }
+            }
+        }
+    }
+}
+
+/// Groups of tiles side by side, each as wide as its tiles, so every tile in the row has the same width.
+private struct TileGroupRow: Layout {
+    let tilesPerGroup: [Int]
+    let groupSpacing: CGFloat
+    let tileSpacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 0
+        let heights = zip(subviews, widths(in: width, count: subviews.count)).map { view, groupWidth in
+            view.sizeThatFits(ProposedViewSize(width: groupWidth, height: nil)).height
+        }
+        return CGSize(width: width, height: heights.max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        for (view, groupWidth) in zip(subviews, widths(in: bounds.width, count: subviews.count)) {
+            view.place(at: CGPoint(x: x, y: bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(width: groupWidth, height: nil))
+            x += groupWidth + groupSpacing
+        }
+    }
+
+    private func widths(in total: CGFloat, count: Int) -> [CGFloat] {
+        let groups = Array(tilesPerGroup.prefix(count))
+        let tiles = groups.reduce(0, +)
+        guard tiles > 0 else { return groups.map { _ in 0 } }
+        let inner = groups.map { CGFloat(max($0 - 1, 0)) * tileSpacing }
+        let tile = max(0, total - groupSpacing * CGFloat(max(groups.count - 1, 0)) - inner.reduce(0, +)) / CGFloat(tiles)
+        return zip(groups, inner).map { CGFloat($0) * tile + $1 }
+    }
+}
+
+/// One way to repair the letter: another letter, or "remove": the ⌫ alone on a grey function key, read as "Remove".
 private struct FixTile: View {
     let fix: String
     let state: WordTileVisualState
@@ -787,10 +841,12 @@ private struct FixTile: View {
         let label = fix.isEmpty ? String(localized: "Remove", bundle: .appLanguage) : fix
         Button(action: action) { EmptyView() }
             .buttonStyle(AnswerTileStyle(
-                text: label,
+                text: fix,
                 state: state,
                 minHeight: Spacing.tileMinHeight,
-                font: fix.isEmpty ? Typography.tile : Typography.tileLarge
+                font: Typography.tileLarge,
+                systemImage: fix.isEmpty ? "delete.left" : nil,
+                isFunctionKey: fix.isEmpty
             ))
             .trackLetterFrame(.key(fix))
             .modifier(ShakeEffect(animatableData: state == .incorrect ? 1 : 0))
@@ -918,13 +974,19 @@ private struct WagerStage: View {
     }
 }
 
-/// Like `SpellingStage`, but nothing is judged until the learner says the word is right: any letter can be replaced, a replaced
-/// letter stays neutral, and nothing tells how many letters are wrong.
+/// Like `SpellingStage`, but nothing is judged until the learner says the word is right: any letter can be replaced or removed,
+/// a replaced letter stays neutral, and nothing tells how many letters are wrong. The keyboard stays on screen until the word
+/// is judged (a wager usually needs several fixes); a removed letter leaves the word, which closes up, and "Undo" takes the
+/// changes back one at a time.
 private struct WagerSpellingStage: View {
     let run: DailyChallengeRun
     let wager: DailyChallengeSet.Wager
     @Environment(DailyChallengeStore.self) private var store
     @Environment(\.motion) private var motion
+    /// The letter "Undo" just brought back, lit for a beat so the learner sees what returned.
+    @State private var restored: Int?
+
+    private static let restoredHold: Duration = .milliseconds(600)
 
     private var isLost: Bool { run.phase == .wagerAnswered(correct: false) }
     private var isSpelled: Bool { run.phase == .wagerSpelled }
@@ -941,41 +1003,64 @@ private struct WagerSpellingStage: View {
                 .environment(\.layoutDirection, .leftToRight)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
 
-                if let pick = run.wagerPick {
-                    options(at: pick)
-                        .id(pick)
+                // Gone once the word is judged: nothing is left to fix, and a keyboard on screen would invite more.
+                if run.phase == .wagerSpelling {
+                    keyboard
                         .transition(motion.reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .padding(.vertical, Spacing.xs)
             .animation(motion.animation(MotionTokens.snap), value: run.wagerPick)
+            .animation(motion.animation(MotionTokens.snap), value: restored)
             .animation(motion.animation(MotionTokens.snap), value: run.wagerEdits)
             .animation(motion.animation(MotionTokens.snap), value: run.phase)
         }
         .scrollClipDisabled()
     }
 
-    private func options(at index: Int) -> some View {
+    /// The lesson's spelling keyboard (the surgery task's), the same for every letter: any letter or "Remove", so nothing
+    /// offered tells whether the letter is wrong. Dimmed until a letter is picked. Nothing is judged until "This word is right".
+    private var keyboard: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Eyebrow(text: "Replace with")
             HStack(spacing: Spacing.xs) {
-                ForEach(wager.options(at: index, showing: run.wagerLetters[index]), id: \.self) { option in
-                    FixTile(fix: option, state: .idle) { store.pickWagerFix(option) }
-                }
+                Eyebrow(text: "Replace with")
+                Spacer(minLength: Spacing.xs)
+                TextLink(title: "Undo", color: run.canUndoWagerEdit ? .link : .ink300, systemImage: "arrow.uturn.backward") { undo() }
+                    .disabled(!run.canUndoWagerEdit)
+                    // Full touch target without making the label row taller.
+                    .frame(minHeight: Spacing.minTouchTarget)
+                    .padding(.vertical, -(Spacing.minTouchTarget - Spacing.l) / 2)
             }
+            .padding(.horizontal, Spacing.xxs)
+            LetterKeyboard(isEnabled: run.wagerPick != nil, onLetter: { store.pickWagerFix($0) }, onDelete: { store.pickWagerFix("") })
         }
+        .padding(.vertical, Spacing.s)
+        .padding(.horizontal, Spacing.xs)
+        .cardSurface()
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
-    /// While answering: the learner's letters, replaced ones tinted. Once judged: the right word, with the learner's mistakes in red.
+    private func undo() {
+        guard let index = store.undoWagerEdit(), let letter = store.run?.wagerLetters[index] else { return }
+        AccessibilityNotification.Announcement(String(localized: "Undone: letter \(letter), position \(index + 1)", bundle: .appLanguage)).post()
+        restored = index
+        Task {
+            try? await Task.sleep(for: Self.restoredHold)
+            if restored == index { restored = nil }
+        }
+    }
+
+    /// While answering: the learner's letters, replaced ones tinted, removed ones gone. Once judged: the right word, with the
+    /// learner's mistakes in red.
     @ViewBuilder
     private func letterButton(_ index: Int) -> some View {
         let mine = run.wagerLetters[index]
         let right = wager.errors.first { $0.wrongIndex == index }?.correctFix ?? wager.letters[index]
         let isWrong = isLost && mine != right
         let text = isLost ? right : mine
+        // A removed letter leaves the word, which closes up and reads as it will be judged; "Undo" brings it back.
         if !text.isEmpty {
-            let isSelected = run.wagerPick == index
+            let isSelected = run.wagerPick == index || restored == index
             let isEdited = run.wagerEdits[index] != nil
             Button {
                 store.tapWagerLetter(index)

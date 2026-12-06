@@ -558,6 +558,16 @@ final class DailyChallengeStore {
         answer { $0.confirmWagerWord() }
     }
 
+    /// Takes back the wagered word's latest change. Returns the letter's index, for the screen to light it up.
+    @discardableResult
+    func undoWagerEdit() -> Int? {
+        guard var run, let index = run.undoWagerEdit() else { return nil }
+        saved.active?.run = run
+        save()
+        picked()
+        return index
+    }
+
     func decideWager(plays: Bool) {
         guard run?.phase == .wagerOffer else { return }
         stopFlow()

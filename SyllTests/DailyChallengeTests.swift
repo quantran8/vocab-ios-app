@@ -44,17 +44,13 @@ final class DailyChallengeRunTests: XCTestCase {
         run.decideWager(plays: true)
         XCTAssertTrue(run.canConfirmWagerWord, "From the start: showing it later would be a hint")
 
-        // A right letter offers choices too, and replacing it is not judged yet.
+        // A right letter opens the keyboard too, and replacing it is not judged yet.
         XCTAssertEqual(run.tapWagerLetter(0), true)
-        let options = wager.options(at: 0, showing: "p")
-        XCTAssertEqual(options.count, 3)
-        XCTAssertFalse(options.contains("p"))
-        XCTAssertEqual(run.pickWagerFix(options[0]), true)
+        XCTAssertEqual(run.pickWagerFix("b"), true)
         XCTAssertEqual(run.phase, .wagerSpelling)
-        XCTAssertEqual(run.wagerLetters[0], options[0])
-        // Its original comes back among the choices.
+        XCTAssertEqual(run.wagerLetters[0], "b")
+        // Typing its original puts it back.
         XCTAssertEqual(run.tapWagerLetter(0), true)
-        XCTAssertTrue(wager.options(at: 0, showing: options[0]).contains("p"))
         XCTAssertEqual(run.pickWagerFix("p"), true)
         XCTAssertEqual(run.wagerEdits, [:])
 
@@ -94,17 +90,79 @@ final class DailyChallengeRunTests: XCTestCase {
         XCTAssertEqual(won.phase, .wagerSpelled)
     }
 
-    func testEveryLetterOfAWageredWordOffersThreeChoices() throws {
-        for wager in try sets().compactMap(\.wager) {
-            for index in wager.letters.indices {
-                let options = wager.options(at: index, showing: wager.letters[index])
-                XCTAssertEqual(Set(options).count, 3, "\(wager.word) \(index)")
-                XCTAssertFalse(options.contains(wager.letters[index]), "\(wager.word) \(index)")
-            }
-            for error in wager.errors {
-                XCTAssertTrue(wager.options(at: error.wrongIndex, showing: wager.letters[error.wrongIndex]).contains(error.correctFix))
-            }
-        }
+    func testAWageredLetterTakesAnyLetterOrRemoveAndNothingElse() throws {
+        var run = atWager(try sets()[5])
+        run.decideWager(plays: true)
+        XCTAssertEqual(run.tapWagerLetter(2), true)
+        for bad in ["E", "ab", "1", "é"] { XCTAssertNil(run.pickWagerFix(bad), bad) }
+        XCTAssertEqual(run.pickWagerFix("z"), true)
+        XCTAssertEqual(run.tapWagerLetter(2), true)
+        XCTAssertEqual(run.pickWagerFix(""), true)
+    }
+
+    func testUndoTakesTheWageredWordBackOneChangeAtATime() throws {
+        let set = try sets()[5]
+        let wager = try XCTUnwrap(set.wager)
+        var run = atWager(set)
+        run.decideWager(plays: true)
+        XCTAssertFalse(run.canUndoWagerEdit, "Nothing to take back yet")
+
+        // Remove a letter, then replace another.
+        XCTAssertEqual(run.tapWagerLetter(0), true)
+        XCTAssertEqual(run.pickWagerFix(""), true)
+        XCTAssertEqual(run.tapWagerLetter(3), true)
+        XCTAssertEqual(run.pickWagerFix("z"), true)
+        XCTAssertEqual(run.wagerLetters[0], "")
+        let sent = run.events.count
+
+        // The latest change goes first, then the removed letter comes back in its place.
+        XCTAssertEqual(run.undoWagerEdit(), 3)
+        XCTAssertEqual(run.wagerLetters[3], wager.letters[3])
+        XCTAssertEqual(run.undoWagerEdit(), 0)
+        XCTAssertEqual(run.wagerLetters[0], wager.letters[0])
+        XCTAssertEqual(run.wagerEdits, [:])
+        XCTAssertFalse(run.canUndoWagerEdit)
+        XCTAssertNil(run.undoWagerEdit())
+        // Each undo is sent like typing the letter back, which the server accepts on a removed letter too.
+        XCTAssertEqual(Array(run.events.dropFirst(sent)), [
+            .wagerLetter(letterIndex: 3, fix: wager.letters[3]), .wagerLetter(letterIndex: 0, fix: wager.letters[0]),
+        ])
+    }
+
+    func testUndoBringsBackAnEarlierReplacementAndSkipsNoChange() throws {
+        var run = atWager(try sets()[5])
+        run.decideWager(plays: true)
+        XCTAssertEqual(run.tapWagerLetter(4), true)
+        XCTAssertEqual(run.pickWagerFix("k"), true)
+        XCTAssertEqual(run.tapWagerLetter(4), true)
+        XCTAssertEqual(run.pickWagerFix("x"), true)
+        // Typing what is already there changes nothing, so there is nothing to undo for it.
+        XCTAssertEqual(run.tapWagerLetter(4), true)
+        XCTAssertEqual(run.pickWagerFix("x"), true)
+        XCTAssertEqual(run.undoWagerEdit(), 4)
+        XCTAssertEqual(run.wagerLetters[4], "k")
+    }
+
+    func testTheWordCanBeConfirmedWithALetterPicked() throws {
+        var run = atWager(try sets()[5])
+        run.decideWager(plays: true)
+        XCTAssertEqual(run.tapWagerLetter(1), true)
+        XCTAssertTrue(run.canConfirmWagerWord, "The keyboard stays on screen, so nothing has to be closed first")
+        XCTAssertEqual(run.confirmWagerWord(), false)
+        XCTAssertNil(run.wagerPick)
+        XCTAssertFalse(run.canUndoWagerEdit, "Judged: nothing left to undo")
+    }
+
+    func testARunSavedBeforeUndoStillLoads() throws {
+        var run = atWager(try sets()[5])
+        run.decideWager(plays: true)
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(run)) as? [String: Any])
+        object.removeValue(forKey: "wagerHistory")
+        var loaded = try JSONDecoder().decode(DailyChallengeRun.self, from: JSONSerialization.data(withJSONObject: object))
+        XCTAssertFalse(loaded.canUndoWagerEdit)
+        XCTAssertEqual(loaded.tapWagerLetter(0), true)
+        XCTAssertEqual(loaded.pickWagerFix("b"), true)
+        XCTAssertEqual(loaded.undoWagerEdit(), 0)
     }
 
     func testEveryStressQuestionButTheWagersIsHeardFirst() throws {
@@ -277,7 +335,7 @@ final class DailyChallengeRunTests: XCTestCase {
     func testAFixThatAddsALetterIsInvalid() throws {
         let set = try sets()[0]
         let missingLetter = DailyChallengeSet.SpellingItem(
-            word: "afford", meaning: "đủ tiền mua", shown: "aford", wrongIndex: 1, fixes: ["v", "b", "ff"], correctFix: "ff"
+            word: "afford", meaning: "đủ tiền mua", shown: "aford", wrongIndex: 1, fixes: ["v", "b", "d", "ff", ""], correctFix: "ff"
         )
         let invalid = DailyChallengeSet(
             id: set.id, order: set.order, pairs: set.pairs, stress: set.stress,

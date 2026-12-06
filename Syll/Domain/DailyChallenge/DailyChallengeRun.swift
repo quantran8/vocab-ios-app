@@ -34,6 +34,12 @@ struct DailyChallengeRun: Codable, Equatable {
         case finished
     }
 
+    /// One change to the wagered word: the letter's place and its edit before it (nil: the letter as shown).
+    struct WagerChange: Codable, Equatable {
+        let index: Int
+        let previous: String?
+    }
+
     enum Outcome: String, Codable {
         case outOfHearts, cleared, wagerWon, wagerLost
     }
@@ -61,6 +67,8 @@ struct DailyChallengeRun: Codable, Equatable {
     private(set) var wagerEdits: [Int: String] = [:]
     /// The letter whose replacement is being picked.
     private(set) var wagerPick: Int?
+    /// The wagered word's changes, oldest first, for "Undo": each one's place and what it showed before. Nil in older saves.
+    private(set) var wagerHistory: [WagerChange]?
     /// The wrong letter has been found; the fix is still to be picked.
     private(set) var foundLetter = false
     /// The letter found, for the server: with a doubled letter either one counts.
@@ -242,28 +250,47 @@ struct DailyChallengeRun: Codable, Equatable {
 
     // MARK: The wagered word
 
-    /// Any letter opens its choices, so a tap never tells whether the letter is wrong. Tapping it again closes them.
+    /// Any letter, a removed one too, opens the same keyboard, so a tap never tells whether the letter is wrong. Tapping it again
+    /// closes it.
     mutating func tapWagerLetter(_ index: Int) -> Bool? {
         guard phase == .wagerSpelling, let wager = content.wager, wager.letters.indices.contains(index) else { return nil }
         wagerPick = wagerPick == index ? nil : index
         return true
     }
 
-    /// Replaces the letter, or puts the original back. Right or wrong is not told yet.
+    /// Replaces the letter with any letter, removes it (""), or puts the original back. Right or wrong is not told yet.
     mutating func pickWagerFix(_ fix: String) -> Bool? {
         guard phase == .wagerSpelling, let pick = wagerPick, let wager = content.wager,
-              wager.options(at: pick, showing: wagerLetters[pick]).contains(fix) else { return nil }
+              DailyChallengeSet.Wager.isFix(fix) else { return nil }
+        if fix != wagerLetters[pick] {
+            wagerHistory = (wagerHistory ?? []) + [WagerChange(index: pick, previous: wagerEdits[pick])]
+        }
         wagerEdits[pick] = fix == wager.letters[pick] ? nil : fix
         wagerPick = nil
         events.append(.wagerLetter(letterIndex: pick, fix: fix))
         return true
     }
 
-    /// The learner says the word is right: the only moment the spelling is judged.
-    var canConfirmWagerWord: Bool { phase == .wagerSpelling && wagerPick == nil }
+    var canUndoWagerEdit: Bool { phase == .wagerSpelling && !(wagerHistory ?? []).isEmpty }
+
+    /// Takes back the latest change: the letter shows what it did before, a removed one comes back in its place. Sent like
+    /// typing that letter, which the server accepts on a removed letter too. Returns the letter's index.
+    mutating func undoWagerEdit() -> Int? {
+        guard canUndoWagerEdit, let wager = content.wager, var history = wagerHistory, let last = history.popLast() else { return nil }
+        wagerHistory = history
+        wagerEdits[last.index] = last.previous
+        wagerPick = nil
+        events.append(.wagerLetter(letterIndex: last.index, fix: last.previous ?? wager.letters[last.index]))
+        return last.index
+    }
+
+    /// The learner says the word is right: the only moment the spelling is judged. Allowed with a letter picked too: the
+    /// keyboard stays on screen, so nothing has to be closed first.
+    var canConfirmWagerWord: Bool { phase == .wagerSpelling }
 
     mutating func confirmWagerWord() -> Bool? {
         guard canConfirmWagerWord, let wager = content.wager else { return nil }
+        wagerPick = nil
         events.append(.wagerWordDone)
         guard wagerLetters.joined() == wager.word else { return endWager(false) }
         phase = .wagerSpelled

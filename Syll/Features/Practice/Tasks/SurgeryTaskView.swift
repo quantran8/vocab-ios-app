@@ -181,8 +181,8 @@ struct SurgeryTaskView: View {
     }
 }
 
-/// A QWERTY letter pad for the fix; the last row ends with a delete key that removes the letter.
-private struct LetterKeyboard: View {
+/// A QWERTY letter pad for the fix; the last row ends with a delete key that removes the letter. Also the puzzle's wagered word.
+struct LetterKeyboard: View {
     let isEnabled: Bool
     let onLetter: (String) -> Void
     let onDelete: () -> Void

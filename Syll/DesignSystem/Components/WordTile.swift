@@ -12,12 +12,17 @@ struct WordTile: View {
     /// Each change sinks the face into its depth and springs it back up.
     var bounceTrigger = 0
     var font: Font = Typography.tile
+    /// Leading icon, e.g. the ⌫ of a "Remove" tile.
+    var systemImage: String? = nil
+    /// An action among answer tiles (the puzzle's "Remove"): Ink 100 face on an Ink 300 edge until it is picked, like a
+    /// keyboard's function key next to its letter keys. Feedback states look like any tile.
+    var isFunctionKey = false
     @Environment(\.motion) private var motion
 
     var body: some View {
         // Read on the main actor; the keyframe content closure is Sendable.
         let faceDrop = faceDrop
-        Text(text)
+        label
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .font(font)
@@ -46,6 +51,15 @@ struct WordTile: View {
         .animation(motion.animation(visualState == .pressed ? MotionTokens.press : MotionTokens.lift), value: visualState)
     }
 
+    private var label: Text {
+        guard let systemImage else { return Text(verbatim: text) }
+        // Icon only when there is no text (the puzzle's ⌫ key); the caller gives it an accessibility label.
+        return text.isEmpty ? Text(Image(systemName: systemImage)) : Text(Image(systemName: systemImage)) + Text(verbatim: " " + text)
+    }
+
+    /// The function-key colours apply while the tile is still a choice.
+    private var isKeyFace: Bool { isFunctionKey && [.idle, .pressed, .disabled].contains(visualState) }
+
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: Radii.tile, style: .continuous) }
 
     private var faceDrop: CGFloat {
@@ -68,7 +82,7 @@ struct WordTile: View {
         case .incorrect: .errorInk
         case .selected, .dragging: .selectedInk
         case .disabled: .ink400
-        default: .ink
+        default: isKeyFace ? .ink800 : .ink
         }
     }
 
@@ -77,7 +91,7 @@ struct WordTile: View {
         case .selected, .dragging: .selectedSurface
         case .correct: .successSurface
         case .incorrect: .errorSurface
-        default: .surface
+        default: isKeyFace ? .ink100 : .surface
         }
     }
 
@@ -87,7 +101,7 @@ struct WordTile: View {
         case .dragging: .clear
         case .correct: .successDepth
         case .incorrect: .errorDepth
-        default: .tileDepth
+        default: isKeyFace ? .ink300 : .tileDepth
         }
     }
 

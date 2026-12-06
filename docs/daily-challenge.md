@@ -16,7 +16,7 @@ Cứ 2 ngày có học thì mở một lượt chơi. Mỗi lượt khoảng 2 p
 |---|---|---|
 | Nối từ | 6 cặp | Chạm từ tiếng Anh và nghĩa của nó. Bảng hiện 4 cặp. Nối xong một cặp thì hai chỗ trống nhận hai thẻ **không cùng cặp**: trước hết là nửa còn thiếu của cặp đang có một thẻ trên bảng, rồi mỗi cột một thẻ của một cặp mới khác nhau. Nên không thể đoán cặp nhờ thẻ nào vừa hiện; thẻ chưa có cặp trên bảng mà đem nối thì là nối sai |
 | Trọng âm | 4 | Nghe từ, rồi chạm âm tiết được nhấn. Không hiện chữ của từ. Từ loại và nghĩa đang hỏi chỉ hiện khi các nghĩa của từ nhấn khác nhau (luật 3) |
-| Chính tả | 3 | Từ hiện ra có một lỗi, kèm nghĩa gợi ý. Chạm chữ sai, rồi chọn 1 trong 3 cách sửa |
+| Chính tả | 3 | Từ hiện ra có một lỗi, kèm nghĩa gợi ý. Chạm chữ sai, rồi chọn 1 trong 5 cách sửa (4 chữ hoặc Xóa) |
 | Câu cược | 0 hoặc 1 | Xem mục "Câu cược" |
 
 Số câu trong bảng là đề đủ. Ở bản thật, đề có thể ít câu trọng âm hoặc chính tả hơn (mục 4, luật 9).
@@ -42,7 +42,8 @@ Không có điểm và kỷ lục. Mạng và mảnh tranh là hai thứ duy nh�
 - Nối sai: mất mạng, hai thẻ vẫn ở trên bảng để nối lại.
 - Trọng âm và chính tả: mỗi câu trả lời một lần. Sai thì hiện đáp án đúng và đọc từ; rồi tự sang câu sau. Không có nút Tiếp tục.
 - Ở chính tả, chạm nhầm chữ hay chọn nhầm cách sửa đều là sai và kết thúc câu đó. Nếu lỗi là thừa một chữ trong cặp chữ đôi, chạm chữ nào trong cặp cũng được.
-- Ba cách sửa là ba thẻ đáp án, không phải phím bàn phím. "Xóa" luôn đứng cuối.
+- Câu nào cũng có 4 chữ rồi "Xóa", kể cả khi phải thay chữ. Nếu chỉ lỗi thừa chữ mới có "Xóa" thì thấy nó là biết đáp án; "Xóa" lại hiếm khi đúng nên riêng phần chữ phải giữ đoán mò ở 1/4. Dữ liệu có chữ đúng và 2 chữ nhiễu; chữ còn thiếu là chữ trông gần giống chữ sai do server sinh, luôn sai.
+- Các cách sửa là thẻ đáp án, không phải phím bàn phím. Một hàng 5 thẻ cùng rộng: 4 thẻ chữ dưới "Thay bằng", rồi phím ⌫ dưới "Hoặc". Phím xóa chỉ có icon (VoiceOver đọc "Xóa"), màu phím chức năng (nền Ink 100, cạnh Ink 300) để không đọc thành một chữ để thay vào.
 - Không có đồng hồ. Mạng là áp lực duy nhất, để người chơi kịp nghĩ và kịp nghe.
 
 ### Câu cược
@@ -55,7 +56,9 @@ Qua ba chặng ở **lần chơi đầu của lượt**, và đề có câu cư�
 **Câu cược có hai bước, cùng một từ dài đã học:**
 
 1. **Sửa hết lỗi chính tả:** từ hiện ra có **1 đến 3 chữ sai**, không có nghĩa gợi ý. Cũng không có câu ví dụ: chính tả không phụ thuộc nghĩa, và gợi nghĩa là gợi từ. **Không bao giờ cho biết có mấy chữ sai,** người chơi phải tự nhận ra.
-   - Chạm chữ nào cũng hiện 3 cách thay, **kể cả chữ đúng**: nếu chỉ chữ sai mới có thì việc hiện ra đã là gợi ý. Chữ sai có 3 cách sửa như ở chặng chính tả; chữ đúng có 3 chữ trông hoặc đọc gần giống.
+   - Chạm chữ nào cũng mở **cùng một bàn phím** "Thay bằng" của bài sửa chính tả trong buổi học (a–z và Xóa), **kể cả chữ đúng**. Không có bộ lựa chọn riêng cho từng chữ, nên không gì lộ chữ nào sai và đoán mò gần như không trúng. Bàn phím hợp với câu cược vì chưa chấm gì cho tới khi bấm "Từ này đúng rồi"; chặng chính tả thường vẫn là thẻ chạm một lần.
+   - Bàn phím **luôn hiện** trong lúc sửa (câu cược thường phải sửa nhiều chỗ), phím mờ cho tới khi chọn một chữ; nút "Từ này đúng rồi" luôn hiện và bấm được, kể cả khi đang chọn chữ. Có kết quả thì cả hai ẩn.
+   - Xóa là chữ biến mất, từ khép lại: hàng ô luôn là đúng từ đang có. **"↺ Hoàn tác"** (góc phải hàng "Thay bằng") gỡ từng lần sửa, mới nhất trước, xóa hay thay đều được; chữ quay về đúng chỗ và sáng lên một nhịp. Xóa nhầm vì thế không phải thua chắc, và không cần nhớ chữ cũ.
    - **Thay xong không báo đúng hay sai.** Chữ đã thay chỉ được tô để biết mình đã đổi chỗ nào. Chạm lại chữ đó thì chữ gốc nằm trong 3 lựa chọn, để đổi ý.
    - Nút **"Từ này đúng rồi"** có ngay từ đầu. Bấm thì mới chấm: từ đúng chính tả thì sang bước 2, còn sai chỗ nào là thua.
 2. **Trọng âm:** từ đã sửa đúng tách thành âm tiết. Chạm âm tiết được nhấn. Đây là câu trọng âm duy nhất hiện chữ mà không cho nghe trước. Nếu các nghĩa của từ nhấn khác nhau (*attribute*: danh từ AT·trib·ute, động từ at·TRIB·ute), một câu ví dụ của đúng nghĩa được hỏi hiện ở đây, từ được tô, để người chơi tự đoán nghĩa (và từ loại); từ đã viết đúng nên không cần che. Từ nhấn một cách thì không có câu.
@@ -437,13 +440,13 @@ Từ, nghĩa và IPA lấy từ `vocab-pack-2.json` của backend, trừ *certif
 
 **Chính tả**
 
-| Câu | Hiện trên màn hình | Nghĩa gợi ý | Chữ sai | 3 cách sửa | Đáp án |
+| Câu | Hiện trên màn hình | Nghĩa gợi ý | Chữ sai | Cách sửa | Đáp án |
 |---|---|---|---|---|---|
-| 1 | affort | đủ tiền mua | t (chữ thứ 6) | k / d / p | d → afford |
-| 2 | medecine | thuốc | e (chữ thứ 4) | y / a / i | i → medicine |
-| 3 | custumer | khách hàng | u (chữ thứ 5) | o / a / e | o → customer |
+| 1 | affort | đủ tiền mua | t (chữ thứ 6) | k / d / p / b / Xóa | d → afford |
+| 2 | medecine | thuốc | e (chữ thứ 4) | y / a / i / o / Xóa | i → medicine |
+| 3 | custumer | khách hàng | u (chữ thứ 5) | o / a / e / i / Xóa | o → customer |
 
-**Câu cược:** qualafikation → qualification (a (chữ thứ 5) → **i**, chọn e / i / y, k (chữ thứ 8) → **c**, chọn c / g / s); rồi qual · i · fi · **CA** · tion /ˌkwɑːlɪfɪˈkeɪʃn/
+**Câu cược:** qualafikation → qualification (a (chữ thứ 5) → **i**, k (chữ thứ 8) → **c**); rồi qual · i · fi · **CA** · tion /ˌkwɑːlɪfɪˈkeɪʃn/
 
 ### Đề 2: Trọng âm → Chính tả → Nối từ
 
@@ -458,25 +461,25 @@ Từ, nghĩa và IPA lấy từ `vocab-pack-2.json` của backend, trừ *certif
 
 **Chính tả**
 
-| Câu | Hiện trên màn hình | Nghĩa gợi ý | Chữ sai | 3 cách sửa | Đáp án |
+| Câu | Hiện trên màn hình | Nghĩa gợi ý | Chữ sai | Cách sửa | Đáp án |
 |---|---|---|---|---|---|
-| 1 | proffit | lợi nhuận | f (chữ thứ 4) | v / b / (xoá) | (xoá) → profit |
-| 2 | benifit | phúc lợi | i (chữ thứ 4) | a / e / y | e → benefit |
-| 3 | experiance | kinh nghiệm | a (chữ thứ 7) | o / i / e | e → experience |
+| 1 | proffit | lợi nhuận | f (chữ thứ 4) | v / b / w / h / Xóa | (xoá) → profit |
+| 2 | benifit | phúc lợi | i (chữ thứ 4) | a / e / y / o / Xóa | e → benefit |
+| 3 | experiance | kinh nghiệm | a (chữ thứ 7) | o / i / e / u / Xóa | e → experience |
 
 **Nối từ:** basket = giỏ · brand = thương hiệu · doctor = bác sĩ · website = trang web · pain = cơn đau · hire = tuyển dụng
 
-**Câu cược:** superviser → supervisor (e (chữ thứ 9) → **o**, chọn a / u / o); rồi **SU** · per · vi · sor /ˈsuːpərvaɪzər/
+**Câu cược:** superviser → supervisor (e (chữ thứ 9) → **o**); rồi **SU** · per · vi · sor /ˈsuːpərvaɪzər/
 
 ### Đề 3: Chính tả → Nối từ → Trọng âm
 
 **Chính tả**
 
-| Câu | Hiện trên màn hình | Nghĩa gợi ý | Chữ sai | 3 cách sửa | Đáp án |
+| Câu | Hiện trên màn hình | Nghĩa gợi ý | Chữ sai | Cách sửa | Đáp án |
 |---|---|---|---|---|---|
-| 1 | supplyer | nhà cung cấp | y (chữ thứ 6) | a / e / i | i → supplier |
-| 2 | appointmant | lịch hẹn | a (chữ thứ 9) | o / i / e | e → appointment |
-| 3 | warrenty | bảo hành | e (chữ thứ 5) | a / i / o | a → warranty |
+| 1 | supplyer | nhà cung cấp | y (chữ thứ 6) | a / e / i / o / Xóa | i → supplier |
+| 2 | appointmant | lịch hẹn | a (chữ thứ 9) | o / i / e / u / Xóa | e → appointment |
+| 3 | warrenty | bảo hành | e (chữ thứ 5) | a / i / o / u / Xóa | a → warranty |
 
 **Nối từ:** shelf = kệ · fever = sốt · refund = khoản hoàn tiền · software = phần mềm · colleague = đồng nghiệp · trend = xu hướng
 
@@ -489,7 +492,7 @@ Từ, nghĩa và IPA lấy từ `vocab-pack-2.json` của backend, trừ *certif
 | 3 | journalist | **JOUR** · nal · ist | /ˈdʒɜːrnəlɪst/ | Có |
 | 4 | department | de · **PART** · ment | /dɪˈpɑːrtmənt/ | Có |
 
-**Câu cược:** sertifacate → certificate (s (chữ thứ 1) → **c**, chọn c / z / k, a (chữ thứ 7) → **i**, chọn e / i / o); rồi cer · **TIF** · i · cate /sərˈtɪfɪkət/
+**Câu cược:** sertifacate → certificate (s (chữ thứ 1) → **c**, a (chữ thứ 7) → **i**); rồi cer · **TIF** · i · cate /sərˈtɪfɪkət/
 
 ### Đề 4: Nối từ → Chính tả → Trọng âm
 
@@ -497,11 +500,11 @@ Từ, nghĩa và IPA lấy từ `vocab-pack-2.json` của backend, trừ *certif
 
 **Chính tả**
 
-| Câu | Hiện trên màn hình | Nghĩa gợi ý | Chữ sai | 3 cách sửa | Đáp án |
+| Câu | Hiện trên màn hình | Nghĩa gợi ý | Chữ sai | Cách sửa | Đáp án |
 |---|---|---|---|---|---|
-| 1 | excercise | tập thể dục | c (chữ thứ 3) | s / k / (xoá) | (xoá) → exercise |
-| 2 | salery | lương | e (chữ thứ 4) | i / a / o | a → salary |
-| 3 | stratagy | chiến lược | a (chữ thứ 6) | i / e / o | e → strategy |
+| 1 | excercise | tập thể dục | c (chữ thứ 3) | s / k / q / x / Xóa | (xoá) → exercise |
+| 2 | salery | lương | e (chữ thứ 4) | i / a / o / u / Xóa | a → salary |
+| 3 | stratagy | chiến lược | a (chữ thứ 6) | i / e / o / u / Xóa | e → strategy |
 
 **Trọng âm**
 
@@ -512,7 +515,7 @@ Từ, nghĩa và IPA lấy từ `vocab-pack-2.json` của backend, trừ *certif
 | 3 | digital | **DIG** · i · tal | /ˈdɪdʒɪtl/ | Có |
 | 4 | delivery | de · **LIV** · er · y | /dɪˈlɪvəri/ | Có |
 
-**Câu cược:** cumpetater → competitor (u (chữ thứ 2) → **o**, chọn a / o / e, a (chữ thứ 7) → **i**, chọn i / e / o, e (chữ thứ 9) → **o**, chọn a / i / o); rồi com · **PET** · i · tor /kəmˈpetɪtər/
+**Câu cược:** cumpetater → competitor (u (chữ thứ 2) → **o**, a (chữ thứ 7) → **i**, e (chữ thứ 9) → **o**); rồi com · **PET** · i · tor /kəmˈpetɪtər/
 
 ### Đề 5: Trọng âm → Nối từ → Chính tả
 
@@ -529,23 +532,23 @@ Từ, nghĩa và IPA lấy từ `vocab-pack-2.json` của backend, trừ *certif
 
 **Chính tả**
 
-| Câu | Hiện trên màn hình | Nghĩa gợi ý | Chữ sai | 3 cách sửa | Đáp án |
+| Câu | Hiện trên màn hình | Nghĩa gợi ý | Chữ sai | Cách sửa | Đáp án |
 |---|---|---|---|---|---|
-| 1 | allargy | dị ứng | a (chữ thứ 4) | o / i / e | e → allergy |
-| 2 | pharmecy | hiệu thuốc | e (chữ thứ 6) | i / a / o | a → pharmacy |
-| 3 | applicent | ứng viên | e (chữ thứ 7) | o / i / a | a → applicant |
+| 1 | allargy | dị ứng | a (chữ thứ 4) | o / i / e / u / Xóa | e → allergy |
+| 2 | pharmecy | hiệu thuốc | e (chữ thứ 6) | i / a / o / u / Xóa | a → pharmacy |
+| 3 | applicent | ứng viên | e (chữ thứ 7) | o / i / a / u / Xóa | a → applicant |
 
-**Câu cược:** enviranmant → environment (a (chữ thứ 6) → **o**, chọn o / e / u, a (chữ thứ 9) → **e**, chọn i / o / e); rồi en · **VI** · ron · ment /ɪnˈvaɪrənmənt/
+**Câu cược:** enviranmant → environment (a (chữ thứ 6) → **o**, a (chữ thứ 9) → **e**); rồi en · **VI** · ron · ment /ɪnˈvaɪrənmənt/
 
 ### Đề 6: Chính tả → Trọng âm → Nối từ
 
 **Chính tả**
 
-| Câu | Hiện trên màn hình | Nghĩa gợi ý | Chữ sai | 3 cách sửa | Đáp án |
+| Câu | Hiện trên màn hình | Nghĩa gợi ý | Chữ sai | Cách sửa | Đáp án |
 |---|---|---|---|---|---|
-| 1 | innavation | sự đổi mới | a (chữ thứ 4) | e / o / i | o → innovation |
-| 2 | hospitel | bệnh viện | e (chữ thứ 7) | i / a / o | a → hospital |
-| 3 | delivary | việc giao hàng | a (chữ thứ 6) | i / e / o | e → delivery |
+| 1 | innavation | sự đổi mới | a (chữ thứ 4) | e / o / i / u / Xóa | o → innovation |
+| 2 | hospitel | bệnh viện | e (chữ thứ 7) | i / a / o / u / Xóa | a → hospital |
+| 3 | delivary | việc giao hàng | a (chữ thứ 6) | i / e / o / u / Xóa | e → delivery |
 
 **Trọng âm**
 
@@ -558,7 +561,7 @@ Từ, nghĩa và IPA lấy từ `vocab-pack-2.json` của backend, trừ *certif
 
 **Nối từ:** injury = chấn thương · coupon = phiếu giảm giá · loyal = trung thành · download = tải xuống · client = khách hàng · symptom = triệu chứng
 
-**Câu cược:** priscribtion → prescription (i (chữ thứ 3) → **e**, chọn a / e / o, b (chữ thứ 8) → **p**, chọn d / p / t); rồi pre · **SCRIP** · tion /prɪˈskrɪpʃn/
+**Câu cược:** priscribtion → prescription (i (chữ thứ 3) → **e**, b (chữ thứ 8) → **p**); rồi pre · **SCRIP** · tion /prɪˈskrɪpʃn/
 
 ### Đề 7: Nối từ → Trọng âm → Chính tả
 
@@ -575,13 +578,13 @@ Từ, nghĩa và IPA lấy từ `vocab-pack-2.json` của backend, trừ *certif
 
 **Chính tả**
 
-| Câu | Hiện trên màn hình | Nghĩa gợi ý | Chữ sai | 3 cách sửa | Đáp án |
+| Câu | Hiện trên màn hình | Nghĩa gợi ý | Chữ sai | Cách sửa | Đáp án |
 |---|---|---|---|---|---|
-| 1 | headeche | đau đầu | e (chữ thứ 5) | i / a / o | a → headache |
-| 2 | revanue | doanh thu | a (chữ thứ 4) | e / i / o | e → revenue |
-| 3 | departmant | phòng ban | a (chữ thứ 8) | o / i / e | e → department |
+| 1 | headeche | đau đầu | e (chữ thứ 5) | i / a / o / u / Xóa | a → headache |
+| 2 | revanue | doanh thu | a (chữ thứ 4) | e / i / o / u / Xóa | e → revenue |
+| 3 | departmant | phòng ban | a (chữ thứ 8) | o / i / e / u / Xóa | e → department |
 
-**Câu cược:** experiense → experience (s (chữ thứ 9) → **c**, chọn k / c / z); rồi ex · **PE** · ri · ence /ɪkˈspɪriəns/
+**Câu cược:** experiense → experience (s (chữ thứ 9) → **c**); rồi ex · **PE** · ri · ence /ɪkˈspɪriəns/
 
 ## 6. Bản thử trong Practice Lab
 

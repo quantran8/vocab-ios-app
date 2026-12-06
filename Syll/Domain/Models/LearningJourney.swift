@@ -107,6 +107,18 @@ struct LearningJourney: Decodable, Equatable {
     let period: Period
 
     var hasHistory: Bool { historyAvailableFrom != nil }
+
+    /// Whether the learner has a study day on `date`'s local day (in the server's `timezone`). Looked up by date,
+    /// not `week.today`, so a summary loaded yesterday never says today is done.
+    func hasStudied(on date: Date) -> Bool {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: timezone) ?? .current
+        formatter.dateFormat = "yyyy-MM-dd"
+        let day = formatter.string(from: date)
+        return week.days.contains { $0.date == day && $0.completed == true }
+    }
 }
 
 /// Parses and labels the journey's `yyyy-MM-dd` days. They are calendar days, so they read in UTC whatever the device zone.

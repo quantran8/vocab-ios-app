@@ -347,6 +347,7 @@ const I = {
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
   flask: '<path d="M9 3h6M10 3v6L4 20h16L14 9V3"/>',
   key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  deleteLeft: '<path d="M21 5H9l-7 7 7 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"/><path d="m12 9 6 6M18 9l-6 6"/>',
   trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   pencil: '<path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>', undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   more: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
@@ -1141,6 +1142,76 @@ function home(done = false, free = false, extra = '') {
   </div>${tabbar('Trang chủ')}`;
 }
 
+/* ---------- 1.1c / 1.1d: Home after today's study ---------- */
+/* Daily card once today is a study day: same shape as 1.1, eyebrow "Buổi tiếp theo", button "Học thêm". At most one
+   footer row: weak words once today is studied, otherwise the backlog row of 1.1. `state`: ok | exhausted | free. */
+function lessonCardV5({ review = 0, newWords = 0, meanings = 0, minutes = 0, backlog = 0, weak = 0, studied = true, state = 'ok', reviews = 10 }) {
+  if (!studied) return lessonCardV4({ review, newWords, meanings, minutes, backlog });
+  const n = (x) => x.toLocaleString('vi-VN');
+  const cap = { review: 'từ ôn', newWords: 'từ mới', meanings: 'nghĩa mới' };
+  const v = { review, newWords, meanings };
+  const parts = ['review', 'newWords', 'meanings'].filter(k => v[k] > 0);
+  const spots = `<div class="grid grid-cols-3 gap-2">${parts.map(k => `<div class="flex flex-col items-center text-center min-w-0">
+      <span>${ILLO.spot(k)}</span>
+      <span class="mt-2 text-[20px] font-extrabold tracking-tight leading-none tabular-nums">${n(v[k])}</span>
+      <span class="mt-1 text-[13px] text-ink-500 leading-tight">${cap[k]}</span></div>`).join('')}</div>`;
+  const body = state === 'exhausted' ? `<div class="p-4">
+      <div class="eyebrow">Bài học hôm nay</div>
+      <div class="mt-3 flex items-center gap-4">${ILLO.spot('done')}
+        <div class="flex-1 min-w-0"><div class="text-[19px] font-extrabold tracking-tight leading-tight">Bạn đã học hết Everyday</div>
+          <p class="mt-1 text-[14px] text-ink-600 leading-snug">Từ đã học vẫn được ôn đều.</p></div></div>
+      <button class="btn btn-blue mt-4">Ôn ${n(reviews)} từ</button>
+      <button class="btn btn-line mt-3">Chọn bộ từ khác</button></div>`
+    : `<div class="p-4">
+      <div class="flex items-center gap-1"><span class="eyebrow">Buổi tiếp theo</span><span class="text-ink-400">${ic('info', 'w-4 h-4')}</span>
+        ${minutes ? `<span class="ml-auto text-[13px] text-ink-500 tabular-nums">Khoảng ${minutes} phút</span>` : ''}</div>
+      ${state === 'free' ? `<div class="mt-3 flex items-start gap-3"><span class="ico bg-grape-50 text-grape-600">${ic('crown', 'w-5 h-5')}</span>
+        <div class="flex-1 min-w-0"><div class="text-[21px] font-extrabold tracking-tight leading-tight">Bạn đã học hết 150 từ miễn phí</div>
+          <p class="mt-2 text-[15px] text-ink-600 leading-snug">Bạn vẫn ôn và học thêm nghĩa mới của các từ đã biết. Nâng cấp ${pwMark('Premium')} để học từ mới.</p></div></div>` : `<div class="mt-4">${spots}</div>`}
+      <button class="btn btn-blue mt-4">Học thêm</button>
+      ${state === 'free' ? `<button class="btn btn-premium mt-3">${ic('crown', 'w-4 h-4')}Dùng Premium</button>` : ''}</div>`;
+  const footer = weak ? `<div class="flex items-center gap-3 px-4 py-4 border-t-[1.5px] border-ink-100"><span class="ico bg-coral-50 text-coral-600">${ic('target')}</span>
+      <div class="flex-1 min-w-0"><div class="font-bold text-[15px]">Còn ${n(weak)} từ cần luyện thêm</div><div class="text-[13px] text-ink-500">Luyện riêng những từ bạn hay sai</div></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>`
+    : backlog && state !== 'exhausted' ? `<div class="flex items-center gap-3 px-4 py-4 border-t-[1.5px] border-ink-100"><span class="ico bg-green-50 text-green-700">${ic('rotate')}</span>
+      <div class="flex-1 min-w-0"><div class="font-bold text-[15px]">Còn ${n(backlog)} từ khác chờ ôn</div><div class="text-[13px] text-ink-500">Ôn riêng ${review} từ, không có từ mới</div></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>` : '';
+  return `<div class="card">${body}${footer}</div>`;
+}
+const lessonCardV5Cases = () => `${status()}<div class="flex-1 overflow-hidden px-6 pt-3 space-y-6">
+  ${[['Chưa học hôm nay: như 1.1, không đổi', lessonCardV5({ studied: false, review: 10, newWords: 5, meanings: 2, minutes: 10, backlog: 24 })],
+     ['Đã học, không có từ yếu, còn nhiều từ chờ ôn', lessonCardV5({ review: 10, newWords: 5, minutes: 9, backlog: 24 })],
+     ['Đã học, không từ yếu, không dồn ôn: không có dòng dưới', lessonCardV5({ review: 3, newWords: 5, minutes: 7 })],
+     ['Số rất lớn', lessonCardV5({ review: 1284, newWords: 40, meanings: 15, minutes: 15, backlog: 3200, weak: 2417 })],
+     ['Đã học, hết từ trong phạm vi', lessonCardV5({ state: 'exhausted', weak: 6, reviews: 10 })],
+     ['Đã học, hết từ miễn phí', lessonCardV5({ state: 'free', review: 10, meanings: 2, minutes: 7, weak: 3 })]]
+    .map(([t, html]) => `<div><div class="mb-2 text-[12px] font-semibold text-ink-500">${t}</div>${html}</div>`).join('')}</div>`;
+/* Home v2: lesson card after today's study, puzzle card, "Đang học" with at most 3 topics, journey. */
+function homeV2() {
+  const top = `<div class="flex items-center justify-between pt-2"><img src="${SYLLIE}" alt="" class="w-[104px]">
+      <span class="pill h-8 px-3 text-[14px] bg-sun-50 text-sun-800">${ic('zap', 'w-4 h-4 text-sun-500', true)}1.240</span></div>`;
+  const topics = [['bubble', 'Daily conversation', 24, 40], ['cart', 'Shopping', 30, 30], ['plane', 'Travel', 5, 30]];
+  return `${status()}
+  <div class="flex-1 overflow-hidden px-6">
+    ${top}
+    <div class="mt-6">${lessonCardV5({ review: 10, newWords: 5, meanings: 2, minutes: 10, backlog: 24, weak: 12 })}</div>
+    <div class="mt-4">${pzCard({ state: 'wait', n: 3 })}</div>
+    <div class="mt-8">${sectionTitle('Đang học', '<span class="link">Đổi</span>')}
+      <div class="card">
+        <div class="p-4">
+          <div class="flex items-center gap-2 min-w-0"><i class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${MARK.everyday}"></i><span class="font-bold text-[17px] flex-1 min-w-0 truncate">Everyday</span></div>
+          <div class="mt-3 h-2.5 rounded-full bg-ink-100 overflow-hidden"><div class="h-full rounded-full" style="background:${MARK.everyday};width:21%"></div></div>
+          <div class="mt-2 text-[14px] text-ink-500 tabular-nums">128 / 600 từ</div>
+        </div>
+        ${topics.map(([i, t, a, b]) => `<div class="flex items-center gap-3 px-4 py-4 border-t-[1.5px] border-ink-100">
+          <span class="ico w-9 h-9 bg-ink-50 text-ink-700">${ic(i, 'w-[18px] h-[18px]')}</span>
+          <div class="flex-1 min-w-0"><div class="font-semibold text-[15px]">${t}</div><div class="mt-2 h-1.5 rounded-full bg-ink-100 overflow-hidden"><div class="h-full rounded-full" style="background:${a === b ? '#2BC86A' : MARK.everyday};width:${a / b * 100}%"></div></div></div>
+          <span class="text-[13px] text-ink-500 tabular-nums w-12 text-right">${a}/${b}</span></div>`).join('')}
+        <div class="h-11 border-t-[1.5px] border-ink-100 flex items-center justify-center gap-1 text-[15px] font-semibold text-blue-600">Xem tất cả (8)${ic('down', 'w-4 h-4')}</div>
+      </div>
+    </div>
+    <div class="mt-8">${sectionTitle('Hành trình của bạn', '<span class="link">Xem chi tiết</span>')}${journeyCard()}</div>
+  </div>${tabbar('Trang chủ')}`;
+}
+
 /* ---------- learning journey (history only) ---------- */
 /* Weekly postcard: one card per week, one stamp per day learned. Slots = the learner's goal (study days they chose),
    never the seven weekdays, so a day off is never drawn as a miss. A stamp names the day it was earned. */
@@ -1919,13 +1990,32 @@ function dcStress({ word, ipa, syl, heard = false, stressed = -1, chosen = -1, c
     <div class="mt-6 flex gap-2">${syl.map((t, i) => `<div class="relative flex-1 min-w-0 h-[84px] rounded-2xl border-2 grid place-items-center text-[20px] font-semibold ${TILE[st(i)]} ${i === stressed ? 'z-10 scale-[1.06]' : ''}">${t}</div>`).join('')}</div></div>`;
 }
 /* letters: 'x' or ['x', tone]; fixes: ['x', tone] once the wrong letter is found. */
-function dcSpelling({ title = 'Chạm chữ viết sai', meaning = '', letters, all = '', fixes = null }) {
-  const TONE = { '': 'border-ink-200 bg-white', sel: 'border-blue-500 bg-blue-50 text-blue-700 ring-4 ring-blue-100', edit: 'border-blue-200 bg-blue-50 text-blue-700', ok: 'border-green-500 bg-green-50 text-green-800', err: 'border-coral-500 bg-coral-50 text-coral-800' };
+/* "Xóa" is the ⌫ alone (VoiceOver: "Xóa"), under its own label ("Hoặc"), in the function-key colours (Ink 100 on an Ink 300 edge, like a keyboard's delete
+   key), so it never reads as "replace with Xóa". Tone 'gap' / 'gapSel': a deleted letter of the wagered word, kept as an
+   empty slot that can be tapped to put a letter back. */
+/* keyboard: the wagered word opens the lesson's spelling keyboard (surgery task) for every letter instead of answer tiles.
+   'off' (proposal 10.12 v2): always on screen, keys dimmed until a letter is picked. */
+/* undo (proposal 10.12 v2): 'on' / 'off' shows "Hoàn tác" in the keyboard's label row, stepping back one change at a time. */
+function dcSpelling({ title = 'Chạm chữ viết sai', meaning = '', letters, all = '', fixes = null, split = true, keyboard = false, undo = '' }) {
+  const TONE = { '': 'border-ink-200 bg-white', sel: 'border-blue-500 bg-blue-50 text-blue-700 ring-4 ring-blue-100', edit: 'border-blue-200 bg-blue-50 text-blue-700', ok: 'border-green-500 bg-green-50 text-green-800', err: 'border-coral-500 bg-coral-50 text-coral-800',
+    gap: 'border-dashed border-ink-300 bg-ink-50', gapSel: 'border-dashed border-blue-500 bg-blue-50 ring-4 ring-blue-100',
+    back: 'border-blue-500 bg-blue-50 text-blue-700' };
+  const fixTile = ([c, tone = 'rest']) => `<span class="flex-1 h-[60px] rounded-2xl border-2 grid place-items-center font-semibold ${c ? 'text-[20px]' : 'text-[16px]'} ${TILE[tone]}">${c || 'Xóa'}</span>`;
+  const KEY = 'border-ink-200 bg-ink-100 text-ink-800 shadow-[0_3px_0_#C8C8D0]';
+  const splitTile = ([c, tone = 'rest']) => c ? fixTile([c, tone])
+    : `<span class="flex-1 h-[60px] rounded-2xl border-2 grid place-items-center ${tone === 'rest' ? KEY : TILE[tone]}" aria-label="Xóa">${ic('deleteLeft', 'w-6 h-6')}</span>`;
+  const swaps = fixes ? fixes.filter(([c]) => c) : [], del = fixes ? fixes.filter(([c]) => !c) : [];
+  const keys = `<div class="mt-6 card py-3 px-2"><div class="mb-2 px-1 flex items-center justify-between"><span class="eyebrow">Thay bằng</span>${undo ? `<span class="flex items-center gap-1 text-[15px] font-semibold ${undo === 'on' ? 'text-blue-600' : 'text-ink-300'}">${ic('undo', 'w-4 h-4')}Hoàn tác</span>` : ''}</div>
+      <div class="space-y-2 ${keyboard === 'off' ? 'opacity-60' : ''}">${['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r, ri) => `<div class="flex gap-1 justify-center">${r.split('').map(k => `<span class="w-[30px] h-[46px] rounded-lg bg-ink-100 grid place-items-center text-[20px] font-semibold">${k}</span>`).join('')}${ri === 2 ? `<span class="w-[64px] h-[46px] rounded-lg bg-ink-200 grid place-items-center text-[15px] font-semibold">Xóa</span>` : ''}</div>`).join('')}</div></div>`;
+  const fixRow = keyboard ? keys : !fixes ? '' : split && del.length
+    ? `<div class="mt-6 flex gap-4"><div class="min-w-0" style="flex:${swaps.length * 63 + (swaps.length - 1) * 8}"><div class="eyebrow mb-2">Thay bằng</div><div class="flex gap-2">${swaps.map(splitTile).join('')}</div></div>
+        <div class="min-w-0" style="flex:${del.length * 63}"><div class="eyebrow mb-2">Hoặc</div><div class="flex gap-2">${del.map(splitTile).join('')}</div></div></div>`
+    : `<div class="mt-6"><div class="eyebrow mb-2">Thay bằng</div><div class="flex gap-2">${fixes.map(fixTile).join('')}</div></div>`;
   return `<div class="pt-2">${dcHeading(title)}
     ${meaning ? `<div class="mt-6 min-h-[96px] grid place-items-center text-center text-[30px] font-extrabold tracking-[-1.2px] leading-tight">${meaning}</div>` : ''}
     <div class="mt-6 flex gap-1 justify-center">${letters.map(l => { const [c, tone] = Array.isArray(l) ? l : [l, all];
       return `<span class="flex-1 min-w-0 max-w-[38px] h-[50px] rounded-xl border-2 grid place-items-center font-mono ${letters.length > 10 ? 'text-[20px]' : 'text-[22px]'} font-bold ${TONE[tone]}">${c}</span>`; }).join('')}</div>
-    ${fixes ? `<div class="mt-6"><div class="eyebrow mb-2">Thay bằng</div><div class="flex gap-2">${fixes.map(([c, tone = 'rest']) => `<span class="flex-1 h-[60px] rounded-2xl border-2 grid place-items-center font-semibold ${c ? 'text-[20px]' : 'text-[16px]'} ${TILE[tone]}">${c || 'Xóa'}</span>`).join('')}</div></div>` : ''}</div>`;
+    ${fixRow}</div>`;
 }
 const dcSpell = w => w.split('');
 /* Stands in for the app's Lottie confetti: fixed places, so the frame never changes between loads. */
@@ -2713,7 +2803,7 @@ document.getElementById('flows').innerHTML = [
       'Thêm khối "Đang học": tiến độ Collection và các Topic đang học, mọi thanh tiến độ dùng màu dấu của Collection (Everyday = xanh trời).',
       'Thanh của Collection hoặc Topic đã học hết đổi sang Green 500 để không lẫn với phần đang học (ví dụ Shopping 30/30; Collection xem 1.1a).',
       'Tên Topic dài xuống dòng, không cắt "…".',
-      'Khối chỉ hiện tối đa 5 Topic; khi nhiều hơn, dòng cuối "Xem tất cả (N)" mở toàn bộ, bấm lại "Thu gọn" để về 5.',
+      'Khối chỉ hiện tối đa 3 Topic (để khối Hành trình lên gần màn đầu); khi nhiều hơn, dòng cuối "Xem tất cả (N)" mở toàn bộ, bấm lại "Thu gọn" để về 3.',
       'Dòng tên Collection chỉ có chấm màu và tên, chiếm trọn chiều ngang; tên dài thu nhỏ tới 80% rồi cắt "…". Số từ "128 / 600 từ" nằm dưới thanh tiến độ.',
       'Bỏ chữ "Syll" ở góc trái: người dùng đã ở trong app, tab bar đã báo Trang chủ.',
       'Bỏ lời chào và tên người dùng: không cho thêm thông tin (tên đã có ở Hồ sơ), và tên dài từng làm vỡ bố cục. Đầu màn là một hàng: Syllie (~104pt) bên trái, pill LP bên phải căn giữa theo chiều dọc với Syllie; LP là con số duy nhất ở đầu màn.',
@@ -2732,6 +2822,23 @@ document.getElementById('flows').innerHTML = [
       'Thẻ Hành trình khi chưa có ngày học (S7): sổ tem mở, ô tem răng cưa còn trống, con tem đầu tiên nằm trên trang (Sun) thay icon đường đi. Từ ngày học đầu tiên là thẻ tem như 1.1, không còn Spot.',
       'Đang tải (chỉ lần đầu, 5.7): ba ô, số, nhãn và số phút là khung xám có vệt sáng, nút mờ; không hình, không số tạm. Tải lỗi: hiện mục tiêu từ mới đã lưu và nút bấm được, để vẫn vào học được.',
     ], 2660),
+    frame('1.1c', 'Trang chủ · đã học hôm nay', homeV2(), [
+      'So với 1.1: card Bài học hôm nay đổi chữ khi hôm nay đã học và có lối vào luyện từ yếu.',
+      '<b>Đã học hôm nay:</b> card giữ nguyên hình như 1.1, chỉ đổi chữ: eyebrow "Buổi tiếp theo", nút "Học thêm" (vẫn Blue, vẫn là nút chính duy nhất). Không thêm dòng "Hôm nay bạn đã học": người vừa học đã biết, và tem hôm nay ở Hành trình đã nói điều đó. Card không cao thêm nên Trang chủ không xô sau mỗi buổi.',
+      'Nút là "Học thêm", không phải "Học tiếp": "học tiếp" đọc như làm tiếp bài đang dở. Eyebrow phải đổi cùng: "Bài học hôm nay" đi với "Học thêm" sẽ mâu thuẫn.',
+      'Dữ liệu có sẵn, không cần backend: hôm nay đã học = ngày hôm nay (theo <code>timezone</code> của server) có <code>completed</code> trong <code>learning-journey.week.days</code>, cùng nguồn với tem của Hành trình (<code>LearningJourney.hasStudied(on:)</code>). Tìm theo ngày chứ không lấy ngày cuối đã tải, nên qua nửa đêm card tự về 1.1. Đếm theo ngày, không theo buổi; không có chuỗi ngày, không đếm ngược, không chấm đỏ.',
+      'Hành trình chưa tải được hoặc tải lỗi: card như 1.1 (không đoán là đã học).',
+      '<b>Từ yếu:</b> dòng chân card "Còn 12 từ cần luyện thêm" / "Luyện riêng những từ bạn hay sai", icon bia Coral như Từ của tôi. Chạm là bắt đầu ngay buổi Từ còn yếu (như "Luyện ngay" ở 2.1). Số lấy từ <code>wordStats.needPracticeWords</code>, cùng con số "Cần luyện thêm" ở Từ của tôi.',
+      'Chân card có <b>tối đa một dòng</b>: đã học hôm nay và có từ yếu thì là dòng từ yếu; ngược lại là dòng "Còn N từ khác chờ ôn" của 1.1 (đúng ngưỡng cũ). Chưa học hôm nay thì không bao giờ có dòng từ yếu: việc đầu tiên trong ngày luôn là bài học.',
+      '<b>Đang học:</b> tối đa 3 chủ đề, rồi "Xem tất cả (N) ⌄" mở tại chỗ, "Thu gọn" để về 3 (xem 1.1).',
+    ], 1460),
+    frame('1.1d', 'Trang chủ · card Bài học hôm nay khi đã học, các trường hợp', lessonCardV5Cases(), [
+      'Chưa học hôm nay: không đổi gì so với 1.1.',
+      'Không có từ yếu: chân card là dòng chờ ôn khi vượt ngưỡng, không thì không có chân card.',
+      'Số rất lớn: 2.417 từ yếu vẫn một dòng; buổi Từ còn yếu tự giới hạn số từ, nên dòng chỉ nói số đang cần luyện, không hứa luyện hết.',
+      'Hết từ trong phạm vi: như S4, không đổi chữ (nút đã là "Ôn N từ"); chân card là từ yếu nếu có.',
+      'Hết từ miễn phí: eyebrow "Buổi tiếp theo", nội dung như card hết từ miễn phí (6.3), "Học thêm" rồi "Dùng Premium".',
+    ], 2440),
     go('Chạm Bắt đầu'),
     frame('1.2', 'Mở đầu phần Ôn', partIntro('review'), [
       replay,
@@ -3352,8 +3459,8 @@ document.getElementById('flows').innerHTML = [
     frame('10.8', 'Trọng âm · sai', dcPlay({ done: 9, hearts: 1, breaking: true, answer: 'err', stage: dcStress({ heard: true, syl: ['hos', 'pi', 'tal'], ipa: '/ˈhɑːspɪtl/', stressed: 0, chosen: 1 }) }), ['Sai: ô đã chọn lắc và đỏ, ô đúng xanh và phồng theo giọng đọc lại. Giữ 1,9 giây để kịp thấy đáp án.']),
     go('Vào Chính tả'),
     frame('10.9', 'Chính tả · tìm chữ sai', dcPlay({ done: 11, hearts: 1, stage: dcSpelling({ meaning: 'thuốc', letters: dcSpell('medecine') }) }), ['Nghĩa làm gợi ý. Chạm nhầm chữ là sai luôn câu này (10.9a).']),
-    frame('10.10', 'Chính tả · chọn cách sửa', dcPlay({ done: 11, hearts: 1, stage: dcSpelling({ title: 'Chọn cách sửa', meaning: 'thuốc', letters: ['m', 'e', 'd', ['e', 'sel'], 'c', 'i', 'n', 'e'], fixes: [['y'], ['a'], ['i']] }) }), ['Chạm đúng chữ: tiêu đề đổi, ba cách sửa trượt lên. Một chạm là xong.', 'Ba cách sửa là thẻ đáp án 60pt, không phải phím bàn phím.']),
-    frame('10.11', 'Chính tả · đúng', dcPlay({ done: 12, hearts: 1, answer: 'ok', stage: dcSpelling({ title: 'Chọn cách sửa', meaning: 'thuốc', letters: dcSpell('medicine'), all: 'ok', fixes: [['y'], ['a'], ['i', 'ok']] }) }), ['Chữ sai bị ném đi, chữ đúng bay từ thẻ vào ô, cả từ chuyển xanh. Tự sang sau 0,75 giây.']),
+    frame('10.10', 'Chính tả · chọn cách sửa', dcPlay({ done: 11, hearts: 1, stage: dcSpelling({ title: 'Chọn cách sửa', meaning: 'thuốc', letters: ['m', 'e', 'd', ['e', 'sel'], 'c', 'i', 'n', 'e'], fixes: [['y'], ['a'], ['i'], ['o'], ['']] }) }), ['Chạm đúng chữ: tiêu đề đổi, ba cách sửa trượt lên. Một chạm là xong.', 'Ba cách sửa là thẻ đáp án 60pt, không phải phím bàn phím. Chỉ "Xóa" (10.10a) mượn màu phím chức năng.', '<b>Câu nào cũng có 4 chữ rồi "Xóa"</b>, kể cả khi phải thay chữ như ở đây (chữ đúng, 2 chữ nhiễu và 1 chữ trông gần giống chữ sai do server sinh). Nếu chỉ lỗi thừa chữ mới có "Xóa" thì chơi vài lần là biết thấy "Xóa" là đáp án; "Xóa" lại hiếm khi đúng nên riêng phần chữ phải giữ đoán mò ở 1/4. Server soạn sẵn (<code>fixLetters</code>), app chỉ hiện.', 'Một hàng 5 thẻ cùng rộng (~63pt): 4 thẻ chữ dưới "Thay bằng", khe 16pt, rồi phím ⌫ dưới "Hoặc". Phím xóa chỉ có icon, như phím xóa của bàn phím iOS: chữ "Xóa" ở ngôn ngữ dài không vừa 63pt, và icon đủ rõ khi đi cùng màu phím chức năng và nhãn "Hoặc". VoiceOver đọc "Xóa".']),
+    frame('10.11', 'Chính tả · đúng', dcPlay({ done: 12, hearts: 1, answer: 'ok', stage: dcSpelling({ title: 'Chọn cách sửa', meaning: 'thuốc', letters: dcSpell('medicine'), all: 'ok', fixes: [['y'], ['a'], ['i', 'ok'], ['o'], ['']] }) }), ['Chữ sai bị ném đi, chữ đúng bay từ thẻ vào ô, cả từ chuyển xanh. Tự sang sau 0,75 giây.']),
     go('Qua ba chặng, còn mạng'),
     frame('10.12', 'Giữ hay cược', pzWager(), [
       'Nền Sun 50 thay nền đen: vẫn khác hẳn các màn câu hỏi, nhưng là cảm giác phần thưởng, không phải đe doạ. Mảnh úp phồng nhẹ theo nhịp trầm.',
@@ -3361,9 +3468,23 @@ document.getElementById('flows').innerHTML = [
       '"Mất mảnh vừa có": chỉ mảnh này, mảnh đã ghép vào tranh không bao giờ mất.',
     ]),
     go('Chơi tiếp'),
-    frame('10.12a', 'Cược · bước 1, tự tìm lỗi', dcPlay({ done: 13, right: pzStake(), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: dcSpell('priscribtion') }), over: pzSure }), ['<b>Không gợi ý số chữ sai</b> ở bất kỳ đâu, không có nghĩa hay câu ví dụ: chính tả không phụ thuộc nghĩa, và gợi nghĩa là gợi từ. Mỗi lượt có 1 đến 3 chữ sai nên không đoán được.', '<b>Chưa chấm gì cho tới khi bấm "Từ này đúng rồi".</b> Nút có ngay từ đầu: chỉ hiện sau khi sửa sẽ thành gợi ý.', 'Chỗ 3 mạng đổi thành mảnh đang cược.']),
-    frame('10.12b', 'Cược · chạm một chữ', dcPlay({ done: 13, right: pzStake(), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: ['p', 'r', ['i', 'sel'], 's', 'c', 'r', 'i', 'b', 't', 'i', 'o', 'n'], fixes: [['a'], ['e'], ['o']] }) }), ['Chữ nào cũng mở 3 cách thay, kể cả chữ đúng: nếu chỉ chữ sai mới có thì việc hiện ra đã là gợi ý. Chữ đúng có 3 chữ trông hoặc đọc gần giống.', 'Chạm lại chữ đó để đóng. Lúc này nút chấm tạm ẩn.']),
-    frame('10.12c', 'Cược · đã thay một chữ', dcPlay({ done: 13, right: pzStake(), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: ['p', 'r', ['e', 'edit'], 's', 'c', 'r', 'i', 'b', 't', 'i', 'o', 'n'] }), over: pzSure }), ['Chữ đã thay chỉ tô xanh nhạt để biết mình đã đổi chỗ nào, <b>không báo đúng hay sai</b>.', 'Chạm lại chữ đã thay thì chữ gốc nằm trong 3 lựa chọn, để đổi ý.', 'Còn lỗi thì sửa tiếp; tự thấy đúng rồi thì bấm. Ở đây còn chữ b.']),
+    frame('10.12a', 'Cược · bước 1, tự tìm lỗi', dcPlay({ done: 13, right: pzStake(), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: dcSpell('priscribtion'), keyboard: 'off', undo: 'off' }), over: pzSure }), [
+      '<b>Không gợi ý số chữ sai</b> ở bất kỳ đâu, không có nghĩa hay câu ví dụ: chính tả không phụ thuộc nghĩa, và gợi nghĩa là gợi từ. Mỗi lượt có 1 đến 3 chữ sai nên không đoán được. Chỗ 3 mạng đổi thành mảnh đang cược.',
+      '<b>Bàn phím luôn hiện</b> (câu cược thường phải sửa nhiều chỗ; bàn phím trượt lên xuống mỗi lần sửa làm màn hình nhảy liên tục) từ đầu, đứng yên một chỗ. Chưa chọn chữ nào thì phím mờ (60%) và không bấm được; dòng "Chạm một chữ để thay" nói phải làm gì trước.',
+      'Bàn phím giống nhau cho mọi chữ và có sẵn từ đầu, nên không lộ chữ nào sai hay sai mấy chữ.',
+      '<b>Chưa chấm gì cho tới khi bấm "Từ này đúng rồi".</b> Nút ghim ở đáy, có ngay từ đầu (chỉ hiện sau khi sửa sẽ thành gợi ý), luôn bấm được.',
+    ]),
+    frame('10.12b', 'Cược · chạm một chữ', dcPlay({ done: 13, right: pzStake(), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: ['p', 'r', ['i', 'sel'], 's', 'c', 'r', 'i', 'b', 't', 'i', 'o', 'n'], keyboard: true, undo: 'off' }), over: pzSure }), [
+      'Chạm một chữ: phím sáng lên, không có gì trượt vào. Nút chấm vẫn ở đó.',
+      'Gõ một phím: chữ được thay, chữ đang chọn bỏ chọn, phím mờ lại. Chạm lại chữ đang chọn cũng bỏ chọn.',
+      'Bấm "Từ này đúng rồi" lúc đang chọn một chữ: bỏ chọn rồi chấm, không cần đóng gì trước.',
+      'Chữ nào cũng mở <b>cùng một bàn phím</b> "Thay bằng" của bài sửa chính tả trong buổi học (a–z và Xóa), kể cả chữ đúng: không gì lộ chữ nào sai, đoán mò gần như không trúng. Chặng chính tả thường vẫn là thẻ chạm một lần (10.10).',
+    ]),
+    frame('10.12c', 'Cược · đã thay một chữ', dcPlay({ done: 13, right: pzStake(), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: ['p', 'r', ['e', 'edit'], 's', 'c', 'r', 'i', 'b', 't', 'i', 'o', 'n'], keyboard: 'off', undo: 'on' }), over: pzSure }), [
+      'Chữ đã thay tô xanh nhạt, <b>không báo đúng hay sai</b>. Bàn phím ở nguyên chỗ, mờ chờ chữ tiếp theo.',
+      'Đổi ý: "Hoàn tác" (góc phải hàng "Thay bằng") trả lại i, hoặc chạm lại chữ đó và gõ chữ khác.',
+      'Còn lỗi thì sửa tiếp; tự thấy đúng rồi thì bấm. Ở đây còn chữ b.',
+    ]),
     frame('10.12d', 'Cược · bước 2, trọng âm', dcPlay({ done: 13, right: pzStake(), stage: dcStress(PZ_WORD) }), ['Từ vừa sửa xong tách thành âm tiết. Không được nghe trước.', 'Không có câu ví dụ: mọi nghĩa của <i>prescription</i> nhấn cùng một chỗ. Từ nhấn theo nghĩa: 10.12d2.']),
     frame('10.12d2', 'Cược · bước 2, từ nhấn theo nghĩa', dcPlay({ done: 13, right: pzStake(), stage: dcStress(PZ_VARIES) }), ['Chỉ khi các nghĩa của từ nhấn khác nhau (<i>attribute</i>: danh từ AT·trib·ute, động từ at·TRIB·ute): một câu ví dụ của đúng nghĩa được hỏi, từ được tô, để người chơi tự đoán nghĩa, thay cho dòng nghĩa của câu thường (10.6a).', 'Chỉ có ở bước này: bước sửa chính tả không có, vì câu sẽ gợi ra từ. Từ đã viết đúng nên không cần che.']),
     frame('10.12e', 'Cược · thắng', dcPlay({ done: 13, right: pzStake(2), answer: 'ok', say: 'Bạn được ghép 2 mảnh!', stage: dcStress({ ...PZ_WORD, stressed: 1 }), over: dcConfetti }), ['Mảnh đang cược tách thành hai, pháo giấy, tiếng thắng. Giữ 1,9 giây rồi sang màn ghép.']),
@@ -3390,9 +3511,35 @@ document.getElementById('flows').innerHTML = [
     frame('10.2b', 'Vào chặng · Chính tả', dcPlay({ done: 10, hearts: 1, stage: dcIntro('scissors', 'Sửa chính tả', 'Chạm chữ viết sai') })),
     frame('10.3a', 'Ghép cặp · còn 2 cặp, nghĩa dài', dcPlay({ done: 4, stage: dcMatch(['employer', null, 'sample', null], [null, 'hàng mẫu', null, 'người sử dụng lao động']) }), ['Hết cặp để thay thì chỗ trống giữ nguyên. Nghĩa dài xuống dòng trong thẻ.']),
     frame('10.9a', 'Chính tả · chạm nhầm chữ', dcPlay({ done: 13, hearts: 1, breaking: true, answer: 'err', stage: dcSpelling({ meaning: 'khách hàng', letters: [['c', 'ok'], ['u', 'err'], ['s', 'ok'], ['t', 'ok'], ['o', 'ok'], ['m', 'ok'], ['e', 'ok'], ['r', 'ok']] }) }), ['Câu kết thúc ngay: ô chạm nhầm đỏ, chữ sai tự được sửa, rồi từ được đọc.']),
-    frame('10.10a', 'Chính tả · thừa một chữ', dcPlay({ done: 4, stage: dcSpelling({ title: 'Chọn cách sửa', meaning: 'lợi nhuận', letters: ['p', 'r', 'o', ['f', 'sel'], 'f', 'i', 't'], fixes: [['v'], ['b'], ['']] }) }), ['"Xóa" luôn đứng cuối. Chạm chữ nào trong cặp ff cũng được.']),
+    frame('10.10a', 'Chính tả · thừa một chữ', dcPlay({ done: 4, stage: dcSpelling({ title: 'Chọn cách sửa', meaning: 'lợi nhuận', letters: ['p', 'r', 'o', ['f', 'sel'], 'f', 'i', 't'], fixes: [['v'], ['b'], ['w'], ['h'], ['']] }) }), [
+      '"Xóa" luôn đứng cuối. Chạm chữ nào trong cặp ff cũng được. Lỗi thừa chữ chỉ có 2 chữ nhiễu trong dữ liệu: hai chữ còn lại (ở đây w, h) là chữ trông gần giống chữ thừa do server sinh, luôn sai.',
+      'Hai nhóm, mỗi nhóm một nhãn: "Thay bằng" trên 4 thẻ chữ, "Hoặc" trên phím ⌫; khe giữa hai nhóm 16pt (trong nhóm 8pt), mọi thẻ cùng rộng. Một nhãn chung thì phím xóa đọc thành một lựa chọn thay chữ.',
+      'Thẻ xóa là <b>phím chức năng</b>: nền Ink 100, cạnh dày Ink 300, chỉ có ⌫ (<code>delete.left</code>) Ink 800, như phím xóa xám cạnh các phím chữ trắng của bàn phím. Không Coral (Coral là sai).',
+      'Vẫn là thẻ đáp án cùng cỡ, một trong ba lựa chọn, chạm một lần là xong. Chạm rồi thì giống mọi thẻ: chọn Blue, đúng Green, sai Coral.',
+    ]),
+    frame('10.12h', 'Cược · xóa một chữ', dcPlay({ done: 13, right: pzStake(), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: ['p', 'r', 'e', 's', 'c', 'r', 'b', 't', 'i', 'o', 'n'], keyboard: 'off', undo: 'on' }), over: pzSure }), [
+      'Xóa là chữ biến mất, <b>từ khép lại</b>: hàng ô luôn là đúng từ đang có (ở đây prescrbtion), đọc liền một mạch như từ sẽ được chấm. Không ô trống, không chữ mờ hay gạch ngang.',
+      '<b>"↺ Hoàn tác"</b> ở góc phải hàng "Thay bằng", luôn cùng một chỗ: mỗi lần chạm gỡ một lần sửa gần nhất (xóa hay thay). Chưa sửa gì thì mờ (10.12a).',
+      'Không phải nhớ chữ đã xóa là gì, cũng không phải tìm chỗ đã xóa: hoàn tác tự trả đúng chữ về đúng chỗ.',
+    ]),
+    frame('10.12j', 'Cược · xóa nhiều chữ', dcPlay({ done: 13, right: pzStake(), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: ['p', ['e', 'edit'], 's', 'c', 'b', 't', 'i', 'n'], keyboard: 'off', undo: 'on' }), over: pzSure }), [
+      'Xóa nhiều chữ: từ ngắn lại, vẫn đọc được ngay (pescbtin). Từ không bao giờ dài hơn lúc đầu nên luôn vừa một hàng.',
+      'Gỡ nhiều lần xóa: chạm "Hoàn tác" nhiều lần, mỗi lần một bước lùi. Muốn gỡ một lần xóa từ sớm thì gỡ cả các lần sửa sau nó, như mọi trình soạn thảo; lịch sử của một từ ~12 chữ luôn ngắn.',
+      'Không có dấu chèn ở chỗ đã xóa: nó gợi là chèn được chữ ở bất kỳ đâu, mà trò chơi không có lỗi thiếu chữ.',
+    ]),
+    frame('10.12k', 'Cược · hoàn tác', dcPlay({ done: 13, right: pzStake(), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: ['p', ['e', 'edit'], 's', 'c', 'b', 't', 'i', ['o', 'back'], 'n'], keyboard: 'off', undo: 'on' }), over: pzSure }), [
+      'Hoàn tác: chữ vừa xóa (o) <b>quay về đúng chỗ</b>, các chữ bên cạnh dạt ra nhường chỗ, ô sáng Blue một nhịp (~0,6 giây) rồi về như thường, để thấy chữ gì vừa quay lại. Gỡ một lần thay chữ thì chữ cũ hiện lại tại chỗ, cũng sáng một nhịp.',
+      'VoiceOver đọc "Đã hoàn tác: chữ o, vị trí 11". Reduce Motion: không dạt, chỉ sáng.',
+      'Backend không đổi: hoàn tác gửi một <code>wager_letter</code> với chữ trước đó, như một lần gõ; server đã nhận gõ vào chỗ đã xóa.',
+    ]),
+    frame('10.12i', 'Cược · chính tả đúng', dcPlay({ done: 13, right: pzStake(), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: dcSpell('prescription'), all: 'ok' }) }), [
+      '<b>Có kết quả thì bàn phím ẩn</b> (trượt xuống), cùng nút chấm: không còn gì để sửa, và bàn phím ở lại sẽ mời sửa tiếp.',
+      'Từ chuyển xanh, không có dòng chữ, rồi sang bước trọng âm (10.12d).',
+    ]),
     frame('10.12f', 'Cược · thua', dcPlay({ done: 13, right: pzStake(0), answer: 'err', stage: dcStress({ ...PZ_WORD, stressed: 1, chosen: 0 }) }), ['Sai ở đâu cũng thua ngay. Mảnh đang cược mờ dần, không có hiệu ứng buồn. Mảnh đã ghép không bị động tới.']),
-    frame('10.12g', 'Cược · bấm "Từ này đúng rồi" khi còn lỗi', dcPlay({ done: 13, right: pzStake(0), answer: 'err', say: 'Vẫn còn lỗi', stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: ['p', 'r', 'e', 's', 'c', 'r', 'i', ['p', 'err'], 't', 'i', 'o', 'n'] }) }), ['Chỉ lúc này mới chấm: từ hiện đúng chính tả, những chỗ người chơi để sai hoặc sửa sai tô đỏ. Giữ 1,9 giây rồi sang 10.14c.']),
+    frame('10.12g', 'Cược · bấm "Từ này đúng rồi" khi còn lỗi', dcPlay({ done: 13, right: pzStake(0), answer: 'err', say: 'Vẫn còn lỗi', stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: ['p', 'r', 'e', 's', 'c', 'r', 'i', ['p', 'err'], 't', 'i', 'o', 'n'] }) }), [
+      'Chỉ lúc này mới chấm: bàn phím và nút ẩn ngay, từ hiện đúng chính tả, những chỗ người chơi để sai hoặc sửa sai tô đỏ. Giữ 1,9 giây rồi sang 10.14c.',
+    ]),
     frame('10.13c', 'Ghép tranh · sai ô', pzPlace({ total: 15, placed: pzFirst(15, 6), tray: [10, 9, 8], left: 1, hint: 'Chưa khớp. Thử ô khác nhé.' }), ['Một câu ngắn, không màu đỏ, không đếm số lần. Bức 15 mảnh: hình các mảnh gần giống nhau nên phải nhìn kỹ.']),
     frame('10.13d', 'Ghép tranh · sai 3 lần với một mảnh', pzPlace({ total: 15, placed: pzFirst(15, 6), tray: [10, 9, 8], left: 1, glow: 10, hint: 'Ô đúng đang sáng lên.' }), ['Không ai bị kẹt.']),
     frame('10.13e', 'Ghép tranh · mảnh cuối', pzPlace({ total: 10, placed: pzFirst(10, 9), tray: [1], left: 1 }), ['Chỉ còn một ô và một mảnh, đúng chỗ có mắt cá voi.']),

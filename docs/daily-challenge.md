@@ -255,12 +255,14 @@ Luật đi kèm:
 
 Bốn mức, mỗi mức 3 bức. Người mới sớm có vài bức hoàn chỉnh; bức 15 mảnh là thử thách cuối bộ.
 
+**Mức nào cũng một chủ thể trung tâm.** Mảnh được ghép úp mặt, theo hình dáng, nên chi tiết không giúp ghép; nó chỉ để xem khi mảnh lật lên. Số mảnh càng nhiều thì chủ thể càng nhiều thứ để khám phá, còn cảnh xung quanh vẫn tĩnh, để tranh không chật và mắt có chỗ nghỉ.
+
 | Bức | Số mảnh mỗi bức | Tổng cộng dồn | Độ chi tiết |
 |---|---|---|---|
-| 1–3 | 5 | 15 | Đơn giản: một chủ thể lớn trải khắp khung |
-| 4–6 | 8 | 39 | Vừa: một chủ thể và vài chi tiết phụ |
-| 7–9 | 10 | 69 | Khá nhiều: một chủ thể trong một cảnh đầy đủ |
-| 10–12 | 15 | 114 | Nhiều: cả một cảnh với hàng chục chi tiết nhỏ để khám phá |
+| 1–3 | 5 | 15 | Một chủ thể lớn trải khắp khung, gần như không có gì khác |
+| 4–6 | 8 | 39 | Chủ thể và một hai vật phụ |
+| 7–9 | 10 | 69 | Chủ thể trong khung cảnh của nó, cảnh xung quanh tĩnh |
+| 10–12 | 15 | 114 | Chủ thể tự nó đầy thứ để khám phá (ví dụ cả một thị trấn trên mai ốc); xung quanh tĩnh, chỉ có hoa văn và một hai vật nhỏ |
 
 **Bao lâu thì đủ bộ,** nếu trung bình mỗi lượt được 1 mảnh:
 
@@ -279,9 +281,12 @@ Số mảnh mỗi bức không đổi được sau khi ra mắt, nên chốt sau
 Tranh là tác phẩm để sưu tầm, không phải minh hoạ giao diện. Không theo phong cách hay chủ đề minh hoạ của app.
 
 - **Mỗi bức có một ý tưởng lạ** khiến người ta muốn nhìn lâu, ví dụ cá voi bơi qua thành phố đêm, chuyến tàu chạy dưới đáy biển. Cảnh tự do, không cần liên quan đến học từ.
-- **Có chất hội hoạ:** ánh sáng, chiều sâu, chất liệu. Màu tự do.
+- **Vẽ tay, được cách điệu:** hình khối do người vẽ thiết kế lại, bảng màu hẹp, phối cảnh phẳng; chiều sâu bằng các lớp chồng nhau, không bằng hiệu ứng ống kính. Không được trông như ảnh chụp rồi đổi phong cách; phép thử: "không ai chụp được tấm ảnh này".
 - **Mỗi bức có tên.** Tên chỉ hiện khi ghép xong. Tên được dịch ra mọi ngôn ngữ của app, dài tối đa 2 dòng.
-- **Một bộ, một chất liệu.** 12 bức trong bộ vẽ cùng chất liệu để nhìn ra là một bộ. Bộ sau đổi hẳn chất liệu, ví dụ màu bột, rồi khắc gỗ, rồi cắt giấy nhiều lớp. Chất liệu của bộ 1 chưa chọn.
+- **Một bộ, một chất liệu.** 12 bức trong bộ vẽ cùng chất liệu để nhìn ra là một bộ. Bộ 2027 là minh hoạ màu bột cách điệu kiểu sách tranh giữa thế kỷ 20 (ý tưởng, prompt và kết quả thử: [puzzle/2027.md](puzzle/2027.md)). Bộ sau đổi hẳn chất liệu, ví dụ khắc gỗ in màu, rồi cắt giấy nhiều lớp. Chất liệu chỉ chốt khi đạt ở cả một bức 5 mảnh lẫn một bức 15 mảnh.
+- **Điều lạ phải có lý do.** Nó mọc ra từ một điều thật về chủ thể (một đặc tính, một tập tính hay một truyền thuyết) và kể được trong một câu: ốc sên mang nhà trên lưng, nên ngôi nhà ấy là cả một thị trấn; sếu bay về phương bắc khi xuân tới, nên mang theo ngôi nhà chúng ở cạnh suốt mùa đông. Một hình ảnh lạ mà không trả lời được "vì sao?" thì chỉ là lạ cho có, và dễ trùng với tác phẩm có sẵn (ngôi nhà bay gợi ngay phim *Up*).
+- **Một điều lạ, còn lại phải hợp lý.** Điều lạ duy nhất là ý tưởng của bức (cá voi bay trên trời, thị trấn trên mai ốc); mọi thứ khác theo logic đời thường, và mỗi chi tiết phải trả lời được "vì sao nó ở đây?". Vật đặt đúng chỗ (thuyền không người thì đậu sát bến, buộc vào cọc), ánh sáng có nguồn (vệt vàng trên nước phải từ một cửa sổ hay ngọn đèn có thật), bóng phản chiếu khớp với vật, con vật làm việc hợp với nó. Không thêm vật chỉ để lấp chỗ trống. Khi soát, hỏi câu đó cho từng vật; vật nào không trả lời được thì sửa hoặc bỏ.
+- **Một bức, một vùng văn hoá.** Nhà cửa, cây cối, con vật, đồ vật và phong cảnh trong một bức đều thuộc cùng một nơi: sếu đầu đỏ đi với nhà nông thôn mái tranh vùng núi Nhật, không đi với nhà gỗ cửa chớp kiểu châu Âu. Chỉ trộn khi chính việc trộn là ý tưởng của bức. Mỗi vật phải có thật ở đúng nơi và mùa đó (loài vật, loài cây, kiểu nhà): kiểm tra trước khi viết prompt, không chọn theo cảm giác "trông giống nước đó". Vẽ một vùng như người ở đó nhìn thấy đời thường, không dựa vào biểu tượng sáo mòn (núi Phú Sĩ, hoa anh đào sai mùa) hay biểu tượng tôn giáo (đền, chùa, cổng torii). Cả bộ trải qua nhiều vùng, vì người chơi ở nhiều nước.
 - **Không mảnh nào trống.** Mảnh nào lật lên cũng có thứ để xem, kể cả ở vùng trời và nước.
 - Không chữ, số, logo, chữ ký (AI hay viết sai), không người (dễ hỏng mặt và tay), không Syllie.
 
@@ -297,24 +302,16 @@ Tranh là tác phẩm để sưu tầm, không phải minh hoạ giao diện. Kh
 
 Không ghi tên hoạ sĩ vào prompt. Công cụ phải cho phép dùng ảnh trong app thương mại và cho người dùng chia sẻ lại.
 
-Prompt mẫu, thay phần trong ngoặc vuông:
+Mỗi bộ có một file riêng (`docs/puzzle/<năm>.md`) giữ đoạn Style chung, prompt từng bức và kết quả thử.
 
-```text
-Square full-bleed storybook painting: [a giant glowing whale swimming slowly
-above a sleeping city at night, tiny lit windows, rooftop gardens, cats watching].
-Dreamlike and poetic, one surprising idea. [Rich gouache texture, visible brushwork],
-dramatic light, strong depth, bold harmonious colors.
-[Intricate: dozens of small details to discover in every part of the image.]
-Something interesting in every area, no large empty regions.
-No text, letters, numbers, logos, signature, border or human figures.
-```
+**Prompt đi theo khối, đoạn Style luôn đứng đầu** và giống hệt nhau ở cả 12 bức; mô tả bức tranh đến sau: `STYLE` → `SCENE` → `SUBJECT` → `AROUND IT` → `COLOUR` → `COMPOSITION` → `EXCLUDE`. Khi có ảnh mẫu phong cách thì dùng nó cho mọi bức sau. Đoạn Style phải tả sự cách điệu (hình khối thiết kế lại, bảng màu hẹp, phối cảnh phẳng, không hiệu ứng ống kính), không chỉ tên chất liệu: chỉ đổi tên chất liệu thì AI vẫn dựng cảnh như ảnh chụp rồi phủ chất liệu lên.
 
-Dòng độ chi tiết đổi theo số mảnh:
+Dòng `COMPOSITION` đổi theo số mảnh:
 
-- 5 mảnh: `Simple, bold composition with one large subject that reaches across the whole frame.`
-- 8 mảnh: `Moderate detail: one main subject and a few secondary elements around it.`
-- 10 mảnh: `Rich detail: one main subject in a complete scene with many secondary elements.`
-- 15 mảnh: dòng `Intricate` ở trên.
+- 5 mảnh: `Simple and bold, one large subject that fills most of the frame, readable at a very small size. Only [liệt kê các thứ được có]; nothing else.`
+- 8 mảnh: `One large central subject with one or two secondary elements; calm surroundings.`
+- 10 mảnh: `One central subject in its setting; the setting is calm and simple so the subject stands out.`
+- 15 mảnh: `A clear hierarchy: one central subject that is itself full of small things to discover; calm surroundings with pattern and one or two small elements, room for the eye to rest. Every area still has pattern or texture to look at, no blank regions.`
 
 ### Bộ sưu tập
 
@@ -628,5 +625,4 @@ Nhóm thử nhỏ nên đây là tín hiệu, không phải số liệu chắc c
 
 ## 8. Chưa chốt
 
-- **Chất liệu của bộ 1.** Ảnh demo trong mockup (`docs/puzzle/whale-demo.jpg`, kiểu tranh khắc gỗ) mới để thử giao diện. Ảnh 1254 px, nhỏ hơn mức 2048 px cần cho bản thật.
 - **Tranh cho bản thử.** Đề xuất làm trước 2 bức thật. Mảnh tranh giờ là phần thưởng duy nhất; thử bằng hình tạm thì kết quả kém sẽ không biết do trò chơi hay do tranh.

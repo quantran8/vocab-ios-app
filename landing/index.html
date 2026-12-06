@@ -146,6 +146,54 @@ tailwind.config = {
 .stamp.empty { background: none; outline: 0; box-shadow: none; border: 2px dashed #E2E2E7; border-radius: 4px; rotate: 0deg; }
 :lang(ar) .stamp, :lang(id) .stamp { font-size: 10px; }
 
+/* Puzzle demo (b4): a short game in three rounds, then the won piece flies into the painting and flips. Driven by puzzle() below. */
+#pzBoard svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pz-back, .pz-front { transform-box: view-box; }
+.pz-back, .pz-ring { opacity: 0; }
+.pz-front { transform: scaleX(0); }
+.pz-slot { transition: opacity 300ms ease; }
+#pzBoard.won .pz-back { opacity: 1; animation: pzFlipOut 170ms ease-in 120ms forwards; }
+#pzBoard.won .pz-front { animation: pzFlipIn 200ms ease-out 290ms forwards; }
+#pzBoard.won .pz-ring { animation: pzRing 1.4s ease 450ms forwards; }
+#pzBoard.undo .pz-slot { opacity: 0; }
+.pz-edge { transition: opacity 200ms ease; }
+#pzBoard.won .pz-edge { opacity: 0; }
+/* Last piece in: the seams go and the picture brightens for a moment (the app's "picture done"); its name replaces "Painting 1 of 12". */
+.pz-full { opacity: 0; }
+#pzBoard.won .pz-full { animation: pzDone 900ms ease 650ms forwards; }
+@keyframes pzDone { 45% { opacity: 1; filter: brightness(1.18); } to { opacity: 1; filter: none; } }
+.pz-label > span { grid-area: 1 / 1; transition: opacity 250ms ease, transform 250ms ease; }
+.pz-name { opacity: 0; transform: translateY(6px); }
+#pzCard.won .pz-of { opacity: 0; }
+#pzCard.won .pz-name { opacity: 1; transform: none; transition-delay: 900ms; }
+.pz-count > span { grid-area: 1 / 1; transition: opacity 250ms ease, transform 250ms ease; }
+.pz-now { opacity: 0; transform: translateY(8px); }
+#pzCard.won .pz-was { opacity: 0; }
+#pzCard.won .pz-now { opacity: 1; transform: none; }
+#pzStage { transition: opacity 200ms ease; }
+#pzStage.out { opacity: 0; }
+.pz-seg { transition: background-color 250ms ease; }
+.pz-seg.on { background: #3E68DB; }
+/* Game tiles: the app's answer tiles (TILE in docs/ui-mockup.html), smaller. */
+.gt { display: grid; place-items: center; border-radius: 12px; border: 2px solid #E2E2E7; background: #fff; padding: 0 6px; text-align: center; font-weight: 600; line-height: 1.15; box-shadow: 0 3px 0 #E2E2E7;
+  transition: background-color 200ms, border-color 200ms, color 200ms, box-shadow 200ms, transform 200ms, opacity 250ms; }
+.gt.sel { border-color: #3E68DB; background: #EEF3FD; color: #28449E; box-shadow: 0 3px 0 #BACCF6; }
+.gt.ok { border-color: #2BC86A; background: #EAFBF1; color: #12673A; box-shadow: 0 3px 0 #A0EABE; }
+.gt.gone { opacity: 0; transform: scale(.9); }
+.gt.big { transform: scale(1.06); }
+.gt.tap { animation: gtTap 200ms ease; }
+.pz-fix, .pz-ipa { opacity: 0; transition: opacity 220ms ease, transform 220ms ease; }
+.pz-fix { transform: translateY(8px); }
+.pz-fix.on, .pz-ipa.on { opacity: 1; transform: none; }
+.pz-speak.ping { animation: ping 600ms ease; }
+.pz-prize { animation: prize 380ms cubic-bezier(.34,1.4,.64,1) both; }
+@keyframes gtTap { 40% { transform: translateY(3px); box-shadow: none; } }
+@keyframes ping { 50% { transform: scale(1.1); } }
+@keyframes prize { from { opacity: 0; transform: scale(.4); } }
+@keyframes pzFlipOut { to { transform: scaleX(0); } }
+@keyframes pzFlipIn { to { transform: scaleX(1); } }
+@keyframes pzRing { 25% { opacity: 1; } to { opacity: 0; } }
+
 /* Rive host: canvas over a PNG fallback */
 .rive { position: relative; }
 .rive canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 200ms; }
@@ -166,6 +214,9 @@ tailwind.config = {
   .curve circle, .srow { opacity: 1; }
   .pron-word span { color: var(--to); }
   .score-ring .val { stroke-dashoffset: calc(100 - var(--v)); }
+  #pzBoard.won .pz-back { opacity: 0; }
+  #pzBoard.won .pz-front { transform: none; }
+  #pzBoard.won .pz-full { opacity: 1; }
 }
 </style>
 </head>
@@ -183,6 +234,8 @@ tailwind.config = {
   <symbol id="t-reorder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="4" width="8" height="8" rx="2"/><rect x="13.5" y="12" width="8" height="8" rx="2"/><path d="M14 7h4.5l-1.5-1.5M10 17H5.5L7 18.5" stroke-linecap="round"/></g></symbol>
   <symbol id="t-match" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/></g></symbol>
   <symbol id="t-surgery" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M10.5 12h.01M13.5 12h.01M12 10.5h.01M12 13.5h.01" stroke-linecap="round" stroke-width="2.4"/></g></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 1-1h11l-2 4 2 4H5"/></g></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></g></symbol>
@@ -415,6 +468,38 @@ tailwind.config = {
         </div>
       </div>
     </div>
+
+    <!-- Puzzle Challenge (docs/daily-challenge.md): a short game (match, stress, spelling, as in the app's flow 10), then the won piece
+         flies into the last empty place of painting 1 of the 2027 set (the koi's head: the subject comes last), cut in 5 like the app (PuzzleCut), flips and completes it.
+         Words echo the block's message, like the other demos: bold, reward, masterpiece, victory.
+         Loops while on screen; with reduced motion it shows the finished state. -->
+    <div class="mt-24 grid items-center gap-9 lg:mt-32 lg:grid-cols-2 lg:gap-[72px]">
+      <div class="in-view lg:order-2">
+        <h3 class="h3 mb-3.5" data-i18n="b4.h">Take the challenge. Win the painting.</h3>
+        <p class="lead" data-i18n="b4.p">A quick game with the words you’ve learned. Every win earns a piece of a painting.</p>
+        <ul class="mt-6 grid gap-3">
+          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b4.c2">Feeling bold? Bet your piece to win two</span></li>
+          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b4.c3">A new set of 12 paintings to collect each year</span></li>
+        </ul>
+      </div>
+      <div class="in-view rounded-[32px] bg-coral-50 p-6 sm:p-9" role="img" data-i18n-aria="pz.aria" aria-label="Example: a quick game of matching, stress and spelling wins the last piece, which completes a koi painting">
+        <div class="relative mx-auto grid max-w-[380px] gap-3 rounded-[20px] bg-white p-4 sm:p-5" id="pzCard" aria-hidden="true">
+          <div class="rounded-2xl bg-ink-50 p-3.5" dir="ltr">
+            <div class="flex items-center gap-3">
+              <span class="min-w-0 flex-1 truncate text-[13px] font-bold uppercase tracking-[1px] text-ink-500" id="pzRound"></span>
+              <span class="flex gap-1" id="pzSegs"><i class="pz-seg h-1.5 w-5 rounded-full bg-ink-200"></i><i class="pz-seg h-1.5 w-5 rounded-full bg-ink-200"></i><i class="pz-seg h-1.5 w-5 rounded-full bg-ink-200"></i></span>
+              <span class="flex gap-0.5 text-coral-500"><svg class="h-[18px] w-[18px]"><use href="#i-heart"/></svg><svg class="h-[18px] w-[18px]"><use href="#i-heart"/></svg><svg class="h-[18px] w-[18px]"><use href="#i-heart"/></svg></span>
+            </div>
+            <div class="mt-3 h-[132px]" id="pzStage"></div>
+          </div>
+          <div class="flex items-end justify-between gap-3 pt-1">
+            <div><b class="pz-count grid text-[26px] font-extrabold tabular-nums tracking-[-.6px]" dir="ltr"><span class="pz-was">4/5</span><span class="pz-now">5/5</span></b><small class="block text-[13px] font-semibold text-ink-500" data-i18n="pz.pieces">Puzzle pieces</small></div>
+            <span class="pz-label grid pb-0.5 text-end text-[13px] font-semibold text-ink-500"><span class="pz-of" data-i18n="pz.of" data-n="1">Painting 1 of 12</span><span class="pz-name italic text-ink-800" data-i18n="pz.name">The Koi above the Falls</span></span>
+          </div>
+          <div class="relative aspect-square overflow-hidden rounded-2xl" dir="ltr" id="pzBoard"></div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -631,6 +716,143 @@ tailwind.config = {
       const fmt = new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' });
       box.innerHTML = DAYS.map(d => `<span class="stamp">${fmt.format(new Date(Date.UTC(2026, 10, 30 + d)))}${icon('i-check')}</span>`).join('') + '<span class="stamp empty"></span>';
     });
+  })();
+
+  /* Puzzle board: the app's 5-piece cut (PuzzleCut.swift / pzPieces in docs/ui-mockup.html) on a 220-unit picture.
+     Pieces are numbered left to right, top to bottom: 0 1 on top, 2 3 4 below. */
+  (function puzzle() {
+    const Z = 220, KNOB = 12, ROWS = [[.46, .54], [.36, .3, .34]], H = Z / ROWS.length;
+    function edge(a, b, r, seed) {
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+      const rnd = k => { const v = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+      const side = rnd(1) < .5 ? -1 : 1, c = L * (.42 + rnd(2) * .16), P = (u, v) => [a[0] + ux * u - uy * v * side, a[1] + uy * u + ux * v * side];
+      const line = (p, q) => [p, q, q];
+      if (!r || L < r * 3.6) return { a, segs: [line(a, b)] };
+      const k = r, from = P(c - .62 * k, 0), to = P(c + .62 * k, 0);
+      return { a, segs: [line(a, from),
+        [P(c - .3 * k, 0), P(c - .34 * k, .3 * k), P(c - .55 * k, .62 * k)], [P(c - .98 * k, 1.12 * k), P(c - .6 * k, 1.72 * k), P(c, 1.72 * k)],
+        [P(c + .6 * k, 1.72 * k), P(c + .98 * k, 1.12 * k), P(c + .55 * k, .62 * k)], [P(c + .34 * k, .3 * k), P(c + .3 * k, 0), to], line(to, b)] };
+    }
+    const reverse = ({ a, segs }) => ({ a: segs.at(-1)[2], segs: segs.map(([c1, c2], i) => [c2, c1, i ? segs[i - 1][2] : a]).reverse() });
+    const xs = ROWS.map(w => w.reduce((s, x) => [...s, s.at(-1) + x * Z], [0]).map((x, i, all) => i === all.length - 1 ? Z : x));
+    let seed = 5;
+    const across = Array.from({ length: ROWS.length + 1 }, (_, b) => {
+      const outer = b === 0 || b === ROWS.length, cuts = outer ? xs[b ? b - 1 : 0] : [...new Set([...xs[b - 1], ...xs[b]])].sort((p, q) => p - q);
+      return cuts.slice(1).map((x, i) => ({ from: cuts[i], to: x, edge: edge([cuts[i], b * H], [x, b * H], outer ? 0 : KNOB, ++seed) }));
+    });
+    const down = xs.map((x, row) => x.map((v, i) => edge([v, row * H], [v, (row + 1) * H], i === 0 || i === x.length - 1 ? 0 : KNOB, ++seed)));
+    const pieces = xs.flatMap((x, row) => x.slice(1).map((right, i) => {
+      const left = x[i], span = b => across[b].filter(e => e.from >= left - .01 && e.to <= right + .01).map(e => e.edge);
+      const loop = [...span(row), down[row][i + 1], ...span(row + 1).reverse().map(reverse), reverse(down[row][i])];
+      const pts = loop.flatMap(e => e.segs.flat()), X = pts.map(p => p[0]), Y = pts.map(p => p[1]), f = p => p.map(n => n.toFixed(1)).join(' ');
+      return { d: `M${f(loop[0].a)}${loop.flatMap(e => e.segs.map(s => 'C' + s.map(f).join(' '))).join('')}Z`,
+        box: [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)], cx: (left + right) / 2, cy: (row + .5) * H };
+    }));
+
+    const PLACED = [0, 2, 3, 4], NEW = 1, SUN = 'fill="#FFD84A" stroke="#E09A00" stroke-width="1.2"';
+    const img = clip => `<image href="assets/puzzle-koi.jpg" width="${Z}" height="${Z}" preserveAspectRatio="none" clip-path="url(#${clip})"/>`;
+    const seam = i => `<path d="${pieces[i].d}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".9"/>`;
+    const { d, cx, cy } = pieces[NEW], origin = `transform-origin:${cx}px ${cy}px`;
+    const board = $('#pzBoard'), card = $('#pzCard'), stage = $('#pzStage'), round = $('#pzRound'), segs = [...$('#pzSegs').children];
+    board.innerHTML = `<svg viewBox="0 0 ${Z} ${Z}">
+      <clipPath id="pzOn">${PLACED.map(i => `<path d="${pieces[i].d}"/>`).join('')}</clipPath><clipPath id="pzNew"><path d="${d}"/></clipPath>
+      <path d="${d}" fill="#F7F7F9" stroke="#C8C8D0" stroke-width="1.2"/>
+      ${img('pzOn')}${PLACED.map(seam).join('')}
+      <g class="pz-slot"><g class="pz-back" style="${origin}"><path d="${d}" fill="#E09A00" transform="translate(0 2.5)"/><path d="${d}" ${SUN}/></g>
+      <g class="pz-front" style="${origin}">${img('pzNew')}${seam(NEW)}</g>
+      <path class="pz-ring" d="${d}" fill="none" stroke="#FFB800" stroke-width="2.4"/></g>
+      <clipPath id="pzHole"><path d="${d}"/></clipPath>
+      <rect class="pz-edge" x=".9" y=".9" width="${Z - 1.8}" height="${Z - 1.8}" fill="none" stroke="#C8C8D0" stroke-width="1.8" clip-path="url(#pzHole)"/>
+      <image class="pz-full" href="assets/puzzle-koi.jpg" width="${Z}" height="${Z}" preserveAspectRatio="none"/></svg>`;
+    // The board's rounded corners clip the empty places' outlines: an inset frame, clipped to each empty place, redraws them.
+    // Its radius follows the board's 16 pt corner at the board's current scale.
+    new ResizeObserver(() => board.querySelectorAll('.pz-edge').forEach(r => r.setAttribute('rx', (16 * Z / board.clientWidth).toFixed(1)))).observe(board);
+
+    // Face down: shape only, in Sun with a depth edge (pzBack in the mockup). k: points per picture unit.
+    const back = (i, k) => {
+      const [l, t, r, b] = pieces[i].box, m = 2, w = r - l + m * 2, h = b - t + m * 2 + 3;
+      return `<svg width="${(w * k).toFixed(1)}" height="${(h * k).toFixed(1)}" viewBox="${(l - m).toFixed(1)} ${(t - m).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}">
+        <path d="${pieces[i].d}" fill="#E09A00" transform="translate(0 2.5)"/><path d="${pieces[i].d}" ${SUN}/></svg>`;
+    };
+    const fit = (i, w, h) => { const [l, t, r, b] = pieces[i].box; return Math.min(w / (r - l + 4), h / (b - t + 7)); };
+
+    /* The game's three rounds. Words are English; meanings follow the page language. */
+    const tile = (txt, cls, attrs = '') => `<span class="gt ${cls}" ${attrs}>${txt}</span>`;
+    const STAGES = {
+      match: () => `<div class="grid h-full grid-cols-2 gap-x-2.5 gap-y-2">
+        ${tile('bold', 'h-[60px] text-[17px]', 'lang="en" data-k="w0"')}${tile(t('pz.reward'), 'h-[60px] text-[16px]', 'dir="auto" data-k="m1"')}
+        ${tile('reward', 'h-[60px] text-[17px]', 'lang="en" data-k="w1"')}${tile(t('pz.bold'), 'h-[60px] text-[16px]', 'dir="auto" data-k="m0"')}</div>`,
+      stress: () => `<div class="flex h-full flex-col justify-between">
+        <div class="flex h-[60px] items-center justify-center gap-3"><span class="pz-speak grid h-12 w-12 place-items-center rounded-full bg-blue-500 text-white shadow-[0_3px_0_#28449E]"><svg class="h-6 w-6"><use href="#i-vol"/></svg></span><span class="pz-ipa text-[17px] text-ink-500">/ˈmæstərpiːs/</span></div>
+        <div class="grid grid-cols-3 gap-2" lang="en">${['mas', 'ter', 'piece'].map((s, i) => tile(s, 'h-[56px] text-[19px]', `data-k="s${i}"`)).join('')}</div></div>`,
+      spelling: () => `<div class="flex h-full flex-col justify-between">
+        <div class="truncate text-center text-[16px] font-bold" dir="auto">${t('pz.victory')}</div>
+        <div class="flex justify-center gap-1" lang="en">${'victery'.split('').map((c, i) => tile(c, 'h-[40px] w-[30px] font-mono text-[18px] font-bold', `data-k="l${i}"`)).join('')}</div>
+        <div class="pz-fix grid grid-cols-3 gap-2" lang="en">${['a', 'o', 'u'].map(c => tile(c, 'h-[40px] font-mono text-[18px] font-bold', `data-k="f${c}"`)).join('')}</div></div>`,
+      prize: () => `<div class="flex h-full flex-col items-center justify-center gap-2"><span class="pz-prize" id="pzPrize">${back(NEW, fit(NEW, 74, 74))}</span><b class="text-[17px] font-extrabold text-sun-800">${t('pz.won')}</b></div>`,
+    };
+    const ROUND = { match: 'pz.r1', stress: 'pz.r2', spelling: 'pz.r3' };
+    const q = k => stage.querySelector(`[data-k="${k}"]`);
+    const tap = el => { el.classList.remove('tap'); void el.offsetWidth; el.classList.add('tap'); };
+    const show = name => { stage.innerHTML = STAGES[name](); round.textContent = ROUND[name] ? t(ROUND[name]) : ''; };
+
+    // A pending wait rejects once the demo is stopped (off screen, or the language changed).
+    let run = 0;
+    const wait = (ms, id) => new Promise((ok, stop) => setTimeout(() => (id === run ? ok() : stop()), ms));
+    function reset() {
+      board.classList.remove('won', 'undo'); card.classList.remove('won');
+      segs.forEach(s => s.classList.remove('on'));
+      card.querySelectorAll('.pz-fly').forEach(n => n.remove());
+    }
+    async function swap(name, id) { stage.classList.add('out'); await wait(200, id); show(name); stage.classList.remove('out'); }
+    async function pick(a, b, id) {
+      tap(q(a)); q(a).classList.add('sel'); await wait(450, id);
+      tap(q(b)); q(a).classList.replace('sel', 'ok'); q(b).classList.add('ok'); await wait(450, id);
+      q(a).classList.add('gone'); q(b).classList.add('gone'); await wait(250, id);
+    }
+    // The piece leaves the game and lands face down on its place, at the board's scale, then flips.
+    async function fly(id) {
+      const src = $('#pzPrize svg'), cr = card.getBoundingClientRect(), br = board.getBoundingClientRect(), sr = src.getBoundingClientRect();
+      const s = br.width / Z, [l, tp, r, b] = pieces[NEW].box, m = 2;
+      const x = br.left - cr.left + (l - m) * s, y = br.top - cr.top + (tp - m) * s, w = (r - l + m * 2) * s;
+      const clone = src.cloneNode(true);
+      clone.classList.add('pz-fly');
+      Object.assign(clone.style, { position: 'absolute', left: `${x}px`, top: `${y}px`, width: `${w}px`, height: 'auto', transformOrigin: '0 0', zIndex: 5, filter: 'drop-shadow(0 10px 12px rgba(19,18,23,.25))' });
+      card.append(clone); src.style.visibility = 'hidden';
+      clone.animate([{ transform: `translate(${sr.left - cr.left - x}px, ${sr.top - cr.top - y}px) scale(${sr.width / w})` }, { transform: 'none' }],
+        { duration: 650, easing: 'cubic-bezier(.5,0,.2,1)' });
+      await wait(650, id);
+      board.classList.add('won'); await wait(120, id); clone.remove();
+      await wait(330, id); card.classList.add('won');
+    }
+    async function play(id) {
+      for (;;) {
+        reset(); show('match'); stage.classList.remove('out'); await wait(700, id);
+        await pick('w0', 'm0', id); await pick('w1', 'm1', id); segs[0].classList.add('on'); await wait(250, id);
+        await swap('stress', id); await wait(350, id);
+        $('.pz-speak', stage).classList.add('ping'); await wait(900, id);
+        tap(q('s0')); q('s0').classList.add('ok', 'big'); $('.pz-ipa', stage).classList.add('on'); await wait(450, id);
+        segs[1].classList.add('on'); await wait(500, id);
+        await swap('spelling', id); await wait(700, id);
+        tap(q('l4')); q('l4').classList.add('sel'); $('.pz-fix', stage).classList.add('on'); await wait(650, id);
+        tap(q('fo')); q('fo').classList.add('sel'); await wait(250, id);
+        q('l4').textContent = 'o'; stage.querySelectorAll('[data-k^="l"]').forEach(n => { n.classList.remove('sel'); n.classList.add('ok'); });
+        q('fo').classList.replace('sel', 'ok'); segs[2].classList.add('on'); await wait(800, id);
+        await swap('prize', id); await wait(650, id);
+        await fly(id); await wait(3600, id);
+        board.classList.add('undo'); card.classList.remove('won'); stage.classList.add('out'); await wait(350, id);
+      }
+    }
+    function finished() { // the end state, for reduced motion
+      reset(); show('spelling'); round.textContent = t('pz.r3');
+      q('l4').textContent = 'o'; stage.querySelectorAll('[data-k^="l"]').forEach(n => n.classList.add('ok'));
+      $('.pz-fix', stage).classList.add('on'); q('fo').classList.add('ok');
+      segs.forEach(s => s.classList.add('on')); board.classList.add('won'); card.classList.add('won');
+    }
+    let visible = false;
+    const start = () => { const id = ++run; if (reduce) finished(); else if (visible) play(id).catch(() => {}); };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); else run++; }, { threshold: .35 }).observe(card);
+    listeners.push(() => { if (reduce || visible) start(); else show('match'); });
   })();
 
   Syllie($('#finalPet'));

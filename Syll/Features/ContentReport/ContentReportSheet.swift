@@ -186,44 +186,24 @@ struct ContentReportButton: View {
 
 private struct ContentReportPresenter: ViewModifier {
     @Binding var target: ContentReportTarget?
-    @Environment(\.motion) private var motion
-    @State private var toast: String?
-    @State private var toastToken = UUID()
+    @Environment(\.showToast) private var showToast
 
     func body(content: Content) -> some View {
         content
             .sheet(item: $target) { target in
                 ContentReportSheet(target: target) {
                     self.target = nil
-                    showToast(String(localized: "Report sent. Thank you!", bundle: .appLanguage))
+                    showToast(.success(String(localized: "Report sent. Thank you!", bundle: .appLanguage)))
                 }
             }
-            .overlay(alignment: .bottom) {
-                if let toast {
-                    ToastView(text: toast)
-                        .padding(.horizontal, Spacing.screenGutter)
-                        .padding(.bottom, Spacing.s)
-                        .transition(motion.popTransition)
-                        .allowsHitTesting(false)
-                }
-            }
-    }
-
-    private func showToast(_ text: String) {
-        let token = UUID()
-        toastToken = token
-        motion.perform(MotionTokens.feedback) { toast = text }
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2.4))
-            guard toastToken == token else { return }
-            motion.perform(MotionTokens.press) { toast = nil }
-        }
     }
 }
 
 extension View {
     /// Presents the report sheet for `target` and confirms a sent report with a toast over this view.
+    /// Its own toast host, because the view may itself be in a sheet (word detail), which covers the app's.
     func contentReportSheet(_ target: Binding<ContentReportTarget?>) -> some View {
         modifier(ContentReportPresenter(target: target))
+            .toastHost()
     }
 }

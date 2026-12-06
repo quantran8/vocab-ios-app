@@ -361,7 +361,7 @@ Mặt nút Ink dùng ink-800 trên cạnh ink-950 (đổi từ ink-700 ngày 14/
 
 ### 5.5 Thẻ đáp án
 
-Cao 60pt (thẻ nối cặp 84pt), viền 2pt, luôn có cạnh dày 3pt. Ba cách sửa chính tả của Thử thách ghép tranh cũng là thẻ này, xếp ngang, không có card bao ngoài: chữ cái 20pt Semibold, "Xóa" 16pt. Chữ căn giữa, 22pt (thẻ nối cặp 19pt), Regular ở mọi trạng thái: không in đậm khi chọn, vì chữ đậm hơn làm dòng chữ nhảy. Màu đổi ngay khi chạm. Đúng/sai chỉ thể hiện bằng màu thẻ, không có dấu ✓/✕.
+Cao 60pt (thẻ nối cặp 84pt), viền 2pt, luôn có cạnh dày 3pt. Các cách sửa chính tả của Thử thách ghép tranh (4 chữ rồi "Xóa", câu nào cũng vậy) cũng là thẻ này, không có card bao ngoài: chữ cái 20pt Semibold. Một hàng 5 thẻ cùng rộng: 4 thẻ chữ dưới "Thay bằng", khe 16pt, rồi phím xóa dưới "Hoặc". Phím xóa chỉ có ⌫ (như bàn phím iOS; chữ "Xóa" không vừa ~63pt ở ngôn ngữ dài), VoiceOver đọc "Xóa", và màu phím chức năng khi chưa chọn: nền Ink 100, cạnh dày Ink 300, chữ Ink 800 (như phím xóa xám của bàn phím); chạm rồi thì như mọi thẻ. Không bao giờ Coral. Chữ căn giữa, 22pt (thẻ nối cặp 19pt), Regular ở mọi trạng thái: không in đậm khi chọn, vì chữ đậm hơn làm dòng chữ nhảy. Màu đổi ngay khi chạm. Đúng/sai chỉ thể hiện bằng màu thẻ, không có dấu ✓/✕.
 
 | Trạng thái          | Giao diện                                                       |
 | ------------------- | --------------------------------------------------------------- |
@@ -403,6 +403,17 @@ Quy tắc của khung xám (`Skeleton.swift`, frame 9.4–9.4e):
 - Danh sách vẽ 6–8 dòng, trang tiếp theo 2 dòng. Đã có dữ liệu cũ thì giữ dữ liệu cũ khi tải lại, không quay về khung.
 - Vệt sáng trắng lướt theo chiều đọc, mọi card cùng nhịp; viền card đứng yên. Reduce Motion: khung đứng yên.
 - VoiceOver đọc mỗi khung là một mục "Đang tải".
+
+### 5.8 Toast
+
+Một dòng xác nhận việc người học vừa làm đã xong (`Toast.swift`, frame 8.6–8.6c; lưu lỗi trong sheet: 4.2b): "Đã cập nhật lịch học", "Đã gửi báo cáo. Cảm ơn bạn!".
+
+- **Ở trên**, ngay dưới thanh trạng thái, trượt xuống từ mép trên (Reduce Motion: chỉ mờ dần). Không bao giờ ở dưới: chỗ đó là của nút chính và tab bar.
+- Capsule trắng ôm vừa chữ (rộng tối đa bằng màn trừ lề 24), viền thẻ 2pt Ink 200 và một bóng mềm: thứ duy nhất nổi trên nội dung nên là card duy nhất có bóng; viền giữ nó tách khỏi card trắng bên dưới. Cao tối thiểu 48, bo 24: một dòng là capsule, hai dòng (tối đa) giữ góc bo đó.
+- Đầu dòng là icon tròn đặc 24pt nói loại toast, để biết trước khi đọc: **thành công** Green 500 ✓, **thông tin** Blue 500 i, **lỗi** Coral 500 !. Chữ callout semibold Ink 900, căn đầu dòng. Không có loại cảnh báo (Sun trên nền trắng không đủ tương phản).
+- Lỗi đi bằng toast chỉ khi không có chỗ nào báo tại chỗ. Lưu trong một sheet mà lỗi thì sheet ở lại, lỗi hiện ngay trên nút, giữ nháp (sheet Trình độ / Trọng tâm / Lịch học, báo lỗi nội dung).
+- Một toast mỗi lúc: toast mới thay toast cũ, không xếp chồng. Không có ✕: tự ẩn sau 2 s + 0,04 s mỗi ký tự (tối đa 6 s, thêm 3 s khi VoiceOver bật), vuốt lên để ẩn sớm. Thành công kèm haptic success, lỗi kèm haptic error; VoiceOver đọc ngay khi hiện.
+- Host đặt ở gốc app nên toast còn khi màn đổi bên dưới; một view có thể nằm trong sheet (báo lỗi nội dung từ Chi tiết từ) có host riêng, vì sheet che host gốc.
 
 ---
 
@@ -482,7 +493,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 | Gõ từ              | Nhãn "Câu trả lời của bạn", ô nhập lớn, có gợi ý theo nấc                                                                                      |
 | Xếp chữ            | Ô chữ 54×54; từ dài thì mọi ô thu hẹp đều để cả từ nằm trên một dòng. Vùng trả lời là dòng kẻ; chữ đã dùng để lại ô xám để hàng chữ không nhảy |
 | Nối cặp            | Hai cột thẻ cao bằng nhau; cặp đúng khóa màu Green, đang chọn màu Blue                                                                         |
-| Sửa lỗi chính tả   | Chạm một ô chữ để mở bàn phím "Thay bằng" trong card; phím cao 50pt, chữ 20pt, card đệm ngang 8pt để phím rộng nhất có thể                     |
+| Sửa lỗi chính tả   | Chạm một ô chữ để mở bàn phím "Thay bằng" trong card; phím cao 50pt, chữ 20pt, card đệm ngang 8pt để phím rộng nhất có thể. Câu cược của Thử thách ghép tranh dùng đúng bàn phím này cho mọi chữ, luôn hiện (phím mờ khi chưa chọn chữ) với "↺ Hoàn tác" ở góc phải hàng nhãn; chữ đã xóa rời khỏi từ |
 | Đọc to             | IPA của bản ghi dưới từ (17pt Ink 500). Nút giữa bài tập (5.6) với icon micro; nút phụ "Không thể nói lúc này"                                  |
 
 **Đọc to có chấm điểm (T7b).** Chỉ khi backend chấm điểm; bản ghi chấm trên máy (chỉ đúng/sai, không có điểm) giữ kết quả T7. Sau khi dừng ghi, app gọi API chấm điểm:
@@ -540,9 +551,11 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - Lời chào tách hai dòng: "Chào buổi sáng" (17pt Semibold, ink-500) và tên (26pt Heavy, ink-950) trên một dòng. Tên dài tự thu nhỏ tới 80% rồi cắt "…". Syllie rộng khoảng 88pt bên phải, không có bóng.
   - Card "Bài học hôm nay" chỉ nói buổi học kế tiếp có gì ("10 từ ôn · 5 từ mới") và nút Blue "Bắt đầu". Phần nào bằng 0 thì bỏ, không ghi "0 từ ôn": chỉ "5 từ mới" hoặc "10 từ ôn"; cả hai bằng 0 thì ẩn dòng. Không có thanh tiến độ.
   - Lần tải đầu, card là khung xám (5.7): ba ô, số, nhãn và số phút; nút "Bắt đầu" mờ. Không hiện số tạm rồi đổi. Tải lỗi thì hiện mục tiêu từ mới đã lưu và nút bấm được; tải lại thì giữ số cũ.
+  - **Đã học hôm nay** (1.1c, 1.1d): card giữ nguyên hình, chỉ đổi chữ: eyebrow "Buổi tiếp theo", nút Blue "Học thêm" (không phải "Học tiếp", đọc như làm tiếp bài dở). Không thêm dòng "Hôm nay bạn đã học": tem hôm nay ở Hành trình đã nói. Hôm nay đã học = ngày hôm nay của người học có `completed` trong `learning-journey.week.days`; chưa tải được Hành trình thì card như chưa học. Hết từ trong phạm vi thì card giữ tên "Bài học hôm nay". Không chuỗi ngày, không đếm ngược.
+  - Chân card có tối đa một dòng. Đã học hôm nay và có từ yếu (`wordStats.needPracticeWords`): "Còn N từ cần luyện thêm" / "Luyện riêng những từ bạn hay sai" (bia Coral), chạm là bắt đầu Từ còn yếu. Ngược lại là dòng chờ ôn bên dưới. Chưa học hôm nay thì không có dòng từ yếu.
   - Dòng phụ 15pt Ink 500 "Khoảng 10 phút · thêm 2 nghĩa mới": thời lượng từ `sessionSize.estimatedMinutes` ở cả hai chế độ (0 thì bỏ), luôn là "Khoảng", không đồng hồ; nghĩa mở rộng chỉ ở dòng phụ, không vào tiêu đề.
   - Thử thách (Match Madness) tạm ẩn.
-  - **Card Thử thách ghép tranh** (đã duyệt, chưa có trong app; 10.0 và 10.0a trong `ui-mockup.html`): ngay dưới card Bài học hôm nay, cách 16pt. Một hàng: bức đang ghép 64pt, tên, một dòng việc tiếp theo (14pt: Semibold Ink 950 khi làm được ngay, Ink 600 khi phải học thêm), một dòng mảnh tranh (13pt Semibold Sun 800), dấu ›. Cả card bấm được, không có nút. Không chấm đỏ, đếm ngược, chuỗi ngày.
+  - **Card Thử thách ghép tranh** (10.0 và 10.0a trong `ui-mockup.html`): ngay dưới card Bài học hôm nay, cách 16pt. Một hàng: bức đang ghép 64pt, tên, một dòng việc tiếp theo (14pt: Semibold Ink 950 khi làm được ngay, Ink 600 khi phải học thêm), một dòng mảnh tranh (13pt Semibold Sun 800), dấu ›. Cả card bấm được, không có nút. Không chấm đỏ, đếm ngược, chuỗi ngày.
     - Ẩn đến khi người học xong buổi học đầu tiên; sau đó luôn hiện.
     - Dòng mảnh tranh đếm trong bức hiện tại ("Mảnh tranh: 9/15"). Đủ bộ thì hình là 4 bức ghép ô vuông, và một câu Sun 800 "Bạn đã sưu tập đủ bộ tranh năm 2027" thay cả hai dòng.
     - Chưa đủ từ: "Học thêm N từ để mở", không dấu ›, không bấm được. Lần tải đầu: khung xám. Tải lỗi mà không có dữ liệu cũ: ẩn card.
@@ -557,7 +570,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
     - Hết mạng ở lần chơi đầu (10.8a): sheet vừa khít (`FittedSheet`) mở ngay trên câu cuối, sau khi đáp án đúng đã hiện: Syllie phản ứng 120pt, tiêu đề, một dòng nói chơi lại chặng nào, nút quảng cáo rồi "Để sau" bên dưới. Không đếm ngược, không ép; vuốt xuống là "Để sau" → kết quả (10.14a), vẫn còn lời mời. Màn kết quả không có mảnh (10.14a–c): Syllie 120pt trên tiêu đề, `oopsSquish` khi hết mạng, `oopsSlip` khi thua cược, chạy một lần rồi về idle.
   - Khi số từ chờ ôn vượt ngưỡng, card Bài học hôm nay có thêm một dòng dưới đường kẻ: "Còn N từ khác chờ ôn" / "Ôn riêng 10 từ, không có từ mới" (N = số từ đến hạn trừ phần bài học đã lấy). Chạm để bắt đầu buổi chỉ ôn. Không đặt thành card riêng tên "Ôn thêm": tách khỏi bài học thì không đọc được mục đích.
   - **Đã học hết Collection:** card Bài học hôm nay nói thẳng trạng thái (icon cúp nền sun-50, "Bạn đã học hết …", một dòng hướng dẫn), nút Blue "Ôn N từ" (không có từ đến hạn thì "Luyện tập") và nút viền "Chọn bộ từ khác". Không hiện "Ôn thêm". Khối Đang học: dòng dưới thanh tiến độ đổi thành pill "Hoàn thành" kèm tổng số từ. Chỉ hết các Topic đang chọn thì nút viền là "Chọn thêm chủ đề".
-  - Khối "Đang học": tiến độ Collection và các Topic; mọi thanh tiến độ dùng màu dấu của Collection. Dòng tên Collection chỉ có chấm màu và tên (tên dài thu nhỏ tới 80% rồi cắt "…"); số từ "128 / 600 từ" nằm dưới thanh.
+  - Khối "Đang học": tiến độ Collection và các Topic (tối đa 3, rồi "Xem tất cả (N)" mở tại chỗ); mọi thanh tiến độ dùng màu dấu của Collection. Dòng tên Collection chỉ có chấm màu và tên (tên dài thu nhỏ tới 80% rồi cắt "…"); số từ "128 / 600 từ" nằm dưới thanh.
   - Khối "Hành trình của bạn" (sau Đang học, chỉ là lịch sử): link "Xem chi tiết" bên phải tiêu đề (cả card cũng bấm được), không có dấu ›. Trên: "+24 Từ mới tuần này" và một dòng các từ mới nhất ("resilient, meticulous, ambiguous và 21 từ khác", tối đa 2 dòng). Dưới đường kẻ: "2/3 Ngày học tuần này" với thẻ tem ngay bên dưới: số ô = số ngày học người học chọn (không phải 7 ngày, nên ngày nghỉ theo kế hoạch không bao giờ trông như bị bỏ lỡ), mỗi ngày có học một tem cùng nét với illustration `stamps-small` (giấy Blue 200, viền là một đường bao liền có lỗ tròn khoét vào, răng đều nhau và mỗi góc là một răng đủ; khung tranh Blue 700 với một nhành lá một màu Blue 200), thứ của ngày đó chữ trắng dưới nhành lá, không có dấu ✓, đặt thẳng, không phong cảnh (mặt trời trên đồi trông trẻ con và giống icon ảnh trống); tem vẽ bằng code vì mang dữ liệu; ô trống là chỗ dán răng cưa Ink 100 như trang sổ tem (`stampbook`), không viền đứt; tem vượt mục tiêu cùng tranh, màu Green (giấy Green 200, khung Green 700); đủ mục tiêu thì dấu bưu điện tròn Green "ĐÃ ĐẠT" (hai vòng, một dải ngang mang chữ, SYLL ở trên, nhành lá ở dưới, bốn vạch sóng về phía tem, nghiêng 12°; không đè lên tem). Mục tiêu đếm ngày học, không đếm buổi. Chưa học bao giờ: "Hành trình bắt đầu từ một từ". Lỗi chỉ là một dòng "Chưa tải được hành trình · Thử lại", không hiện số 0 giả và không chặn Bài học hôm nay.
 - **Từ của tôi:**
   - Card thống kê có thứ bậc: "Từ đã học" là số chính (30pt) bên trái; "Cần luyện thêm" và "Nói thành thạo" là tập con của nó nên nhỏ hơn (19pt), xếp chồng bên phải, số thẳng cột. Cột trái chỉ rộng vừa nội dung, phần còn lại cho cột phải; nhãn dài thì xuống dòng, không cắt "…".
@@ -582,6 +595,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 - **Hồ sơ:** Tier, LP và tiến độ lên Tier kế gộp trong một card dưới tên.
   - Lịch học: "Mỗi buổi học · Khoảng 10 phút" (Theo thời gian) hoặc "· 10 từ mới" (Theo số từ); "Từ ôn / buổi" và "Tự cân bằng ôn và từ mới" chỉ ở Theo số từ. Toggle "Học thêm nghĩa mới" (lưu ngay, ⓘ) ở cả hai.
   - Sheet Sửa lịch học: segmented "Theo thời gian / Theo số từ" (không trộn "Tự động" vào hàng số). Theo thời gian: ba ô 5 / 10 / 15 phút. Theo số từ: stepper từ mới mỗi buổi, rồi "Từ ôn / buổi". Không có toggle "Học thêm nghĩa mới" trong sheet: như "Luyện nói", nó chỉ là dòng Toggle trên card Hồ sơ, lưu ngay.
+  - Các sheet Trình độ / Trọng tâm / Lịch học: "Lưu thay đổi" thành "Đang lưu…" (không vuốt đóng được) cho tới khi có kết quả. Thành công: sheet đóng, toast thành công (5.8). Lỗi: sheet ở lại, lỗi Coral ngay trên nút, giữ nguyên những gì đã chọn.
 - **Cài đặt:** nhóm thành card; chỉ giữ dòng phụ có nghĩa; bỏ dòng không chọn được.
 - **Xếp hạng:**
   - Segmented control của iOS.

@@ -36,6 +36,11 @@ struct MotionCoordinator {
         reduceMotion ? .opacity : .scale(scale: 0.88).combined(with: .opacity)
     }
 
+    /// A toast slides down from the top edge and goes back up.
+    var toastTransition: AnyTransition {
+        reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity)
+    }
+
     func animation(_ animation: Animation) -> Animation {
         reduceMotion ? MotionTokens.reducedCrossfade : animation
     }

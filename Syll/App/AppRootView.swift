@@ -32,7 +32,10 @@ struct AppRootView: View {
                 // Strings built with `String(localized:)` only update when their view is rebuilt.
                 .id(settings.language)
         }
+        // Above every route, so a toast stays while the screen swaps underneath.
+        .toastHost()
         .environment(\.motion, motion)
+        .environment(\.haptics, settings.feedback)
         .environment(\.locale, settings.language.locale)
         .environment(\.layoutDirection, settings.language.layoutDirection)
         .scrollBounceBehavior(.basedOnSize)

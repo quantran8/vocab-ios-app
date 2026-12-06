@@ -33,6 +33,21 @@ final class LearningJourneyTests: XCTestCase {
         XCTAssertTrue(week.days[3].isFuture)
     }
 
+    func testStudiedTodayIsTheLearnersLocalDayNotTheLastLoadedOne() throws {
+        let journey = try Self.journey()
+        let iso = ISO8601DateFormatter()
+        // 2026-11-25 07:00 in Ho Chi Minh (UTC+7): Wednesday, studied.
+        XCTAssertTrue(journey.hasStudied(on: try XCTUnwrap(iso.date(from: "2026-11-25T00:00:00Z"))))
+        // 2026-11-24 23:00 UTC is already Wednesday there.
+        XCTAssertTrue(journey.hasStudied(on: try XCTUnwrap(iso.date(from: "2026-11-24T23:00:00Z"))))
+        // Tuesday was a day off.
+        XCTAssertFalse(journey.hasStudied(on: try XCTUnwrap(iso.date(from: "2026-11-24T05:00:00Z"))))
+        // Past midnight the summary still ends on Wednesday: Thursday isn't studied yet.
+        XCTAssertFalse(journey.hasStudied(on: try XCTUnwrap(iso.date(from: "2026-11-25T18:00:00Z"))))
+        // Outside the week loaded: unknown, so not studied.
+        XCTAssertFalse(journey.hasStudied(on: try XCTUnwrap(iso.date(from: "2026-12-02T05:00:00Z"))))
+    }
+
     func testTheGoalCountsStudyDaysNotSessions() throws {
         let json = Self.json.replacingOccurrences(of: #""weeklySessionGoal":3"#, with: #""weeklySessionGoal":2"#)
         XCTAssertTrue(try APIClient.decoder.decode(LearningJourney.self, from: Data(json.utf8)).week.goalReached)

@@ -82,6 +82,19 @@ struct HomeView: View {
         }
     }
 
+    /// Today is already a study day (docs/ui-mockup.html, 1.1c): the card then offers the next session as an extra
+    /// ("Up next", "Keep learning"). Unknown while the journey hasn't loaded, and then the card stays as before.
+    private var hasStudiedToday: Bool {
+        journey.summary?.hasStudied(on: .now) == true
+    }
+
+    /// Words the learner keeps missing, offered in the card's footer once today is a study day. The day's first
+    /// action is always the lesson, so never before.
+    private var weakWordsOffer: Int? {
+        guard hasStudiedToday, !learner.isLoadingHome, let count = learner.wordStats?.needPracticeWords, count > 0 else { return nil }
+        return count
+    }
+
     /// The footer offers reviews beyond this daily session’s allocation.
     /// Out of new words, the Daily card's own button already reviews.
     private func showsExtraReview(_ status: DailyLessonStatus) -> Bool {
@@ -192,7 +205,9 @@ struct HomeView: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: Spacing.xxs) {
-                    Eyebrow(text: "Today’s lesson")
+                    // Out of new words, the card says so itself and keeps its name.
+                    Eyebrow(text: hasStudiedToday && !learner.isLoadingHome && status.scope != .exhaustedNoCustom
+                            ? "Up next" : "Today’s lesson")
                         .accessibilityAddTraits(.isHeader)
                     // Full touch target without making the eyebrow row taller.
                     if status.scope != .exhaustedNoCustom, status.freeWordsUsedUp == nil {
@@ -257,7 +272,10 @@ struct HomeView: View {
             .padding(Spacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            if showsExtraReview(status) {
+            // At most one footer row: weak words once today is studied, otherwise the extra reviews.
+            if let weak = weakWordsOffer {
+                weakWordsRow(weak)
+            } else if showsExtraReview(status) {
                 VStack(spacing: 0) {
                     CardDivider()
                     Button(action: startReviewOnly) {
@@ -284,9 +302,35 @@ struct HomeView: View {
         .cardSurface()
     }
 
+    /// Starts Weak Words at once, like "Practice now" on My Words; the count is the same "Need practice" figure.
+    private func weakWordsRow(_ count: Int) -> some View {
+        VStack(spacing: 0) {
+            CardDivider()
+            Button { start(.weakWordsPractice) } label: {
+                HStack(spacing: Spacing.s) {
+                    IconBadge(systemImage: "scope", tone: .error)
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text("\(count) words need practice")
+                            .font(Typography.secondary.weight(.bold))
+                        Text("Practise just the words you often miss")
+                            .font(Typography.micro).foregroundStyle(Color.mutedInk)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").foregroundStyle(Color.ink400)
+                }
+                .foregroundStyle(Color.ink)
+                .padding(.horizontal, Spacing.m)
+                .padding(.vertical, Spacing.m)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .background(Color.surface)
+    }
+
     // MARK: Learning now
 
-    /// The collection being learned and its chosen topics (the first five until expanded); bars use the collection's
+    /// The collection being learned and its chosen topics (the first three until expanded); bars use the collection's
     /// mark colour, a finished collection's or topic's bar is green.
     private func learningSection(_ collection: VocabCollection) -> some View {
         let mark = CollectionMarkColor.color(for: collection)
@@ -357,7 +401,7 @@ struct HomeView: View {
         }
     }
 
-    private static let collapsedTopicLimit = 5
+    private static let collapsedTopicLimit = 3
 
     private func topicRow(_ topic: Topic, mark: Color) -> some View {
         HStack(spacing: Spacing.s) {
@@ -493,14 +537,14 @@ struct HomeView: View {
             VStack(spacing: Spacing.s) {
                 // Daily, not review-only: it still brings new meanings of known words, which the free limit never holds back.
                 if due > 0 || status.estimatedMinutes != nil {
-                    PrimaryButton(title: "Start", shimmers: true, kind: .practice) { start(.daily) }
+                    PrimaryButton(title: hasStudiedToday ? "Keep learning" : "Start", shimmers: true, kind: .practice) { start(.daily) }
                 } else {
                     PrimaryButton(title: "Practise", shimmers: true, kind: .practice, action: onOpenRandomPractice)
                 }
                 PrimaryButton(title: "Get Premium", systemImage: "crown.fill", kind: .premium) { paywallReason = .words(max: max) }
             }
         } else {
-            PrimaryButton(title: due > 0 ? "Start" : "Start Flow", shimmers: true, kind: .practice) { start(.daily) }
+            PrimaryButton(title: hasStudiedToday ? "Keep learning" : due > 0 ? "Start" : "Start Flow", shimmers: true, kind: .practice) { start(.daily) }
         }
     }
 

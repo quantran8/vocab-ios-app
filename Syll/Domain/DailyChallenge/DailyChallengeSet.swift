@@ -94,30 +94,10 @@ struct DailyChallengeSet: Codable, Equatable, Identifiable {
             errors.firstIndex { DailyChallengeSet.acceptedIndices(of: $0.wrongIndex, fix: $0.correctFix, in: letters).contains(index) }
         }
 
-        /// Three replacements for any letter, so the choices never tell whether it is wrong: a wrong letter offers its fixes, a right
-        /// one letters that look or sound alike. A letter already replaced offers its original back instead of what it shows now.
-        func options(at index: Int, showing current: String) -> [String] {
-            let original = letters[index]
-            var options = fault(at: index).map { errors[$0].fixes } ?? Self.lookalikes(of: original, at: index)
-            if current != original {
-                let slot = options.firstIndex(of: current) ?? options.lastIndex { !$0.isEmpty } ?? 0
-                options[slot] = original
-            }
-            return options
-        }
-
-        private static let lookalikeGroups = ["aeiouy", "ckqsxz", "bpdt", "mn", "fvwh", "gjk", "lr"]
-
-        /// Fixed for each place in the word, so the same letter shows the same choices every time.
-        private static func lookalikes(of letter: String, at index: Int) -> [String] {
-            let group = lookalikeGroups.first { $0.contains(letter) } ?? ""
-            var pool = group.map(String.init).filter { $0 != letter }
-            let shift = pool.isEmpty ? 0 : index % pool.count
-            pool = Array(pool[shift...] + pool[..<shift])
-            for filler in "eaiostnrl".map(String.init) where pool.count < 3 && filler != letter && !pool.contains(filler) {
-                pool.append(filler)
-            }
-            return Array(pool.prefix(3))
+        /// What a letter of the wagered word can become: any letter a–z, or "" (removed), like the backend's `wager_letter`.
+        /// The keyboard offers them all for every letter, so no set of choices tells whether a letter is wrong.
+        static func isFix(_ fix: String) -> Bool {
+            fix.isEmpty || (fix.count == 1 && fix.allSatisfy { ("a"..."z").contains($0) })
         }
 
         func applying(_ faults: some Sequence<Int>) -> String {
@@ -235,7 +215,10 @@ struct DailyChallengeLibrary: Codable {
                     continue
                 }
                 check(item.fixes.allSatisfy { $0.count <= 1 }, "\(item.word): a fix swaps or removes one letter, never adds one")
-                check(!item.fixes.dropLast().contains(""), "\(item.word): removing comes last")
+                // Like the backend: four letters then removing for every error. Removing only for an extra letter would give it
+                // away, and since removing is rarely right, the letters alone must keep a guess at one in four.
+                check(item.fixes.count == 5 && item.fixes.last == "" && Set(item.fixes.dropLast()).count == 4 && !item.fixes.dropLast().contains(""),
+                      "\(item.word): four letters, then removing")
                 check(item.fixes.filter { item.applying($0) == item.word } == [item.correctFix], "\(item.word): needs one right fix")
             }
             if let wager = set.wager {

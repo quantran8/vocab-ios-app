@@ -92,9 +92,7 @@ tailwind.config = {
 @keyframes yrTilt { 0% { transform: rotate(-14deg); } 22% { transform: translateY(-3px) rotate(-5deg); } 45% { transform: translateY(1px) rotate(1deg); } 65% { transform: translateY(-2px) rotate(-1deg); } 88% { transform: rotate(6deg); } 100% { transform: none; } }
 @keyframes yrRiffle { 0% { opacity: 0; transform: translate(50px, -150px) rotate(-12deg); } 30% { opacity: 1; } 100% { opacity: 1; transform: rotate(var(--r)); } }
 @keyframes yrDeal { 0% { opacity: 0; transform: translate(70px, -260px) rotate(-24deg); } 25% { opacity: 1; } 80% { transform: rotate(calc(var(--r) + 2deg)) scale(1.02); } 100% { opacity: 1; transform: rotate(var(--r)); } }
-@keyframes yrSpin { to { transform: rotate(360deg); } }
 /* On an HTML <img>, so the compositor turns it; an SVG <g> would repaint every frame. */
-.yr-spin { animation: yrSpin 120s linear infinite; }
 @keyframes yrSweep { from { transform: rotate(0); } to { transform: rotate(var(--to)); } }
 @keyframes yrRing { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: var(--off); } }
 @keyframes yrPulse { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(1.7); opacity: 0; } }
@@ -2047,15 +2045,17 @@ const dcCue = ([pos, meaning]) => `<div class="mt-6 text-center"><div class="eye
 /* [before, word, after]: the wager's example sentence, on its stress step only, with the word marked. */
 const dcContext = ([before, w, after]) => `<div class="mt-6 text-center text-[15px] leading-snug">${before}<mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">${w}</mark>${after}</div>`;
 /* stressed / chosen are given only once answered. */
-function dcStress({ word, ipa, syl, heard = false, stressed = -1, chosen = -1, cue = null, context = null }) {
+/* picked (10.12R4): the syllable tapped on the wager, lifted while the answer is held back; the others dim. */
+function dcStress({ word, ipa, syl, heard = false, stressed = -1, chosen = -1, cue = null, context = null, picked = -1 }) {
   const answered = stressed >= 0;
-  const st = i => !answered ? 'rest' : i === stressed ? 'ok' : i === chosen ? 'err' : 'rest';
+  const st = i => !answered ? (i === picked ? 'sel' : 'rest') : i === stressed ? 'ok' : i === chosen ? 'err' : 'rest';
+  const lift = i => !answered && picked >= 0 ? (i === picked ? ' z-10 -translate-y-1 scale-[1.06]' : ' opacity-50') : '';
   return `<div class="pt-2">${dcHeading('Chạm âm tiết được nhấn')}
     ${context ? dcContext(context) : cue ? dcCue(cue) : ''}
     <div class="mt-6 h-[136px] grid place-items-center">${heard ? `<span class="w-32 h-32 rounded-full bg-blue-500 text-white shadow-[0_5px_0_#28449E] grid place-items-center">${ic('vol', 'w-12 h-12')}</span>`
       : `<span class="text-[36px] font-extrabold tracking-[-1.2px] leading-none">${word}</span>`}</div>
     <div class="mt-2 h-6 text-center text-[19px] leading-6 text-ink-500">${answered ? ipa : ''}</div>
-    <div class="mt-6 flex gap-2">${syl.map((t, i) => `<div class="relative flex-1 min-w-0 h-[84px] rounded-2xl border-2 grid place-items-center text-[20px] font-semibold ${TILE[st(i)]} ${i === stressed ? 'z-10 scale-[1.06]' : ''}">${t}</div>`).join('')}</div></div>`;
+    <div class="mt-6 flex gap-2">${syl.map((t, i) => `<div class="relative flex-1 min-w-0 h-[84px] rounded-2xl border-2 grid place-items-center text-[20px] font-semibold ${TILE[st(i)]} ${i === stressed ? 'z-10 scale-[1.06]' : ''}${lift(i)}">${t}</div>`).join('')}</div></div>`;
 }
 /* letters: 'x' or ['x', tone]; fixes: ['x', tone] once the wrong letter is found. */
 /* "Xóa" is the ⌫ alone (VoiceOver: "Xóa"), under its own label ("Hoặc"), in the function-key colours (Ink 100 on an Ink 300 edge, like a keyboard's delete
@@ -2067,7 +2067,10 @@ function dcStress({ word, ipa, syl, heard = false, stressed = -1, chosen = -1, c
 function dcSpelling({ title = 'Chạm chữ viết sai', meaning = '', letters, all = '', fixes = null, split = true, keyboard = false, undo = '' }) {
   const TONE = { '': 'border-ink-200 bg-white', sel: 'border-blue-500 bg-blue-50 text-blue-700 ring-4 ring-blue-100', edit: 'border-blue-200 bg-blue-50 text-blue-700', ok: 'border-green-500 bg-green-50 text-green-800', err: 'border-coral-500 bg-coral-50 text-coral-800',
     gap: 'border-dashed border-ink-300 bg-ink-50', gapSel: 'border-dashed border-blue-500 bg-blue-50 ring-4 ring-blue-100',
-    back: 'border-blue-500 bg-blue-50 text-blue-700' };
+    back: 'border-blue-500 bg-blue-50 text-blue-700',
+    /* 10.12R: the locked word waiting for its result, and the light passing over it. */
+    wait: 'border-ink-200 bg-white text-ink-300', glow: 'border-ink-200 bg-blue-50 text-ink-950', glowSoft: 'border-ink-200 bg-blue-50/50 text-ink-500',
+    gapErr: 'border-dashed border-coral-500 bg-coral-50', errStrike: 'border-coral-500 bg-coral-50 text-coral-800 line-through opacity-60' };
   const fixTile = ([c, tone = 'rest']) => `<span class="flex-1 h-[60px] rounded-2xl border-2 grid place-items-center font-semibold ${c ? 'text-[20px]' : 'text-[16px]'} ${TILE[tone]}">${c || 'Xóa'}</span>`;
   const KEY = 'border-ink-200 bg-ink-100 text-ink-800 shadow-[0_3px_0_#C8C8D0]';
   const splitTile = ([c, tone = 'rest']) => c ? fixTile([c, tone])
@@ -2243,6 +2246,130 @@ function pzStart(total) {
   };
   root.onclick = e => { const s = e.target.closest('[data-slot]'); if (s && st.pick >= 0) attempt(st.pick, +s.dataset.slot); };
   draw();
+}
+
+/* ---------- The wager's lock-in and reveal (flow "10 · Chốt và quét kết quả câu cược") ---------- */
+/* Drama comes from committing and waiting for the answer, not from a timer. Rules, grading and backend unchanged.
+   The wait reuses the read-aloud's scoring look (T7b): the word turns Ink 300 and one light sweep crosses it, then the
+   result lands on the whole word at once.
+   Everything is counted on the slots of the word as shown (priscribtion, 10.12a): FIX says what each wrong slot needs
+   (a letter, or '' to delete an extra one); a scenario says what the player did to each slot they touched. A deletion
+   closes the word up while editing, so the result is laid out on the slots, never letter by letter on the typed word:
+   'win' fixed both, 'miss' fixed i → e and left the b, 'del' fixed both but also deleted the right s. */
+const WG = { from: 'priscribtion', fix: { 2: 'e', 7: 'p' }, win: { 2: 'e', 7: 'p' }, miss: { 2: 'e' }, del: { 2: 'e', 3: '', 7: 'p' } };
+const wgSlots = kind => WG.from.split('').map((c, i) => ({ typed: WG[kind][i] ?? c, right: WG.fix[i] ?? c, edited: i in WG[kind] }));
+const wgTyped = kind => wgSlots(kind).map(s => s.typed).join('');
+const wgRight = () => wgSlots('win').map(s => s.right).join('');
+/* phase: 'edit' (as sent, deletions closed up), 'wait' (locked, Ink 300; sweep = the letter under the light), 'win',
+   'result' (fixed right Green; still wrong Coral as typed; a right letter deleted by mistake comes back as an empty dashed
+   Coral slot; a right deletion leaves nothing), 'answer' (1.3 s later: wrong places show the right letter, still Coral;
+   an extra letter left in is struck through). */
+function wgLetters(kind, phase = 'edit', sweep = -1) {
+  const slots = wgSlots(kind);
+  if (phase === 'edit' || phase === 'wait' || phase === 'win') return slots.filter(s => s.typed).map((s, i) => [s.typed,
+    phase === 'edit' ? (s.edited ? 'edit' : '') : phase === 'win' ? 'ok'
+    : sweep < 0 ? 'wait' : i === sweep ? 'glow' : Math.abs(i - sweep) === 1 ? 'glowSoft' : 'wait']);
+  return slots.filter(s => s.typed || s.right).map(s => s.typed === s.right ? [s.typed, s.edited ? 'ok' : '']
+    : !s.typed ? (phase === 'answer' ? [s.right, 'err'] : ['', 'gapErr'])
+    : !s.right ? [s.typed, phase === 'answer' ? 'errStrike' : 'err']
+    : [phase === 'answer' ? s.right : s.typed, 'err']);
+}
+/* Locked: keyboard and button fade out where they are and keep their space, so nothing on screen moves. */
+const wgSpell = (kind, title, phase, sweep) => dcSpelling({ title, letters: wgLetters(kind, phase, sweep), keyboard: 'off', undo: 'off' })
+  .replace('mt-6 card py-3 px-2', 'mt-6 card py-3 px-2 invisible');
+
+/* Live frame: tap "Từ này đúng rồi", then a syllable. */
+const wgLive = () => `<div class="shrink-0 w-[390px]">${frame('10.12P', 'Chạy thử · chốt và quét', '<div id="wg-live" class="absolute inset-0 flex flex-col"></div>', [
+  '<b>Bấm thử trên frame này:</b> chạm "Từ này đúng rồi", rồi chạm một âm tiết. Đáp án trọng âm là <b>scrip</b>; chạm âm khác để xem thua ở bước 2.',
+  'Ba nút dưới frame đổi từ người chơi đã gửi (từ gốc <i>priscribtion</i>): sửa đúng cả hai chữ; sửa i → e mà sót chữ b; hoặc sửa đúng cả hai nhưng xóa nhầm chữ s.',
+  'Mockup không có tiếng và rung; nhịp của chúng ghi ở các frame bên trái.',
+])}<div class="mt-2 flex gap-2">${[['win', '▶ Sửa đúng hết'], ['miss', '▶ Còn sót một lỗi'], ['del', '▶ Xóa nhầm']].map(([k, t]) => `<button data-wg="${k}" class="h-8 px-3 rounded-full bg-ink-950 text-white text-[13px] font-bold">${t}</button>`).join('')}</div></div>`;
+let wgRun = 0;
+function wgStart(kind) {
+  const root = document.getElementById('wg-live'); if (!root) return;
+  const run = ++wgRun, still = matchMedia('(prefers-reduced-motion: reduce)').matches, word = wgTyped(kind), right = wgRight();
+  document.querySelectorAll('[data-wg]').forEach(b => { b.style.opacity = b.dataset.wg === kind ? 1 : .45; });
+  const wait = ms => new Promise(r => setTimeout(r, ms)).then(() => { if (run !== wgRun) throw 'stale'; });
+  const stake = n => `<span data-wg-stake class="flex">${pzStake(n)}</span>`;
+  root.innerHTML = dcPlay({ done: 13, right: stake(1), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: wgLetters(kind), keyboard: 'off', undo: 'on' }), over: pzSure });
+  const head = root.querySelector('[data-practice]'), stage = head.nextElementSibling, said = stage.nextElementSibling, sure = root.querySelector('.btn-ink');
+  const sayHtml = (answer, say) => { const t = document.createElement('div'); t.innerHTML = dcPlay({ done: 13, answer, say, stage: '' }); return t.children[3].innerHTML; };
+  const anim = (el, frames, o) => still || !el ? null : el.animate(frames, { fill: 'forwards', ...o });
+  /* The stake beats like a heart while the answer is held back, and rests while the player is choosing. */
+  let beat = null;
+  const heart = on => { beat?.cancel(); beat = on ? anim(head.querySelector('[data-wg-stake]'), [{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: .14 }, { transform: 'scale(1)', offset: .32 }, { transform: 'scale(1.06)', offset: .44 }, { transform: 'scale(1)', offset: .6 }, { transform: 'scale(1)' }], { duration: 900, iterations: Infinity, fill: 'none' }) : null; };
+  const setStake = (n, lost) => { head.querySelector('[data-wg-stake]').outerHTML = stake(n); const s = head.querySelector('[data-wg-stake]');
+    lost ? anim(s, [{ opacity: 1 }, { opacity: .35, filter: 'grayscale(1)' }], { duration: 700 }) : anim(s, [{ transform: 'scale(.6)' }, { transform: 'scale(1.25)', offset: .6 }, { transform: 'scale(1)' }], { duration: 500, easing: 'cubic-bezier(.3,.7,.4,1)' }); };
+  const LETTER = 'flex-1 min-w-0 max-w-[38px] h-[50px] rounded-xl border-2 grid place-items-center font-mono text-[20px] font-bold ';
+  const TONE = { '': 'border-ink-200 bg-white', ok: 'border-green-500 bg-green-50 text-green-800', err: 'border-coral-500 bg-coral-50 text-coral-800', wait: 'border-ink-200 bg-white text-ink-300' };
+  const tone = (c, t) => { c.className = LETTER + TONE[t]; };
+  const shake = el => anim(el, [{ transform: 'none' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(2px)' }, { transform: 'none' }], { duration: 380, fill: 'none' });
+  const pop = (el, k = 1.06) => anim(el, [{ transform: 'scale(1)' }, { transform: `scale(${k})`, offset: .45 }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'none' });
+  /* One light sweep, left to right, easing out at the end: each letter brightens as the light passes. */
+  const SWEEP = 800;
+  const sweep = cells => { if (still) return wait(SWEEP);
+    const step = (SWEEP - 300) / (cells.length - 1);
+    cells.forEach((c, i) => c.animate([{ color: '#C8C8D0', backgroundColor: '#FFFFFF' }, { color: '#131217', backgroundColor: '#EEF3FE', offset: .4 }, { color: '#C8C8D0', backgroundColor: '#FFFFFF' }],
+      { duration: 300, delay: Math.pow(i / (cells.length - 1), 1.35) * (cells.length - 1) * step, easing: 'ease-in-out' }));
+    return wait(SWEEP); };
+
+  const stress = async () => {
+    stage.innerHTML = dcStress(PZ_WORD); anim(stage.firstElementChild, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    const tiles = () => [...stage.querySelectorAll('.h-\\[84px\\].rounded-2xl')];
+    const pick = async i => {
+      tiles().forEach(t => { t.onclick = null; });
+      stage.innerHTML = dcStress({ ...PZ_WORD, picked: i }); heart(true);
+      const t0 = tiles()[i];
+      await wait(400);
+      /* The same light crosses the chosen syllable. */
+      if (!still) t0.animate([{ backgroundColor: '#EEF3FE', backgroundImage: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,.95) 50%, transparent 100%)', backgroundSize: '60% 100%', backgroundRepeat: 'no-repeat', backgroundPosition: '-120% 0' },
+        { backgroundColor: '#EEF3FE', backgroundImage: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,.95) 50%, transparent 100%)', backgroundSize: '60% 100%', backgroundRepeat: 'no-repeat', backgroundPosition: '220% 0' }], { duration: 600, easing: 'ease-out' });
+      await wait(600);
+      heart(false);
+      const win = i === 1;
+      stage.innerHTML = dcStress({ ...PZ_WORD, stressed: 1, chosen: win ? -1 : i });
+      const t = tiles();
+      anim(t[1], [{ transform: 'scale(1)' }, { transform: 'scale(1.16)', offset: .5 }, { transform: 'scale(1.06)' }], { duration: 420, easing: 'cubic-bezier(.3,.7,.4,1)' });
+      if (!win) shake(t[i]);
+      said.innerHTML = sayHtml(win ? 'ok' : 'err', win ? 'Bạn được ghép 2 mảnh!' : '');
+      setStake(win ? 2 : 0, !win);
+      if (win) { root.insertAdjacentHTML('beforeend', dcConfetti); anim(root.lastElementChild, [{ opacity: 0, transform: 'translateY(-60px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'ease-out' }); }
+    };
+    tiles().forEach((t, i) => { t.style.cursor = 'pointer'; t.onclick = () => pick(i).catch(e => { if (e !== 'stale') throw e; }); });
+  };
+
+  sure.style.cursor = 'pointer';
+  sure.onclick = async () => {
+    sure.onclick = null;
+    try {
+      /* 1. Lock-in, layout unchanged: keyboard and button fade out in place (their space stays), the word turns Ink 300,
+         the stake starts beating. */
+      [root.querySelector('.card'), sure].forEach(el => { el.style.transition = still ? '' : 'opacity .2s'; el.style.opacity = 0; el.style.pointerEvents = 'none'; });
+      stage.querySelector('.text-\\[22px\\]').textContent = 'Cùng xem nào…';
+      const cells = [...stage.querySelectorAll('.font-mono')];
+      cells.forEach(c => tone(c, 'wait'));
+      heart(true);
+      /* 2. Silence, 3. one sweep. */
+      await wait(500);
+      await sweep(cells);
+      heart(false);
+      /* 4. The result lands on the whole word at once. */
+      if (word === right) {
+        cells.forEach(c => { tone(c, 'ok'); pop(c); });
+        await wait(900);
+        return await stress();
+      }
+      /* The result is laid out on the word's slots: a letter deleted by mistake comes back as an empty Coral slot. */
+      const row = cells[0].parentElement, lay = phase => { const t = document.createElement('div'); t.innerHTML = dcSpelling({ letters: wgLetters(kind, phase) });
+        row.innerHTML = t.querySelector('.font-mono').parentElement.innerHTML; return [...row.children]; };
+      const res = wgLetters(kind, 'result');
+      lay('result').forEach((c, i) => { const t = res[i][1]; if (t === 'err' || t === 'gapErr') shake(c); else if (t === 'ok') pop(c); });
+      said.innerHTML = sayHtml('err', 'Vẫn còn lỗi'); setStake(0, true);
+      /* Then the right spelling on the same slots, wrong places still Coral. */
+      await wait(1300);
+      lay('answer').forEach((c, i) => { if (res[i][1] === 'err' || res[i][1] === 'gapErr') pop(c, 1.12); });
+    } catch (e) { if (e !== 'stale') throw e; }
+  };
 }
 
 /* Picture on the results screen: 220 pt, then the count or the name. */
@@ -2792,14 +2919,14 @@ function reportWordDetail() {
 const vn = n => n.toLocaleString('vi-VN');
 const YR_N = 12;
 const YR_DATA = {
-  full: { words: 1248, extra: 154, start: 3, months: { 3: 62, 4: 148, 5: 131, 6: 96, 7: 170, 8: 188, 9: 121, 10: 140, 11: 112, 12: 80 },
-    first: ['itinerary', 'lịch trình', '14/3'], latest: ['resilient', 'kiên cường', '6/12'],
+  full: { words: 1248, extra: 154, start: 3, months: { 3: 62, 4: 148, 5: 131, 6: 176, 7: 170, 8: 188, 9: 121, 10: 140, 11: 112 },
+    first: ['itinerary', 'lịch trình', '14/3'], latest: ['resilient', 'kiên cường', '28/11'],
     topics: [['Du lịch', 214, '#2F9BF4'], ['Công việc', 188, '#14B8A6'], ['Ẩm thực', 141, '#FF8A1F'], ['Sức khoẻ', 120, '#F0458A'], ['Mua sắm', 96, '#FFB800'], ['Cảm xúc', 88, '#45D17E']],
     topicCount: 18, finished: ['Du lịch', 'Mua sắm'], days: 164, sessions: 231, goal: [31, 42], weeks: 38, peak: 'Thứ Bảy 14/8 · 5 buổi', comeback: 'meticulous', lp: 18240 },
-  little: { words: 9, extra: 0, start: 12, months: { 12: 9 }, first: ['itinerary', 'lịch trình', '20/12'], latest: ['souvenir', 'quà lưu niệm', '27/12'],
+  little: { words: 9, extra: 0, start: 11, months: { 11: 9 }, first: ['itinerary', 'lịch trình', '20/11'], latest: ['souvenir', 'quà lưu niệm', '27/11'],
     topics: [['Du lịch', 9, '#2F9BF4']], topicCount: 1, finished: [], days: 2, sessions: 2, goal: [0, 0], weeks: 1, peak: null, comeback: null, lp: 120 },
-  huge: { words: 12480, extra: 1920, start: 1, months: { 1: 820, 2: 760, 3: 1104, 4: 990, 5: 1210, 6: 1015, 7: 1180, 8: 1302, 9: 1048, 10: 1120, 11: 996, 12: 935 },
-    first: ['commute', 'đi làm hằng ngày', '1/1'], latest: ['serendipity', 'sự tình cờ may mắn', '31/12'],
+  huge: { words: 12480, extra: 1920, start: 12, months: { 1: 820, 2: 760, 3: 1104, 4: 990, 5: 1210, 6: 1015, 7: 1180, 8: 1302, 9: 1048, 10: 1120, 11: 996, 12: 935 },
+    first: ['commute', 'đi làm hằng ngày', '1/12'], latest: ['serendipity', 'sự tình cờ may mắn', '30/11'],
     topics: [['Du lịch và khám phá thế giới', 1820, '#2F9BF4'], ['Công việc', 1610, '#14B8A6'], ['Ẩm thực', 1380, '#FF8A1F'], ['Sức khoẻ', 1205, '#F0458A'], ['Mua sắm', 990, '#FFB800'], ['Cảm xúc', 940, '#45D17E']],
     topicCount: 60, finished: ['Du lịch', 'Mua sắm', 'Ẩm thực', 'Nhà cửa', 'Thời tiết', 'Gia đình', 'Thể thao', 'Âm nhạc', 'Phim ảnh'], days: 365, sessions: 1204, goal: [52, 52], weeks: 52, peak: 'Chủ Nhật 7/3 · 11 buổi', comeback: 'conscientious', lp: 248900 },
 };
@@ -2836,29 +2963,36 @@ function yrCover(i) {
   const tiles = YR_FLOAT.map(([w, x, y, t], k) => `<span class="absolute a-fade" style="left:${x}px;top:${y}px;--d:${200 + k * 120}ms"><span class="a-float inline-flex h-10 px-3 items-center rounded-xl bg-white/10 border-2 border-white/20 text-white/70 text-[15px] font-bold" style="--t:${t}s;--d:${k * -700}ms">${w}</span></span>`).join('');
   return yrPage(i, 'bg-blue-500', `<div class="absolute inset-0 pointer-events-none">${tiles}</div>
     <div class="relative flex-1 flex flex-col items-center justify-center text-center">
-      <div class="a-pop" style="--d:100ms"><canvas class="syl-rive" width="400" height="400" data-mood="excited" style="width:200px;height:200px"></canvas></div>
+      <div class="a-pop" style="--d:100ms"><canvas class="syl-rive" width="320" height="320" data-mood="excited" style="width:160px;height:160px"></canvas></div>
       ${yrEyebrow('Năm học của bạn', 'text-white/75 mt-4', 500)}
       <div class="mt-2 text-[112px] font-extrabold tracking-[-6px] leading-none">${'2027'.split('').map((c, k) => `<span class="inline-block a-rise" style="--d:${700 + k * 110}ms">${c}</span>`).join('')}</div>
-      ${ar(1300, '<p class="mt-4 text-[17px] text-white/85 max-w-[290px] leading-snug">Từ 14/3, ngày bạn học buổi đầu tiên, tới hôm nay.</p>')}
+      ${ar(1300, `${yrPeriodPill(2027)}<p class="mt-2 text-[17px] text-white/85 max-w-[290px] leading-snug">Buổi học đầu tiên của năm: 14/3/2027</p>`)}
     </div>
     ${ar(2000, `<div class="mb-[46px] h-11 flex items-center justify-center gap-1 text-[15px] font-semibold text-white/75">Chạm để xem tiếp${ic('chev', 'w-4 h-4')}</div>`)}`, true);
 }
 
-/* 11.2 Words: the number counts up, then twelve month columns grow (months before the first day stay empty). */
-function yrMonths(d) {
-  const vals = Object.values(d.months), max = Math.max(...vals), peak = +Object.keys(d.months).find(m => d.months[m] === max);
-  const col = m => {
-    const v = d.months[m] || 0, k = m - 1;
-    if (m < d.start) return '<div class="flex-1"></div>';
+/* 11.2 Words: the number counts up, then twelve month columns grow (months before the first day stay empty). The columns
+   follow the period, December of the year before to November; the calendar years are named under the axis. */
+const YR_ORDER = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+/* The period a year's set counts, the same for everyone: printed under the year on the cover, the share image and the album. */
+const yrPeriod = (y = 2027) => `1/12/${y - 1} – 30/11/${y}`;
+const yrPeriodPill = y => `<div class="mt-3 inline-flex h-8 px-4 items-center rounded-full bg-white/15 border-2 border-white/30 text-[15px] font-bold tabular-nums">${yrPeriod(y)}</div>`;
+const yrAxisYears = y => `<div class="mt-1 flex gap-1 text-[10px] font-bold tabular-nums text-ink-400"><span class="flex-1 text-center">${y - 1}</span><span class="border-l-2 border-ink-200 pl-1.5" style="flex:11">${y}</span></div>`;
+function yrMonths(d, y = 2027) {
+  const vals = Object.values(d.months), max = Math.max(...vals), peak = +Object.keys(d.months).find(m => d.months[m] === max), from = YR_ORDER.indexOf(d.start);
+  const col = (m, k) => {
+    const v = d.months[m] || 0;
+    if (k < from) return '<div class="flex-1"></div>';
     if (!v) return '<div class="flex-1 flex items-end justify-center"><i class="w-full h-1 rounded-full bg-ink-200"></i></div>';
     const h = Math.max(6, Math.round(168 * v / max)), top = m === peak;
     return `<div class="flex-1 flex flex-col items-center justify-end h-full">
       ${top ? `<span class="a-fade mb-1 text-[11px] font-extrabold text-blue-700 tabular-nums" style="--d:${700 + k * 70 + 500}ms">${vn(v)}</span>` : ''}
-      <i class="a-grow block w-full rounded-[6px] ${m === peak ? 'bg-blue-500' : 'bg-blue-300'}" style="height:${h}px;--d:${700 + k * 70}ms"></i></div>`;
+      <i class="a-grow block w-full rounded-[6px] ${top ? 'bg-blue-500' : 'bg-blue-300'}" style="height:${h}px;--d:${700 + k * 70}ms"></i></div>`;
   };
   return `<div class="text-[13px] font-bold text-ink-500">Từ mới mỗi tháng</div>
-    <div class="mt-3 flex items-end gap-1 h-[190px]">${Array.from({ length: 12 }, (_, k) => col(k + 1)).join('')}</div>
-    <div class="mt-2 flex gap-1">${Array.from({ length: 12 }, (_, k) => `<span class="flex-1 text-center text-[11px] font-semibold tabular-nums ${k + 1 < d.start ? 'text-ink-300' : 'text-ink-500'}">${k + 1}</span>`).join('')}</div>
+    <div class="mt-3 flex items-end gap-1 h-[190px]">${YR_ORDER.map(col).join('')}</div>
+    <div class="mt-2 flex gap-1">${YR_ORDER.map((m, k) => `<span class="flex-1 text-center text-[11px] font-semibold tabular-nums ${k < from ? 'text-ink-300' : 'text-ink-500'}">${m}</span>`).join('')}</div>
+    ${yrAxisYears(y)}
     ${vals.length > 1 ? ar(1900, `<p class="mt-3 text-[14px] text-ink-600">Tháng ${peak} học nhiều nhất: <b class="text-ink-950 tabular-nums">${vn(max)} từ</b></p>`) : ''}`;
 }
 function yrWords(i, d = YR_DATA.full) {
@@ -3122,7 +3256,7 @@ function yrShareCard(d = YR_DATA.full, square = false) {
   const n = back ? 3 : 2;
   const pm = `<div class="absolute a-slam" style="--d:${1000 + n * 220 + 250}ms;transform:rotate(-12deg);${square ? 'left:-10px;top:128px' : 'left:0px;top:166px'}">${yrPostmark('2027', '#34343C', '#34343C')}</div>`;
   const big = (bw, bh) => `<span class="a-stamp block" style="--d:250ms"><span class="block" style="transform:rotate(-2deg)">${yrBigStamp(bw, bh, d)}</span></span>`;
-  const head = `<div class="flex items-center gap-2"><img src="${SYLLIE}" alt="" class="w-7"><span class="text-[11px] font-extrabold tracking-[1.4px] uppercase text-ink-800">Syll · Bộ tem năm 2027</span></div>`;
+  const head = `<div class="flex items-center gap-2"><img src="${SYLLIE}" alt="" class="w-7"><span class="flex flex-col leading-tight"><span class="text-[11px] font-extrabold tracking-[1.4px] uppercase text-ink-800">Syll · Bộ tem năm 2027</span><span class="text-[10px] font-semibold text-ink-500 tabular-nums">${yrPeriod(2027)}</span></span></div>`;
   const body = square
     ? `<div class="relative mt-3 flex items-start gap-3">${big(150, 190)}<div class="flex flex-col gap-2">${st(0, '-4deg', 104, 58, days)}${st(1, '3deg', 104, 58, topic)}${back ? st(2, '-2deg', 104, 58, back) : ''}</div>${pm}</div>`
     : `<div class="relative mt-3 flex flex-col items-center">${big(196, 230)}
@@ -3142,7 +3276,7 @@ function yrSharePage(i, d = YR_DATA.full, square = false) {
 /* ---------- Editions: the frame stays, each year is a new issue (docs/year-in-review.md §6). 2028 is a demo issue:
    Green accent on the cover, home card and stamp set only; words on rings instead of drifting tiles; square stamps;
    dot-print charts. Data colours keep their meaning, so the words page stays Blue. ---------- */
-const YR28 = { ...YR_DATA.full, words: 1906, extra: 210, start: 1, months: { 1: 140, 2: 122, 3: 181, 4: 166, 5: 150, 6: 173, 7: 205, 8: 190, 9: 160, 10: 148, 11: 139, 12: 132 },
+const YR28 = { ...YR_DATA.full, words: 1906, extra: 210, start: 12, months: { 1: 140, 2: 122, 3: 181, 4: 166, 5: 150, 6: 173, 7: 205, 8: 190, 9: 160, 10: 148, 11: 139, 12: 132 },
   topics: [['Công việc', 402, '#14B8A6', 'book'], ...YR_DATA.full.topics.slice(0, 5)], days: 201, comeback: 'conscientious', speaking: 142, pictures: 9 };
 /* Words on concentric rings, baked into a PNG by yrRingsBake: as live SVG (inline or as an SVG image) the ~400 words on
    textPaths were redrawn on every zoom and the whole board stuttered. yrRingsImg: the SVG data URL, its half-size, its key. */
@@ -3178,19 +3312,19 @@ function yrRingsBake() {
   });
 }
 function yrCover28(i) {
-  return yrPage(i, 'bg-green-600', `${(({ src, R, key }) => `<div class="absolute left-1/2 top-[226px] w-0 h-0 pointer-events-none a-fade" style="--d:100ms"><img data-ring="${key}" src="${src}" alt="" class="yr-spin absolute max-w-none" style="left:${-R}px;top:${-R}px;width:${2 * R}px;height:${2 * R}px"></div>`)(yrRingsImg(96, 22, 11, '#FFFFFF', .2))}
+  return yrPage(i, 'bg-green-600', `${(({ src, R, key }) => `<div class="absolute left-1/2 top-[226px] w-0 h-0 pointer-events-none a-fade" style="--d:100ms"><img data-ring="${key}" src="${src}" alt="" class="absolute max-w-none" style="left:${-R}px;top:${-R}px;width:${2 * R}px;height:${2 * R}px"></div>`)(yrRingsImg(96, 22, 11, '#FFFFFF', .2))}
     <div class="relative flex-1 flex flex-col items-center text-center">
       <div class="mt-[146px] a-pop" style="--d:200ms"><canvas class="syl-rive" width="320" height="320" data-mood="excited" style="width:160px;height:160px"></canvas></div>
       ${yrEyebrow('Năm học của bạn', 'text-white/80 mt-[88px]', 500)}
       <div class="mt-2 text-[112px] font-extrabold tracking-[-6px] leading-none">${'2028'.split('').map((c, k) => `<span class="inline-block a-pop" style="--d:${700 + k * 110}ms">${c}</span>`).join('')}</div>
-      ${ar(1300, '<p class="mt-4 text-[17px] text-white/90 max-w-[290px] leading-snug">Năm thứ hai của bạn với Syll.</p>')}
+      ${ar(1300, `${yrPeriodPill(2028)}<p class="mt-2 text-[17px] text-white/90 max-w-[290px] leading-snug">Buổi học đầu tiên của năm: 2/12/2027</p>`)}
     </div>
     ${ar(2000, `<div class="mb-[46px] h-11 flex items-center justify-center gap-1 text-[15px] font-semibold text-white/80">Chạm để xem tiếp${ic('chev', 'w-4 h-4')}</div>`)}`, true);
 }
 /* Same page, same data colours; the 2028 issue prints the months as dots (one dot = 20 words) on a dotted page. */
 function yrWords28(i, d = YR28) {
   const vals = Object.values(d.months), max = Math.max(...vals), peak = +Object.keys(d.months).find(m => d.months[m] === max), per = 20;
-  const col = m => { const v = d.months[m] || 0, n = Math.ceil(v / per), k = m - 1;
+  const col = (m, k) => { const v = d.months[m] || 0, n = Math.ceil(v / per);
     return `<div class="flex-1 flex flex-col-reverse items-center gap-[3px]">${Array.from({ length: n }, (_, q) => `<i class="a-pop block w-[11px] h-[11px] rounded-full ${m === peak ? 'bg-blue-500' : 'bg-blue-300'}" style="--d:${600 + k * 60 + q * 30}ms"></i>`).join('')}</div>`; };
   return yrPage(i, 'bg-blue-50', `${yrEyebrow('Từ vựng', 'text-blue-700')}
     ${ar(150, '<div class="mt-6 text-[22px] font-bold">Năm nay bạn đã học</div>')}
@@ -3198,8 +3332,9 @@ function yrWords28(i, d = YR28) {
     ${ar(400, '<div class="mt-2 text-[22px] font-bold">từ mới</div>')}
     ${ar(1500, `<p class="mt-3 text-[16px] text-ink-600">và <b class="text-ink-950 tabular-nums">+${vn(d.extra)}</b> nghĩa mới của những từ đã biết</p>`)}
     ${ar(500, `<div class="flex items-baseline justify-between"><span class="text-[13px] font-bold text-ink-500">Từ mới mỗi tháng</span><span class="inline-flex items-center gap-1 text-[12px] text-ink-500"><i class="w-[9px] h-[9px] rounded-full bg-blue-300"></i>= ${per} từ</span></div>
-      <div class="mt-3 flex items-end gap-1 h-[160px]">${Array.from({ length: 12 }, (_, k) => col(k + 1)).join('')}</div>
-      <div class="mt-2 flex gap-1">${Array.from({ length: 12 }, (_, k) => `<span class="flex-1 text-center text-[11px] font-semibold text-ink-500 tabular-nums">${k + 1}</span>`).join('')}</div>
+      <div class="mt-3 flex items-end gap-1 h-[160px]">${YR_ORDER.map(col).join('')}</div>
+      <div class="mt-2 flex gap-1">${YR_ORDER.map(m => `<span class="flex-1 text-center text-[11px] font-semibold text-ink-500 tabular-nums">${m}</span>`).join('')}</div>
+      ${yrAxisYears(2028)}
       ${ar(2000, `<p class="mt-3 text-[14px] text-ink-600">Tháng ${peak} học nhiều nhất: <b class="text-ink-950 tabular-nums">${vn(max)} từ</b></p>`)}`, 'mt-auto mb-[46px] card p-4 bg-white')}`,
     false, 'style="background-image:radial-gradient(#DCE6FB 1.3px,transparent 1.5px);background-size:14px 14px"');
 }
@@ -3224,7 +3359,7 @@ function yrShareCard28(d = YR28) {
   const back = ['#A0EABE', '#188646', '#FFFFFF', d.comeback, 'từ lội ngược dòng', 'rotate'];
   const prev = `<span class="absolute right-0 -top-1 rotate-[8deg]" title="Tem năm 2027"><svg viewBox="0 0 30 36" width="30" height="36"><path d="${yrPerf(30, 36, 1.6)}" fill="#FFFFFF"/><rect x="3" y="3" width="24" height="30" fill="#3053C2"/><text x="15" y="21" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff">2027</text></svg></span>`;
   return `<div class="relative mx-auto rounded-[16px] overflow-hidden p-4 text-left" style="width:252px;height:448px;background:#F7F7F9;background-image:radial-gradient(#E2E2E7 1.1px,transparent 1.3px);background-size:12px 12px;box-shadow:0 6px 0 -2px rgba(19,18,23,.16),inset 0 0 0 1px rgba(19,18,23,.06)">
-    <div class="relative"><div class="flex items-center gap-2 pr-8"><img src="${SYLLIE}" alt="" class="w-7"><span class="text-[10px] font-extrabold tracking-[1px] uppercase text-ink-800 whitespace-nowrap">Syll · Bộ tem năm 2028</span></div>${prev}
+    <div class="relative"><div class="flex items-center gap-2 pr-8"><img src="${SYLLIE}" alt="" class="w-7"><span class="flex flex-col leading-tight"><span class="text-[10px] font-extrabold tracking-[1px] uppercase text-ink-800 whitespace-nowrap">Syll · Bộ tem năm 2028</span><span class="text-[10px] font-semibold text-ink-500 tabular-nums">${yrPeriod(2028)}</span></span></div>${prev}
       <div class="relative mt-3 flex flex-col items-center">
         <span class="a-stamp block" style="--d:250ms"><span class="block" style="transform:rotate(2deg)">${yrBigStamp28(176, d)}</span></span>
         <div class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">${st(0, '-3deg', 104, 58, days)}${st(1, '2deg', 104, 58, topic)}${st(2, '2deg', 104, 58, speak)}${st(3, '-2deg', 104, 58, pics)}</div>
@@ -3268,6 +3403,7 @@ function yrAlbumPage(years = YR_YEARS) {
   const row = ({ y, d, card, isNew }) => `<div class="card p-4 flex items-center gap-4">
       <span class="block rounded-[8px] overflow-hidden shrink-0" style="box-shadow:0 3px 0 -1px rgba(60,45,20,.25)">${yrScaled(card(), 252, 448, .38)}</span>
       <div class="flex-1 min-w-0"><div class="flex items-center gap-2"><span class="text-[22px] font-extrabold tracking-tight tabular-nums">${y}</span>${isNew ? '<span class="pill bg-blue-50 text-blue-700">Mới</span>' : ''}</div>
+        <div class="text-[12px] font-semibold text-ink-500 tabular-nums">${yrPeriod(y)}</div>
         <p class="mt-1 text-[14px] text-ink-600 leading-snug tabular-nums">${vn(d.words)} từ mới<br>${vn(d.days)} ngày học</p></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>`;
   return `${status()}${backHeader}<div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display">Album tem</h1><p class="mt-2 text-[16px] text-ink-600">Mỗi năm một bộ tem, từ năm bạn bắt đầu học.</p>
@@ -4236,12 +4372,12 @@ document.getElementById('flows').innerHTML = [
       'Backend không đổi: hoàn tác gửi một <code>wager_letter</code> với chữ trước đó, như một lần gõ; server đã nhận gõ vào chỗ đã xóa.',
     ]),
     frame('10.12i', 'Cược · chính tả đúng', dcPlay({ done: 13, right: pzStake(), stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: dcSpell('prescription'), all: 'ok' }) }), [
-      '<b>Có kết quả thì bàn phím ẩn</b> (trượt xuống), cùng nút chấm: không còn gì để sửa, và bàn phím ở lại sẽ mời sửa tiếp.',
-      'Từ chuyển xanh, không có dòng chữ, rồi sang bước trọng âm (10.12d).',
+      '<b>Bấm "Từ này đúng rồi" thì bàn phím và nút mờ dần tại chỗ, giữ nguyên khoảng trống</b>: không còn gì để sửa, nhưng từ không được xê dịch. Nhịp chốt, chờ và quét: 10.12R1–R2.',
+      'Từ chuyển xanh, các ô nảy nhẹ tại chỗ, không có dòng chữ, rồi sang bước trọng âm (10.12d).',
     ]),
-    frame('10.12f', 'Cược · thua', dcPlay({ done: 13, right: pzStake(0), answer: 'err', stage: dcStress({ ...PZ_WORD, stressed: 1, chosen: 0 }) }), ['Sai ở đâu cũng thua ngay. Mảnh đang cược mờ dần, không có hiệu ứng buồn. Mảnh đã ghép không bị động tới.']),
+    frame('10.12f', 'Cược · thua', dcPlay({ done: 13, right: pzStake(0), answer: 'err', stage: dcStress({ ...PZ_WORD, stressed: 1, chosen: 0 }) }), ['Sai ở đâu cũng thua ngay, sau nhịp chốt và quét qua ô đã chọn (10.12R4). Mảnh đang cược mờ dần, không có hiệu ứng buồn. Mảnh đã ghép không bị động tới.']),
     frame('10.12g', 'Cược · bấm "Từ này đúng rồi" khi còn lỗi', dcPlay({ done: 13, right: pzStake(0), answer: 'err', say: 'Vẫn còn lỗi', stage: dcSpelling({ title: 'Sửa hết lỗi chính tả', letters: ['p', 'r', 'e', 's', 'c', 'r', 'i', ['p', 'err'], 't', 'i', 'o', 'n'] }) }), [
-      'Chỉ lúc này mới chấm: bàn phím và nút ẩn ngay, từ hiện đúng chính tả, những chỗ người chơi để sai hoặc sửa sai tô đỏ. Giữ 1,9 giây rồi sang 10.14c.',
+      'Chỉ lúc này mới chấm, sau nhịp chốt và quét (10.12R1–R2). Kết quả xếp theo các ô của từ: chữ đã sửa đúng xanh, chỗ sai đỏ như người chơi đã để (10.12R3; xóa nhầm: 10.12R3b), 1,3 giây sau hiện chữ đúng (vẫn đỏ) như frame này. Giữ 1,9 giây rồi sang 10.14c.',
     ]),
     frame('10.13c', 'Ghép tranh · sai ô', pzPlace({ total: 15, placed: pzFirst(15, 6), tray: [10, 9, 8], left: 1, hint: 'Chưa khớp. Thử ô khác nhé.' }), ['Một câu ngắn, không màu đỏ, không đếm số lần. Bức 15 mảnh: hình các mảnh gần giống nhau nên phải nhìn kỹ.']),
     frame('10.13d', 'Ghép tranh · sai 3 lần với một mảnh', pzPlace({ total: 15, placed: pzFirst(15, 6), tray: [10, 9, 8], left: 1, glow: 10, hint: 'Ô đúng đang sáng lên.' }), ['Không ai bị kẹt.']),
@@ -4264,6 +4400,44 @@ document.getElementById('flows').innerHTML = [
     frame('10.14f', 'Kết quả · các lượt sau khi đủ bộ', pzResults({ title: 'Qua cả ba chặng!', missed: [['salary', 'lương']] }), ['Lượt chơi để luyện từ, không có mảnh nên không hiện tranh.']),
     frame('10.15', 'Tạm dừng', dcLeave(), ['Lượt đang dở không hết hạn.']),
   ]),
+  flow('flow-challenge-wager-reveal', 'Luồng 10 · Chốt và quét kết quả câu cược', 'Không có đồng hồ đếm ngược (<a class="link" href="../../docs/daily-challenge.md">daily-challenge.md</a>, "Câu cược"): kịch tính của câu cược nằm ở lúc chốt và lúc chờ kết quả, không ở việc bị ép giờ. Lúc chờ dùng lại đúng hiệu ứng "đang chấm" của bài đọc to (vệt sáng quét qua từ, T7b), rồi kết quả hiện trên cả từ một lần: khoảng 1,5 giây từ lúc bấm. Luật chơi, cách chấm và backend không đổi, chỉ đổi nhịp và chuyển động giữa 10.12c → 10.12i / 10.12g và 10.12d → 10.12e / 10.12f. Frame 10.12P chạy thật.', [
+    frame('10.12R1', 'Chốt', dcPlay({ done: 13, right: pzStake(), stage: wgSpell('win', 'Cùng xem nào…', 'wait') }), [
+      'Bấm "Từ này đúng rồi" (từ 10.12c): bàn phím và nút <b>mờ dần tại chỗ</b> (0,2 giây) và <b>giữ nguyên khoảng trống</b>, không trượt, không thu lại, nên <b>không gì xê dịch</b>. Từ đứng nguyên chỗ và <b>chuyển Ink 300</b>, như chữ đang được chấm ở bài đọc to. Không còn gì để sửa, chỉ còn chờ.',
+      'Khác 10.12i hiện tại (bàn phím trượt xuống): mọi chuyển động của layout đúng lúc người chơi đang nhìn vào từ đều làm mắt mất chỗ, cùng lý do bàn phím luôn hiện ở 10.12a.',
+      'Tiêu đề đổi thành "Cùng xem nào…".',
+      '<b>Mảnh đang cược đập như nhịp tim</b> (1,12 lần, 0,9 giây một nhịp), cùng nhịp trầm của màn 10.12 quay lại. Chỉ đập khi đang chờ kết quả, đứng yên khi người chơi đang làm.',
+      '<b>Lặng 0,5 giây</b> trước khi quét: khoảnh khắc "câu trả lời cuối cùng".',
+    ]),
+    frame('10.12R2', 'Quét một lượt', dcPlay({ done: 13, right: pzStake(), stage: wgSpell('win', 'Cùng xem nào…', 'wait', 6) }), [
+      '<b>Một vệt sáng chạy qua cả từ, một lần</b> (0,8 giây, chậm dần về cuối): chữ dưới vệt sáng đậm lên, ô ửng Blue 50, rồi về Ink 300. Cùng ý nghĩa với vệt quét của bài đọc to (T7b): "đang chấm".',
+      'Chỉ một chuyển động để nhìn, không lật từng ô. Vệt chậm dần ở cuối từ để kéo dài chờ đợi đúng lúc sắp có kết quả.',
+      'Không lộ trước điều gì: vệt sáng đi qua chữ đúng hay sai đều như nhau.',
+      'Âm thanh: một tiếng "vút" nhẹ đi cùng vệt sáng, nhịp tim vẫn chạy. Rung nhẹ khi vệt chạm cuối từ.',
+      '<b>Đúng hết:</b> cả từ chuyển Green, các ô nảy nhẹ tại chỗ, 0,9 giây sau cả phần câu hỏi chuyển sang bước 2 (tách âm tiết) bằng chuyển cảnh thường giữa hai câu.',
+    ]),
+    frame('10.12R3', 'Còn lỗi', dcPlay({ done: 13, right: pzStake(0), answer: 'err', say: 'Vẫn còn lỗi', stage: wgSpell('miss', 'Cùng xem nào…', 'result') }), [
+      '<b>Kết quả hiện trên cả từ cùng lúc, nói rõ từng chỗ:</b> chữ người chơi <b>đã sửa đúng</b> chuyển Green và nảy nhẹ; <b>mọi chỗ còn sai</b> (bỏ sót, sửa sai chữ, hay sửa nhầm một chữ vốn đúng) chuyển Coral và lắc, giữ đúng chữ người chơi đã để; chữ đúng không đụng tới thì về như thường. Nhịp tim tắt, mảnh cược mờ dần, tiếng sai.',
+      'Ở đây người chơi đã sửa i → e (Green) nhưng sót chữ b (Coral): thấy ngay mình làm được gì và sót gì.',
+      '1,3 giây sau, chữ sai đổi thành chữ đúng (vẫn Coral), chữ đã sửa đúng giữ Green, rồi sang 10.14c. Khác 10.12g hiện tại: ở đó chỉ có chỗ sai được tô.',
+    ]),
+    frame('10.12R3b', 'Còn lỗi · xóa nhầm một chữ đúng', dcPlay({ done: 13, right: pzStake(0), answer: 'err', say: 'Vẫn còn lỗi', stage: wgSpell('del', 'Cùng xem nào…', 'result') }), [
+      'Người chơi sửa đúng i → e và b → p, nhưng <b>xóa nhầm chữ s</b> (gửi <i>precription</i>). Lúc sửa, từ khép lại (10.12h), nên lúc chấm hàng chữ chỉ có 11 ô.',
+      '<b>Kết quả được xếp theo các ô của từ</b>, không so từng chữ của từ đã gõ: chỗ bị xóa nhầm hiện lại thành <b>ô trống viền Coral nét đứt</b> và lắc, như mọi chỗ sai. Nhờ vậy các chữ sau nó vẫn khớp đúng chỗ, e và p vẫn Green.',
+      'Hàng chữ thêm lại một ô nên các ô hẹp đi một chút; việc này xảy ra cùng lúc với đổi màu, tức đúng lúc có kết quả, không phải lúc đang chờ.',
+      '<b>Xóa đúng một chữ thừa</b> thì không có ô nào: từ đã khép lại là đúng. <b>Để sót chữ thừa</b>: chữ đó Coral, 1,3 giây sau bị gạch ngang (chữ sẽ bị bỏ đi).',
+    ]),
+    frame('10.12R3c', 'Xóa nhầm · hiện đáp án', dcPlay({ done: 13, right: pzStake(0), answer: 'err', say: 'Vẫn còn lỗi', stage: wgSpell('del', 'Cùng xem nào…', 'answer') }), [
+      '1,3 giây sau 10.12R3b: ô trống được điền chữ đúng (s, vẫn Coral) và nảy nhẹ. Không ô nào thêm hay bớt nữa: cả hàng là từ đúng, mỗi chỗ sai vẫn đỏ.',
+    ]),
+    frame('10.12R4', 'Trọng âm · chốt, chờ', dcPlay({ done: 13, right: pzStake(), stage: dcStress({ ...PZ_WORD, picked: 1 }) }), [
+      'Bước 2 cùng nhịp với bước 1: chạm một âm tiết là chốt, ô đó nhấc lên viền Blue, các ô khác mờ đi, nhịp tim quay lại.',
+      'Lặng 0,4 giây, <b>vệt sáng quét qua ô đã chọn</b> (0,6 giây), rồi có kết quả: đúng thì ô phồng Green, mảnh cược tách thành hai, pháo giấy (10.12e); sai thì ô đã chọn lắc Coral, ô đúng phồng Green (10.12f).',
+      'Khi đang chọn âm tiết, mảnh cược đứng yên: không ép người chơi.',
+      '<b>Reduce Motion:</b> không quét, không đập, không nảy; Ink 300 và các khoảng chờ giữ nguyên, rồi kết quả hiện ngay. Âm thanh và rung vẫn có.',
+      'Âm thanh mới (nhịp tim, tiếng quét) sinh bằng <code>tools/daily_challenge_sounds.py</code>, như các tiếng hiện có.',
+    ]),
+    wgLive(),
+  ]),
   flow('flow-challenge-album', 'Luồng 10 · Bộ sưu tập', 'Một màn riêng, mở từ "Xem tất cả" ở màn chính hoặc ở Hồ sơ. Một bộ 12 bức, ghép xong là đủ; từ bộ thứ hai có chip năm. Chỉ có một ảnh demo, nên bức 2–12 là các góc cắt từ chính ảnh đó.', [
     frame('10.16', 'Bộ sưu tập', pzAlbum(1, 2, 3), ['Từ màn chính ("Xem tất cả"): sheet toàn màn, ✕ đóng. Từ Hồ sơ: giữ như cũ, nút quay lại. Hai cột, tranh 163pt bo 20, đủ lớn để ngắm. Luôn đủ 12 ô, nên không dài thêm dù chơi bao lâu.', 'Bức đã ghép: dưới tranh là <b>tên bức tranh</b>, tối đa 2 dòng, chạm để mở phòng tranh (10.17). Bức đang ghép: các mảnh đã có và "2/5 mảnh" (Sun 800). Bức chưa tới: ô trống, chỉ ghi tổng số mảnh, không lộ hình hay tên. Chỉ bức đã ghép bấm được.', '<b>Chỉ có một bộ:</b> không có chip; dưới tiêu đề là "Đã ghép n/12 bức", hoặc "Bạn đã sưu tập đủ bộ tranh năm 2027." khi đủ. <b>Chưa có gì:</b> 12 ô trống, mỗi ô chỉ ghi số mảnh.','Từ bộ thứ hai có hàng chip năm, mới nhất trước và được chọn khi mở. Năm chỉ là tên của bộ: ai chưa xong bộ cũ thì ghép tiếp, xong mới sang bộ mới.', '<b>Mỗi lúc một bộ, không có "Tất cả"</b>: màn luôn dài 12 bức dù chơi bao nhiêu năm. Nhiều năm thì hàng chip cuộn ngang.', 'Bộ đã đủ mang cúp trong chip. Dòng dưới chip giống màn chỉ có một bộ.', 'Ở đây bốn năm: chip vẫn một hàng, chật thì cuộn ngang.', 'Xem một bức rồi quay lại thì vẫn ở năm đã chọn; mở lại màn thì về bộ mới nhất.'], 1570),
     go('Chạm một bức'),
@@ -4284,7 +4458,7 @@ document.getElementById('flows').innerHTML = [
     ], 1558),
     frame('10.18', 'Bốn khuôn cắt', pzCutsFrame(), ['Bốn khuôn dùng chung cho cả 12 bức, app tự cắt. Dưới mỗi tranh là ba mảnh đầu vào khay.', 'Càng nhiều mảnh thì hình càng gần giống nhau.']),
   ]),
-  flow('flow-year', 'Luồng 11 · Năm học của bạn (Year in Review)', 'Đề xuất, chưa làm. Nội dung và dữ liệu ở <a class="link" href="../../docs/year-in-review.md">year-in-review.md</a>. Mở từ 1/12 đến 31/1, mỗi năm một lần, chỉ là lịch sử. Khái niệm: <b>cuốn sổ tem của năm</b>, dùng lại tem, dấu bưu điện và thẻ tem tuần đã có, để không giống app nào khác. Đây là vùng thứ ba được phủ màu cả màn (cùng paywall và phòng tranh, DESIGN_SYSTEM §7.x): mỗi trang một ramp theo đúng nghĩa của nó (Blue tiến độ, Green nhớ, Sun nỗ lực, Coral chỉ ở khoảnh khắc quên). Khung 11.P chạy thật: trang tự chạy, giữ để dừng, chạm 2/3 bên phải để sang trang, 1/3 bên trái để lùi.', [
+  flow('flow-year', 'Luồng 11 · Năm học của bạn (Year in Review)', 'Đề xuất, chưa làm. Nội dung và dữ liệu ở <a class="link" href="../../docs/year-in-review.md">year-in-review.md</a>. Mở từ 1/12 đến 31/1, mỗi năm một lần, chỉ là lịch sử. <b>Bộ năm 2027 đếm 1/12/2026 – 30/11/2027</b>, cùng một kỳ cho mọi người, chốt sổ trước khi mùa mở: số không bao giờ đổi, ảnh đã chia sẻ không bao giờ thành sai, tháng 12 vào bộ năm sau nên không mất ngày nào. Khái niệm: <b>cuốn sổ tem của năm</b>, dùng lại tem, dấu bưu điện và thẻ tem tuần đã có, để không giống app nào khác. Đây là vùng thứ ba được phủ màu cả màn (cùng paywall và phòng tranh, DESIGN_SYSTEM §7.x): mỗi trang một ramp theo đúng nghĩa của nó (Blue tiến độ, Green nhớ, Sun nỗ lực, Coral chỉ ở khoảnh khắc quên). Khung 11.P chạy thật: trang tự chạy, giữ để dừng, chạm 2/3 bên phải để sang trang, 1/3 bên trái để lùi.', [
     frame('11.0', 'Trang chủ · trong mùa', home(false, false, yrHomeArt()), ['Học cách Wrapped làm card: mảng hình học lớn tương phản cắt tràn mép, một con số khổng lồ làm chủ bố cục, sticker cắt dán xoay lệch, vân hạt giấy phủ toàn card. Card duy nhất trên Trang chủ được phá quy ước card của app.',
       'Chỉ dùng ramp của Syll: nền Blue 500, vòng Coral 400 với các vòng tròn đồng tâm (đọc như dấu bưu điện của năm), cung Sun 300 và Ink 950 ghép nhau ở đáy. Không Grape.',
       'Nội dung là của người học: năm, sticker trắng "1.248 từ mới", sticker đen "164 ngày học", sticker Coral là từ lội ngược dòng (↺), con tem tuần dán nghiêng. Trang nào không có dữ liệu thì sticker đó bỏ (không có từ lội ngược dòng thì không có sticker Coral).',
@@ -4300,8 +4474,8 @@ document.getElementById('flows').innerHTML = [
       'Âm thanh: tiếng đóng tem (11.7) và dấu bưu điện (11.7, 11.12) theo Cài đặt "Hiệu ứng âm thanh"; rung nhẹ mỗi lần đóng dấu. Không nhạc nền.',
       '<b>Giảm chuyển động:</b> mọi trang hiện ngay ở trạng thái cuối, số không chạy, Syllie đứng yên.',
       'VoiceOver: mỗi trang là một đoạn đọc liền (ví dụ "Từ vựng. Năm nay bạn đã học 1.248 từ mới"), biểu đồ có nhãn tóm tắt; nút "Trang sau" và "Trang trước" thay cho vùng chạm.']),
-    yrFrame('11.1', 'Mở đầu', yrCover(0), ['Syllie chào (Rive <code>excited</code>): một trong số ít chỗ cậu ấy xuất hiện, vì đây là lời chào. Các từ đã học năm nay trôi chậm phía sau (lấy từ danh sách từ của năm).', '"2027" lên từng chữ số. Ngày đầu tiên là ngày học đầu tiên trong năm, không phải ngày tạo tài khoản.', 'Gợi ý "Chạm để xem tiếp" chỉ có ở trang này.']),
-    yrFrame('11.2', 'Từ vựng', yrWords(1), ['Số đếm lên trong 1,3 giây, rồi 12 cột tháng mọc lên lần lượt. <b>Cột, không phải đường cộng dồn</b>, theo quyết định của Hành trình (7.1): đường cộng dồn ai cũng có cùng một hình.', 'Luôn đủ 12 tháng. Tháng trước ngày học đầu tiên: không cột, nhãn Ink 300. Tháng có học mà không có từ mới: gạch 4pt Ink 200. Tháng nhiều nhất: Blue 500 và số trên đầu cột; chỉ ghi khi có từ hai tháng trở lên.', '"+154 nghĩa mới" = <code>newMeanings − newWords</code>, như 7.1; bằng 0 thì bỏ dòng.']),
+    yrFrame('11.1', 'Mở đầu', yrCover(0), ['Syllie chào (Rive <code>excited</code>): một trong số ít chỗ cậu ấy xuất hiện, vì đây là lời chào. Các từ đã học năm nay trôi chậm phía sau (lấy từ danh sách từ của năm).', '"2027" lên từng chữ số. Ngay dưới là <b>kỳ của bộ</b> (pill trắng mờ, ngày theo định dạng của ngôn ngữ app): "2027" chứa tháng 12/2026, nên phải nói ngay ở trang đầu.', 'Dòng phụ: buổi học đầu tiên của năm (trong kỳ), không phải ngày tạo tài khoản. Một câu cho mọi người, người mới hay người học nhiều năm đều đúng. Syllie 160pt để chừa chỗ cho kỳ.', 'Gợi ý "Chạm để xem tiếp" chỉ có ở trang này.']),
+    yrFrame('11.2', 'Từ vựng', yrWords(1), ['12 cột chạy <b>từ tháng 12 đến tháng 11</b>, đúng thứ tự của kỳ; dưới trục ghi hai năm dương lịch, vạch ngăn giữa tháng 12 và tháng 1.', 'Số đếm lên trong 1,3 giây, rồi 12 cột tháng mọc lên lần lượt. <b>Cột, không phải đường cộng dồn</b>, theo quyết định của Hành trình (7.1): đường cộng dồn ai cũng có cùng một hình.', 'Luôn đủ 12 tháng. Tháng trước ngày học đầu tiên: không cột, nhãn Ink 300. Tháng có học mà không có từ mới: gạch 4pt Ink 200. Tháng nhiều nhất: Blue 500 và số trên đầu cột; chỉ ghi khi có từ hai tháng trở lên.', '"+154 nghĩa mới" = <code>newMeanings − newWords</code>, như 7.1; bằng 0 thì bỏ dòng.']),
     yrFrame('11.3', 'Từ đầu tiên và mới nhất', yrFirstLast(2), ['<b>Vé hành trình của năm:</b> Đi = từ đầu tiên, Đến = từ mới nhất (kèm nghĩa và ngày); cuống vé ghi quãng đường (số từ mới) và thời gian (số ngày giữa hai từ). Hợp với sổ tem của năm, và là một vật duy nhất, không liệt kê.', 'Chuyển động: vé trồi lên, máy bay giấy bay thẳng (~2,4 giây: cất cánh chậm, bay nhanh, hạ cánh chậm; ngóc mũi lúc cất cánh, chao nhẹ, hạ mũi lúc đáp), để lại vệt khói Blue nhạt dần về điểm đi trên đường nét đứt mờ; quãng đường đếm theo đúng nhịp đó; tới nơi thì máy bay đậu lại ở điểm đến, từ mới nhất hiện.', 'Từ dài tự co chữ (một dòng). Cùng hình từ 9 tới 12.480 từ (11.3a, 11.3b). Chỉ một từ trong năm: chỉ ô từ đầu tiên, không vé. Máy bay giấy: <code>plane-fly</code> (Blue).']),
     yrFrame('11.4', 'Chủ đề', yrTopics(3), ['Mỗi bong bóng một chủ đề, màu của chủ đề (như thanh tỷ lệ của Hành trình), diện tích theo số từ. <b>Tối đa 6 bong bóng</b> và một bong bóng xám "+N" cho phần còn lại: 60 chủ đề vẫn cùng hình.', 'Mọi bong bóng có một dòng chú thích bên dưới (tên và số từ), kể cả bong bóng xám: không bắt người học đoán màu nào là gì.', 'Bong bóng bật lên lần lượt, lớn trước. Dòng "Học hết n chủ đề" chỉ khi có (<code>finishedInPeriod</code>), dùng Spot "done" (hũ) như Trang chủ.']),
     yrFrame('11.5', 'Từ lội ngược dòng', yrComeback(4), ['<b>Trang cảm xúc nhất.</b> Bốn lần quên hiện lần lượt, mỗi lần ô từ Coral lắc; lần nhớ cuối, ô lật sang Green và cả trang chuyển từ Coral 50 sang Green 50. Coral chỉ có trong khoảnh khắc này, đúng nghĩa của nó (sai).', 'Chấm ghi ngày (3/4, 18/6…), không ghi "T4": T4 trong app là Thứ Tư.', 'Chọn từ: nghĩa có nhiều lần quên nhất trong năm (<code>failed_recall</code>, <code>failed_recognition</code>) mà lần gần nhất nhớ; hoà thì lần nhớ muộn hơn. Không có từ nào như vậy thì bỏ trang.', 'Câu cuối nói đúng tín hiệu của lần nhớ đó: "nhớ ngay mà không cần gợi ý" chỉ khi là <code>unaided_recall</code>; có gợi ý thì "đã nhớ ra".']),
@@ -4311,13 +4485,13 @@ document.getElementById('flows').innerHTML = [
     yrFrame('11.9', 'Phát âm', yrSpeaking(8), ['Chỉ khi có lần đọc trong năm. Spot micro trên nền trắng, hai vòng thở Green 200 phía sau.', 'Điểm cao nhất ghi "của bạn" (mọi thời gian) vì backend chỉ giữ điểm cao nhất, không theo năm. Vòng điểm cùng kiểu với vòng điểm của bài đọc to.', 'Không có chữ nào nói luyện nói làm tăng tiến độ.']),
     yrFrame('11.10', 'Nỗ lực', yrEffort(9), ['Nền Sun 400 (LP, thành tựu), chữ Sun 900. Huy hiệu Tier bật lên; có nhiều Tier mở trong năm thì hiện Tier cao nhất.', 'Thẻ hạng chỉ khi người học có tuần được xếp hạng; luôn kèm số người trên bảng tuần đó (từ <code>weekly_rank_snapshots</code>).']),
     yrFrame('11.11', 'Tranh ghép', yrPuzzle(10), ['Tường ngà của phòng tranh (10.17) để trang này nhận ra ngay. Các bức hoàn thành trong năm được treo lần lượt, đung đưa một nhịp như <code>galleryHang</code>.', '<b>Treo hết các bức của năm</b>, không có ô "+N": một bộ năm khoảng 12 bức, 4 bức một hàng (3 hàng); năm hiếm hoi xong hơn 12 bức thì 6 bức một hàng để tường không cao thêm. Chưa bức nào xong mà có mảnh: chỉ số mảnh, không tranh.']),
-    yrFrame('11.12', 'Chia sẻ · bộ tem của năm', yrSharePage(11), ['<b>Ảnh chia sẻ là bộ tem kỷ niệm năm 2027 của chính người học</b>, dán trên trang album màu ngà (cùng tường ngà của phòng tranh): điểm kết của cuốn sổ tem. Một món đồ để khoe, không phải bảng số.', '<b>Tem lớn</b> răng cưa thật, nền dệt bằng chính các từ người học đã học trong năm (từ lội ngược dòng và từ đầu tiên sáng lên), nên ảnh của mỗi người một khác; giữa là số từ mới, góc là "mệnh giá" 2027.', '<b>Ba tem nhỏ</b> cùng bộ: số ngày học (Ink), chủ đề số 1 (Sun), từ lội ngược dòng (Green, tem nằm ngang để từ dài vẫn đủ chỗ; chữ tự co theo độ dài). Dấu bưu điện mực đen đóng qua góc tem lớn.', '<b>Họa tiết khắc một màu</b> như nhành lá của tem tuần, cùng màu chữ của tem, mờ 30%, bị mép khung cắt ở góc phải; chữ căn trái để không chồng lên. Ngày học: nhành lá. Chủ đề: icon của chủ đề (<code>iosIcon</code> từ catalog), nên chủ đề nào cũng có tem mà không phải vẽ riêng. Từ lội ngược dòng: vòng mũi tên của Ôn tập. Mỗi tem có một đường khung mảnh bên trong; tem lớn có khung đôi.', 'Chuyển động: tem lớn đóng xuống, ba tem nhỏ lần lượt, rồi dấu bưu điện đập xuống; hai nút hiện sau cùng. Ảnh xuất ra là trạng thái cuối.', 'Story 9:16 hoặc Vuông 1:1 (segmented control hệ thống). "Chia sẻ" mở share sheet của iOS; "Lưu ảnh" lưu vào Ảnh. Không tên, không email; dịch theo ngôn ngữ app, tiếng Ả Rập lật trái phải.']),
+    yrFrame('11.12', 'Chia sẻ · bộ tem của năm', yrSharePage(11), ['<b>Ảnh chia sẻ là bộ tem kỷ niệm năm 2027 của chính người học</b>, dán trên trang album màu ngà (cùng tường ngà của phòng tranh): điểm kết của cuốn sổ tem. Một món đồ để khoe, không phải bảng số.', 'Dưới "Syll · Bộ tem năm 2027" là <b>kỳ</b> (10pt Ink 500), cùng khối với tên bộ: ảnh rời khỏi app vẫn nói nó đếm từ ngày nào tới ngày nào. Số là số chốt sổ: ảnh chia sẻ hôm nay và ảnh lưu lại năm sau giống hệt nhau.', '<b>Tem lớn</b> răng cưa thật, nền dệt bằng chính các từ người học đã học trong năm (từ lội ngược dòng và từ đầu tiên sáng lên), nên ảnh của mỗi người một khác; giữa là số từ mới, góc là "mệnh giá" 2027.', '<b>Ba tem nhỏ</b> cùng bộ: số ngày học (Ink), chủ đề số 1 (Sun), từ lội ngược dòng (Green, tem nằm ngang để từ dài vẫn đủ chỗ; chữ tự co theo độ dài). Dấu bưu điện mực đen đóng qua góc tem lớn.', '<b>Họa tiết khắc một màu</b> như nhành lá của tem tuần, cùng màu chữ của tem, mờ 30%, bị mép khung cắt ở góc phải; chữ căn trái để không chồng lên. Ngày học: nhành lá. Chủ đề: icon của chủ đề (<code>iosIcon</code> từ catalog), nên chủ đề nào cũng có tem mà không phải vẽ riêng. Từ lội ngược dòng: vòng mũi tên của Ôn tập. Mỗi tem có một đường khung mảnh bên trong; tem lớn có khung đôi.', 'Chuyển động: tem lớn đóng xuống, ba tem nhỏ lần lượt, rồi dấu bưu điện đập xuống; hai nút hiện sau cùng. Ảnh xuất ra là trạng thái cuối.', 'Story 9:16 hoặc Vuông 1:1 (segmented control hệ thống). "Chia sẻ" mở share sheet của iOS; "Lưu ảnh" lưu vào Ảnh. Không tên, không email; dịch theo ngôn ngữ app, tiếng Ả Rập lật trái phải.']),
   ]),
   flow('flow-year-editions', 'Luồng 11 · Qua các năm (đợt phát hành)', 'Mỗi năm một đợt phát hành mới, như tem bưu chính: <b>khung giữ nguyên</b> (cách đi trang, quy tắc bỏ trang, trợ năng, nghĩa của màu), <b>diện mạo đổi</b> (màu của đợt, hoa văn bìa, dáng và nền tem, kiểu biểu đồ, dấu bưu điện, giấy album), <b>nội dung thêm bớt</b> theo dữ liệu của năm. Mỗi cặp: trái 2027, phải 2028 (đợt mẫu: Green, vòng chữ, tem vuông, chấm in). Chi tiết ở year-in-review.md §6.', [
     frame('11.E0a', '2027 · card Trang chủ', home(false, false, yrHomeCard())),
     frame('11.E0b', '2028 · card Trang chủ', home(false, false, yrHomeCard28()), ['Cùng chỗ, cùng cấu trúc (eyebrow, năm, một dòng số, nút trắng), đổi màu của đợt và hoa văn: vòng chữ thay cho tem rời, tem vuông của đợt 2028.', 'Màu của đợt chỉ ở card này, bìa và bộ tem: những chỗ không mang nghĩa dữ liệu.']),
     yrFrame('11.E1a', '2027 · bìa', yrCover(0)),
-    yrFrame('11.E1b', '2028 · bìa', yrCover28(0), ['Các từ đã học năm nay chạy trên những vòng tròn đồng tâm quanh Syllie, quay rất chậm (một vòng 2 phút; giảm chuyển động: đứng yên). Các chữ số của năm bật lên thay vì trồi lên.', 'Dòng phụ có thể nói đây là năm thứ mấy của người học: chỉ từ năm thứ hai.']),
+    yrFrame('11.E1b', '2028 · bìa', yrCover28(0), ['Các từ đã học năm nay chạy trên những vòng tròn đồng tâm quanh Syllie, đứng yên (chỉ hiện dần lúc mở trang). Các chữ số của năm bật lên thay vì trồi lên.', 'Kỳ và dòng phụ như mọi đợt: pill kỳ dưới năm, rồi buổi học đầu tiên của năm.']),
     yrFrame('11.E2a', '2027 · từ vựng', yrWords(1)),
     yrFrame('11.E2b', '2028 · từ vựng', yrWords28(1), ['<b>Dữ liệu vẫn Blue</b> (tiến độ), vì nghĩa màu thuộc về khung. Đợt 2028 đổi cách in: mỗi tháng là một cột chấm, một chấm = 20 từ, có chú thích ngay trên biểu đồ; trang có nền chấm lưới.', 'Số chấm có trần: chọn giá trị của một chấm để tháng nhiều nhất ≤ 12 chấm (20, 50, 100… từ), nên 12.480 từ vẫn cùng hình.']),
     yrFrame('11.E3a', '2027 · bộ tem', yrSharePage(11)),
@@ -4327,12 +4501,12 @@ document.getElementById('flows').innerHTML = [
     frame('11.A1', 'Hồ sơ · có Album tem', profile('premium', `${pzShelf(4, 5)}<div class="mt-8">${yrAlbumShelf()}</div>`), [
       'Ngay dưới Bộ sưu tập tranh. Mỗi năm là tem lớn của năm đó, đúng đợt phát hành của nó (2027 Blue chữ nhật, 2028 Green vuông), đặt trên dải giấy album ngà; dưới là năm.',
       'Tiêu đề đếm số bộ. Tối đa 3 năm mới nhất, rồi ô "+N" (11.A1a): khối không dài thêm dù học bao nhiêu năm. "Xem tất cả" mở 11.A2; chạm một tem mở thẳng năm đó (11.A3).',
-      'Chỉ hiện khi có ít nhất một bộ. Một bộ có từ 1/12 của năm đó, nếu năm ấy có ít nhất một ngày học; trong tháng 12 bộ của năm đang chạy còn đổi theo số liệu, từ 1/1 thì đứng yên.',
+      'Chỉ hiện khi có ít nhất một bộ. Một bộ có từ 1/12 của năm đó, nếu kỳ 1/12 năm trước – 30/11 năm đó có ít nhất một ngày học, và không bao giờ đổi.',
     ], 1700),
     frame('11.A1a', 'Album tem · nhiều năm', `${status()}<div class="flex-1 px-6 pt-6">${yrAlbumShelf([2035, 2034, 2033].map((y, k) => ({ ...YR_YEARS[k % 2], y: y, ed: YR_YEARS[k % 2].y })), 5)}<p class="mt-6 text-[13px] text-ink-500">Tám năm (2028–2035): ba tem mới nhất và "+5". Tem mỗi năm theo đợt phát hành của năm đó (ở đây mượn hai đợt mẫu).</p></div>`),
     go('Xem tất cả'),
     frame('11.A2', 'Album tem', yrAlbumPage(), [
-      'Trang con của Hồ sơ, nút quay lại của iOS. Mỗi năm một dòng: trang album của năm đó thu nhỏ (chính ảnh chia sẻ), năm, hai số chính. Mới nhất trên cùng; năm đang trong mùa có pill "Mới".',
+      'Trang con của Hồ sơ, nút quay lại của iOS. Mỗi năm một dòng: trang album của năm đó thu nhỏ (chính ảnh chia sẻ), năm, kỳ của bộ, hai số chính. Các kỳ nối liền nhau, không chồng, không hở. Mới nhất trên cùng; năm đang trong mùa có pill "Mới".',
       'Nhiều năm thì danh sách cuộn, mỗi năm một dòng cao bằng nhau. Không lọc, không nhóm: mỗi năm chỉ có một bộ.',
     ]),
     go('Chạm một năm'),
@@ -4347,7 +4521,7 @@ document.getElementById('flows').innerHTML = [
     yrFrame('11.3b', 'Vé hành trình · rất nhiều (12.480 từ)', yrFirstLast(2, YR_DATA.huge), ['Số 5 chữ số vẫn vừa cuống vé; từ dài (serendipity) co chữ.']),
     yrFrame('11.6a', 'Ôn tập · ít (9 từ)', yrReview(5, 9, 23, 0), ['Ít hơn 19 từ: mỗi từ một thẻ, số đếm đúng từng thẻ (1, 2, … 9), chia nhanh hơn để cả cảnh không quá 2,5 giây. Chưa từ nào thành thạo thì không có card thành thạo.']),
     yrFrame('11.6b', 'Ôn tập · rất nhiều (12.480 từ)', yrReview(5, 12480, 96310, 8204), ['Cùng hình với 1.031: chồng tối đa 18 thẻ, nên chỉ số đổi. Đoạn tuốt nhanh vẫn ~1,1 giây; số nhảy theo từng thẻ.']),
-    yrFrame('11.2a', 'Từ vựng · ít (bắt đầu 20/12)', yrWords(1, YR_DATA.little), ['Một cột tháng 12, 11 tháng trước để trống với nhãn nhạt: thấy ngay là mới bắt đầu, không phải học ít. Không dòng "tháng nhiều nhất" khi chỉ có một tháng.']),
+    yrFrame('11.2a', 'Từ vựng · ít (bắt đầu 20/11)', yrWords(1, YR_DATA.little), ['Một cột cuối (tháng 11), 11 tháng trước để trống với nhãn nhạt: thấy ngay là mới bắt đầu, không phải học ít. Không dòng "tháng nhiều nhất" khi chỉ có một tháng.', 'Bắt đầu sau 30/11 (ví dụ 20/12/2027): mùa này không có bộ và không có card Trang chủ; bộ đầu tiên là năm sau, có đủ tháng 12 đó. Bộ đầu tiên sau khi ra mắt cũng theo đúng luật này.']),
     yrFrame('11.2b', 'Từ vựng · rất nhiều', yrWords(1, YR_DATA.huge), ['Số 5 chữ số thu về 80pt. Đủ 12 cột.']),
     yrFrame('11.4a', 'Chủ đề · một chủ đề', yrTopics(3, YR_DATA.little), ['Một bong bóng ở giữa, một dòng chú thích.']),
     yrFrame('11.4b', 'Chủ đề · 60 chủ đề, tên dài', yrTopics(3, YR_DATA.huge), ['Vẫn 6 bong bóng và "+54"; tên dài cắt "…" trong chú thích. Chín chủ đề học hết: nêu hai, rồi "và 7 chủ đề khác".']),
@@ -4366,6 +4540,8 @@ document.getElementById('flows').innerHTML = [
 
 document.querySelectorAll('[data-pz]').forEach(b => b.addEventListener('click', () => pzStart(+b.dataset.pz)));
 pzStart(5);
+document.querySelectorAll('[data-wg]').forEach(b => b.addEventListener('click', () => wgStart(b.dataset.wg)));
+wgStart('win');
 
 /* ---------- foundations: ramps ---------- */
 const C = tailwind.config.theme.extend.colors;

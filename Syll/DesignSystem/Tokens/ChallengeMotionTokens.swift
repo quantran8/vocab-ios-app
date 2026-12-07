@@ -50,4 +50,16 @@ extension MotionTokens {
     static let heartBreak = Animation.easeIn(duration: 0.5)
     /// From one heartbeat of the wager to the next.
     static let wagerPulse: Double = 1.1
+    /// The wager's wait between "This word is right" (or a syllable) and its result: a silence, then one light sweep across the
+    /// word (or the chosen syllable). The result is decided at once; only showing it waits.
+    static let wagerSpellingSilence: Double = 0.5
+    static let wagerSpellingSweep: Double = 0.8
+    static let wagerStressSilence: Double = 0.4
+    static let wagerStressSweep: Double = 0.6
+    /// How long the light stays on one letter, inside the sweep.
+    static let wagerSweepLetter: Double = 0.3
+    /// The stake's heartbeat while the result is held back.
+    static let wagerHeartbeat: Double = 0.9
+    /// A lost word first shows the learner's letters marked, then the right word on the same places.
+    static let wagerAnswerDelay: Double = 1.3
 }

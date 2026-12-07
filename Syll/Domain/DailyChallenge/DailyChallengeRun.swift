@@ -151,6 +151,17 @@ struct DailyChallengeRun: Codable, Equatable {
         return wager.letters.indices.map { wagerEdits[$0] ?? wager.letters[$0] }
     }
 
+    /// The wagered word's result, place by place: what was fixed, what is still wrong, what was removed by mistake.
+    var wagerSlots: [DailyChallengeSet.Wager.Slot] {
+        content.wager?.slots(mine: wagerLetters, edited: Set(wagerEdits.keys)) ?? []
+    }
+
+    /// The wager was lost on its spelling step: the word wasn't right when the learner said it was.
+    var lostWagerSpelling: Bool {
+        guard phase == .wagerAnswered(correct: false), case .wagerWordDone? = events.last else { return false }
+        return true
+    }
+
     /// Share of the three segments already behind.
     var progress: Double {
         let total = content.order.reduce(0) { $0 + content.questionCount(in: $1) }

@@ -56,14 +56,17 @@ Qua ba chặng ở **lần chơi đầu của lượt**, và đề có câu cư�
 **Câu cược có hai bước, cùng một từ dài đã học:**
 
 1. **Sửa hết lỗi chính tả:** từ hiện ra có **1 đến 3 chữ sai**, không có nghĩa gợi ý. Cũng không có câu ví dụ: chính tả không phụ thuộc nghĩa, và gợi nghĩa là gợi từ. **Không bao giờ cho biết có mấy chữ sai,** người chơi phải tự nhận ra.
+   - **Âm tiết đầu không bao giờ có lỗi**, nhưng màn hình không đánh dấu gì: người chơi tự nhận ra từ. Người đọc nhận ra từ chủ yếu nhờ phần đầu từ; làm méo nó (*cummunety*) thì câu cược thành đoán từ. Sửa một chữ ở đó thì chấm như sửa chữ đúng bất kỳ.
    - Chạm chữ nào cũng mở **cùng một bàn phím** "Thay bằng" của bài sửa chính tả trong buổi học (a–z và Xóa), **kể cả chữ đúng**. Không có bộ lựa chọn riêng cho từng chữ, nên không gì lộ chữ nào sai và đoán mò gần như không trúng. Bàn phím hợp với câu cược vì chưa chấm gì cho tới khi bấm "Từ này đúng rồi"; chặng chính tả thường vẫn là thẻ chạm một lần.
-   - Bàn phím **luôn hiện** trong lúc sửa (câu cược thường phải sửa nhiều chỗ), phím mờ cho tới khi chọn một chữ; nút "Từ này đúng rồi" luôn hiện và bấm được, kể cả khi đang chọn chữ. Có kết quả thì cả hai ẩn.
+   - Bàn phím **luôn hiện** trong lúc sửa (câu cược thường phải sửa nhiều chỗ), phím mờ cho tới khi chọn một chữ; nút "Từ này đúng rồi" luôn hiện và bấm được, kể cả khi đang chọn chữ. Bấm nút thì cả hai **mờ dần tại chỗ và giữ nguyên khoảng trống**: không gì trên màn hình xê dịch đúng lúc người chơi đang nhìn vào từ.
    - Xóa là chữ biến mất, từ khép lại: hàng ô luôn là đúng từ đang có. **"↺ Hoàn tác"** (góc phải hàng "Thay bằng") gỡ từng lần sửa, mới nhất trước, xóa hay thay đều được; chữ quay về đúng chỗ và sáng lên một nhịp. Xóa nhầm vì thế không phải thua chắc, và không cần nhớ chữ cũ.
    - **Thay xong không báo đúng hay sai.** Chữ đã thay chỉ được tô để biết mình đã đổi chỗ nào. Chạm lại chữ đó thì chữ gốc nằm trong 3 lựa chọn, để đổi ý.
    - Nút **"Từ này đúng rồi"** có ngay từ đầu. Bấm thì mới chấm: từ đúng chính tả thì sang bước 2, còn sai chỗ nào là thua.
-2. **Trọng âm:** từ đã sửa đúng tách thành âm tiết. Chạm âm tiết được nhấn. Đây là câu trọng âm duy nhất hiện chữ mà không cho nghe trước. Nếu các nghĩa của từ nhấn khác nhau (*attribute*: danh từ AT·trib·ute, động từ at·TRIB·ute), một câu ví dụ của đúng nghĩa được hỏi hiện ở đây, từ được tô, để người chơi tự đoán nghĩa (và từ loại); từ đã viết đúng nên không cần che. Từ nhấn một cách thì không có câu.
+   - **Chốt rồi chờ kết quả.** Bấm nút là chốt, không sửa được nữa. Tiêu đề thành "Cùng xem nào…", từ chuyển Ink 300 như chữ đang được chấm ở bài đọc to, mảnh đang cược đập như nhịp tim. Lặng 0,5 giây, rồi **một vệt sáng quét qua cả từ** (0,8 giây, chậm dần về cuối từ). Sau đó kết quả hiện trên cả từ cùng lúc. Server chấm ngay; chỉ việc hiện kết quả là chờ.
+   - **Thua thì nói rõ từng chỗ.** Kết quả xếp theo các ô của từ lúc hiện ra, không so từng chữ của từ đã gõ (xóa một chữ làm từ khép lại, so theo chữ thì mọi chữ sau nó lệch đi): chữ **đã sửa đúng** chuyển xanh; **mọi chỗ còn sai** chuyển đỏ và lắc, giữ đúng chữ người chơi đã để; **chữ đúng bị xóa nhầm** hiện lại thành ô trống viền đỏ nét đứt; chữ thừa đã xóa đúng không có ô nào. 1,3 giây sau, chỗ sai hiện chữ đúng (vẫn đỏ), chữ thừa còn sót bị gạch ngang.
+2. **Trọng âm:** từ đã sửa đúng tách thành âm tiết. Chạm âm tiết được nhấn. Chạm là chốt, cùng nhịp với bước 1: ô đã chọn nhấc lên viền Blue, các ô khác mờ, lặng 0,4 giây, vệt sáng quét qua ô đó (0,6 giây), rồi mới có kết quả. Đây là câu trọng âm duy nhất hiện chữ mà không cho nghe trước. Nếu các nghĩa của từ nhấn khác nhau (*attribute*: danh từ AT·trib·ute, động từ at·TRIB·ute), một câu ví dụ của đúng nghĩa được hỏi hiện ở đây, từ được tô, để người chơi tự đoán nghĩa (và từ loại); từ đã viết đúng nên không cần che. Từ nhấn một cách thì không có câu.
 
-Sai ở bất kỳ đâu là thua ngay. Ví dụ: *priscribtion* → sửa i thành e, b thành p → *prescription* → pre · **SCRIP** · tion.
+Sai ở bất kỳ đâu là thua ngay. Ví dụ: *preskribtion* → sửa k thành c, b thành p → *prescription* → pre · **SCRIP** · tion.
 
 Luật đi kèm:
 
@@ -71,6 +74,7 @@ Luật đi kèm:
 - **Chỉ cược mảnh vừa kiếm được, chưa đặt vào tranh.** Mảnh đã ghép không bao giờ mất.
 - Số mạng còn lại không có tác dụng ở câu cược.
 - Thua cược thì hết lượt, không được chơi lại.
+- **Không có đồng hồ đếm ngược.** Kịch tính của câu cược nằm ở lúc chốt và lúc chờ kết quả, không ở việc ép giờ: ép giờ làm câu cược giống bài thi, phạt người đọc chậm và người có cuộc gọi đến. Mở từ điển tra cũng không chặn được bằng đồng hồ, và chỉ thiệt cho chính người chơi: không có bảng xếp hạng, không đụng LP hay SRS. Nếu nhật ký cho thấy câu cược hay bị kẹt rất lâu mà thắng nhiều bất thường thì chỉnh độ khó, không thêm đồng hồ.
 - Cả bộ sưu tập chỉ còn thiếu 1 mảnh thì không mời cược, vì không có chỗ cho mảnh thứ hai.
 
 **Độ khó:** nhắm tỷ lệ thắng khoảng 50–60%. Thắng trên 50% là đáng cược, nên dễ hơn mức này thì ai cũng cược, khó hơn thì ai cũng dừng. Ước tính, nếu mỗi chữ sửa đúng 85%, dừng đúng lúc 90% và trọng âm đúng 78%: 1 chữ sai khoảng 60%, 2 chữ khoảng 51%, 3 chữ khoảng 43%. Vì vậy phần lớn lượt có 1 hoặc 2 chữ sai, 3 chữ thì hiếm; chơi thử rồi chỉnh tỷ lệ.
@@ -205,20 +209,21 @@ Nguyên tắc: hiệu ứng phải cho biết điều gì vừa xảy ra, và kh
 | Sửa xong chính tả | Chữ sai bị ném đi, chữ đúng bay từ thẻ vào ô, cả từ chuyển xanh (cùng hiệu ứng với bài Sửa lỗi chính tả) | Chỉ đọc từ khi trả lời sai | Đúng hoặc sai |
 | Sang chặng mới | Tên chặng và cách chơi lướt vào, khoảng 1,4 giây để kịp đọc, chạm để bỏ qua | Tiếng chuyển chặng | Không |
 | Câu cược | Nền chuyển vàng nhạt, mảnh tranh úp vừa kiếm được đứng giữa và phồng theo nhịp | Nhịp trầm lặp lại, dừng khi đã chọn | Không |
-| Xong bước 1 câu cược | Từ chuyển xanh rồi tách thành các âm tiết | Tiếng đúng, không đọc từ | Đúng |
+| Chốt câu cược (bước 1 và 2) | Bàn phím và nút mờ dần tại chỗ (bước 1) hoặc ô đã chọn nhấc lên, các ô khác mờ (bước 2); chữ chuyển Ink 300, mảnh cược đập như nhịp tim; lặng rồi một vệt sáng quét qua | Một nhịp trầm của câu cược | Lựa chọn |
+| Xong bước 1 câu cược | Cả từ chuyển xanh, các ô nảy nhẹ tại chỗ, rồi tách thành các âm tiết | Tiếng đúng, không đọc từ | Đúng |
 | Thắng cược | Một mảnh úp tách thành hai, pháo giấy | Tiếng thắng | Đúng |
-| Thua cược | Mảnh úp mờ dần, không có hiệu ứng buồn | Tiếng sai | Sai |
+| Thua cược | Mảnh úp mờ dần, không có hiệu ứng buồn. Thua ở bước 1: chữ đã sửa đúng xanh, chỗ sai đỏ và lắc, 1,3 giây sau hiện chữ đúng | Tiếng sai | Sai |
 | Ghép đúng mảnh | Mảnh khớp vào ô rồi lật lên, lộ phần tranh | Tiếng khớp | Đúng |
 | Ghép nhầm ô | Mảnh bật về khay, không màu đỏ | Không | Lựa chọn |
 | Ghép xong tranh | Tranh sáng lên, tên tranh hiện ra, pháo giấy (không có Syllie: cậu ấy bay ngang sẽ che bức tranh) | Đoạn nhạc ngắn, khoảng 2 giây | Đúng |
 | Đủ 12 bức | Sau khi ghép xong bức cuối: màn chúc mừng, 12 bức lần lượt hiện ra, pháo giấy | Như ghép xong tranh | Đúng |
 
 - **Đọc từ và tiếng hiệu ứng không chồng nhau.** Đọc từ bắt đầu sau 0,35 giây, khi tiếng đúng hoặc sai đã nhỏ hẳn.
-- **Câu nào cũng tự sang câu sau,** để nhịp chơi không đứt. Thời gian giữ lại: trọng âm đúng 0,6 giây (câu cược 1,1 giây vì còn đọc từ); chính tả đúng 0,75 giây; câu sai 1,9 giây để kịp thấy đáp án. Từ sai còn được xem lại ở màn kết quả.
+- **Câu nào cũng tự sang câu sau,** để nhịp chơi không đứt. Thời gian giữ lại: trọng âm đúng 0,6 giây (câu cược 1,1 giây vì còn đọc từ); chính tả đúng 0,75 giây; câu sai 1,9 giây để kịp thấy đáp án. Từ sai còn được xem lại ở màn kết quả. Câu cược chờ thêm trước khi hiện kết quả (1,3 giây ở bước 1, 1 giây ở bước 2), và thua ở bước 1 thì giữ thêm 1,3 giây cho bước hiện chữ đúng. Đây là ngoại lệ duy nhất của "không bắt người chơi chờ": câu cược tối đa một lần mỗi lượt, và lúc chờ chính là phần kịch tính.
 - **Đúng liên tiếp không đổi âm thanh.** Bản đầu có nốt cao dần theo chuỗi đúng, chơi thử thấy khó chịu nên đã bỏ.
 - **Không có nhạc nền,** vì nó che mất phần nghe trọng âm.
 - **Tắt tiếng vẫn chơi được.** Mọi kết quả đều có hình đi kèm. Công tắc âm thanh và rung trong Cài đặt vẫn có hiệu lực.
-- **Reduce Motion:** thay bay, lật, phồng, lắc và pháo giấy bằng đổi màu hoặc mờ dần.
+- **Reduce Motion:** thay bay, lật, phồng, lắc và pháo giấy bằng đổi màu hoặc mờ dần. Câu cược không có vệt quét và nhịp tim, nhưng vẫn giữ khoảng chờ trước kết quả.
 - **Tự đọc từ:** trò này là ngoại lệ của quy tắc "Âm thanh không tự phát" (`DESIGN_SYSTEM.md` 6.7): tự đọc ở mọi câu trọng âm, trừ câu cược, và sau khi trả lời.
 
 Năm âm thanh riêng (chuyển chặng, nhịp câu cược, thắng cược, mảnh khớp, ghép xong tranh) là các file `challenge_*.wav`, tổng hợp bằng `python3 tools/daily_challenge_sounds.py`: muốn đổi tiếng thì sửa script rồi chạy lại. Tiếng chạm, tiếng đúng và tiếng sai dùng chung với vùng luyện tập.
@@ -489,7 +494,7 @@ Từ, nghĩa và IPA lấy từ `vocab-pack-2.json` của backend, trừ *certif
 | 3 | journalist | **JOUR** · nal · ist | /ˈdʒɜːrnəlɪst/ | Có |
 | 4 | department | de · **PART** · ment | /dɪˈpɑːrtmənt/ | Có |
 
-**Câu cược:** sertifacate → certificate (s (chữ thứ 1) → **c**, a (chữ thứ 7) → **i**); rồi cer · **TIF** · i · cate /sərˈtɪfɪkət/
+**Câu cược:** certefacate → certificate (e (chữ thứ 5) → **i**, a (chữ thứ 7) → **i**); rồi cer · **TIF** · i · cate /sərˈtɪfɪkət/
 
 ### Đề 4: Nối từ → Chính tả → Trọng âm
 
@@ -512,7 +517,7 @@ Từ, nghĩa và IPA lấy từ `vocab-pack-2.json` của backend, trừ *certif
 | 3 | digital | **DIG** · i · tal | /ˈdɪdʒɪtl/ | Có |
 | 4 | delivery | de · **LIV** · er · y | /dɪˈlɪvəri/ | Có |
 
-**Câu cược:** cumpetater → competitor (u (chữ thứ 2) → **o**, a (chữ thứ 7) → **i**, e (chữ thứ 9) → **o**); rồi com · **PET** · i · tor /kəmˈpetɪtər/
+**Câu cược:** compitater → competitor (i (chữ thứ 5) → **e**, a (chữ thứ 7) → **i**, e (chữ thứ 9) → **o**); rồi com · **PET** · i · tor /kəmˈpetɪtər/
 
 ### Đề 5: Trọng âm → Nối từ → Chính tả
 
@@ -558,7 +563,7 @@ Từ, nghĩa và IPA lấy từ `vocab-pack-2.json` của backend, trừ *certif
 
 **Nối từ:** injury = chấn thương · coupon = phiếu giảm giá · loyal = trung thành · download = tải xuống · client = khách hàng · symptom = triệu chứng
 
-**Câu cược:** priscribtion → prescription (i (chữ thứ 3) → **e**, b (chữ thứ 8) → **p**); rồi pre · **SCRIP** · tion /prɪˈskrɪpʃn/
+**Câu cược:** preskribtion → prescription (k (chữ thứ 5) → **c**, b (chữ thứ 8) → **p**); rồi pre · **SCRIP** · tion /prɪˈskrɪpʃn/
 
 ### Đề 7: Nối từ → Trọng âm → Chính tả
 

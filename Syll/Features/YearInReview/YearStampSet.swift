@@ -274,13 +274,20 @@ struct YearStampSetCard: View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             HStack(spacing: Spacing.xs) {
                 Image("LaunchSyllieV2").resizable().scaledToFit().frame(width: 28)
-                Text("Syll · \(String(review.year)) stamp set")
-                    .font(.system(size: 10.5, weight: .heavy))
-                    .tracking(1)
-                    .textCase(.uppercase)
-                    .foregroundStyle(Color.ink800)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                // The period travels with the image: a shared set says what it counts.
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Syll · \(String(review.year)) stamp set")
+                        .font(.system(size: 10.5, weight: .heavy))
+                        .tracking(1)
+                        .textCase(.uppercase)
+                        .foregroundStyle(Color.ink800)
+                    Text(verbatim: YearDay.period(review.period))
+                        .font(.system(size: 10, weight: .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.ink500)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             }
             .frame(height: 28)
             switch format {
@@ -293,7 +300,7 @@ struct YearStampSetCard: View {
         .background { paper }
         .clipShape(RoundedRectangle(cornerRadius: Radii.tile, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Syll · \(String(review.year)) stamp set"))
+        .accessibilityLabel(Text("Syll · \(String(review.year)) stamp set") + Text(verbatim: ", \(YearDay.period(review.period))"))
     }
 
     private var story: some View {

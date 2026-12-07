@@ -38,8 +38,16 @@ struct YearReviewResponse: Decodable, Equatable {
 struct YearReviewWire: Decodable, Equatable {
     let year: Int
     let edition: String?
-    let complete: Bool?
+    /// 1/12 of the year before to 30/11, both days included; optional for an older backend (the app then derives it).
+    let period: Period?
     let pages: Pages
+
+    struct Period: Decodable, Equatable {
+        /// "2026-12-01".
+        let start: String
+        /// "2027-11-30".
+        let end: String
+    }
 
     struct Pages: Decodable, Equatable {
         let opening: Opening

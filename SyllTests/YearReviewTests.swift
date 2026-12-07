@@ -7,16 +7,16 @@ final class YearReviewTests: XCTestCase {
     static let full = #"""
     {"asOf":"2027-12-05T04:00:00.000Z","timezone":"Asia/Ho_Chi_Minh","today":"2027-12-05","season":{"year":2027},
      "years":[{"year":2027,"edition":"2027","activeDays":120,"newWords":812}],
-     "review":{"year":2027,"edition":"2027","complete":false,"pages":{
+     "review":{"year":2027,"edition":"2027","period":{"start":"2026-12-01","end":"2027-11-30"},"pages":{
        "opening":{"firstStudyDay":"2027-03-14"},
        "vocabulary":{"newWords":812,"newMeanings":901,"newMeaningsOfKnownWords":89,
-         "months":[{"month":"2027-01","newWords":0},{"month":"2027-02","newWords":0},{"month":"2027-03","newWords":64},
-                   {"month":"2027-04","newWords":120},{"month":"2027-05","newWords":0},{"month":"2027-06","newWords":80},
-                   {"month":"2027-07","newWords":90},{"month":"2027-08","newWords":100},{"month":"2027-09","newWords":110},
-                   {"month":"2027-10","newWords":88},{"month":"2027-11","newWords":90},{"month":"2027-12","newWords":70}],
+         "months":[{"month":"2026-12","newWords":0},{"month":"2027-01","newWords":0},{"month":"2027-02","newWords":0},
+                   {"month":"2027-03","newWords":64},{"month":"2027-04","newWords":120},{"month":"2027-05","newWords":0},
+                   {"month":"2027-06","newWords":80},{"month":"2027-07","newWords":90},{"month":"2027-08","newWords":100},
+                   {"month":"2027-09","newWords":110},{"month":"2027-10","newWords":88},{"month":"2027-11","newWords":90}],
          "peakMonth":{"month":"2027-04","newWords":120}},
        "firstAndLatestWord":{"first":{"wordId":"a","lemma":"apple","meaningText":"quả táo","learnedOn":"2027-03-14"},
-                             "latest":{"wordId":"b","lemma":"resilient","meaningText":"kiên cường","learnedOn":"2027-12-04"},"wordsBetween":810},
+                             "latest":{"wordId":"b","lemma":"resilient","meaningText":"kiên cường","learnedOn":"2027-11-28"},"wordsBetween":810},
        "topics":{"topicCount":8,"top":[{"topicId":"t","title":"Du lịch","iosIcon":"airplane","color":"#2F9BF4","count":120}],
                  "others":{"topics":7,"words":680},"wordsWithoutTopic":12,"finished":[{"topicId":"t","title":"Du lịch","finishedOn":"2027-05-02"}]},
        "comeback":{"wordId":"c","lemma":"ambiguous","meaningText":"mơ hồ","forgottenOn":["2027-02-03","2027-04-10"],"rememberedOn":"2027-06-01"},
@@ -35,10 +35,11 @@ final class YearReviewTests: XCTestCase {
 
     static let short = #"""
     {"today":"2027-12-20","season":{"year":2027},"years":[{"year":2027,"edition":"2027","activeDays":2,"newWords":1}],
-     "review":{"year":2027,"edition":"2027","complete":false,"pages":{
-       "opening":{"firstStudyDay":"2027-12-20"},
-       "vocabulary":{"newWords":1,"newMeaningsOfKnownWords":0,"months":[{"month":"2027-12","newWords":1}],"peakMonth":{"month":"2027-12","newWords":1}},
-       "firstAndLatestWord":{"first":{"wordId":"a","lemma":"apple","meaningText":"quả táo","learnedOn":"2027-12-20"},"latest":null,"wordsBetween":0},
+     "review":{"year":2027,"edition":"2027","pages":{
+       "opening":{"firstStudyDay":"2027-11-20"},
+       "vocabulary":{"newWords":1,"newMeaningsOfKnownWords":0,"months":[{"month":"2027-11","newWords":1},{"month":"2027-12","newWords":5}],
+                     "peakMonth":{"month":"2027-11","newWords":1}},
+       "firstAndLatestWord":{"first":{"wordId":"a","lemma":"apple","meaningText":"quả táo","learnedOn":"2027-11-20"},"latest":null,"wordsBetween":0},
        "topics":null,"comeback":null,"reviews":null,
        "rhythm":{"activeDays":2,"studySessions":2,"peakDay":null,"goalWeeks":null,"studiedWeeks":1,"weeks":[]},
        "studyHours":null,"speaking":null,"effort":null,"puzzle":null}}}
@@ -53,7 +54,7 @@ final class YearReviewTests: XCTestCase {
         let review = try review(Self.full)
         XCTAssertEqual(review.pages, [.cover, .words, .firstAndLatest, .topics, .comeback, .review, .rhythm, .time, .speaking,
                                       .effort, .puzzle, .share])
-        XCTAssertFalse(review.isComplete)
+        XCTAssertEqual(review.period, YearPeriod(year: 2027))
         XCTAssertEqual(review.wordsBetween, 810)
         XCTAssertEqual(review.ownWords, 12)
         XCTAssertEqual(review.speaking?.best?.score, 99)
@@ -65,11 +66,26 @@ final class YearReviewTests: XCTestCase {
 
     func testMonthsBeforeTheFirstStudyDayStayEmpty() throws {
         let review = try review(Self.full)
-        XCTAssertEqual(review.monthlyWords[0], nil, "January is before 14 March")
-        XCTAssertEqual(review.monthlyWords[1], nil)
-        XCTAssertEqual(review.monthlyWords[2], 64)
-        XCTAssertEqual(review.monthlyWords[4], 0, "a month with study and no new word is 0, not empty")
+        XCTAssertEqual(review.monthlyWords[0], nil, "December 2026 is before 14 March")
+        XCTAssertEqual(review.monthlyWords[2], nil)
+        XCTAssertEqual(review.monthlyWords[3], 64, "the columns run December to November")
+        XCTAssertEqual(review.monthlyWords[5], 0, "a month with study and no new word is 0, not empty")
         XCTAssertEqual(review.busiestMonth, 4)
+    }
+
+    func testThePeriodRunsFromDecemberBeforeToNovember() {
+        let period = YearPeriod(year: 2027)
+        XCTAssertEqual(period.start, YearDay.date(year: 2026, month: 12, day: 1))
+        XCTAssertEqual(period.end, YearDay.date(year: 2027, month: 11, day: 30))
+        XCTAssertTrue(period.month(at: 0) == (2026, 12))
+        XCTAssertTrue(period.month(at: 1) == (2027, 1))
+        XCTAssertTrue(period.month(at: 11) == (2027, 11))
+        XCTAssertEqual(period.index(of: "2026-12"), 0)
+        XCTAssertEqual(period.index(of: "2027-11"), 11)
+        XCTAssertNil(period.index(of: "2027-12"), "December 2027 belongs to the 2028 set")
+        XCTAssertNil(period.index(of: "2026-11"))
+        XCTAssertEqual(YearPeriod(start: "2026-12-01", end: "2027-11-30"), period)
+        XCTAssertNil(YearPeriod(start: "2027-11-30", end: "2026-12-01"))
     }
 
     func testAShortYearIsTheShortestFlow() throws {
@@ -77,6 +93,9 @@ final class YearReviewTests: XCTestCase {
         XCTAssertEqual(review.pages, [.cover, .words, .firstAndLatest, .rhythm, .share])
         XCTAssertNil(review.latest)
         XCTAssertNil(review.busiestMonth, "one month of words names no busiest month")
+        XCTAssertEqual(review.period, YearPeriod(year: 2027), "without a period from the server the app derives it")
+        XCTAssertEqual(review.monthlyWords.compactMap { $0 }, [1], "a month outside the period is dropped")
+        XCTAssertEqual(review.monthlyWords[11], 1)
         XCTAssertEqual(review.lemmas, ["apple"], "without sample lemmas the weave uses the words the year names")
     }
 

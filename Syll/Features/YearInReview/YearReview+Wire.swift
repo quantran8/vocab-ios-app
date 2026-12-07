@@ -5,11 +5,12 @@ extension YearReview {
     init?(wire: YearReviewWire) {
         let pages = wire.pages
         guard let firstDay = YearDay.date(pages.opening.firstStudyDay) else { return nil }
-        let firstMonth = JourneyDate.calendar.component(.month, from: firstDay)
+        let period = wire.period.flatMap { YearPeriod(start: $0.start, end: $0.end) } ?? YearPeriod(year: wire.year)
+        let firstColumn = period.index(of: firstDay) ?? 0
 
         year = wire.year
         edition = YearEdition(key: wire.edition)
-        isComplete = wire.complete ?? true
+        self.period = period
         self.firstDay = firstDay
 
         let vocabulary = pages.vocabulary
@@ -17,8 +18,8 @@ extension YearReview {
         extraMeanings = vocabulary?.newMeaningsOfKnownWords ?? 0
         var monthly = [Int?](repeating: nil, count: 12)
         for month in vocabulary?.months ?? [] {
-            guard let number = Self.monthNumber(month.month), number >= firstMonth else { continue }
-            monthly[number - 1] = month.newWords
+            guard let column = period.index(of: month.month), column >= firstColumn else { continue }
+            monthly[column] = month.newWords
         }
         monthlyWords = monthly
         peakMonth = vocabulary?.peakMonth.flatMap { Self.monthNumber($0.month) }
@@ -97,8 +98,8 @@ extension YearReview {
     /// the album never shows a gap or zeros. Its weave has no words of the year.
     init(stampOf entry: YearReviewResponse.YearEntry) {
         self.init(
-            year: entry.year, edition: YearEdition(key: entry.edition), isComplete: true,
-            firstDay: YearDay.date(year: entry.year, month: 1), newWords: entry.newWords, extraMeanings: 0,
+            year: entry.year, edition: YearEdition(key: entry.edition), period: YearPeriod(year: entry.year),
+            firstDay: YearPeriod(year: entry.year).start, newWords: entry.newWords, extraMeanings: 0,
             monthlyWords: Array(repeating: nil, count: 12), peakMonth: nil, first: nil, latest: nil, wordsBetween: 0,
             lemmas: [], topics: [], topicCount: 0, otherTopics: 0, otherTopicWords: 0, ownWords: 0, finishedTopics: [],
             comeback: nil, reviewedWords: 0, reviews: 0, mastered: 0, studyDays: entry.activeDays, sessions: 0,

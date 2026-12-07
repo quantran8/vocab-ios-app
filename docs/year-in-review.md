@@ -15,8 +15,10 @@
 
 ## 2. Khi nào, ai thấy, vào từ đâu
 
-- **Năm** là năm dương lịch theo `user_settings.timeZone`, cùng quy tắc ngày với Learning Journey (FRONTEND_FLOW §17).
-- **Mở từ 1/12 đến 31/1 năm sau** (giờ local). Trong tháng 12 số liệu tính đến hôm xem; từ 1/1 là cả năm vừa qua. Một quy tắc, không cần chốt sổ.
+- **Kỳ của một năm:** bộ năm Y đếm từ **1/12 năm Y−1 đến hết 30/11 năm Y**, ngày local theo `user_settings.timeZone`, cùng quy tắc ngày với Learning Journey (FRONTEND_FLOW §17). Mọi người cùng một kỳ, các kỳ nối liền nhau: không ngày học nào bị bỏ (tháng 12 vào bộ năm sau) hay tính hai lần.
+- **Chốt sổ trước khi mở:** mùa mở ngày 1/12, ngay sau ngày cuối của kỳ, nên số liệu đứng yên ngay từ lần xem đầu tiên và không bao giờ đổi. Ảnh đã chia sẻ không bao giờ thành sai. Không dùng "tính đến hôm nay", không chốt theo lần xem đầu (mỗi người một ngày chốt là ngưỡng ẩn, DESIGN_SYSTEM §3.12).
+- **Kỳ in rõ:** "2027" chứa tháng 12/2026, nên kỳ ("1/12/2026 – 30/11/2027", theo định dạng ngày của ngôn ngữ app) nằm ngay dưới năm trên bìa, dưới tên bộ trên ảnh chia sẻ và dưới năm ở mỗi dòng của Album tem.
+- **Mở từ 1/12 đến 31/1 năm sau** (giờ local).
 - **Ai thấy:** có ít nhất một ngày học trong năm đó.
 - **Lối vào:** một card trên Home trong mùa, dưới Daily (11.0): card duy nhất phá quy ước card của app, học cách Wrapped làm card (DESIGN_SYSTEM §7). Nền là ảnh của đợt phát hành, số và chữ là code., và một dòng trên trang Learning Journey. Xem lại được nhiều lần trong mùa.
 - **Không** bật lúc mở app, không chen vào giữa buổi học.
@@ -28,8 +30,8 @@ Thứ tự dưới đây là thứ tự xem. "Dữ liệu" ghi nguồn ở backe
 
 | # | Trang | Nội dung | Hiện khi | Dữ liệu | Có sẵn? |
 |---|---|---|---|---|---|
-| 1 | Mở đầu (11.1) | Năm, ngày học đầu tiên trong năm; Syllie chào | Luôn có | `learning_sessions.committedAt` | ✅ |
-| 2 | Từ vựng (11.2) | Số từ mới, số nghĩa mới của từ đã biết (`newMeanings − newWords`); 12 cột từ mới theo tháng, tháng nhiều nhất | Có từ mới | Như `period` của Journey | ✅ |
+| 1 | Mở đầu (11.1) | Năm, kỳ, buổi học đầu tiên của năm; Syllie chào | Luôn có | `learning_sessions.committedAt` | ✅ |
+| 2 | Từ vựng (11.2) | Số từ mới, số nghĩa mới của từ đã biết (`newMeanings − newWords`); 12 cột từ mới theo tháng, từ tháng 12 đến tháng 11 theo thứ tự của kỳ (dưới trục ghi năm dương lịch), tháng nhiều nhất | Có từ mới | Như `period` của Journey | ✅ |
 | 3 | Từ đầu tiên và mới nhất (11.3) | Vé hành trình: Đi = từ đầu tiên, Đến = từ mới nhất (kèm nghĩa và ngày), quãng đường = số từ mới, thời gian = số ngày giữa hai từ. Chỉ một từ: chỉ "Từ đầu tiên" | Có từ mới | `user_meaning_progress.learnedAt` | ✅ |
 | 4 | Chủ đề (11.4) | Số chủ đề; tối đa 6 chủ đề nhiều từ nhất và một nhóm "N chủ đề khác", mỗi nhóm có tên và số từ; các chủ đề học hết trong năm | Có từ mới | `newWordsByTopic`, `finishedInPeriod` | ✅ |
 | 5 | Từ lội ngược dòng (11.5) | Nghĩa bị quên nhiều lần nhất trong năm mà lần gần nhất đã nhớ: ngày từng lần quên, ngày nhớ lại | Có nghĩa quên ít nhất 2 lần trong năm và lần gần nhất nhớ | `memory_observations` (`failed_recall`, `failed_recognition`, rồi `unaided_recall`/`assisted_recall`/`recognition_success`) | ✅ |
@@ -53,7 +55,7 @@ Chỉ sửa backend khi việc đó có ích ngoài màn này. Một con số xe
 
 ### 4.1 Không làm: lịch sử phát âm từng lần đọc
 
-`user_speaking_progress` chỉ giữ một dòng mỗi cách đọc, với `bestScore` mọi thời gian. Trang Phát âm dùng đúng thế: "từ luyện trong năm" là `lastAssessedAt` trong năm (cuối tháng 1 có thể thiếu vài từ đã đọc lại sau 1/1), "fluent trong năm" là `fluentAt`, điểm cao nhất ghi là của mọi thời gian.
+`user_speaking_progress` chỉ giữ một dòng mỗi cách đọc, với `bestScore` mọi thời gian. Trang Phát âm dùng đúng thế: "từ luyện trong năm" là `lastAssessedAt` trong năm (xem trong mùa có thể thiếu vài từ đã đọc lại sau 30/11), "fluent trong năm" là `fluentAt`, điểm cao nhất ghi là của mọi thời gian.
 
 ### 4.2 Không cần sửa: thứ hạng tuần
 
@@ -108,7 +110,7 @@ Mỗi năm là một **đợt phát hành** mới, như tem bưu chính: hình t
 
 - **Đợt phát hành là cấu hình, không phải code:** màu của đợt, dáng tem, nền tem, hoa văn bìa, kiểu biểu đồ, kiểu chuyển động, dấu bưu điện. App có sẵn một bộ lựa chọn; mỗi năm chọn và phối, khoảng vài ngày thiết kế. Có thể chốt cùng lúc với bộ tranh năm của Thử thách ghép tranh.
 - **Bộ tem đổi theo năm của người học:** tem nhỏ chỉ có khi trang tương ứng có (ngày học, chủ đề số 1, luyện nói, tranh ghép, hạng tuần, từ lội ngược dòng), bố cục tự xếp theo số tem. Cùng một đợt mà hai năm của một người vẫn khác nhau.
-- **Sưu tầm:** mọi bộ nằm trong **Album tem** ở Hồ sơ (11.A1–11.A3), ngay dưới Bộ sưu tập tranh: khối xem trước tối đa 3 tem lớn mới nhất rồi "+N"; trang Album mỗi năm một dòng, mới nhất trên; một năm mở cỡ thật với "Xem lại năm …" (mở lại cả luồng, đúng đợt phát hành của năm đó), Chia sẻ, Lưu ảnh. Một bộ có từ 1/12 của năm đó nếu năm ấy có ngày học; trong tháng 12 còn đổi theo số liệu, từ 1/1 đứng yên. Trang album của năm mới dán nhỏ tem lớn của năm trước ở góc.
+- **Sưu tầm:** mọi bộ nằm trong **Album tem** ở Hồ sơ (11.A1–11.A3), ngay dưới Bộ sưu tập tranh: khối xem trước tối đa 3 tem lớn mới nhất rồi "+N"; trang Album mỗi năm một dòng, mới nhất trên; một năm mở cỡ thật với "Xem lại năm …" (mở lại cả luồng, đúng đợt phát hành của năm đó), Chia sẻ, Lưu ảnh. Một bộ có từ 1/12 của năm đó nếu kỳ của nó có ngày học, và không bao giờ đổi. Trang album của năm mới dán nhỏ tem lớn của năm trước ở góc.
 - **Kiểu biểu đồ có trần như nhau:** đợt nào cũng giữ hình dạng khi dữ liệu rất lớn. Ví dụ cột chấm của 2028: một chấm = 20, 50, 100… từ, chọn để tháng nhiều nhất không quá 12 chấm, có chú thích ngay trên biểu đồ.
 - **Không làm:** gán "tuổi" hay "kiểu người học", đổi nghĩa màu.
 

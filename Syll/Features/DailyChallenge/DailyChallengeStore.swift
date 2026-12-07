@@ -140,8 +140,10 @@ final class DailyChallengeStore {
             switch run.phase {
             case .wagerAnswered:
                 word = run.content.wager?.word
-                readAfter = correct ? 0.9 : 0.35
-                hold = 1.9
+                // A word lost on its spelling shows the learner's letters first, then the right word: read it then.
+                let answer = run.lostWagerSpelling ? MotionTokens.wagerAnswerDelay : 0
+                readAfter = answer + (correct ? 0.9 : 0.35)
+                hold = answer + 1.9
                 return
             case .wagerSpelled:
                 hold = 0.9
@@ -181,6 +183,9 @@ final class DailyChallengeStore {
     private var segmentStartedAt: Date?
     /// The timed step in progress (intro, reading a word, the wager's pulse). At most one.
     @ObservationIgnored private var flow: Task<Void, Never>?
+    /// The wagered word (or its syllable) is judged, but the result is held back for a short silence and one sweep: the
+    /// drama of a bet is in waiting for its result, not in a timer (docs/daily-challenge.md, "Câu cược").
+    private(set) var isHoldingWager = false
 
     init(
         source: PuzzleSource,
@@ -595,6 +600,16 @@ final class DailyChallengeStore {
             picked()
             return correct
         }
+        if before.isWager, isSettled(run.phase) {
+            holdWager(run, correct: correct, isStress: before.phase == .wagerStress)
+            return correct
+        }
+        sound(run, correct: correct)
+        if isSettled(run.phase) { settle(run, correct: correct) }
+        return correct
+    }
+
+    private func sound(_ run: DailyChallengeRun, correct: Bool) {
         if correct {
             haptics.success()
             if run.phase == .wagerAnswered(correct: true) { sounds.playCue(Cue.wagerWin) } else { sounds.playCorrect() }
@@ -602,8 +617,23 @@ final class DailyChallengeStore {
             haptics.error()
             sounds.playWrong()
         }
-        if isSettled(run.phase) { settle(run, correct: correct) }
-        return correct
+    }
+
+    /// Locks the wager's answer in, beats once, and shows the result after the silence and the sweep.
+    private func holdWager(_ run: DailyChallengeRun, correct: Bool, isStress: Bool) {
+        isHoldingWager = true
+        haptics.selectionChanged()
+        let wait = isStress
+            ? MotionTokens.wagerStressSilence + MotionTokens.wagerStressSweep
+            : MotionTokens.wagerSpellingSilence + MotionTokens.wagerSpellingSweep
+        startFlow { store in
+            store.sounds.playCue(Cue.pulse)
+            try await Task.sleep(for: .seconds(wait))
+            store.sounds.stopCue(Cue.pulse)
+            store.isHoldingWager = false
+            store.sound(run, correct: correct)
+            store.settle(run, correct: correct)
+        }
     }
 
     private func isSettled(_ phase: DailyChallengeRun.Phase?) -> Bool {
@@ -908,6 +938,7 @@ final class DailyChallengeStore {
     private func stopFlow() {
         flow?.cancel()
         flow = nil
+        isHoldingWager = false
         stopVoice()
         sounds.stopCue(Cue.pulse)
     }

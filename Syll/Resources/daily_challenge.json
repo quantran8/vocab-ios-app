@@ -425,18 +425,18 @@
           "cate"
         ],
         "stressedIndex": 1,
-        "shown": "sertifacate",
+        "shown": "certefacate",
         "errors": [
           {
-            "wrongIndex": 0,
+            "wrongIndex": 4,
             "fixes": [
-              "c",
-              "z",
-              "k",
-              "q",
+              "a",
+              "i",
+              "y",
+              "o",
               ""
             ],
-            "correctFix": "c"
+            "correctFix": "i"
           },
           {
             "wrongIndex": 6,
@@ -580,24 +580,24 @@
           "tor"
         ],
         "stressedIndex": 1,
-        "shown": "cumpetater",
+        "shown": "compitater",
         "errors": [
           {
-            "wrongIndex": 1,
+            "wrongIndex": 4,
             "fixes": [
-              "a",
-              "o",
               "e",
-              "i",
+              "a",
+              "u",
+              "o",
               ""
             ],
-            "correctFix": "o"
+            "correctFix": "e"
           },
           {
             "wrongIndex": 6,
             "fixes": [
-              "i",
               "e",
+              "i",
               "o",
               "u",
               ""
@@ -608,9 +608,9 @@
             "wrongIndex": 8,
             "fixes": [
               "a",
-              "i",
               "o",
               "u",
+              "i",
               ""
             ],
             "correctFix": "o"
@@ -898,26 +898,26 @@
           "tion"
         ],
         "stressedIndex": 1,
-        "shown": "priscribtion",
+        "shown": "preskribtion",
         "errors": [
           {
-            "wrongIndex": 2,
+            "wrongIndex": 4,
             "fixes": [
-              "a",
-              "e",
-              "o",
-              "u",
+              "c",
+              "s",
+              "q",
+              "x",
               ""
             ],
-            "correctFix": "e"
+            "correctFix": "c"
           },
           {
             "wrongIndex": 7,
             "fixes": [
-              "d",
               "p",
+              "d",
               "t",
-              "e",
+              "f",
               ""
             ],
             "correctFix": "p"

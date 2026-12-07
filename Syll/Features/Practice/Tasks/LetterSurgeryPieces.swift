@@ -2,7 +2,8 @@ import SwiftUI
 
 /// One letter of a misspelled word: 38 × 50 at most. Shared by the surgery task and the Daily Challenge.
 struct LetterBox: View {
-    enum Tone { case plain, tinted, correct, wrong }
+    /// `waiting`: locked in and being judged (the Daily Challenge's wager), Ink 300 like a recording being scored.
+    enum Tone { case plain, tinted, correct, wrong, waiting }
 
     static let gap = Spacing.xxs
     private static let width: CGFloat = 38
@@ -13,20 +14,26 @@ struct LetterBox: View {
     var isSelected = false
     /// A grey stand-in, like the reorder drop preview: the letter is deleted, or one is about to land.
     var isPlaceholder = false
+    /// A place left empty by mistake: dashed border, no letter.
+    var isDashed = false
+    /// An extra letter that will go.
+    var isStruck = false
+    /// 0…1: the judging sweep passing over a `waiting` letter, which brightens to Ink on a Blue 50 face.
+    var glow: Double = 0
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radii.chip, style: .continuous)
-        Text(verbatim: isPlaceholder ? " " : text)
-            .font(.system(.title2, design: .monospaced, weight: .bold))
-            .foregroundStyle(ink)
-            .lineLimit(1)
-            .minimumScaleFactor(0.4)
+        letter(ink)
+            .overlay { if glow > 0 { letter(.ink).opacity(glow) } }
             .padding(.horizontal, 2)
             .frame(minWidth: 0, maxWidth: Self.width, minHeight: Self.height)
             .background(isPlaceholder ? Color.neutralSurface : face, in: shape)
+            .background { if glow > 0 { shape.fill(Color.selectedSurface).opacity(glow) } }
             .overlay {
                 if isSelected {
                     shape.strokeBorder(Color.interactive, lineWidth: Borders.card)
+                } else if isDashed {
+                    shape.strokeBorder(border, style: StrokeStyle(lineWidth: Borders.card, dash: [4, 3]))
                 } else if !isPlaceholder {
                     shape.strokeBorder(border, lineWidth: Borders.card)
                 }
@@ -39,18 +46,28 @@ struct LetterBox: View {
             }
     }
 
+    private func letter(_ color: Color) -> some View {
+        Text(verbatim: isPlaceholder || isDashed ? " " : text)
+            .font(.system(.title2, design: .monospaced, weight: .bold))
+            .strikethrough(isStruck)
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+    }
+
     private var ink: Color {
         switch tone {
         case .plain: .ink
         case .tinted: .selectedInk
         case .correct: .successInk
         case .wrong: .errorInk
+        case .waiting: .ink300
         }
     }
 
     private var face: Color {
         switch tone {
-        case .plain: .surface
+        case .plain, .waiting: .surface
         case .tinted: .selectedSurface
         case .correct: .successSurface
         case .wrong: .errorSurface
@@ -59,7 +76,7 @@ struct LetterBox: View {
 
     private var border: Color {
         switch tone {
-        case .plain: .stroke
+        case .plain, .waiting: .stroke
         case .tinted: .selectedDepth
         case .correct: .success
         case .wrong: .error

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Fixtures for Settings → Year in Review: a full year, a learner who started in late December, a very large year, and
+/// Fixtures for Settings → Year in Review: a full year, a learner who started in late November, a very large year, and
 /// the 2028 sample issue. The live year comes from `GET /me/year-review` (`YearReviewStore`).
 extension YearReview {
     enum Sample: CaseIterable, Identifiable {
@@ -59,10 +59,10 @@ extension YearReview {
     private static func pictures(_ count: Int) -> [PuzzleArt] { (0..<count).map { demoPictures[$0 % demoPictures.count] } }
 
     static let full2027 = YearReview(
-        year: 2027, edition: .y2027, isComplete: true, firstDay: day(14, 3), newWords: 1248, extraMeanings: 154,
-        monthlyWords: [nil, nil, 62, 148, 131, 96, 170, 188, 121, 140, 112, 80], peakMonth: 8,
+        year: 2027, edition: .y2027, period: YearPeriod(year: 2027), firstDay: day(14, 3), newWords: 1248, extraMeanings: 154,
+        monthlyWords: [nil, nil, nil, 62, 148, 131, 176, 170, 188, 121, 140, 112], peakMonth: 8,
         first: Word(lemma: "itinerary", meaning: "lịch trình", date: day(14, 3)),
-        latest: Word(lemma: "resilient", meaning: "kiên cường", date: day(6, 12)), wordsBetween: 1246,
+        latest: Word(lemma: "resilient", meaning: "kiên cường", date: day(28, 11)), wordsBetween: 1246,
         lemmas: lemmaPool, topics: topics2027, topicCount: 18, otherTopics: 12, otherTopicWords: 389, ownWords: 12,
         finishedTopics: ["Du lịch", "Mua sắm"],
         comeback: Comeback(lemma: "meticulous", meaning: "tỉ mỉ", misses: [day(3, 4), day(18, 6), day(2, 7), day(9, 9)],
@@ -76,23 +76,23 @@ extension YearReview {
     )
 
     static let little2027 = YearReview(
-        year: 2027, edition: .y2027, isComplete: false, firstDay: day(20, 12), newWords: 9, extraMeanings: 0,
-        monthlyWords: [Int?](repeating: nil, count: 11) + [9], peakMonth: 12,
-        first: Word(lemma: "itinerary", meaning: "lịch trình", date: day(20, 12)),
-        latest: Word(lemma: "souvenir", meaning: "quà lưu niệm", date: day(27, 12)), wordsBetween: 7,
+        year: 2027, edition: .y2027, period: YearPeriod(year: 2027), firstDay: day(20, 11), newWords: 9, extraMeanings: 0,
+        monthlyWords: [Int?](repeating: nil, count: 11) + [9], peakMonth: 11,
+        first: Word(lemma: "itinerary", meaning: "lịch trình", date: day(20, 11)),
+        latest: Word(lemma: "souvenir", meaning: "quà lưu niệm", date: day(27, 11)), wordsBetween: 7,
         lemmas: Array(lemmaPool.prefix(9)), topics: [Topic(title: "Du lịch", words: 9, color: .markEveryday, systemImage: "airplane")],
         topicCount: 1, otherTopics: 0, otherTopicWords: 0, ownWords: 0, finishedTopics: [],
         comeback: nil, reviewedWords: 0, reviews: 0, mastered: 0, studyDays: 2, sessions: 2, weeksStudied: 1,
         goalWeeks: nil, busiestDay: nil, sessionsByHour: [],
-        speaking: nil, effort: Effort(lp: 120, bestWeekStart: day(20, 12), bestWeekLP: 120, tierLevel: nil, tierKey: nil, rank: nil),
+        speaking: nil, effort: Effort(lp: 120, bestWeekStart: day(15, 11), bestWeekLP: 120, tierLevel: nil, tierKey: nil, rank: nil),
         puzzle: nil
     )
 
     static let huge2027 = YearReview(
-        year: 2027, edition: .y2027, isComplete: true, firstDay: day(1, 1), newWords: 12480, extraMeanings: 1920,
-        monthlyWords: [820, 760, 1104, 990, 1210, 1015, 1180, 1302, 1048, 1120, 996, 935], peakMonth: 8,
-        first: Word(lemma: "commute", meaning: "đi làm hằng ngày", date: day(1, 1)),
-        latest: Word(lemma: "serendipity", meaning: "sự tình cờ may mắn", date: day(31, 12)), wordsBetween: 12478,
+        year: 2027, edition: .y2027, period: YearPeriod(year: 2027), firstDay: day(1, 12, 2026), newWords: 12480, extraMeanings: 1920,
+        monthlyWords: [935, 820, 760, 1104, 990, 1210, 1015, 1180, 1302, 1048, 1120, 996], peakMonth: 8,
+        first: Word(lemma: "commute", meaning: "đi làm hằng ngày", date: day(1, 12, 2026)),
+        latest: Word(lemma: "serendipity", meaning: "sự tình cờ may mắn", date: day(30, 11)), wordsBetween: 12478,
         lemmas: lemmaPool,
         topics: [Topic(title: "Du lịch và khám phá thế giới", words: 1820, color: .markEveryday, systemImage: "airplane"),
                  Topic(title: "Công việc", words: 1610, color: .markBusiness, systemImage: "briefcase"),
@@ -103,7 +103,7 @@ extension YearReview {
         topicCount: 60, otherTopics: 54, otherTopicWords: 4415, ownWords: 120,
         finishedTopics: ["Du lịch", "Mua sắm", "Ẩm thực", "Nhà cửa", "Thời tiết", "Gia đình", "Thể thao", "Âm nhạc", "Phim ảnh"],
         comeback: Comeback(lemma: "conscientious", meaning: "tận tâm", misses: [day(2, 2), day(20, 3), day(5, 5), day(1, 7), day(30, 8)],
-                           remembered: day(12, 12)),
+                           remembered: day(12, 11)),
         reviewedWords: 11804, reviews: 98450, mastered: 9120, studyDays: 365, sessions: 1204, weeksStudied: 52,
         goalWeeks: (52, 52), busiestDay: BusiestDay(date: day(7, 3), sessions: 11), sessionsByHour: hours.map { $0 * 9 },
         speaking: Speaking(words: 4210, fluent: 1880, best: .init(lemma: "extraordinarily", score: 100)),
@@ -113,10 +113,10 @@ extension YearReview {
     )
 
     static let sample2028 = YearReview(
-        year: 2028, edition: .y2028, isComplete: true, firstDay: day(2, 1, 2028), newWords: 1906, extraMeanings: 210,
-        monthlyWords: [140, 122, 181, 166, 150, 173, 205, 190, 160, 148, 139, 132], peakMonth: 7,
-        first: Word(lemma: "commute", meaning: "đi làm hằng ngày", date: day(2, 1, 2028)),
-        latest: Word(lemma: "negotiate", meaning: "đàm phán", date: day(8, 12, 2028)), wordsBetween: 1904,
+        year: 2028, edition: .y2028, period: YearPeriod(year: 2028), firstDay: day(2, 12), newWords: 1906, extraMeanings: 210,
+        monthlyWords: [132, 140, 122, 181, 166, 150, 173, 205, 190, 160, 148, 139], peakMonth: 7,
+        first: Word(lemma: "commute", meaning: "đi làm hằng ngày", date: day(2, 12)),
+        latest: Word(lemma: "negotiate", meaning: "đàm phán", date: day(28, 11, 2028)), wordsBetween: 1904,
         lemmas: Array(lemmaPool.reversed()),
         topics: [Topic(title: "Công việc", words: 402, color: .markBusiness, systemImage: "briefcase")] + Array(topics2027.prefix(5)),
         topicCount: 24, otherTopics: 18, otherTopicWords: 845, ownWords: 0, finishedTopics: ["Công việc"],

@@ -37,6 +37,43 @@ final class DailyChallengeRunTests: XCTestCase {
         XCTAssertEqual(run.pieces, 1)
     }
 
+    private func wager(_ shown: String, _ errors: [(Int, String)]) -> DailyChallengeSet.Wager {
+        DailyChallengeSet.Wager(
+            word: "", ipa: "", syllables: [], stressedIndex: 0, shown: shown,
+            errors: errors.map { DailyChallengeSet.Fault(wrongIndex: $0.0, fixes: [$0.1], correctFix: $0.1) }
+        )
+    }
+
+    private func mine(_ shown: String, _ edits: [Int: String]) -> [String] {
+        shown.map(String.init).enumerated().map { edits[$0.offset] ?? $0.element }
+    }
+
+    func testALostWagerIsLaidOutOnTheWordsPlaces() {
+        let wager = wager("priscribtion", [(2, "e"), (7, "p")])
+        // Fixed i → e, left the b, and removed the right s by mistake.
+        let edits = [2: "e", 3: ""]
+        let slots = wager.slots(mine: mine("priscribtion", edits), edited: Set(edits.keys))
+        XCTAssertEqual(slots.count, 12, "A letter removed by mistake keeps its place, so the letters after it stay aligned")
+        XCTAssertEqual(slots[2].mark, .fixed)
+        XCTAssertEqual(slots[3], .init(index: 3, mine: "", right: "s", mark: .missing))
+        XCTAssertEqual(slots[7], .init(index: 7, mine: "b", right: "p", mark: .wrong))
+        XCTAssertEqual(slots.filter { $0.mark == .plain }.count, 9)
+    }
+
+    func testARightlyRemovedLetterLeavesNoPlaceAndAnExtraOneLeftInIsMarked() {
+        let wager = wager("proffit", [(3, "")])
+        // Either f of the pair may go.
+        for removed in [3, 4] {
+            let slots = wager.slots(mine: mine("proffit", [removed: ""]), edited: [removed])
+            XCTAssertEqual(slots.map(\.mine).joined(), "profit")
+            XCTAssertEqual(slots.count, 6)
+            XCTAssertTrue(slots.allSatisfy { $0.mark == .plain })
+        }
+        let kept = wager.slots(mine: mine("proffit", [:]), edited: [])
+        XCTAssertEqual(kept.count, 7)
+        XCTAssertEqual(kept[3].mark, .extra)
+    }
+
     func testTheWageredWordIsJudgedOnlyWhenTheLearnerSaysItIsRight() throws {
         let set = try sets()[5]
         let wager = try XCTUnwrap(set.wager)

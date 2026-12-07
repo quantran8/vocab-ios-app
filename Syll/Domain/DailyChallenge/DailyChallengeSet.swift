@@ -105,6 +105,60 @@ struct DailyChallengeSet: Codable, Equatable, Identifiable {
             for fault in faults { letters[errors[fault].wrongIndex] = errors[fault].correctFix }
             return letters.joined()
         }
+
+        /// One place of the word as shown, once a misspelled answer is judged (docs/daily-challenge.md, "Câu cược").
+        struct Slot: Equatable {
+            enum Mark: Equatable {
+                /// Right, and the learner didn't touch it.
+                case plain
+                /// Changed by the learner, and now right.
+                case fixed
+                /// Still wrong: left as shown, or changed to another wrong letter.
+                case wrong
+                /// A right letter the learner removed: an empty place.
+                case missing
+                /// An extra letter the learner left in.
+                case extra
+            }
+
+            let index: Int
+            /// The learner's letter; "" when they removed it.
+            let mine: String
+            /// The right letter; "" when the letter should go.
+            let right: String
+            let mark: Mark
+        }
+
+        /// The result laid out on the places of the word as shown, never letter by letter on the word as typed: a removed
+        /// letter closes the word up while editing, and would shift every letter after it. A letter rightly removed leaves
+        /// no place. `edited`: the places the learner changed.
+        func slots(mine: [String], edited: Set<Int>) -> [Slot] {
+            var right = letters
+            for fault in errors {
+                guard fault.correctFix.isEmpty else {
+                    right[fault.wrongIndex] = fault.correctFix
+                    continue
+                }
+                // Either letter of a doubled pair may go: the one the learner removed, if they removed one.
+                let accepted = DailyChallengeSet.acceptedIndices(of: fault.wrongIndex, fix: "", in: letters).sorted()
+                right[accepted.first { mine.indices.contains($0) && mine[$0].isEmpty } ?? fault.wrongIndex] = ""
+            }
+            return letters.indices.compactMap { index in
+                let mine = mine.indices.contains(index) ? mine[index] : letters[index]
+                let right = right[index]
+                if mine.isEmpty, right.isEmpty { return nil }
+                let mark: Slot.Mark = if mine == right {
+                    edited.contains(index) ? .fixed : .plain
+                } else if mine.isEmpty {
+                    .missing
+                } else if right.isEmpty {
+                    .extra
+                } else {
+                    .wrong
+                }
+                return Slot(index: index, mine: mine, right: right, mark: mark)
+            }
+        }
     }
 
     /// A word answered wrong, and what to show beside it on the results screen.
@@ -225,6 +279,8 @@ struct DailyChallengeLibrary: Codable {
                 let found = wager.errors.map(\.wrongIndex)
                 check((1...3).contains(found.count) && found.allSatisfy(wager.letters.indices.contains), "\(wager.word): bad wager errors")
                 check(zip(found, found.dropFirst()).allSatisfy { $1 - $0 > 1 }, "\(wager.word): errors need a right letter between them")
+                // The first syllable is how a player recognises the word; nothing on screen says so.
+                check(found.allSatisfy { $0 >= (wager.syllables.first?.count ?? 0) }, "\(wager.word): a mistake in the first syllable")
                 check(wager.errors.allSatisfy { error in error.fixes.filter { $0 == error.correctFix }.count == 1 }, "\(wager.word): needs one right fix")
                 check(wager.applying(wager.errors.indices) == wager.word, "\(wager.word): the fixes don't spell the word")
             }

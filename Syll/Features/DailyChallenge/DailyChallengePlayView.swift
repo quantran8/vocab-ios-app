@@ -45,7 +45,7 @@ struct DailyChallengePlayView: View {
                 CloseRunButton(label: "Exit challenge") { confirmsLeave = true }
                 ProgressTrack(fraction: run.progress)
                     .accessibilityHidden(true)
-                if run.isWager { WagerStake(phase: run.phase) } else { HeartRow(hearts: run.hearts, total: run.rules.hearts) }
+                if run.isWager { WagerStake(phase: run.phase, isHolding: store.isHoldingWager) } else { HeartRow(hearts: run.hearts, total: run.rules.hearts) }
             }
 
             ZStack {
@@ -65,13 +65,15 @@ struct DailyChallengePlayView: View {
                     .disabled(!run.canConfirmWagerWord)
                     .padding(.horizontal, Spacing.practiceGutter)
                     .padding(.bottom, PinnedBarInset.bottom)
+                    // Fades where it is once the word is locked in.
+                    .transition(.opacity)
             } else {
-                AnswerLabel(run: run)
+                AnswerLabel(run: run, isHolding: store.isHoldingWager)
             }
         }
         .animation(motion.animation(MotionTokens.snap), value: run.canConfirmWagerWord)
         .overlay {
-            if run.phase == .wagerAnswered(correct: true) { ConfettiBurst() }
+            if run.phase == .wagerAnswered(correct: true), !store.isHoldingWager { ConfettiBurst() }
         }
     }
 
@@ -256,6 +258,8 @@ private struct HeartIcon: View {
 /// What the last question is played for, in the hearts' place: they no longer count.
 private struct WagerStake: View {
     let phase: DailyChallengeRun.Phase
+    /// The answer is locked in and its result held back: the stake beats like a heart. Still while the learner is choosing.
+    let isHolding: Bool
     @Environment(\.motion) private var motion
 
     var body: some View {
@@ -264,12 +268,23 @@ private struct WagerStake: View {
             .opacity(count == 0 ? 0.5 : 1)
             .scaleEffect(count == 2 && !motion.reduceMotion ? 1.08 : 1)
             .animation(motion.animation(MotionTokens.entrance), value: count)
+            .keyframeAnimator(initialValue: 1.0, repeating: isHolding && !motion.reduceMotion) { content, scale in
+                content.scaleEffect(scale)
+            } keyframes: { _ in
+                let beat = MotionTokens.wagerHeartbeat
+                CubicKeyframe(1.12, duration: beat * 0.14)
+                CubicKeyframe(1, duration: beat * 0.18)
+                CubicKeyframe(1.06, duration: beat * 0.12)
+                CubicKeyframe(1, duration: beat * 0.16)
+                LinearKeyframe(1, duration: beat * 0.4)
+            }
     }
 
     private var count: Int {
+        if isHolding { return 1 }
         switch phase {
-        case .wagerAnswered(let correct): correct ? 2 : 0
-        default: 1
+        case .wagerAnswered(let correct): return correct ? 2 : 0
+        default: return 1
         }
     }
 }
@@ -304,6 +319,8 @@ private struct SegmentIntro: View {
 /// Names the result under the question. Nothing to tap: the next question comes by itself.
 private struct AnswerLabel: View {
     let run: DailyChallengeRun
+    /// The wager's result is still held back.
+    var isHolding = false
     @Environment(\.motion) private var motion
 
     var body: some View {
@@ -330,8 +347,9 @@ private struct AnswerLabel: View {
     }
 
     private var correct: Bool? {
-        // A finished match board shows its own result.
+        // A finished match board shows its own result; a held wager shows nothing yet.
         if run.question == nil, !run.isWager { return nil }
+        if isHolding { return nil }
         return switch run.phase {
         case .answered(let correct), .wagerAnswered(let correct): correct
         case .intro, .question, .wagerOffer, .wagerSpelling, .wagerSpelled, .wagerStress, .finished: nil
@@ -491,6 +509,8 @@ private struct StressStage: View {
     let isCorrect: Bool
     /// The wager's hint at the meaning, shown in place of `item.meaning`.
     var context: DailyChallengeSet.Context? = nil
+    /// The wager's syllable is chosen and its result held back: it stays lifted, the others dim, and one light sweeps over it.
+    var isHolding = false
     @Environment(DailyChallengeStore.self) private var store
     @Environment(\.motion) private var motion
     @State private var chosen: Int?
@@ -535,7 +555,16 @@ private struct StressStage: View {
                             EmptyView()
                         }
                         .buttonStyle(AnswerTileStyle(text: syllable, state: state(index)))
-                        .allowsHitTesting(!isAnswered)
+                        .overlay {
+                            if isHolding, index == chosen, !motion.reduceMotion {
+                                SweepBand(delay: MotionTokens.wagerStressSilence, duration: MotionTokens.wagerStressSweep)
+                            }
+                        }
+                        .allowsHitTesting(!isAnswered && !isHolding)
+                        .opacity(isHolding && index != chosen ? 0.5 : 1)
+                        .scaleEffect(isHolding && index == chosen ? MotionTokens.stressSwellScale : 1)
+                        .offset(y: isHolding && index == chosen && !motion.reduceMotion ? -Spacing.xxs : 0)
+                        .animation(motion.animation(MotionTokens.snap), value: isHolding)
                         .scaleEffect(isSwelling && index == item.stressedIndex ? MotionTokens.stressSwellScale : 1)
                         .zIndex(index == item.stressedIndex ? 1 : 0)
                         .modifier(ShakeEffect(animatableData: isAnswered && index == chosen && index != item.stressedIndex ? 1 : 0))
@@ -569,6 +598,7 @@ private struct StressStage: View {
     }
 
     private func state(_ index: Int) -> WordTileVisualState {
+        if isHolding { return index == chosen ? .selected : .idle }
         guard isAnswered else { return .idle }
         if index == item.stressedIndex { return .correct }
         return index == chosen ? .incorrect : .idle
@@ -950,6 +980,7 @@ private struct WagerOfferView: View {
 private struct WagerStage: View {
     let run: DailyChallengeRun
     let wager: DailyChallengeSet.Wager
+    @Environment(DailyChallengeStore.self) private var store
     @Environment(\.motion) private var motion
     /// Stays on step 2 once it has begun, so its answer is shown where it was given.
     @State private var isStress = false
@@ -958,8 +989,9 @@ private struct WagerStage: View {
         ZStack {
             if isStress {
                 StressStage(
-                    item: wager.stress, isAnswered: run.phase != .wagerStress, isHeardFirst: false,
-                    isCorrect: run.phase == .wagerAnswered(correct: true), context: wager.context
+                    item: wager.stress, isAnswered: run.phase != .wagerStress && !store.isHoldingWager, isHeardFirst: false,
+                    isCorrect: run.phase == .wagerAnswered(correct: true), context: wager.context,
+                    isHolding: run.phase != .wagerStress && store.isHoldingWager
                 )
                 .transition(motion.stepTransition)
             } else {
@@ -978,6 +1010,12 @@ private struct WagerStage: View {
 /// a replaced letter stays neutral, and nothing tells how many letters are wrong. The keyboard stays on screen until the word
 /// is judged (a wager usually needs several fixes); a removed letter leaves the word, which closes up, and "Undo" takes the
 /// changes back one at a time.
+///
+/// Once locked in, nothing on screen moves (flow 10.12R): the keyboard fades out in place and keeps its space, the word turns
+/// Ink 300 while one light sweeps across it, then the result lands on the whole word at once. A lost word is laid out on the
+/// places of the word as shown (`wagerSlots`): what the learner fixed is Green, every place still wrong is Coral as they left it
+/// (a right letter removed by mistake comes back as an empty dashed place), and after `wagerAnswerDelay` the right letters
+/// fill the wrong places.
 private struct WagerSpellingStage: View {
     let run: DailyChallengeRun
     let wager: DailyChallengeSet.Wager
@@ -985,37 +1023,68 @@ private struct WagerSpellingStage: View {
     @Environment(\.motion) private var motion
     /// The letter "Undo" just brought back, lit for a beat so the learner sees what returned.
     @State private var restored: Int?
+    /// Bumped when the word is locked in: plays the sweep.
+    @State private var sweeps = 0
+    /// Bumped when the result lands: the right letters pop, the wrong ones shake.
+    @State private var reveals = 0
+    /// A lost word shows the right letters in its wrong places.
+    @State private var showsAnswer = false
 
     private static let restoredHold: Duration = .milliseconds(600)
 
-    private var isLost: Bool { run.phase == .wagerAnswered(correct: false) }
-    private var isSpelled: Bool { run.phase == .wagerSpelled }
+    private var isLocked: Bool { run.phase != .wagerSpelling }
+    private var isHolding: Bool { isLocked && store.isHoldingWager }
+    private var isLost: Bool { run.phase == .wagerAnswered(correct: false) && !isHolding }
+    private var isSpelled: Bool { run.phase == .wagerSpelled && !isHolding }
 
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.l) {
-                ExerciseHeading("Fix the spelling", subtitle: "Tap a letter to replace it.")
+                ExerciseHeading(
+                    title: isLocked ? Text("Let’s see…") : Text("Fix the spelling"),
+                    // Keeps its line once locked, so nothing below moves.
+                    subtitle: isLocked ? Text("Tap a letter to replace it.").foregroundStyle(Color.clear) : Text("Tap a letter to replace it.")
+                )
 
                 HStack(spacing: LetterBox.gap) {
-                    ForEach(wager.letters.indices, id: \.self) { letterButton($0) }
+                    if isLost {
+                        ForEach(run.wagerSlots, id: \.index) { resultBox($0) }
+                    } else {
+                        ForEach(wager.letters.indices, id: \.self) { letterButton($0) }
+                    }
                 }
                 .frame(maxWidth: .infinity)
                 .environment(\.layoutDirection, .leftToRight)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
 
-                // Gone once the word is judged: nothing is left to fix, and a keyboard on screen would invite more.
-                if run.phase == .wagerSpelling {
-                    keyboard
-                        .transition(motion.reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-                }
+                // Fades out in place once the word is locked in, keeping its space: nothing is left to fix, and a keyboard
+                // on screen would invite more, but the word must not move while the learner watches it.
+                keyboard
+                    .opacity(isLocked ? 0 : 1)
+                    .allowsHitTesting(!isLocked)
+                    .accessibilityHidden(isLocked)
             }
             .padding(.vertical, Spacing.xs)
             .animation(motion.animation(MotionTokens.snap), value: run.wagerPick)
             .animation(motion.animation(MotionTokens.snap), value: restored)
             .animation(motion.animation(MotionTokens.snap), value: run.wagerEdits)
             .animation(motion.animation(MotionTokens.snap), value: run.phase)
+            .animation(motion.animation(MotionTokens.snap), value: isHolding)
         }
         .scrollClipDisabled()
+        .onChange(of: isHolding, initial: true) { _, holding in
+            if holding {
+                if !motion.reduceMotion { sweeps += 1 }
+                return
+            }
+            guard isLocked else { return }
+            if !motion.reduceMotion { reveals += 1 }
+            guard isLost else { return }
+            Task {
+                try? await Task.sleep(for: .seconds(MotionTokens.wagerAnswerDelay))
+                motion.perform(MotionTokens.snap) { showsAnswer = true }
+            }
+        }
     }
 
     /// The lesson's spelling keyboard (the surgery task's), the same for every letter: any letter or "Remove", so nothing
@@ -1050,33 +1119,105 @@ private struct WagerSpellingStage: View {
         }
     }
 
-    /// While answering: the learner's letters, replaced ones tinted, removed ones gone. Once judged: the right word, with the
-    /// learner's mistakes in red.
+    /// While answering: the learner's letters, replaced ones tinted, removed ones gone. Locked in: Ink 300 under the sweep.
+    /// Spelled right: all Green.
     @ViewBuilder
     private func letterButton(_ index: Int) -> some View {
-        let mine = run.wagerLetters[index]
-        let right = wager.errors.first { $0.wrongIndex == index }?.correctFix ?? wager.letters[index]
-        let isWrong = isLost && mine != right
-        let text = isLost ? right : mine
+        let text = run.wagerLetters[index]
         // A removed letter leaves the word, which closes up and reads as it will be judged; "Undo" brings it back.
         if !text.isEmpty {
-            let isSelected = run.wagerPick == index || restored == index
+            let isSelected = !isLocked && (run.wagerPick == index || restored == index)
             let isEdited = run.wagerEdits[index] != nil
             Button {
                 store.tapWagerLetter(index)
             } label: {
-                LetterBox(
-                    text: text,
-                    tone: isWrong ? .wrong : isSpelled ? .correct : !isLost && (isEdited || isSelected) ? .tinted : .plain,
-                    isSelected: isSelected
-                )
+                KeyframeAnimator(initialValue: 0.0, trigger: sweeps) { glow in
+                    LetterBox(
+                        text: text,
+                        tone: isHolding ? .waiting : isSpelled ? .correct : isEdited || isSelected ? .tinted : .plain,
+                        isSelected: isSelected,
+                        glow: isHolding ? glow : 0
+                    )
+                } keyframes: { _ in
+                    LinearKeyframe(0.0, duration: sweepDelay(index))
+                    CubicKeyframe(1.0, duration: MotionTokens.wagerSweepLetter * 0.4)
+                    CubicKeyframe(0.0, duration: MotionTokens.wagerSweepLetter * 0.6)
+                }
+                .modifier(Pop(trigger: reveals, isOn: isSpelled))
             }
             .buttonStyle(.plain)
-            .allowsHitTesting(run.phase == .wagerSpelling)
-            .modifier(ShakeEffect(animatableData: isWrong ? 1 : 0))
-            .animation(motion.travel(MotionTokens.shake), value: isWrong)
+            .allowsHitTesting(!isLocked)
             .accessibilityLabel(Text("Letter \(index + 1) of \(wager.letters.count), \(text)"))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
+        }
+    }
+
+    /// When the light reaches this letter: after the silence, left to right, slowing down toward the end of the word.
+    private func sweepDelay(_ index: Int) -> Double {
+        let shown = run.wagerLetters.indices.filter { !run.wagerLetters[$0].isEmpty }
+        let position = Double(shown.firstIndex(of: index) ?? 0), last = Double(max(shown.count - 1, 1))
+        let travel = MotionTokens.wagerSpellingSweep - MotionTokens.wagerSweepLetter
+        return MotionTokens.wagerSpellingSilence + pow(position / last, 1.35) * travel
+    }
+
+    /// One place of a lost word. Before `showsAnswer`: the learner's letters, marked. After: the right letters in the wrong places.
+    @ViewBuilder
+    private func resultBox(_ slot: DailyChallengeSet.Wager.Slot) -> some View {
+        let isWrong = slot.mark != .plain && slot.mark != .fixed
+        let text = switch slot.mark {
+        case .plain, .fixed, .extra: slot.mine
+        case .wrong: showsAnswer ? slot.right : slot.mine
+        case .missing: showsAnswer ? slot.right : ""
+        }
+        LetterBox(
+            text: text,
+            tone: slot.mark == .plain ? .plain : slot.mark == .fixed ? .correct : .wrong,
+            isDashed: slot.mark == .missing && !showsAnswer,
+            isStruck: slot.mark == .extra && showsAnswer
+        )
+        .modifier(Pop(trigger: reveals, isOn: slot.mark == .fixed))
+        .modifier(ShakeEffect(animatableData: isWrong && reveals > 0 ? 1 : 0))
+        .animation(motion.travel(MotionTokens.shake), value: reveals)
+        .accessibilityElement()
+        .accessibilityLabel(Text("Letter \(slot.index + 1) of \(wager.letters.count), \(slot.right.isEmpty ? slot.mine : slot.right)"))
+    }
+}
+
+/// A short bounce on each `trigger` change, for the places that just came out right.
+private struct Pop: ViewModifier {
+    let trigger: Int
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        content.keyframeAnimator(initialValue: 1.0, trigger: trigger) { view, scale in
+            view.scaleEffect(isOn ? scale : 1)
+        } keyframes: { _ in
+            CubicKeyframe(1.08, duration: 0.17)
+            CubicKeyframe(1.0, duration: 0.21)
+        }
+    }
+}
+
+/// One light passing over a tile while the wager's result is held back: the same "being judged" look as a recording being
+/// scored (`RecordingPromptStyle.scoring`).
+private struct SweepBand: View {
+    let delay: Double
+    let duration: Double
+    @Environment(\.motion) private var motion
+    @State private var progress: CGFloat = 0
+
+    var body: some View {
+        GeometryReader { geometry in
+            let band = geometry.size.width * 0.6
+            LinearGradient(colors: [.white.opacity(0), .white.opacity(0.9), .white.opacity(0)], startPoint: .leading, endPoint: .trailing)
+                .frame(width: band)
+                .offset(x: -band + progress * (geometry.size.width + band))
+        }
+        .clipShape(RoundedRectangle(cornerRadius: Radii.tile, style: .continuous))
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear {
+            motion.perform(.easeOut(duration: duration).delay(delay)) { progress = 1 }
         }
     }
 }

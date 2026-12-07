@@ -66,14 +66,16 @@ struct YearReview: Equatable {
 
     let year: Int
     let edition: YearEdition
-    /// False through December: the numbers run to today and still change.
-    let isComplete: Bool
+    /// What the year counts: 1/12 of the year before to 30/11, the same for every learner and closed before the
+    /// season opens, so the numbers never change (docs/year-in-review.md §2).
+    let period: YearPeriod
     let firstDay: Date
     let newWords: Int
     /// `newMeanings − newWords`: meanings learned this year that weren't a word's first.
     let extraMeanings: Int
-    /// New words per month, January first; nil for months before the first study day.
+    /// New words per month of the period, December of the year before first; nil for months before the first study day.
     let monthlyWords: [Int?]
+    /// Calendar month (1–12) of the busiest column.
     let peakMonth: Int?
     let first: Word?
     let latest: Word?
@@ -162,6 +164,54 @@ struct YearReview: Equatable {
     }
 }
 
+/// The twelve months a year's review counts, the last day included. Every learner has the same one.
+struct YearPeriod: Equatable {
+    let start: Date
+    let end: Date
+
+    /// 1 December of the year before to 30 November (FRONTEND_FLOW §20).
+    init(year: Int) {
+        start = YearDay.date(year: year - 1, month: 12)
+        end = YearDay.date(year: year, month: 11, day: 30)
+    }
+
+    /// The server's period, "2026-12-01" … "2027-11-30"; nil when malformed.
+    init?(start: String, end: String) {
+        guard let start = YearDay.date(start), let end = YearDay.date(end), start <= end else { return nil }
+        self.start = start
+        self.end = end
+    }
+
+    private var startMonth: (year: Int, month: Int) {
+        let parts = JourneyDate.calendar.dateComponents([.year, .month], from: start)
+        return (parts.year ?? 0, parts.month ?? 1)
+    }
+
+    /// Calendar year and month of column `index` (0 = the period's first month).
+    func month(at index: Int) -> (year: Int, month: Int) {
+        let months = startMonth.year * 12 + startMonth.month - 1 + index
+        return (months / 12, months % 12 + 1)
+    }
+
+    /// Column of a calendar month, nil outside the period's twelve.
+    func index(year: Int, month: Int) -> Int? {
+        let index = year * 12 + month - (startMonth.year * 12 + startMonth.month)
+        return (0..<12).contains(index) ? index : nil
+    }
+
+    /// Column of a "2027-03" month.
+    func index(of month: String) -> Int? {
+        let parts = month.split(separator: "-").compactMap { Int($0) }
+        guard parts.count >= 2 else { return nil }
+        return index(year: parts[0], month: parts[1])
+    }
+
+    func index(of date: Date) -> Int? {
+        let parts = JourneyDate.calendar.dateComponents([.year, .month], from: date)
+        return index(year: parts.year ?? 0, month: parts.month ?? 0)
+    }
+}
+
 enum YearReviewPage: Hashable {
     case cover, words, firstAndLatest, topics, comeback, review, rhythm, time, speaking, effort, puzzle, share
 }
@@ -176,6 +226,13 @@ enum YearDay {
 
     /// "14/3", "3/14"…
     static func short(_ date: Date) -> String { date.formatted(style(.dateTime.day().month(.defaultDigits))) }
+    /// "14/12/2026", "12/14/2026"…
+    static func full(_ date: Date) -> String { date.formatted(style(.dateTime.day().month(.defaultDigits).year())) }
+    /// "1/12/2026 – 30/11/2027", in the order and with the dash of the app's language.
+    static func period(_ period: YearPeriod) -> String {
+        (period.start..<period.end).formatted(Date.IntervalFormatStyle(date: .numeric, time: .omitted, locale: AppLanguage.active.locale,
+                                                                       calendar: JourneyDate.calendar, timeZone: JourneyDate.calendar.timeZone))
+    }
     /// "Saturday 14/8".
     static func weekdayAndDay(_ date: Date) -> String {
         date.formatted(style(.dateTime.weekday(.wide).day().month(.defaultDigits)))

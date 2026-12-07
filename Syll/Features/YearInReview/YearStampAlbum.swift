@@ -149,6 +149,10 @@ struct YearAlbumView: View {
                             StatusPill("New", tone: .accent)
                         }
                     }
+                    Text(verbatim: YearDay.period(YearPeriod(year: entry.year)))
+                        .font(Typography.caption.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.mutedInk)
                     Text("\(entry.newWords) new words")
                     Text("\(entry.activeDays) study days")
                 }

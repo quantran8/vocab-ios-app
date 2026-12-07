@@ -18,7 +18,7 @@ struct YearCoverPage: View {
             VStack(spacing: 0) {
                 Spacer(minLength: Spacing.xl)
                 SyllieReactionView(reaction: .excited)
-                    .frame(width: 200, height: 200)
+                    .frame(width: 160, height: 160)
                     .accessibilityHidden(true)
                     .yearReveal(isShown, after: 0.1, .pop)
                 Eyebrow(text: "Your year of learning", color: .white.opacity(0.8))
@@ -35,12 +35,22 @@ struct YearCoverPage: View {
                 .environment(\.layoutDirection, .leftToRight)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: String(review.year)))
-                Text("From \(YearDay.short(review.firstDay)), the day of your first session, to today.")
-                    .font(Typography.body)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.white.opacity(0.9))
-                    .padding(.top, Spacing.m)
-                    .yearReveal(isShown, after: 1.3)
+                VStack(spacing: Spacing.xs) {
+                    // The period is part of the year's name: "2027" holds December 2026.
+                    Text(verbatim: YearDay.period(review.period))
+                        .font(Typography.body.weight(.bold))
+                        .monospacedDigit()
+                        .padding(.horizontal, Spacing.m)
+                        .frame(minHeight: 32)
+                        .background(Capsule().fill(.white.opacity(0.15)))
+                        .overlay(Capsule().strokeBorder(.white.opacity(0.3), lineWidth: 2))
+                    Text("First session of the year: \(YearDay.full(review.firstDay))")
+                        .font(Typography.body)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.white.opacity(0.9))
+                }
+                .padding(.top, Spacing.s)
+                .yearReveal(isShown, after: 1.3)
                 Spacer(minLength: Spacing.xl)
                 HStack(spacing: Spacing.xxs) {
                     Text("Tap to continue")
@@ -187,7 +197,8 @@ struct YearWordsPage: View {
     }
 }
 
-/// New words per month: twelve slots always, so a late start reads as a start, not as little learning.
+/// New words per month: twelve slots always, December of the year before first (the period's order), so a late start
+/// reads as a start, not as little learning. The calendar years are named under the axis where they begin.
 /// The 2027 issue prints columns, the 2028 issue dots; both keep the data in Blue.
 private struct YearMonthChart: View {
     let review: YearReview
@@ -196,7 +207,7 @@ private struct YearMonthChart: View {
 
     private var maxWords: Int { max(1, review.monthlyWords.compactMap { $0 }.max() ?? 1) }
     /// Zero-based, like the columns.
-    private var peak: Int? { review.peakMonth.map { $0 - 1 } }
+    private var peak: Int? { review.peakMonth.flatMap { month in (0..<12).first { review.period.month(at: $0).month == month } } }
     /// Words per dot: the smallest step that keeps the busiest month at 12 dots or fewer.
     private var perDot: Int { [20, 50, 100, 200, 500].first { maxWords <= $0 * 12 } ?? 1000 }
 
@@ -225,12 +236,20 @@ private struct YearMonthChart: View {
             .frame(height: 180, alignment: .bottom)
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
-            HStack(spacing: Spacing.xxs) {
-                ForEach(0..<12, id: \.self) { month in
-                    Text(verbatim: "\(month + 1)")
-                        .font(Typography.caption.weight(.semibold))
-                        .foregroundStyle(review.monthlyWords[month] == nil ? Color.ink300 : .mutedInk)
-                        .frame(maxWidth: .infinity)
+            VStack(spacing: Spacing.xxs) {
+                HStack(spacing: Spacing.xxs) {
+                    ForEach(0..<12, id: \.self) { column in
+                        Text(verbatim: "\(review.period.month(at: column).month)")
+                            .font(Typography.caption.weight(.semibold))
+                            .foregroundStyle(review.monthlyWords[column] == nil ? Color.ink300 : .mutedInk)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                HStack(spacing: Spacing.xxs) {
+                    ForEach(0..<12, id: \.self) { column in
+                        yearMark(column)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
             }
             .environment(\.layoutDirection, .leftToRight)
@@ -243,6 +262,27 @@ private struct YearMonthChart: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// The calendar year, under the first column and under every January after it, a rule before all but the first.
+    @ViewBuilder
+    private func yearMark(_ column: Int) -> some View {
+        let month = review.period.month(at: column)
+        if column == 0 || month.month == 1 {
+            HStack(spacing: Spacing.xxs) {
+                if column > 0 {
+                    Rectangle().fill(Color.ink200).frame(width: 2, height: 12)
+                }
+                Text(verbatim: String(month.year))
+                    .font(.system(size: 10, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.ink400)
+                    .fixedSize()
+            }
+            .frame(maxWidth: .infinity, alignment: column == 0 ? .center : .leading)
+        } else {
+            Color.clear.frame(height: 12)
+        }
     }
 
     @ViewBuilder

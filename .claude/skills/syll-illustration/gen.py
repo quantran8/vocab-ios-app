@@ -5,7 +5,7 @@ Objects only (no Syllie, who is composed in the app). No <text>: letters are str
 Usage: python3 -I .claude/skills/syll-illustration/gen.py [out_dir]   (default: docs/illustrations, and then the
 SVGs are copied into Syll/Resources/Assets.xcassets/Illustrations; with out_dir nothing is shipped)
 See SKILL.md next to this file for the workflow and the construction rules."""
-import math, sys, os
+import math, sys, os, re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'docs', 'illustrations')
@@ -769,43 +769,60 @@ def tier_shape(kind):
         return f'M{f(pts[0][0])} {f(pts[0][1])}' + ''.join(f'A{f(r)} {f(r)} 0 0 1 {f(x)} {f(y)}' for x, y in pts[1:] + pts[:1]) + 'Z'
     return 'M' + 'L'.join(f'{f(x)} {f(y)}' for x, y in pts) + 'Z'
 
+def mix(a, b, t):
+    """`a` blended toward `b` by t (0..1): a solid colour stands in for opacity, which Android vectors lack."""
+    return '#' + ''.join(f'{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02X}' for i in (1, 3, 5))
+
+def map_path(d, s=1, tx=0, ty=0):
+    """Absolute path `d` under x → s·x + tx, y → s·y + ty, so clip paths need no transform (Android ignores one there)."""
+    out, nums = [], lambda t: [float(v) for v in re.findall(r'-?[\d.]+', t)]
+    for cmd, args in re.findall(r'([MLQCAHVZ])([^MLQCAHVZ]*)', d):
+        v = nums(args)
+        if cmd == 'H': v = [s * x + tx for x in v]
+        elif cmd == 'V': v = [s * y + ty for y in v]
+        elif cmd == 'A': v = [s * v[0], s * v[1], v[2], v[3], v[4], s * v[5] + tx, s * v[6] + ty]
+        else: v = [s * c + (tx if i % 2 == 0 else ty) for i, c in enumerate(v)]
+        out.append(cmd + ' '.join(f(c) for c in v))
+    return ''.join(out)
+
 def tier_badge(tone, kind):
     edge, rim, shade, panel, ink = TIER[tone]
     d, cid = tier_shape(kind), f'tb-{tone}-{kind}'
-    inner = 'translate(50 54) scale(.76) translate(-50 -54)'
     round_panel = kind in ('rosette', 'star8')   # a plain round panel inside lobes and points
-    pd = 'M50 21A33 33 0 1 1 50 87A33 33 0 1 1 50 21Z' if round_panel else d
-    pin = '' if round_panel else inner
-    lit = '#' + ''.join(f'{round(int(panel[i:i + 2], 16) * .45 + 255 * .55):02X}' for i in (1, 3, 5))
+    pd = 'M50 21A33 33 0 1 1 50 87A33 33 0 1 1 50 21Z' if round_panel else map_path(d, .76, 50 * .24, 54 * .24)
+    lit = mix(panel, K['w'], .55)
     # the panel: a lit strip along its top and right edges (light from the right), then the face with its shade
     # band down the left; the strip follows the frame's own shape
-    out = [f'<defs><clipPath id="{cid}"><path d="{pd}" transform="{pin}"/></clipPath>'
-           f'<clipPath id="{cid}-in"><path d="{pd}" transform="translate(-2.4 2.4) {pin}"/></clipPath></defs>',
+    out = [f'<defs><clipPath id="{cid}"><path d="{pd}"/></clipPath>'
+           f'<clipPath id="{cid}-in"><path d="{map_path(pd, 1, -2.4, 2.4)}"/></clipPath></defs>',
            # thickness: the frame swept along the offset, so its sides join every corner of the face
            f'<g fill="{edge}" stroke="{edge}" stroke-width="3" stroke-linejoin="round">'
            + ''.join(f'<path d="{d}" transform="translate({f(-3.5 * k / 10)} {f(4.5 * k / 10)})"/>' for k in range(1, 11)) + '</g>',
            f'<path d="{d}" fill="{rim}" stroke="{rim}" stroke-width="3" stroke-linejoin="round"/>',
-           f'<g clip-path="url(#{cid})"><path d="{pd}" transform="{pin}" fill="{lit}"/>'
-           f'<g clip-path="url(#{cid}-in)"><path d="{pd}" transform="{pin}" fill="{shade}"/>'
-           f'<path d="{pd}" transform="translate(5 -4) {pin}" fill="{panel}"/></g></g>']
+           f'<g clip-path="url(#{cid})"><path d="{pd}" fill="{lit}"/>'
+           f'<g clip-path="url(#{cid}-in)"><path d="{pd}" fill="{shade}"/>'
+           f'<path d="{map_path(pd, 1, 5, -4)}" fill="{panel}"/></g></g>']
     if ink:
-        out.append(f'<g opacity=".9">{open_book(ink, panel)}</g>')
+        out.append(open_book(ink, panel))
     return '\n'.join(out)
 
 def open_book(ink, cut):
     """The emblem: pages curving up from the gutter over a dark cover that shows as the book's thickness,
-    two faint lines of text on each page and a ribbon bookmark hanging from the gutter."""
+    two faint lines of text on each page and a ribbon bookmark hanging from the gutter. Engraved, not stuck on:
+    every colour is pre-blended toward the panel (the look of 77% opacity) and the pages are tinted by the Tier."""
+    sink = .235
+    ink_ = mix(ink, cut, sink)
+    paper = mix(mix(cut, K['w'], .6), cut, sink)
+    line = mix(paper, ink, .27)
     page = lambda sx: (f'M{50 - sx} 43Q{50 - 9 * (1 if sx > 0 else -1) - sx} 35.5 {50 - 23 * (1 if sx > 0 else -1) - sx} 38.5'
                        f'V64.5Q{50 - 11 * (1 if sx > 0 else -1) - sx} 62 {50 - sx} 68.5Z')
     txt = lambda y, side: (f'<path d="M{50 - side * 20} {y}Q{50 - side * 11} {y - 2.6} {50 - side * 4} {y + 2}" fill="none" '
-                           f'stroke="{ink}" stroke-width="2" stroke-linecap="round" opacity=".35"/>')
-    mix = lambda a, b, t: '#' + ''.join(f'{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02X}' for i in (1, 3, 5))
-    paper = mix(cut, K['w'], .6)                 # pages tinted by the Tier, so the book sits in the badge, not on it
-    return (f'<g transform="translate(50 56) scale(.9) translate(-50 -56)" opacity=".85">'
+                           f'stroke="{line}" stroke-width="2" stroke-linecap="round"/>')
+    return (f'<g transform="translate(50 56) scale(.9) translate(-50 -56)">'
             # ribbon first: it comes out from under the pages at the gutter
-            f'<path d="M53.5 64V81L56.5 78L59.5 81V63Z" fill="{ink}"/>'
+            f'<path d="M53.5 64V81L56.5 78L59.5 81V63Z" fill="{ink_}"/>'
             # cover: wider and lower than the pages, so it shows as the book's edge and spine
-            f'<path d="M50 74.5Q38 67.5 23 70.5V41Q37 38 50 46Q63 38 77 41V70.5Q62 67.5 50 74.5Z" fill="{ink}"/>'
+            f'<path d="M50 74.5Q38 67.5 23 70.5V41Q37 38 50 46Q63 38 77 41V70.5Q62 67.5 50 74.5Z" fill="{ink_}"/>'
             # the page block's edges: a light strip between the top page and the cover
             f'<path d="M48.5 71.6Q38 65.4 25.5 67.4M51.5 71.6Q62 65.4 74.5 67.4" fill="none" stroke="{paper}" stroke-width="1.4" stroke-linecap="round"/>'
             f'<g fill="{paper}"><path d="{page(1)}"/><path d="{page(-1)}"/></g>'

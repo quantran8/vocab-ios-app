@@ -547,6 +547,9 @@ protocol VocabAPI: Sendable {
     func commitPuzzleAttempt(attemptID: String, body: Data) async throws -> PuzzleCommitResponse
     /// `picture` from 1.
     func placePuzzlePiece(setID: String, picture: Int, piece: Int) async throws -> PuzzlePlacementResponse
+
+    // Year in Review (FRONTEND_FLOW §20). History only. Nil `year`: the season's year (no review out of season).
+    func yearReview(year: Int?) async throws -> YearReviewResponse
 }
 
 /// Older test doubles and previews keep compiling: these calls just fail offline.
@@ -573,6 +576,7 @@ extension VocabAPI {
     func learningJourney(period: JourneyPeriod) async throws -> LearningJourney { throw APIError.transport }
     func learningJourneyWords(period: JourneyPeriod, topic: String?, limit: Int, offset: Int) async throws -> JourneyWordsPage { throw APIError.transport }
     func submitContentReport(_ report: ContentReportRequest) async throws -> ContentReportReceipt { throw APIError.transport }
+    func yearReview(year: Int?) async throws -> YearReviewResponse { throw APIError.transport }
 
     func puzzleOverview() async throws -> PuzzleOverview { PuzzleOverview(state: .hidden) }
     func puzzleCollection() async throws -> PuzzleCollectionResponse { throw APIError.transport }
@@ -897,6 +901,12 @@ struct LiveVocabAPI: VocabAPI {
     func learningJourney(period: JourneyPeriod) async throws -> LearningJourney {
         var request = get("me/learning-journey")
         request.query = [URLQueryItem(name: "period", value: period.rawValue)]
+        return try await client.send(request)
+    }
+
+    func yearReview(year: Int?) async throws -> YearReviewResponse {
+        var request = get("me/year-review")
+        if let year { request.query = [URLQueryItem(name: "year", value: String(year))] }
         return try await client.send(request)
     }
 

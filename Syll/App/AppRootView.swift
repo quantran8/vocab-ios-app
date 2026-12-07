@@ -219,6 +219,7 @@ private enum RouteID: Hashable {
         .environment(ChallengeMapStore(api: OfflineVocabAPI()))
         .environment(RankingStore(api: OfflineVocabAPI()))
         .environment(LearningJourneyStore(api: OfflineVocabAPI()))
+        .environment(YearReviewStore(api: OfflineVocabAPI()))
         .environment(ContentReportStore(api: OfflineVocabAPI()))
         .environment(ChallengeRunStore(api: OfflineVocabAPI(), haptics: NoOpFeedback(), defaults: nil))
         .environment(PurchaseStore(client: NoStoreKit(), api: OfflineVocabAPI(), learner: LearnerStore(api: OfflineVocabAPI(), plan: plan)))

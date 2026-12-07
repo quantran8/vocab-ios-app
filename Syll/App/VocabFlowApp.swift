@@ -18,6 +18,7 @@ struct VocabFlowApp: App {
     @State private var challengeRun: ChallengeRunStore
     @State private var ranking: RankingStore
     @State private var journey: LearningJourneyStore
+    @State private var yearReview: YearReviewStore
     @State private var contentReports: ContentReportStore
     @State private var purchases: PurchaseStore
     @State private var ads: AdStore
@@ -67,6 +68,7 @@ struct VocabFlowApp: App {
         challengeRun.onSettled = { [challengeMap] in await challengeMap.refresh() }
         let ranking = RankingStore(api: api)
         let journey = LearningJourneyStore(api: api)
+        let yearReview = YearReviewStore(api: api)
         #if canImport(GoogleMobileAds)
         let rewardedAds: RewardedAdProviding = AdMobRewardedAds() ?? NoRewardedAds()
         #else
@@ -82,8 +84,9 @@ struct VocabFlowApp: App {
         }
         let contentReports = ContentReportStore(api: api)
         ranking.onProfileChanged = { [learner] in await learner.reloadProfile() }
-        auth.onSignedOut = { [learner, practice, onboarding, customWords, placement, challengeMap, challengeRun, ranking, journey, contentReports] in
+        auth.onSignedOut = { [learner, practice, onboarding, customWords, placement, challengeMap, challengeRun, ranking, journey, yearReview, contentReports] in
             journey.reset()
+            yearReview.reset()
             contentReports.reset()
             placement.cancel()
             ranking.reset()
@@ -121,6 +124,7 @@ struct VocabFlowApp: App {
         _challengeRun = State(initialValue: challengeRun)
         _ranking = State(initialValue: ranking)
         _journey = State(initialValue: journey)
+        _yearReview = State(initialValue: yearReview)
         _contentReports = State(initialValue: contentReports)
         _purchases = State(initialValue: purchases)
         _ads = State(initialValue: ads)
@@ -158,6 +162,7 @@ struct VocabFlowApp: App {
                 .environment(challengeRun)
                 .environment(ranking)
                 .environment(journey)
+                .environment(yearReview)
                 .environment(contentReports)
                 .environment(purchases)
                 .environment(ads)

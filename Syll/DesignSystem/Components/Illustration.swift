@@ -29,6 +29,8 @@ enum Illustration: String, CaseIterable {
     case coveredPodium = "podium-covered"
     case planner = "planner"
     case tumbledCubes = "tumble"
+    // Year in Review 11.3: the ticket's paper plane, flying level to the right
+    case flyingPlane = "plane-fly"
     // Premium only (Grape): the chest of word cards, lid lifted on the paywall, thrown open once redeemed
     case premiumChestPeek = "chest-peek"
     case premiumChestOpen = "chest-open"
@@ -45,7 +47,7 @@ enum Illustration: String, CaseIterable {
     var image: Image { Image("Illustrations/\(rawValue)") }
 
     /// Pictures with a direction of travel are mirrored for right-to-left languages (§4.7).
-    var isDirectional: Bool { self == .crashedPlane || self == .flyingEnvelope }
+    var isDirectional: Bool { self == .crashedPlane || self == .flyingEnvelope || self == .flyingPlane }
 
     /// The 50 step of the picture's main ramp: a Spot's tile.
     var tileColor: Color {

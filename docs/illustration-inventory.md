@@ -60,6 +60,7 @@ Không thêm illustration: lỗi nhỏ trong trang (thẻ Journey "Couldn't load
 | # | Màn | Hiện giờ | Đồ vật đề xuất | Ramp | Ghi chú |
 |---|---|---|---|---|---|
 | O1 | **Kiểm tra email của bạn** (đăng ký) | Syllie + icon thư | Phong bì dán sáp Sun đang bay, `envelope-fly` | Blue | Email dài: chữ xuống dòng, không đè lên hình |
+| Y3 | **Năm học của bạn 11.3** (Vé hành trình) | máy bay giấy tạm vẽ trong mockup | Máy bay giấy đang bay ngang sang phải, `plane-fly` (cỡ ~40pt, không tile) | Blue | Bay theo đường chấm của vé rồi đậu ở điểm đến; cùng hình cho mọi lượng từ. Lật trái phải khi ngôn ngữ RTL |
 
 ## Tranh ghép (không thuộc bộ illustration)
 

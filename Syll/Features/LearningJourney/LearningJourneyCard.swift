@@ -293,7 +293,7 @@ private struct StampShape: Shape {
 }
 
 /// The sprig, in the stamp's 56 × 66 design space (same numbers as `SPRIG` in gen.py).
-private struct SprigShape: Shape {
+struct SprigShape: Shape {
     private static let leaves: [(y: CGFloat, length: CGFloat, angle: CGFloat, halfWidth: CGFloat)] = [
         (21, 11, 0, 3.6), (28, 11, -48, 3.4), (28, 11, 48, 3.4), (36, 12.5, -56, 3.6), (36, 12.5, 56, 3.6),
     ]
@@ -316,17 +316,22 @@ private struct SprigShape: Shape {
 
 /// The "reached" postmark: a double ring cut by a bridge that carries the word, and cancelling waves towards the stamps.
 /// The bridge runs the full width of the ring because "Reached" is long in some languages.
-private struct Postmark: View {
+/// Year in Review strikes the same mark with its own word and ink.
+struct Postmark: View {
+    var word: Text = Text("Reached")
+    var ink: Color = .green600
+    var textInk: Color = .green700
+    var accessibilityText: Text = Text("Weekly goal reached")
     private static let ring: CGFloat = 76
 
     var body: some View {
         ZStack(alignment: .trailing) {
             PostmarkWaves(ring: Self.ring)
-                .stroke(Color.green600, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                .stroke(ink, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
                 .flipsForRightToLeftLayoutDirection(true)
             ZStack {
-                Circle().strokeBorder(Color.green600, lineWidth: 2)
-                PostmarkInnerRing().stroke(Color.green600, lineWidth: 1)
+                Circle().strokeBorder(ink, lineWidth: 2)
+                PostmarkInnerRing().stroke(ink, lineWidth: 1)
                 Text(verbatim: "SYLL")
                     .font(.system(size: 10, weight: .heavy))
                     .tracking(1.5)
@@ -334,20 +339,20 @@ private struct Postmark: View {
                 SprigShape()
                     .frame(width: 28, height: 33)
                     .offset(y: 24)
-                Text("Reached")
+                word
                     .font(.system(size: 13, weight: .black))
                     .textCase(.uppercase)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .frame(width: 60)
             }
-            .foregroundStyle(Color.green700)
+            .foregroundStyle(textInk)
             .frame(width: Self.ring, height: Self.ring)
         }
         .frame(width: Self.ring + 22, height: Self.ring)
         .rotationEffect(.degrees(-12))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Weekly goal reached"))
+        .accessibilityLabel(accessibilityText)
     }
 }
 

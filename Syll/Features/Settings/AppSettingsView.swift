@@ -13,6 +13,8 @@ struct AppSettingsView: View {
     @State private var isPreviewingSyllie = false
     @State private var isChangingPassword = false
     @State private var leaderboardError: String?
+    @State private var yearReviewSample: YearReview.Sample?
+    @State private var isShowingLiveYearReview = false
 
     var body: some View {
         @Bindable var settings = settings
@@ -68,6 +70,21 @@ struct AppSettingsView: View {
                             motion.perform(MotionTokens.transition) { sandbox.openLab() }
                         } label: {
                             SettingRow(systemImage: "flask", title: "Practice Lab") {
+                                chevron(nil)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        CardDivider()
+                        // The learner's year from the server, and sample years for every data case (docs/year-in-review.md).
+                        Menu {
+                            Button("From the server") { isShowingLiveYearReview = true }
+                            Section("Samples") {
+                                ForEach(YearReview.Sample.allCases) { sample in
+                                    Button(sample.title) { yearReviewSample = sample }
+                                }
+                            }
+                        } label: {
+                            SettingRow(systemImage: "seal", title: "Year in Review") {
                                 chevron(nil)
                             }
                         }
@@ -144,6 +161,12 @@ struct AppSettingsView: View {
         }
         .sheet(isPresented: $isPreviewingSyllie) {
             SylliePreviewView()
+        }
+        .fullScreenCover(item: $yearReviewSample) { sample in
+            YearReviewView(review: sample.review) { yearReviewSample = nil }
+        }
+        .fullScreenCover(isPresented: $isShowingLiveYearReview) {
+            YearReviewLiveView(year: nil) { isShowingLiveYearReview = false }
         }
         .sheet(isPresented: $isChangingPassword) {
             ChangePasswordSheet()

@@ -7,6 +7,7 @@ struct HomeView: View {
     @Environment(ChallengeMapStore.self) private var challengeMap
     @Environment(LearningJourneyStore.self) private var journey
     @Environment(DailyChallengeStore.self) private var puzzle
+    @Environment(YearReviewStore.self) private var yearReview
     @Environment(\.motion) private var motion
     /// Pushes the Challenge Map onto Home's navigation stack.
     var onOpenChallengeMap: () -> Void = {}
@@ -21,6 +22,7 @@ struct HomeView: View {
     @State private var isShowingLessonInfo = false
     @State private var showsAllTopics = false
     @State private var paywallReason: PaywallReason?
+    @State private var isShowingYearReview = false
 
     var body: some View {
         let due = learner.home?.dueCount ?? 0
@@ -32,6 +34,12 @@ struct HomeView: View {
 
                 dailyLesson(status, due: due)
                     .padding(.top, LessonMascot.bottomMargin)
+
+                // In season only (1/12–31/1), and only when the year has a set; a failed load shows nothing.
+                if let entry = yearReview.seasonEntry {
+                    YearReviewHomeCard(entry: entry, review: yearReview.seasonReview) { isShowingYearReview = true }
+                        .padding(.top, Spacing.m)
+                }
 
                 // Learn first, play after. Hidden until the first session is saved, and whenever loading failed.
                 if puzzle.snapshot != nil, puzzle.status != .hidden {
@@ -79,6 +87,9 @@ struct HomeView: View {
         }
         .sheet(item: $paywallReason) { reason in
             PaywallView(reason: reason)
+        }
+        .fullScreenCover(isPresented: $isShowingYearReview) {
+            YearReviewLiveView(year: yearReview.season) { isShowingYearReview = false }
         }
     }
 

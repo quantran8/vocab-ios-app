@@ -44,6 +44,7 @@ const OBJ=[
  {name:'Rương thẻ từ (Premium)',file:'chest-peek',spot:'chest-spot',tile:'#F4F0FF',use:'Paywall (nắp hé) · 6.6 card Nâng cấp (đóng) · 6.7a Đã đổi mã: chest-open.svg (mở hẳn)'},
  {name:'Rương mở (Premium)',file:'chest-open',spot:null,tile:'#F4F0FF',use:'6.7a Đã đổi mã'},
  {name:'Máy bay giấy',file:'plane',spot:null,tile:'#FFF1EE',use:'X1 Mọi lỗi toàn màn · X2 Tiến độ chưa lưu được (chỉ Scene)'},
+ {name:'Máy bay giấy đang bay',file:'plane-fly',spot:null,tile:'#EEF3FD',use:'Year in Review 11.3 Vé hành trình: bay theo đường chấm, đậu ở điểm đến'},
 ];
 document.getElementById('list').innerHTML=OBJ.map(o=>`<div class="obj"><h2>${o.name}</h2><div class="f">${o.file}.svg${o.spot ? ` · ${o.spot}.svg` : ''} — ${o.use}</div>
  <div class="row">

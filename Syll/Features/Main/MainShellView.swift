@@ -30,6 +30,7 @@ enum ShellPage: Hashable {
     case challengeMap
     case learningJourney
     case puzzle
+    case yearAlbum
 }
 
 /// Plan editors Profile presents as bottom sheets.
@@ -49,6 +50,7 @@ struct MainShellView: View {
     @Environment(ChallengeRunStore.self) private var challengeRun
     @Environment(PracticeSessionStore.self) private var practice
     @Environment(LearningJourneyStore.self) private var journey
+    @Environment(YearReviewStore.self) private var yearReview
     @Environment(DailyChallengeStore.self) private var puzzle
     @Environment(\.showToast) private var showToast
     /// Owned by the root: the route swap unmounts this view during a session, and closing one returns to this tab.
@@ -100,9 +102,11 @@ struct MainShellView: View {
             async let journeyRefresh: Void = journey.refreshSummary(force: true)
             // Home's puzzle card shows only once the store has a snapshot; without this it waited for the Profile tab.
             async let puzzleRefresh: Void = puzzle.refresh()
+            // In season, Home's Year in Review card; the server caches the year until midnight.
+            async let yearRefresh: Void = yearReview.refreshSeason()
             // Settles a run the app was killed in; it refreshes the map again once done.
             await challengeRun.recoverPendingRun()
-            _ = await (learnerRefresh, mapRefresh, journeyRefresh, puzzleRefresh)
+            _ = await (learnerRefresh, mapRefresh, journeyRefresh, puzzleRefresh, yearRefresh)
         }
     }
 
@@ -150,7 +154,8 @@ struct MainShellView: View {
                 onEditLevel: { planSheet = .level },
                 onEditFocus: { planSheet = .focus },
                 onEditRoutine: { planSheet = .routine },
-                onOpenSettings: { profilePath.append(.settings) }
+                onOpenSettings: { profilePath.append(.settings) },
+                onOpenYearAlbum: { profilePath.append(.yearAlbum) }
             )
             .background(Color.canvas)
             // Hidden bar, but the title still names the back button for VoiceOver on pushed pages.
@@ -194,6 +199,10 @@ struct MainShellView: View {
                 .toolbar(.hidden, for: .tabBar)
                 .iconOnlyBackButton()
                 .onDisappear { Task { await puzzle.refresh() } }
+        case .yearAlbum:
+            YearAlbumView()
+                .toolbar(.hidden, for: .tabBar)
+                .iconOnlyBackButton()
         }
     }
 

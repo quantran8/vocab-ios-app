@@ -75,6 +75,30 @@ enum MotionTokens {
     /// One pass of the light sweeping over the word while a take is scored.
     static let scoringSweepPeriod: Double = 1.3
 
+    // Year in Review (visual only; every page shows its end state at once with reduced motion)
+    static let yearRise = Animation.spring(response: 0.55, dampingFraction: 0.85)
+    static let yearPop = Animation.spring(response: 0.45, dampingFraction: 0.6)
+    static let yearGrow = Animation.spring(response: 0.6, dampingFraction: 0.85)
+    static let yearFade = Animation.easeOut(duration: 0.6)
+    static let yearCount = Animation.easeOut(duration: 1.3)
+    /// A stamp struck onto the page, and the postmark slammed over the stamps.
+    static let yearStamp = Animation.spring(response: 0.3, dampingFraction: 0.55)
+    static let yearSlam = Animation.spring(response: 0.35, dampingFraction: 0.5)
+    /// A finished picture swinging onto its nail.
+    static let yearHang = Animation.spring(response: 0.7, dampingFraction: 0.45)
+    /// The ticket's paper plane: slow takeoff, fast cruise, slow landing; the distance counts on the same curve.
+    static let yearFlightDuration: Double = 2.4
+    static let yearFlight = Animation.timingCurve(0.65, 0, 0.35, 1, duration: yearFlightDuration)
+    static let yearFlightDelay: Double = 0.9
+    /// A card dealt onto the review pile: the first few slowly, the riffle fast.
+    static let yearDeal = Animation.spring(response: 0.45, dampingFraction: 0.72)
+    static let yearRiffle = Animation.easeOut(duration: 0.26)
+    static let yearFlipHalf: Double = 0.25
+    static let yearStampStagger: Double = 0.035
+    /// One turn of the cover's word rings, and one rise and fall of the drifting words.
+    static let yearRingTurn: Double = 120
+    static let yearDrift: Double = 6.5
+
     // Toast (`Toast.swift`)
     /// How long a toast stays: this, plus `toastHoldPerCharacter` for each character, at most `toastMaxHold`.
     static let toastHold: Double = 2

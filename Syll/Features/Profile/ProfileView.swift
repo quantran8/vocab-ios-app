@@ -5,10 +5,13 @@ struct ProfileView: View {
     let onEditFocus: () -> Void
     let onEditRoutine: () -> Void
     let onOpenSettings: () -> Void
+    var onOpenYearAlbum: () -> Void = {}
     @Environment(LearningPlanStore.self) private var plan
     @Environment(LearnerStore.self) private var learner
     @Environment(RankingStore.self) private var ranking
     @Environment(DailyChallengeStore.self) private var puzzle
+    @Environment(YearReviewStore.self) private var yearReview
+    @State private var albumYear: YearAlbumSelection?
     @State private var isShowingPuzzleCollection = false
     @State private var saveError: String?
     @State private var isEditingPublicProfile = false
@@ -44,6 +47,12 @@ struct ProfileView: View {
                 // What the learner has won sits by the Tier; shown once a piece is placed, only to look at.
                 if let board = puzzle.board, board.hasPlacedAny {
                     PuzzleShelf(board: board) { isShowingPuzzleCollection = true }
+                        .padding(.top, Spacing.xl)
+                }
+
+                // Every year's stamp set, kept after the season (11.A1); only once a year has one.
+                if !yearReview.years.isEmpty {
+                    YearAlbumShelf(onSeeAll: onOpenYearAlbum) { albumYear = YearAlbumSelection(year: $0) }
                         .padding(.top, Spacing.xl)
                 }
 
@@ -86,6 +95,9 @@ struct ProfileView: View {
             PremiumPlanSheet()
         }
         .task { await puzzle.refresh() }
+        .fullScreenCover(item: $albumYear) { selection in
+            YearAlbumYearView(year: selection.year) { albumYear = nil }
+        }
         .fullScreenCover(isPresented: $isShowingPuzzleCollection) {
             DailyChallengeView(startsAt: .collection) { isShowingPuzzleCollection = false }
         }

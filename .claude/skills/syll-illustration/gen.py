@@ -569,6 +569,31 @@ def newmeaning(spot=True):
 svg('newmeaning-spot', '6 8 174 142', newmeaning())
 
 # =====================================================================
+# 4b. PAPER PLANE IN FLIGHT (Blue), Year in Review 11.3: the year's ticket, flying level to the right along its dotted
+#     route and parked at the destination. Same folds as the crashed plane, nose a little up; no trail (the ticket draws
+#     the route) and no dust.
+# =====================================================================
+def paper_plane():
+    ang, nx, ny = -8, 128, 44
+    ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    P = lambda x, y: (nx + x * ca - y * sa, ny + x * sa + y * ca)
+    pt = lambda *xy: ' '.join(f'{f(P(*q)[0])} {f(P(*q)[1])}' for q in xy)
+    Nb, A, C, B, F = (0, 0), (-104, -40), (-80, 2), (-96, 24), (-74, 12)
+    wing = f'M{pt(Nb, A, C)}Z'
+    return '\n'.join([
+        f'<path d="M{pt(Nb, C, B)}Z" fill="{K["b500"]}"/>',                                  # keel, under the wing
+        f'<path d="M{pt(C, F, B)}Z" fill="{K["b700"]}"/>',                                   # tail fold, in shadow
+        f'<path d="M{pt(Nb, (-60, 12), B)}Z" fill="{K["b600"]}"/>',                          # keel's far half
+        f'<path d="{wing}" fill="{K["b300"]}"/>',                                             # near wing, lit
+        f'<defs><clipPath id="ppw"><path d="{wing}"/></clipPath></defs><g clip-path="url(#ppw)" stroke="{K["b200"]}" stroke-width="2">'
+        + ''.join(f'<path d="M{pt((-130, -50 + k), (10, 4 + k))}"/>' for k in (12, 24)) + '</g>',   # ruled page lines
+        f'<path d="M{pt((-26, -6), A, (-98, -30))}Z" fill="{K["b400"]}"/>',                 # the wing's folded-down edge
+        f'<path d="M{pt((-6, 0), C)}" stroke="{K["b100"]}" stroke-width="2.2" stroke-linecap="round"/>',   # centre crease, stops short of the tip
+    ])
+
+svg('plane-fly', '16 -6 120 96', paper_plane())
+
+# =====================================================================
 # 8. ENVELOPE (Blue). E4 added words empty (open, a blank study card inside: where added words will collect),
 #    O1 check your email (sealed with a Sun wax seal, flying). Its back faces us: left flap darker, right flap lighter,
 #    bottom flap between; thickness on the lower left like the cards. No skew (it read as distorted on the cards).

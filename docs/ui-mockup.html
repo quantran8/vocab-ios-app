@@ -76,6 +76,65 @@ tailwind.config = {
   background-image: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.85) 50%, transparent 58%), linear-gradient(90deg, #7C4FF0, #FF7559);
   background-size: 300% 100%, 100% 100%; background-repeat: no-repeat; animation: premiumShimmer 4s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .premium-word { animation: none; background-image: linear-gradient(90deg, #7C4FF0, #FF7559); background-size: 100% 100%; } }
+/* Year in Review (flow 11): every entrance runs only under .yr-run, which yrPlay() restarts; without it a page shows its
+   end state. Reduce Motion: no movement at all, numbers shown final (yrCount). */
+@keyframes yrRise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes yrPop { 0% { opacity: 0; transform: scale(.5); } 70% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+@keyframes yrGrow { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes yrDraw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+@keyframes yrStamp { 0% { opacity: 0; transform: scale(1.9) rotate(-14deg); } 60% { opacity: 1; transform: scale(.92) rotate(2deg); } 100% { opacity: 1; transform: none; } }
+@keyframes yrSlam { 0% { opacity: 0; transform: scale(2.6) rotate(-34deg); } 55% { opacity: 1; transform: scale(.9) rotate(-10deg); } 75% { transform: scale(1.04) rotate(-13deg); } 100% { opacity: 1; transform: rotate(-12deg); } }
+@keyframes yrFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes yrFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes yrDrop { 0% { opacity: 0; transform: translateY(-190px) rotate(var(--r, 0deg)); } 15% { opacity: 1; } 80% { opacity: 1; transform: translateY(0) rotate(var(--r2, 0deg)); } 100% { opacity: 0; transform: translateY(26px) rotate(var(--r2, 0deg)) scale(.7); } }
+@keyframes yrHang { 0% { opacity: 0; transform: translateY(-140px) rotate(-14deg); } 55% { opacity: 1; transform: translateY(0) rotate(6deg); } 75% { transform: rotate(-3deg); } 100% { opacity: 1; transform: none; } }
+@keyframes yrTravel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes yrTilt { 0% { transform: rotate(-14deg); } 22% { transform: translateY(-3px) rotate(-5deg); } 45% { transform: translateY(1px) rotate(1deg); } 65% { transform: translateY(-2px) rotate(-1deg); } 88% { transform: rotate(6deg); } 100% { transform: none; } }
+@keyframes yrRiffle { 0% { opacity: 0; transform: translate(50px, -150px) rotate(-12deg); } 30% { opacity: 1; } 100% { opacity: 1; transform: rotate(var(--r)); } }
+@keyframes yrDeal { 0% { opacity: 0; transform: translate(70px, -260px) rotate(-24deg); } 25% { opacity: 1; } 80% { transform: rotate(calc(var(--r) + 2deg)) scale(1.02); } 100% { opacity: 1; transform: rotate(var(--r)); } }
+@keyframes yrSpin { to { transform: rotate(360deg); } }
+/* On an HTML <img>, so the compositor turns it; an SVG <g> would repaint every frame. */
+.yr-spin { animation: yrSpin 120s linear infinite; }
+@keyframes yrSweep { from { transform: rotate(0); } to { transform: rotate(var(--to)); } }
+@keyframes yrRing { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: var(--off); } }
+@keyframes yrPulse { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes yrShake { 0%, 100% { transform: none; } 20% { transform: translateX(-9px) rotate(-2deg); } 40% { transform: translateX(8px) rotate(2deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes yrFlip { 0% { transform: rotateY(0); } 50% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
+@keyframes yrCbFace { 0%, 97% { background: #FFF1EE; border-color: #FF5A3C; box-shadow: 0 5px 0 #FFBFB1; color: #8C2A1D; } 100% { background: #EAFBF1; border-color: #2BC86A; box-shadow: 0 5px 0 #A0EABE; color: #12673A; } }
+@keyframes yrCbPage { 0%, 80% { background: #FFF1EE; } 100% { background: #EAFBF1; } }
+.yr-run .a-rise { animation: yrRise .55s cubic-bezier(.2,.8,.2,1) var(--d, 0ms) both; }
+.yr-run .a-pop { animation: yrPop .5s cubic-bezier(.3,.7,.4,1) var(--d, 0ms) both; }
+.yr-run .a-grow { transform-origin: bottom; animation: yrGrow .7s cubic-bezier(.2,.8,.2,1) var(--d, 0ms) both; }
+.yr-run .a-growdown { transform-origin: top; animation: yrGrow 1s cubic-bezier(.4,0,.2,1) var(--d, 0ms) both; }
+.yr-run .a-draw { animation: yrDraw .8s cubic-bezier(.2,.8,.2,1) var(--d, 0ms) both; }
+.yr-run .a-stamp { animation: yrStamp .38s cubic-bezier(.3,.7,.4,1) var(--d, 0ms) both; }
+.yr-run .a-slam { animation: yrSlam .6s cubic-bezier(.3,.7,.4,1) var(--d, 0ms) both; }
+.yr-run .a-fade { animation: yrFade .6s ease var(--d, 0ms) both; }
+.yr-run .a-drop { animation: yrDrop 1.1s cubic-bezier(.5,0,.6,1) var(--d, 0ms) both; }
+.yr-run .a-hang { transform-origin: 50% -14px; animation: yrHang 1.1s cubic-bezier(.3,.7,.4,1) var(--d, 0ms) both; }
+.yr-run .a-riffle { animation: yrRiffle .26s cubic-bezier(.2,.8,.3,1) var(--d, 0ms) both; }
+/* 11.3: takeoff slow, cruise, landing slow (the distance counts on the same curve); the plane noses up, rocks, noses down. */
+.yr-run .a-route { animation: yrDraw 2.4s cubic-bezier(.65,0,.35,1) 900ms both; }
+.yr-run .a-fly { animation: yrTravel 2.4s cubic-bezier(.65,0,.35,1) 900ms both; }
+.yr-run .a-tilt { animation: yrTilt 2.4s ease-in-out 900ms both; }
+.yr-run .a-deal { animation: yrDeal .6s cubic-bezier(.2,.8,.3,1) var(--d, 0ms) both; }
+.yr-run .a-sweep { animation: yrSweep 1.6s cubic-bezier(.4,0,.2,1) var(--d, 0ms) both; }
+.yr-run .a-ring { animation: yrRing 1.3s cubic-bezier(.2,.8,.2,1) var(--d, 0ms) both; }
+.a-float { animation: yrFloat var(--t, 6s) ease-in-out var(--d, 0ms) infinite; }
+.a-pulse { animation: yrPulse 2s ease-out var(--d, 0ms) infinite; }
+.yr-svg { transform-box: fill-box; transform-origin: center; }
+.yr-run .cb-page { animation: yrCbPage 4s linear both; }
+.yr-run .cb-tile { animation: yrShake .45s ease .9s, yrShake .45s ease 1.6s, yrShake .45s ease 2.3s, yrShake .45s ease 3s, yrFlip .6s ease 3.55s; }
+.yr-run .cb-face { animation: yrCbFace 3.85s linear both; }
+/* Performance: frames out of view, and the whole board while it is dragged or zoomed, hold their animations. */
+.anim-off *, .anim-off *::after, body.is-panning #board * { animation-play-state: paused !important; }
+@keyframes yrFill { from { width: 0; } to { width: 100%; } }
+.yr-run .yr-fill { animation: yrFill var(--dur) linear both; }
+.yr-hold .yr-fill { animation-play-state: paused; }
+.yr-page { opacity: 0; pointer-events: none; transition: opacity .25s; }
+.yr-page.on { opacity: 1; pointer-events: auto; }
+body.yr-muted .yr-on { display: none; } body.yr-muted .yr-off { display: block; }
+@media (prefers-reduced-motion: reduce) { .yr-page *, .yr-page { animation: none !important; transition: none !important; } }
 @layer components {
   /* Frames */
   .frame { @apply relative w-[390px] h-[844px] bg-white overflow-hidden flex flex-col text-ink-950 shrink-0; }
@@ -189,6 +248,7 @@ tailwind.config = {
     <a href="#flow-journey" class="px-3 py-[6px] rounded-md hover:bg-ink-800">7 · Hành trình</a>
     <a href="#flow-report" class="px-3 py-[6px] rounded-md hover:bg-ink-800">8 · Báo lỗi</a>
     <a href="#flow-challenge" class="px-3 py-[6px] rounded-md hover:bg-ink-800">10 · Thử thách</a>
+    <a href="#flow-year" class="px-3 py-[6px] rounded-md hover:bg-ink-800">11 · Năm học</a>
   </nav>
 </header>
 
@@ -330,6 +390,7 @@ const I = {
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  volOff: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m16 9 6 6M22 9l-6 6"/>',
   vol: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path class="w1" d="M14.5 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M17 7a7 7 0 0 1 0 10"/><path class="w3" d="M19.5 4.5a10.5 10.5 0 0 1 0 15"/>',
   book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
   home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
@@ -886,7 +947,7 @@ async function mountCelebrations() {
       const r = new rive.Rive({
         buffer: buffer.slice(0), canvas: el, artboard: 'Syllie', stateMachines: 'Syllie', autoplay: true, autoBind: true,
         layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
-        onLoad: () => { r.viewModelInstance?.enum('mood') && (r.viewModelInstance.enum('mood').value = el.dataset.mood); r.resizeDrawingSurfaceToCanvas(); seen.observe(el); },
+        onLoad: () => { r.viewModelInstance?.enum('mood') && (r.viewModelInstance.enum('mood').value = el.dataset.mood); r.resizeDrawingSurfaceToCanvas(); seen.observe(el); r.pause(); },
       });
       el._rive = r;
       return;
@@ -903,6 +964,7 @@ async function mountCelebrations() {
         }
         r.resizeDrawingSurfaceToCanvas();
         seen.observe(el);
+        r.pause();
       },
     });
     el._rive = r;
@@ -2092,7 +2154,7 @@ const PZ_SET = 'bộ tranh năm 2027';
 const pzPoster = (w, gap = 4) => { const s = (w - gap * 2) / 3; return `<div class="grid grid-cols-3" style="width:${w}px;gap:${gap}px">${PZ_CROPS.map((crop, i) => `<span class="relative block overflow-hidden rounded-[8px]" style="width:${s}px;height:${s}px">${pzArt({ total: pzTotal(i), placed: pzFirst(pzTotal(i), pzTotal(i)), crop, S: s })}</span>`).join('')}</div>`; };
 let pzId = 0;
 const pzFirst = (total, n) => PZ[total].order.slice(0, n);
-const pzImage = ([x, y, s], clip = '') => `<image href="puzzle/whale-demo.jpg" x="${-x / s * PZ_SIZE}" y="${-y / s * PZ_SIZE}" width="${PZ_SIZE / s}" height="${PZ_SIZE / s}" preserveAspectRatio="none" ${clip ? `clip-path="url(#${clip})"` : ''}/>`;
+const pzImage = ([x, y, s], clip = '') => `<image href="puzzle/whale-demo-mockup.jpg" x="${-x / s * PZ_SIZE}" y="${-y / s * PZ_SIZE}" width="${PZ_SIZE / s}" height="${PZ_SIZE / s}" preserveAspectRatio="none" ${clip ? `clip-path="url(#${clip})"` : ''}/>`;
 /* The picture at side S with `placed` pieces face up. Empty places keep their outline; small sizes only a light seam. */
 function pzArt({ total, placed, crop = PZ_FULL, S, glow = -1, fresh = -1, square = false }) {
   const all = pzPieces(total), done = placed.length === total, small = S < 150, id = `pz${++pzId}`;
@@ -2724,6 +2786,600 @@ function reportWordDetail() {
   return sheetOverTop(wordDetail(), reportContent({ subtitle: 'resilient · kiên cường',
     reasons: pick(['Nghĩa hoặc bản dịch chưa đúng', 'Định nghĩa chưa đúng', 'Ví dụ chưa đúng hoặc thiếu tự nhiên', 'Âm thanh hoặc phát âm có vấn đề', 'Vấn đề khác'], 'Ví dụ chưa đúng hoặc thiếu tự nhiên'),
     note: 'Câu ví dụ nghe không tự nhiên' }), 120);
+}
+
+/* ===================== YEAR IN REVIEW (flow 11, docs/year-in-review.md) ===================== */
+const vn = n => n.toLocaleString('vi-VN');
+const YR_N = 12;
+const YR_DATA = {
+  full: { words: 1248, extra: 154, start: 3, months: { 3: 62, 4: 148, 5: 131, 6: 96, 7: 170, 8: 188, 9: 121, 10: 140, 11: 112, 12: 80 },
+    first: ['itinerary', 'lịch trình', '14/3'], latest: ['resilient', 'kiên cường', '6/12'],
+    topics: [['Du lịch', 214, '#2F9BF4'], ['Công việc', 188, '#14B8A6'], ['Ẩm thực', 141, '#FF8A1F'], ['Sức khoẻ', 120, '#F0458A'], ['Mua sắm', 96, '#FFB800'], ['Cảm xúc', 88, '#45D17E']],
+    topicCount: 18, finished: ['Du lịch', 'Mua sắm'], days: 164, sessions: 231, goal: [31, 42], weeks: 38, peak: 'Thứ Bảy 14/8 · 5 buổi', comeback: 'meticulous', lp: 18240 },
+  little: { words: 9, extra: 0, start: 12, months: { 12: 9 }, first: ['itinerary', 'lịch trình', '20/12'], latest: ['souvenir', 'quà lưu niệm', '27/12'],
+    topics: [['Du lịch', 9, '#2F9BF4']], topicCount: 1, finished: [], days: 2, sessions: 2, goal: [0, 0], weeks: 1, peak: null, comeback: null, lp: 120 },
+  huge: { words: 12480, extra: 1920, start: 1, months: { 1: 820, 2: 760, 3: 1104, 4: 990, 5: 1210, 6: 1015, 7: 1180, 8: 1302, 9: 1048, 10: 1120, 11: 996, 12: 935 },
+    first: ['commute', 'đi làm hằng ngày', '1/1'], latest: ['serendipity', 'sự tình cờ may mắn', '31/12'],
+    topics: [['Du lịch và khám phá thế giới', 1820, '#2F9BF4'], ['Công việc', 1610, '#14B8A6'], ['Ẩm thực', 1380, '#FF8A1F'], ['Sức khoẻ', 1205, '#F0458A'], ['Mua sắm', 990, '#FFB800'], ['Cảm xúc', 940, '#45D17E']],
+    topicCount: 60, finished: ['Du lịch', 'Mua sắm', 'Ẩm thực', 'Nhà cửa', 'Thời tiết', 'Gia đình', 'Thể thao', 'Âm nhạc', 'Phim ảnh'], days: 365, sessions: 1204, goal: [52, 52], weeks: 52, peak: 'Chủ Nhật 7/3 · 11 buổi', comeback: 'conscientious', lp: 248900 },
+};
+const yrCnt = (n, d = 0, dur = 1200) => `<span data-count="${n}" data-delay="${d}" data-dur="${dur}">${vn(n)}</span>`;
+const ar = (d, html, cls = '') => `<div class="a-rise ${cls}" style="--d:${d}ms">${html}</div>`;
+const yrEyebrow = (t, cls = 'text-ink-500', d = 0) => `<div class="a-rise text-[12px] font-bold tracking-[1.2px] uppercase ${cls}" style="--d:${d}ms">${t}</div>`;
+/* Story chrome: one segment per page (passed and current filled), a bare ✕ like the session's FlowHeader. */
+/* Story chrome: the page bars and a bare ✕ in one row, like a session's FlowHeader. The current bar fills over the page's
+   time (YR_DUR, as YearReviewPage.playDuration); the share page waits for a tap. */
+const YR_DUR = [5, 7, 6, 8, 9, 7, 8, 7, 7, 7, 7, null];
+/* Story chrome, as on every bar-less screen (CloseRunButton): ✕ and the speaker in the system's round glass buttons,
+   the page bars between them. */
+const yrGlass = html => `<span class="w-11 h-11 shrink-0 grid place-items-center rounded-full text-ink-950 backdrop-blur-md" style="background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 1px 3px rgba(19,18,23,.12)">${html}</span>`;
+const yrTop = (i, light = false) => `${status()}
+  <div class="h-11 px-4 flex items-center gap-3">${yrGlass(ic('x', 'w-5 h-5'))}
+  <div class="flex-1 flex gap-1">${Array.from({ length: YR_N }, (_, k) => `<i class="relative flex-1 h-[3px] rounded-full overflow-hidden ${light ? 'bg-white/35' : 'bg-ink-950/15'}"><b class="absolute inset-y-0 left-0 ${light ? 'bg-white' : 'bg-ink-800'} ${k === i && YR_DUR[i] ? 'yr-fill' : ''}" style="width:${k <= i ? 100 : 0}%;--dur:${YR_DUR[i] || 0}s"></b></i>`).join('')}</div>
+  <button onclick="yrMute(event)" aria-label="Tắt tiếng" class="yr-sound shrink-0">${yrGlass(`<span class="yr-on">${ic('vol', 'w-5 h-5')}</span><span class="yr-off hidden">${ic('volOff', 'w-5 h-5')}</span>`)}</button></div>`;
+/* Sound: one switch for the whole flow (music and cues), remembered; muted shows the struck-out speaker. */
+function yrMute(e) {
+  e.stopPropagation();
+  const muted = !document.body.classList.contains('yr-muted');
+  document.body.classList.toggle('yr-muted', muted);
+  document.querySelectorAll('.yr-sound').forEach(b => b.setAttribute('aria-label', muted ? 'Bật tiếng' : 'Tắt tiếng'));
+}
+const yrPage = (i, bg, body, light = false, attrs = '') => `<div class="absolute inset-0 flex flex-col ${bg} ${light ? 'text-white' : 'text-ink-950'}" ${attrs}>${yrTop(i, light)}<div class="relative flex-1 px-6 flex flex-col">${body}</div></div>`;
+const yrHero = (n, color, d = 300, size = 'text-[88px] tracking-[-4px]') => `<span class="${size} font-extrabold leading-none tabular-nums ${color}">${yrCnt(n, d, 1300)}</span>`;
+/* The weekly postmark, struck for the year: same drawing, its own words and ink. */
+const yrPostmark = (big, color = '#1FA857', ink = '#188646') => postmark.replace('ĐÃ ĐẠT', big).replaceAll('#1FA857', color).replaceAll('#188646', ink)
+  .replace('class="absolute top-6 right-3 rotate-[-12deg]"', 'class="block"');
+
+/* 11.1 Cover: Syllie greets, the year rises, learned words drift behind. */
+const YR_FLOAT = [['itinerary', 4, 0, 7], ['resilient', 222, 18, 8], ['deadline', 20, 104, 8.5], ['souvenir', 244, 112, 7], ['meticulous', 0, 540, 6.5], ['layover', 252, 552, 7.5], ['recipe', 128, 584, 6.8]];
+function yrCover(i) {
+  const tiles = YR_FLOAT.map(([w, x, y, t], k) => `<span class="absolute a-fade" style="left:${x}px;top:${y}px;--d:${200 + k * 120}ms"><span class="a-float inline-flex h-10 px-3 items-center rounded-xl bg-white/10 border-2 border-white/20 text-white/70 text-[15px] font-bold" style="--t:${t}s;--d:${k * -700}ms">${w}</span></span>`).join('');
+  return yrPage(i, 'bg-blue-500', `<div class="absolute inset-0 pointer-events-none">${tiles}</div>
+    <div class="relative flex-1 flex flex-col items-center justify-center text-center">
+      <div class="a-pop" style="--d:100ms"><canvas class="syl-rive" width="400" height="400" data-mood="excited" style="width:200px;height:200px"></canvas></div>
+      ${yrEyebrow('Năm học của bạn', 'text-white/75 mt-4', 500)}
+      <div class="mt-2 text-[112px] font-extrabold tracking-[-6px] leading-none">${'2027'.split('').map((c, k) => `<span class="inline-block a-rise" style="--d:${700 + k * 110}ms">${c}</span>`).join('')}</div>
+      ${ar(1300, '<p class="mt-4 text-[17px] text-white/85 max-w-[290px] leading-snug">Từ 14/3, ngày bạn học buổi đầu tiên, tới hôm nay.</p>')}
+    </div>
+    ${ar(2000, `<div class="mb-[46px] h-11 flex items-center justify-center gap-1 text-[15px] font-semibold text-white/75">Chạm để xem tiếp${ic('chev', 'w-4 h-4')}</div>`)}`, true);
+}
+
+/* 11.2 Words: the number counts up, then twelve month columns grow (months before the first day stay empty). */
+function yrMonths(d) {
+  const vals = Object.values(d.months), max = Math.max(...vals), peak = +Object.keys(d.months).find(m => d.months[m] === max);
+  const col = m => {
+    const v = d.months[m] || 0, k = m - 1;
+    if (m < d.start) return '<div class="flex-1"></div>';
+    if (!v) return '<div class="flex-1 flex items-end justify-center"><i class="w-full h-1 rounded-full bg-ink-200"></i></div>';
+    const h = Math.max(6, Math.round(168 * v / max)), top = m === peak;
+    return `<div class="flex-1 flex flex-col items-center justify-end h-full">
+      ${top ? `<span class="a-fade mb-1 text-[11px] font-extrabold text-blue-700 tabular-nums" style="--d:${700 + k * 70 + 500}ms">${vn(v)}</span>` : ''}
+      <i class="a-grow block w-full rounded-[6px] ${m === peak ? 'bg-blue-500' : 'bg-blue-300'}" style="height:${h}px;--d:${700 + k * 70}ms"></i></div>`;
+  };
+  return `<div class="text-[13px] font-bold text-ink-500">Từ mới mỗi tháng</div>
+    <div class="mt-3 flex items-end gap-1 h-[190px]">${Array.from({ length: 12 }, (_, k) => col(k + 1)).join('')}</div>
+    <div class="mt-2 flex gap-1">${Array.from({ length: 12 }, (_, k) => `<span class="flex-1 text-center text-[11px] font-semibold tabular-nums ${k + 1 < d.start ? 'text-ink-300' : 'text-ink-500'}">${k + 1}</span>`).join('')}</div>
+    ${vals.length > 1 ? ar(1900, `<p class="mt-3 text-[14px] text-ink-600">Tháng ${peak} học nhiều nhất: <b class="text-ink-950 tabular-nums">${vn(max)} từ</b></p>`) : ''}`;
+}
+function yrWords(i, d = YR_DATA.full) {
+  return yrPage(i, 'bg-blue-50', `${yrEyebrow('Từ vựng', 'text-blue-700')}
+    ${ar(150, '<div class="mt-6 text-[22px] font-bold">Năm nay bạn đã học</div>')}
+    ${ar(300, `<div class="mt-2">${yrHero(d.words, 'text-blue-700', 300, d.words > 9999 ? 'text-[80px] tracking-[-4px]' : undefined)}</div>`)}
+    ${ar(400, '<div class="mt-2 text-[22px] font-bold">từ mới</div>')}
+    ${d.extra ? ar(1500, `<p class="mt-3 text-[16px] text-ink-600">và <b class="text-ink-950 tabular-nums">+${vn(d.extra)}</b> nghĩa mới của những từ đã biết</p>`) : ''}
+    ${ar(500, yrMonths(d), 'mt-auto mb-[46px] card p-4 bg-white')}`);
+}
+
+/* 11.3 First and latest word: a dotted path draws down from the first word, the count of words between pops on it. */
+/* 11.3 First and latest word as a ticket: the year's trip from the first word (departure) to the latest (arrival), with
+   its distance in words and its length in days. A paper plane flies the dotted route while the distance counts with it;
+   it stays parked at the destination. One object, same shape from 9 to 12.480 words. */
+const YR_TRIP = { start: 900, flight: 2400, w: 270, h: 72 };
+const yrDayOfYear = dm => { const [d, m] = dm.split('/').map(Number); return Math.round((Date.UTC(2027, m - 1, d) - Date.UTC(2027, 0, 1)) / 864e5); };
+const yrPlaneSvg = '<img src="illustrations/plane-fly.svg" alt="" class="block" style="width:40px;height:32px">';
+function yrTicket(d) {
+  const { start, flight, w, h } = YR_TRIP, end = start + flight, days = yrDayOfYear(d.latest[2]) - yrDayOfYear(d.first[2]);
+  const route = `M10 ${h / 2} L${w - 10} ${h / 2}`;
+  const fit = word => Math.min(32, Math.floor(140 / (word.length * .6)));
+  const place = ([word, meaning, date], label, right, delay) => `<div class="a-rise min-w-0 ${right ? 'text-right' : ''}" style="--d:${delay}ms">
+      <div class="text-[11px] font-bold tracking-[1.2px] uppercase text-ink-500">${label}</div>
+      <div class="mt-1 font-extrabold tracking-tight leading-tight truncate" style="font-size:${fit(word)}px">${word}</div>
+      <div class="text-[14px] text-ink-500 truncate">${meaning}</div></div>`;
+  const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+  const steps = JSON.stringify(Array.from({ length: 25 }, (_, k) => [Math.round(start + k / 24 * flight), Math.round(1 + (d.words - 1) * ease(k / 24))]));
+  const notch = side => `<span class="absolute top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-blue-50" style="${side}:-13px;box-shadow:inset 0 0 0 2px #E2E2E7;clip-path:inset(0 ${side === 'left' ? '0 0 50%' : '50% 0 0'})"></span>`;
+  return `<div class="relative rounded-[20px] bg-white" style="box-shadow:inset 0 0 0 2px #E2E2E7">
+    <div style="padding:20px 20px 16px">
+      <div class="flex items-center justify-between text-[11px] font-extrabold tracking-[1.4px] uppercase text-blue-700"><span>Syll · Vé hành trình</span><span class="tabular-nums">2027</span></div>
+      <div class="grid grid-cols-2 gap-4" style="margin-top:20px">${place(d.first, 'Đi · ' + d.first[2], false, 300)}${place(d.latest, 'Đến · ' + d.latest[2], true, end)}</div>
+      <div class="relative mx-auto" style="width:${w}px;height:${h}px;margin-top:16px">
+        <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="absolute inset-0 overflow-visible">
+          <defs><linearGradient id="yrTrail" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="${w - 10}" y2="0"><stop offset="0" stop-color="#92AEEF" stop-opacity="0"/><stop offset="1" stop-color="#5B83EC"/></linearGradient></defs>
+          <path d="${route}" fill="none" stroke="#D2DEFA" stroke-width="2" stroke-dasharray="6 7"/>
+          <path d="${route}" fill="none" stroke="url(#yrTrail)" stroke-width="3" stroke-linecap="round" class="a-route" style="--len:${w - 20};stroke-dasharray:${w - 20}"/>
+          <circle cx="10" cy="${h / 2}" r="6" fill="#3053C2"/><circle cx="${w - 10}" cy="${h / 2}" r="6" fill="#FFFFFF" stroke="#3053C2" stroke-width="3"/></svg>
+        <span class="absolute left-0 top-0 a-fly" style="offset-path:path('${route}');offset-rotate:0deg;offset-anchor:50% 52%;offset-distance:100%"><span class="block a-tilt">${yrPlaneSvg}</span></span></div>
+    </div>
+    <div class="relative border-t-2 border-dashed border-ink-200">${notch('left')}${notch('right')}</div>
+    <div class="grid grid-cols-2 gap-4" style="padding:16px 20px 20px">
+      <div><div class="text-[11px] font-bold tracking-[1.2px] uppercase text-ink-500">Quãng đường</div><div class="mt-1 text-[26px] font-extrabold tracking-tight tabular-nums text-blue-700"><span data-steps='${steps}'>${vn(d.words)}</span> <span class="text-[15px] text-ink-950">từ</span></div></div>
+      <div><div class="text-[11px] font-bold tracking-[1.2px] uppercase text-ink-500">Thời gian</div><div class="mt-1 text-[26px] font-extrabold tracking-tight tabular-nums">${vn(days)} <span class="text-[15px]">ngày</span></div></div>
+    </div></div>`;
+}
+function yrFirstLast(i, d = YR_DATA.full) {
+  const single = d.words < 2;
+  return yrPage(i, 'bg-blue-50', `${yrEyebrow('Từ đầu tiên và mới nhất', 'text-blue-700')}
+    ${ar(100, `<div class="mt-3 text-[22px] font-bold">${single ? 'Điểm bắt đầu của bạn' : 'Điểm bắt đầu và điểm kết thúc'}</div>`)}
+    <div class="my-auto pb-[46px] a-rise" style="--d:200ms">${single ? `<div class="card p-5 bg-white"><div class="text-[30px] font-extrabold tracking-tight">${d.first[0]}</div><div class="text-[15px] text-ink-500">${d.first[1]} · ${d.first[2]}</div></div>` : yrTicket(d)}</div>`);
+}
+
+/* 11.4 Topics: one bubble per topic (area = words), six at most plus one grey bubble for the rest; every bubble has a legend row. */
+const YR_SLOTS = [[72, 80, 67], [206, 74, 63], [70, 210, 55], [188, 196, 50], [150, 290, 45], [296, 170, 43]];
+const YR_REST = [262, 282, 30];
+function yrTopics(i, d = YR_DATA.full) {
+  const top = d.topics[0][1], one = d.topics.length === 1, rest = d.topicCount - d.topics.length;
+  const restWords = d.words - d.topics.reduce((s, t) => s + t[1], 0);
+  const bubbles = d.topics.map(([, c, col], k) => {
+    const [x, y, R] = one ? [171, 170, 72] : YR_SLOTS[k], r = one ? R : Math.max(30, Math.min(R, 67 * Math.sqrt(c / top)));
+    return `<g class="yr-svg a-pop" style="--d:${300 + k * 140}ms"><circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="${col}"/><text x="${x}" y="${y + 7}" text-anchor="middle" font-size="${r > 50 ? 22 : 17}" font-weight="800" fill="#fff">${vn(c)}</text></g>`;
+  }).join('') + (rest > 0 ? `<g class="yr-svg a-pop" style="--d:${300 + d.topics.length * 140}ms"><circle cx="${YR_REST[0]}" cy="${YR_REST[1]}" r="${YR_REST[2]}" fill="#E2E2E7"/><text x="${YR_REST[0]}" y="${YR_REST[1] + 6}" text-anchor="middle" font-size="16" font-weight="800" fill="#4A4A54">+${rest}</text></g>` : '');
+  const legend = [...d.topics, ...(rest > 0 ? [[`${rest} chủ đề khác`, restWords, '#E2E2E7']] : [])].map(([n, c, col], k) =>
+    `<div class="a-rise flex items-center gap-2 h-7 min-w-0" style="--d:${1300 + k * 60}ms"><i class="w-3 h-3 rounded-full shrink-0" style="background:${col}"></i><span class="flex-1 min-w-0 truncate text-[14px] font-semibold">${n}</span><span class="text-[13px] font-bold tabular-nums text-ink-600">${vn(c)}</span></div>`).join('');
+  const fin = d.finished.length ? ar(1900, `<div class="mt-4 flex items-center gap-3">${ILLO.spot('done', 48, 36)}<p class="flex-1 min-w-0 text-[15px] leading-snug">Học hết <b class="tabular-nums">${d.finished.length}</b> chủ đề: ${d.finished.slice(0, 2).join(', ')}${d.finished.length > 2 ? ` và ${d.finished.length - 2} chủ đề khác` : ''}</p></div>`) : '';
+  return yrPage(i, 'bg-white', `${yrEyebrow('Chủ đề')}
+    ${ar(150, `<div class="mt-3 text-[26px] font-extrabold tracking-tight leading-tight">Bạn đã khám phá ${yrCnt(d.topicCount, 150, 700)} chủ đề</div>`)}
+    <svg viewBox="0 0 342 340" class="mt-2 w-full h-[252px] block">${bubbles}</svg>
+    <div class="mt-3">${legend}</div>${fin}`);
+}
+
+/* 11.5 Comeback word: four misses shake the Coral tile, the last answer flips it Green and the page follows. */
+function yrComeback(i, word = 'meticulous') {
+  const marks = [['3/4', 0], ['18/6', 0], ['2/7', 0], ['9/9', 0], ['2/11', 1]];
+  return yrPage(i, 'bg-green-50 cb-page', `${yrEyebrow('Từ lội ngược dòng')}
+    <div class="flex-1 flex flex-col items-center justify-center text-center mb-[46px]">
+      <div class="[perspective:600px] max-w-full"><div class="cb-tile"><div class="cb-face px-8 py-4 rounded-[20px] border-2 flex flex-col items-center" style="background:#EAFBF1;border-color:#2BC86A;box-shadow:0 5px 0 #A0EABE;color:#12673A">
+        <span class="text-[40px] font-extrabold tracking-tight leading-tight">${word}</span><span class="text-[17px] font-semibold opacity-80">tỉ mỉ</span></div></div></div>
+      <div class="mt-8 flex items-start justify-center gap-3">${marks.map(([t, ok], k) => `<div class="a-pop flex flex-col items-center gap-1" style="--d:${900 + k * 700}ms"><span class="w-10 h-10 rounded-full grid place-items-center text-white ${ok ? 'bg-green-500' : 'bg-coral-500'}">${ic(ok ? 'check' : 'x', 'w-5 h-5')}</span><span class="text-[12px] font-semibold text-ink-500 tabular-nums">${t}</span></div>`).join('')}</div>
+      ${ar(3000, '<div class="mt-8 text-[30px] font-extrabold tracking-tight leading-tight">Quên 4 lần.</div>')}
+      ${ar(3900, '<div class="text-[30px] font-extrabold tracking-tight leading-tight text-green-700">Giờ bạn đã nhớ.</div>')}
+      ${ar(4300, '<p class="mt-3 text-[16px] text-ink-600 max-w-[290px] leading-snug">Lần ôn gần nhất, ngày 2/11, bạn nhớ ngay mà không cần gợi ý.</p>')}
+    </div>`);
+}
+
+/* 11.6 Review: a pile of review cards (white, Green edge, as the review part's art). The cards are the number: the hero
+   counts with them, one card per word for a small year; a big year deals three slowly (readable words), riffles the
+   rest fast and lays the last one straight on top as the count stops. The pile's height is capped, so 12.480 fits. */
+const YR_PILE = { w: 264, h: 156, start: 1100, slow: 450, maxCards: 18, riffle: 1100, gap: 2.5 };
+/* Card k: when it lands (ms) and the count it lands with; one plan feeds both the cards and the hero. */
+function yrPilePlan(n) {
+  const m = Math.min(n, YR_PILE.maxCards), slow = n <= YR_PILE.maxCards ? m : 3, fast = m - slow - 1;
+  const gap = Math.min(YR_PILE.slow, 2400 / slow);
+  return Array.from({ length: m }, (_, k) => {
+    if (k < slow) return { at: YR_PILE.start + k * gap, count: k + 1, slow: true };
+    const fastStart = YR_PILE.start + slow * gap;
+    if (k === m - 1) return { at: fastStart + YR_PILE.riffle + 200, count: n, slow: true };
+    const f = (k - slow + 1) / (fast + 1);
+    return { at: fastStart + (k - slow) * YR_PILE.riffle / fast, count: Math.round(slow + f * (n - 1 - slow)), slow: false };
+  });
+}
+const YR_LAND = .8;
+function yrPileCard(word, k, plan) {
+  const { w, h, gap } = YR_PILE, last = k === plan.length - 1, { at, slow } = plan[k];
+  const r = last ? 0 : [-3, 2.5, -1.5, 3.5, -2, 1][k % 6], dur = slow ? 600 : 260;
+  return `<div class="absolute left-1/2 ${slow ? 'a-deal' : 'a-riffle'}" style="bottom:${6 + k * gap}px;width:${w}px;height:${h}px;margin-left:${-w / 2}px;--r:${r}deg;transform:rotate(${r}deg);--d:${Math.round(at - dur * YR_LAND)}ms">
+    <div class="absolute inset-0 rounded-[20px]" style="background:#45D17E;transform:translateY(6px)"></div>
+    <div class="absolute inset-0 rounded-[20px] bg-white" style="box-shadow:inset 0 0 0 2px #E2E2E7"></div>
+    <span class="absolute rounded-full" style="left:24px;right:24px;top:24px;height:6px;background:#45D17E"></span>
+    <div class="absolute inset-x-0 text-center text-[30px] font-extrabold tracking-tight text-green-700" style="top:56px">${word}</div>
+    <span class="absolute rounded-full" style="left:${(w - 84) / 2}px;top:118px;width:84px;height:8px;background:#A0EABE"></span></div>`;
+}
+const yrPileWords = n => Array.from({ length: n }, (_, k) => YR_MOSAIC[(k * 7 + 3) % YR_MOSAIC.length]);
+function yrPile(plan) {
+  const words = yrPileWords(plan.length);
+  return `<div class="relative" style="height:${YR_PILE.h + 24 + plan.length * YR_PILE.gap}px" aria-hidden="true">${plan.map((_, k) => yrPileCard(words[k], k, plan)).join('')}</div>`;
+}
+function yrReview(i, n = 1031, reviews = 6870, mastered = 486) {
+  const plan = yrPilePlan(n), landed = plan[plan.length - 1].at + 300;
+  const steps = JSON.stringify([[YR_PILE.start - 300, 0], ...plan.map(p => [p.at, p.count])]);
+  const hero = `<span class="text-[88px] tracking-[-4px] font-extrabold leading-none tabular-nums text-green-700"><span data-steps='${steps}'>${vn(n)}</span></span>`;
+  return yrPage(i, 'bg-green-50', `${yrEyebrow('Ôn tập', 'text-green-800')}
+    ${ar(150, '<div class="mt-6 text-[22px] font-bold">Bạn đã ôn lại</div>')}
+    ${ar(300, `<div class="mt-2 flex items-baseline gap-3">${hero}<span class="text-[22px] font-bold">từ</span></div>`)}
+    ${ar(900, `<p class="mt-2 text-[16px] text-ink-600">qua <b class="text-ink-950 tabular-nums">${vn(reviews)}</b> lượt ôn</p>`)}
+    <div class="mt-auto">${yrPile(plan)}</div>
+    ${mastered ? ar(landed, `<div class="flex items-center gap-4"><span class="text-[40px] font-extrabold tracking-tight tabular-nums text-green-700">${yrCnt(mastered, landed, 900)}</span><div class="flex-1 min-w-0"><div class="font-bold text-[16px] leading-snug">từ đã thành thạo</div><div class="text-[13px] text-ink-500">Tính đến hôm nay</div></div></div>`, 'mt-4 mb-[46px] card p-4 bg-white') : '<div class="mb-[46px]"></div>'}`);
+}
+
+/* 11.7 Rhythm: one stamp per week with study, struck in turn; the year's postmark lands on them. */
+function yrRhythm(i, d = YR_DATA.full) {
+  const last = 600 + d.weeks * 35;
+  const stamps = Array.from({ length: d.weeks }, (_, k) => `<span class="a-stamp inline-block" style="--d:${600 + k * 35}ms">${stamp('', false, 34)}</span>`).join('');
+  const reached = d.goal[0] > 0;
+  const pm = reached ? `<div class="absolute -right-3 -bottom-8 a-slam" style="--d:${last + 300}ms;transform:rotate(-12deg)">${yrPostmark(`${d.goal[0]} TUẦN`)}</div>` : '';
+  return yrPage(i, 'bg-white', `${yrEyebrow('Nhịp học')}
+    ${ar(150, `<div class="mt-6 flex items-baseline gap-3">${yrHero(d.days, 'text-ink-950', 150)}<span class="text-[22px] font-bold">ngày học</span></div>`)}
+    ${ar(400, `<p class="mt-2 text-[16px] text-ink-600 tabular-nums">${vn(d.sessions)} buổi học${reached ? ` · <b class="text-ink-950">${d.goal[0]}/${d.goal[1]}</b> tuần đạt mục tiêu` : ''}</p>`)}
+    ${ar(500, '<div class="mt-6 text-[13px] font-semibold text-ink-500">Mỗi tem là một tuần bạn có học</div>')}
+    <div class="relative mt-3 grid grid-cols-8 gap-2 w-max">${stamps}${pm}</div>
+    ${d.peak ? ar(last + 700, `<div class="card p-4 flex items-center gap-3"><span class="ico bg-blue-50 text-blue-600">${ic('calendar')}</span><div class="min-w-0"><div class="text-[13px] text-ink-500">Ngày học nhiều nhất</div><div class="font-bold text-[16px] tabular-nums">${d.peak}</div></div></div>`, 'mt-auto mb-[46px]') : ''}`);
+}
+
+/* 11.8 Time of day: a 24-hour dial (midnight at the top), one bar per hour; the evening bars are Blue 500. */
+const YR_HOURS = [1, 0, 0, 0, 0, 1, 4, 8, 6, 3, 2, 3, 5, 4, 2, 2, 3, 6, 9, 12, 16, 20, 24, 10];
+function yrTime(i) {
+  const max = Math.max(...YR_HOURS), C = 160, pt = (r, a) => [(C + r * Math.sin(a)).toFixed(1), (C - r * Math.cos(a)).toFixed(1)];
+  const bars = YR_HOURS.map((v, h) => {
+    if (!v) return '';
+    const a = h / 24 * 2 * Math.PI, len = 8 + 58 * v / max, [x1, y1] = pt(62, a), [x2, y2] = pt(62 + len, a);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${h >= 18 && h < 23 ? '#3E68DB' : '#BACCF6'}" stroke-width="9" stroke-linecap="round" class="a-draw" style="--len:${len.toFixed(1)};--d:${300 + h * 45}ms;stroke-dasharray:${len.toFixed(1)}"/>`;
+  }).join('');
+  const labels = [[0, '0h'], [6, '6h'], [12, '12h'], [18, '18h']].map(([h, t]) => { const [x, y] = pt(150, h / 24 * 2 * Math.PI); return `<text x="${x}" y="${+y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="#80808C">${t}</text>`; }).join('');
+  return yrPage(i, 'bg-blue-50', `${yrEyebrow('Giờ học', 'text-blue-700')}
+    ${ar(150, '<h2 class="mt-6 text-[28px] font-extrabold tracking-tight leading-tight">Bạn hay học vào buổi tối</h2>')}
+    <svg viewBox="0 0 320 320" class="mt-6 mx-auto w-[340px] h-[340px] block">
+      <circle cx="160" cy="160" r="138" fill="none" stroke="#DCE6FB" stroke-width="2" stroke-dasharray="2 6"/>${bars}${labels}
+      <g class="a-sweep" style="--to:330deg;--d:1500ms;transform-box:view-box;transform-origin:160px 160px;transform:rotate(330deg)"><circle cx="160" cy="22" r="8" fill="#FFB800" stroke="#fff" stroke-width="3"/></g>
+      <g class="a-fade" style="--d:1200ms"><text x="160" y="166" text-anchor="middle" font-size="40" font-weight="800" fill="#28449E">57%</text><text x="160" y="190" text-anchor="middle" font-size="13" fill="#62626D">18–23 giờ</text></g>
+    </svg>
+    ${ar(2400, '<p class="mt-4 text-[16px] text-ink-600 leading-snug">Giờ bắt đầu nhiều nhất: <b class="text-ink-950">22 giờ</b>. Mỗi vạch là một giờ trong ngày, dài theo số buổi học.</p>')}`);
+}
+
+/* 11.9 Speaking: the mic Spot breathes, the count of words practised, then the best score's ring fills. */
+function yrSpeaking(i) {
+  const R = 26, L = 2 * Math.PI * R, off = L * (1 - .97);
+  return yrPage(i, 'bg-green-50', `${yrEyebrow('Phát âm', 'text-green-800')}
+    <div class="relative mt-6 mx-auto w-[140px] h-[140px] grid place-items-center">
+      <span class="absolute inset-0 rounded-full bg-green-200 a-pulse"></span><span class="absolute inset-0 rounded-full bg-green-200 a-pulse" style="--d:1000ms"></span>
+      <span class="relative a-pop w-[124px] h-[124px] rounded-full bg-white grid place-items-center" style="--d:100ms"><span class="block w-[84px] h-[84px]">${ILLO.spotSvg('speaking')}</span></span></div>
+    ${ar(500, '<div class="mt-6 text-[22px] font-bold text-center">Bạn đã luyện nói</div>')}
+    ${ar(600, `<div class="mt-1 text-center">${yrHero(86, 'text-green-700', 600, 'text-[72px] tracking-[-3px]')}<span class="ml-2 text-[22px] font-bold">từ</span></div>`)}
+    ${ar(1300, `<div class="mt-3 flex justify-center"><span class="pill h-8 px-3 text-[14px] bg-white text-green-800">${ic('check', 'w-4 h-4')}<b class="tabular-nums">23</b> từ nói thành thạo</span></div>`)}
+    ${ar(1700, `<div class="relative w-16 h-16 shrink-0"><svg viewBox="0 0 64 64" class="w-16 h-16 -rotate-90"><circle cx="32" cy="32" r="${R}" fill="none" stroke="#EFEFF2" stroke-width="6"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="#2BC86A" stroke-width="6" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" class="a-ring" style="--len:${L.toFixed(1)};--off:${off.toFixed(1)};--d:1900ms"/></svg>
+        <span class="absolute inset-0 grid place-items-center text-[18px] font-extrabold tabular-nums text-green-700">${yrCnt(97, 1900, 1300)}</span></div>
+      <div class="flex-1 min-w-0"><div class="text-[13px] text-ink-500">Điểm cao nhất của bạn</div><div class="text-[20px] font-extrabold tracking-tight truncate">comfortable</div></div>`, 'mt-auto mb-[46px] card bg-white p-4 flex items-center gap-4')}`);
+}
+
+/* 11.10 Effort: LP counts up on Sun, the Tier badge pops, the best weekly rank (only for a learner on the leaderboard). */
+function yrEffort(i, lp = YR_DATA.full.lp) {
+  return yrPage(i, 'bg-sun-400', `${yrEyebrow('Nỗ lực', 'text-sun-900/70')}
+    ${ar(150, '<div class="mt-6 text-[22px] font-bold text-sun-900">Năm nay bạn kiếm được</div>')}
+    ${ar(300, `<div class="mt-2 flex items-baseline gap-2 text-sun-900">${yrHero(lp, '', 300, lp > 99999 ? 'text-[68px] tracking-[-3px]' : 'text-[84px] tracking-[-4px]')}<span class="text-[28px] font-extrabold">LP</span></div>`)}
+    ${ar(1000, '<p class="mt-2 text-[16px] text-sun-900/80 tabular-nums">Tuần nhiều nhất: 9–15/6, <b class="text-sun-900">1.020 LP</b></p>')}
+    <div class="mt-auto mb-[46px] space-y-3">
+      ${ar(1400, `<div class="card p-4 flex items-center gap-4 bg-white"><span class="a-pop" style="--d:1600ms">${ILLO.tier(4, 64)}</span><div class="flex-1 min-w-0"><div class="text-[13px] text-ink-500">Tier mới năm nay</div><div class="text-[20px] font-extrabold tracking-tight">Nỗ lực đều đặn</div></div></div>`)}
+      ${ar(1900, `<div class="card p-4 flex items-center gap-4 bg-white"><span class="block w-16 h-16 shrink-0 p-1">${ILLO.spotSvg('cup')}</span><div class="flex-1 min-w-0"><div class="text-[13px] text-ink-500">Hạng tuần cao nhất · 9–15/6</div><div class="text-[20px] font-extrabold tracking-tight tabular-nums">Hạng 12 <span class="text-[15px] font-semibold text-ink-500">trong 340 người</span></div></div></div>`)}
+    </div>`);
+}
+
+/* 11.11 Puzzle: the year's finished pictures are hung on the gallery wall one after another. */
+function yrPuzzle(i) {
+  const thumb = k => { const S = 78, total = pzTotal(k); return `<div class="a-hang flex flex-col items-center" style="--d:${400 + k * 220}ms"><i class="w-2 h-2 rounded-full bg-ink-700 mb-1"></i>
+    <div style="padding:4px;background:${GW_MOULDING.face};box-shadow:0 4px 0 -1px rgba(60,45,20,.3)"><div style="padding:6px;background:#FBF9F4"><span class="relative block" style="width:${S}px;height:${S}px">${pzArt({ total, placed: pzFirst(total, total), crop: PZ_CROPS[k], S, square: true })}</span></div></div></div>`; };
+  return yrPage(i, '', `${yrEyebrow('Tranh ghép')}
+    ${ar(150, '<div class="mt-6 text-[30px] font-extrabold tracking-tight leading-tight"><span class="tabular-nums">5</span> bức tranh hoàn thành</div>')}
+    ${ar(300, '<p class="mt-2 text-[16px] text-ink-600 tabular-nums">36 mảnh đã ghép</p>')}
+    <div class="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-8">${[0, 1, 2, 3, 4].map(thumb).join('')}</div>`, false, `style="background:${GALLERY_WALL}"`);
+}
+
+/* 11.12 Share: the learner's own commemorative stamp set for the year, on an album page. The big stamp is woven from the
+   words they learned (comeback and first word lit), three small stamps carry days, top topic and the comeback word, and a
+   black postmark cancels the corner. Every learner's image is different. */
+const YR_MOSAIC = ['itinerary', 'layover', 'customs', 'souvenir', 'deadline', 'salary', 'recipe', 'harvest', 'resilient', 'ambiguous', 'commute', 'invoice', 'fragile', 'thrive', 'meticulous', 'genuine', 'remedy', 'sincere', 'venture', 'abundant', 'compromise', 'curious', 'diligent', 'embrace', 'frugal', 'gratitude', 'hesitate', 'journey', 'landmark', 'negotiate', 'outcome', 'patience', 'quarrel', 'rehearse', 'scenery', 'tolerate', 'urgent', 'vivid', 'wander', 'yearn'];
+const YR_LIT = ['meticulous', 'itinerary'];
+/* A perforated stamp outline with teeth of radius r at any size (stampOutline keeps the small stamp's proportions). */
+const yrPerf = (w, h, r) => {
+  const cols = Math.max(3, Math.round(w / (r * 4.4))), rows = Math.max(3, Math.round(h / (r * 4.4)));
+  const tx = (w - cols * 2 * r) / (cols + 1), ty = (h - rows * 2 * r) / (rows + 1), f = n => +n.toFixed(2);
+  const side = (n, cmd, t, sign, dx, dy) => `${cmd}${f(sign * t)}${`a${r} ${r} 0 0 0 ${f(dx)} ${f(dy)}${cmd}${f(sign * t)}`.repeat(n)}`;
+  return `M0 0${side(cols, 'h', tx, 1, 2 * r, 0)}${side(rows, 'v', ty, 1, 0, 2 * r)}${side(cols, 'h', tx, -1, -2 * r, 0)}${side(rows, 'v', ty, -1, 0, -2 * r)}Z`;
+};
+let yrStampId = 0;
+function yrBigStamp(w, h, d) {
+  const id = `yrs${++yrStampId}`, m = 8, fs = 8.5, lh = 11;
+  const nRows = Math.ceil((h - 2 * m) / lh) + 1, lit = { 4: YR_LIT[1], [nRows - 6]: YR_LIT[0] }, pool = YR_MOSAIC.filter(t => !YR_LIT.includes(t));
+  const rows = Array.from({ length: nRows }, (_, k) => {
+    const words = Array.from({ length: 9 }, (_, n) => pool[(k * 7 + n * 3) % pool.length]);
+    if (lit[k]) words[k === 4 ? 1 : w < 180 ? 2 : 3] = lit[k];
+    return `<text x="${m - (k % 3) * 14}" y="${m + 8 + k * lh}" font-size="${fs}" font-weight="700">${words.map(t => t === lit[k] ? `<tspan fill="#FFFFFF" fill-opacity=".95">${t}</tspan>` : `<tspan>${t}</tspan>`).join('<tspan fill-opacity=".5"> · </tspan>')}</text>`;
+  }).join('');
+  return `<div class="relative" style="width:${w}px;height:${h}px">
+    <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="absolute inset-0">
+      <clipPath id="${id}"><rect x="${m}" y="${m}" width="${w - 2 * m}" height="${h - 2 * m}"/></clipPath>
+      <path d="${yrPerf(w, h, 3.4)}" fill="#FFFFFF"/><rect x="${m}" y="${m}" width="${w - 2 * m}" height="${h - 2 * m}" fill="#3053C2"/>
+      <g clip-path="url(#${id})" fill="#92AEEF" fill-opacity=".42">${rows}</g>
+      <rect x="${m + 4}" y="${m + 4}" width="${w - 2 * m - 8}" height="${h - 2 * m - 8}" fill="none" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="1"/><rect x="${m + 7}" y="${m + 7}" width="${w - 2 * m - 14}" height="${h - 2 * m - 14}" fill="none" stroke="#FFFFFF" stroke-opacity=".3" stroke-width=".6"/>
+      <rect x="${m}" y="${m}" width="${w - 2 * m}" height="${h - 2 * m}" fill="url(#${id}g)"/>
+      <radialGradient id="${id}g" cx="50%" cy="50%" r="48%"><stop offset="0" stop-color="#3053C2" stop-opacity=".95"/><stop offset=".7" stop-color="#3053C2" stop-opacity=".55"/><stop offset="1" stop-color="#3053C2" stop-opacity="0"/></radialGradient>
+    </svg>
+    <div class="absolute flex flex-col text-white" style="inset:${m + 6}px">
+      <div class="flex items-start justify-between"><span class="text-[9px] font-extrabold tracking-[1.6px]">SYLL</span><span class="text-[15px] font-extrabold leading-none tabular-nums">2027</span></div>
+      <div class="flex-1 grid place-items-center text-center"><div><div class="font-extrabold tracking-[-2px] leading-none tabular-nums" style="font-size:${Math.round(w * .27)}px">${vn(d.words)}</div><div class="mt-1 text-[13px] font-bold">từ mới</div></div></div>
+    </div></div>`;
+}
+/* An engraved one-colour vignette in the label's ink, cropped by the panel's bottom-right corner, like the weekly
+   stamp's sprig. kind: 'sprig' (days), an icon name from I (the topic's icon, the review loop for the comeback word). */
+function yrVignette(kind, x, y, size, color) {
+  if (kind === 'sprig') return `<g transform="translate(${x} ${y}) scale(${size / 56})" fill="${color}"><path d="M28 41V18" stroke="${color}" stroke-width="1.5" stroke-linecap="round"/>${SPRIG}</g>`;
+  return `<g transform="translate(${x} ${y}) scale(${size / 24})" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${I[kind]}</g>`;
+}
+function yrSmallStamp(w, h, paper, panel, ink, big, small, motif) {
+  const m = 5, fit = Math.min(16, Math.floor((w - 2 * m - 8) / (String(big).length * .6))), id = `yrv${++yrStampId}`;
+  const vs = Math.min(h - 2 * m, 48) * 1.05, vx = w - m - vs * .82, vy = h - m - vs * .9;
+  return `<div class="relative" style="width:${w}px;height:${h}px">
+    <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="absolute inset-0">
+      <clipPath id="${id}"><rect x="${m}" y="${m}" width="${w - 2 * m}" height="${h - 2 * m}"/></clipPath>
+      <path d="${yrPerf(w, h, 2.6)}" fill="${paper}"/><rect x="${m}" y="${m}" width="${w - 2 * m}" height="${h - 2 * m}" fill="${panel}"/>
+      <g clip-path="url(#${id})" opacity=".3">${yrVignette(motif, vx, vy, vs, ink)}</g>
+      <rect x="${m + 3}" y="${m + 3}" width="${w - 2 * m - 6}" height="${h - 2 * m - 6}" fill="none" stroke="${ink}" stroke-opacity=".45" stroke-width=".8"/>
+    </svg>
+    <div class="absolute flex flex-col items-start justify-center text-left pl-2" style="inset:${m}px;color:${ink}"><div class="font-extrabold leading-tight tracking-tight whitespace-nowrap tabular-nums" style="font-size:${fit}px">${big}</div><div class="mt-[2px] text-[8.5px] font-bold uppercase tracking-[.6px] opacity-80 leading-tight">${small}</div></div></div>`;
+}
+function yrShareCard(d = YR_DATA.full, square = false) {
+  const w = square ? 300 : 252, h = square ? 300 : 448;
+  const days = ['#C8C8D0', '#34343C', '#FFFFFF', vn(d.days), 'ngày học', 'sprig'], topic = ['#FFE88A', '#FFB800', '#5C3E08', d.topics[0][0], 'chủ đề số 1', d.topics[0][3] || 'plane'];
+  const back = d.comeback ? ['#A0EABE', '#188646', '#FFFFFF', d.comeback, 'từ lội ngược dòng', 'rotate'] : null;
+  const st = (k, tilt, w, h, x) => `<span class="a-stamp block" style="--d:${1000 + k * 220}ms"><span class="block" style="transform:rotate(${tilt})">${yrSmallStamp(w, h, ...x)}</span></span>`;
+  const n = back ? 3 : 2;
+  const pm = `<div class="absolute a-slam" style="--d:${1000 + n * 220 + 250}ms;transform:rotate(-12deg);${square ? 'left:-10px;top:128px' : 'left:0px;top:166px'}">${yrPostmark('2027', '#34343C', '#34343C')}</div>`;
+  const big = (bw, bh) => `<span class="a-stamp block" style="--d:250ms"><span class="block" style="transform:rotate(-2deg)">${yrBigStamp(bw, bh, d)}</span></span>`;
+  const head = `<div class="flex items-center gap-2"><img src="${SYLLIE}" alt="" class="w-7"><span class="text-[11px] font-extrabold tracking-[1.4px] uppercase text-ink-800">Syll · Bộ tem năm 2027</span></div>`;
+  const body = square
+    ? `<div class="relative mt-3 flex items-start gap-3">${big(150, 190)}<div class="flex flex-col gap-2">${st(0, '-4deg', 104, 58, days)}${st(1, '3deg', 104, 58, topic)}${back ? st(2, '-2deg', 104, 58, back) : ''}</div>${pm}</div>`
+    : `<div class="relative mt-3 flex flex-col items-center">${big(196, 230)}
+        <div class="mt-4 flex justify-center gap-3">${st(0, '-4deg', 100, 68, days)}${st(1, '3deg', 100, 68, topic)}</div>
+        ${back ? `<div class="mt-2">${st(2, '-1.5deg', 212, 50, back)}</div>` : ''}${pm}</div>`;
+  return `<div class="relative mx-auto rounded-[16px] overflow-hidden p-4 text-left" style="width:${w}px;height:${h}px;background:${GALLERY_WALL};box-shadow:0 6px 0 -2px rgba(60,45,20,.18),inset 0 0 0 1px rgba(60,45,20,.06)">
+    <div class="absolute inset-0 pointer-events-none" style="background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(60,45,20,.045) 27px 28px)"></div>
+    <div class="relative">${head}${body}</div></div>`;
+}
+function yrSharePage(i, d = YR_DATA.full, square = false) {
+  return yrPage(i, 'bg-blue-50', `${ar(100, '<div class="text-center text-[22px] font-extrabold tracking-tight">Bộ tem năm 2027 của bạn</div>')}
+    <div class="mt-3">${yrShareCard(d, square)}</div>
+    ${ar(600, `<div class="mx-auto w-[220px] seg"><span class="${square ? '' : 'on'}">Story</span><span class="${square ? 'on' : ''}">Vuông</span></div>`, 'mt-3')}
+    <div class="mt-auto mb-[46px] space-y-3">${ar(2200, `<button class="btn btn-ink">${ic('share', 'w-5 h-5')}Chia sẻ</button>`)}${ar(2300, '<button class="btn btn-line">Lưu ảnh</button>')}</div>`);
+}
+
+/* ---------- Editions: the frame stays, each year is a new issue (docs/year-in-review.md §6). 2028 is a demo issue:
+   Green accent on the cover, home card and stamp set only; words on rings instead of drifting tiles; square stamps;
+   dot-print charts. Data colours keep their meaning, so the words page stays Blue. ---------- */
+const YR28 = { ...YR_DATA.full, words: 1906, extra: 210, start: 1, months: { 1: 140, 2: 122, 3: 181, 4: 166, 5: 150, 6: 173, 7: 205, 8: 190, 9: 160, 10: 148, 11: 139, 12: 132 },
+  topics: [['Công việc', 402, '#14B8A6', 'book'], ...YR_DATA.full.topics.slice(0, 5)], days: 201, comeback: 'conscientious', speaking: 142, pictures: 9 };
+/* Words on concentric rings, baked into a PNG by yrRingsBake: as live SVG (inline or as an SVG image) the ~400 words on
+   textPaths were redrawn on every zoom and the whole board stuttered. yrRingsImg: the SVG data URL, its half-size, its key. */
+const yrRingCache = new Map();
+function yrRingsImg(r0, step, n, color, opacity, fs = 9) {
+  const key = [r0, step, n, color, opacity, fs].join('|');
+  if (yrRingCache.has(key)) return yrRingCache.get(key);
+  const R = Math.ceil(r0 + (n - 1) * step + fs), esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const rings = Array.from({ length: n }, (_, k) => {
+    const r = r0 + k * step, words = Array.from({ length: 40 }, (_, q) => YR_MOSAIC[(k * 5 + q * 3) % YR_MOSAIC.length]).join(' · ');
+    return `<path id="r${k}" d="M${R - r} ${R}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0" fill="none"/><text font-size="${fs}" font-weight="700" fill="${color}" fill-opacity="${opacity}"><textPath href="#r${k}" startOffset="${(k * 9) % 40}%">${esc(words)}</textPath></text>`;
+  }).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${2 * R} ${2 * R}" width="${2 * R}" height="${2 * R}" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">${rings}</svg>`;
+  const out = { src: `data:image/svg+xml,${encodeURIComponent(svg)}`, R, key };
+  yrRingCache.set(key, out);
+  return out;
+}
+function yrRings(cx, cy, r0, step, n, color, opacity, fs = 9) {
+  const { src, R, key } = yrRingsImg(r0, step, n, color, opacity, fs);
+  return `<image data-ring="${key}" href="${src}" x="${cx - R}" y="${cy - R}" width="${2 * R}" height="${2 * R}"/>`;
+}
+function yrRingsBake() {
+  yrRingCache.forEach(({ src, R }, key) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'), k = 3;
+      c.width = c.height = 2 * R * k;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const png = c.toDataURL('image/png');
+      document.querySelectorAll(`[data-ring="${CSS.escape(key)}"]`).forEach(el => el.tagName === 'IMG' ? (el.src = png) : el.setAttribute('href', png));
+    };
+    img.src = src;
+  });
+}
+function yrCover28(i) {
+  return yrPage(i, 'bg-green-600', `${(({ src, R, key }) => `<div class="absolute left-1/2 top-[226px] w-0 h-0 pointer-events-none a-fade" style="--d:100ms"><img data-ring="${key}" src="${src}" alt="" class="yr-spin absolute max-w-none" style="left:${-R}px;top:${-R}px;width:${2 * R}px;height:${2 * R}px"></div>`)(yrRingsImg(96, 22, 11, '#FFFFFF', .2))}
+    <div class="relative flex-1 flex flex-col items-center text-center">
+      <div class="mt-[146px] a-pop" style="--d:200ms"><canvas class="syl-rive" width="320" height="320" data-mood="excited" style="width:160px;height:160px"></canvas></div>
+      ${yrEyebrow('Năm học của bạn', 'text-white/80 mt-[88px]', 500)}
+      <div class="mt-2 text-[112px] font-extrabold tracking-[-6px] leading-none">${'2028'.split('').map((c, k) => `<span class="inline-block a-pop" style="--d:${700 + k * 110}ms">${c}</span>`).join('')}</div>
+      ${ar(1300, '<p class="mt-4 text-[17px] text-white/90 max-w-[290px] leading-snug">Năm thứ hai của bạn với Syll.</p>')}
+    </div>
+    ${ar(2000, `<div class="mb-[46px] h-11 flex items-center justify-center gap-1 text-[15px] font-semibold text-white/80">Chạm để xem tiếp${ic('chev', 'w-4 h-4')}</div>`)}`, true);
+}
+/* Same page, same data colours; the 2028 issue prints the months as dots (one dot = 20 words) on a dotted page. */
+function yrWords28(i, d = YR28) {
+  const vals = Object.values(d.months), max = Math.max(...vals), peak = +Object.keys(d.months).find(m => d.months[m] === max), per = 20;
+  const col = m => { const v = d.months[m] || 0, n = Math.ceil(v / per), k = m - 1;
+    return `<div class="flex-1 flex flex-col-reverse items-center gap-[3px]">${Array.from({ length: n }, (_, q) => `<i class="a-pop block w-[11px] h-[11px] rounded-full ${m === peak ? 'bg-blue-500' : 'bg-blue-300'}" style="--d:${600 + k * 60 + q * 30}ms"></i>`).join('')}</div>`; };
+  return yrPage(i, 'bg-blue-50', `${yrEyebrow('Từ vựng', 'text-blue-700')}
+    ${ar(150, '<div class="mt-6 text-[22px] font-bold">Năm nay bạn đã học</div>')}
+    ${ar(300, `<div class="mt-2">${yrHero(d.words, 'text-blue-700')}</div>`)}
+    ${ar(400, '<div class="mt-2 text-[22px] font-bold">từ mới</div>')}
+    ${ar(1500, `<p class="mt-3 text-[16px] text-ink-600">và <b class="text-ink-950 tabular-nums">+${vn(d.extra)}</b> nghĩa mới của những từ đã biết</p>`)}
+    ${ar(500, `<div class="flex items-baseline justify-between"><span class="text-[13px] font-bold text-ink-500">Từ mới mỗi tháng</span><span class="inline-flex items-center gap-1 text-[12px] text-ink-500"><i class="w-[9px] h-[9px] rounded-full bg-blue-300"></i>= ${per} từ</span></div>
+      <div class="mt-3 flex items-end gap-1 h-[160px]">${Array.from({ length: 12 }, (_, k) => col(k + 1)).join('')}</div>
+      <div class="mt-2 flex gap-1">${Array.from({ length: 12 }, (_, k) => `<span class="flex-1 text-center text-[11px] font-semibold text-ink-500 tabular-nums">${k + 1}</span>`).join('')}</div>
+      ${ar(2000, `<p class="mt-3 text-[14px] text-ink-600">Tháng ${peak} học nhiều nhất: <b class="text-ink-950 tabular-nums">${vn(max)} từ</b></p>`)}`, 'mt-auto mb-[46px] card p-4 bg-white')}`,
+    false, 'style="background-image:radial-gradient(#DCE6FB 1.3px,transparent 1.5px);background-size:14px 14px"');
+}
+function yrBigStamp28(sz, d, bare = false) {
+  const id = `yrq${++yrStampId}`, m = 8, c = sz / 2;
+  return `<div class="relative" style="width:${sz}px;height:${sz}px">
+    <svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" class="absolute inset-0">
+      <clipPath id="${id}"><rect x="${m}" y="${m}" width="${sz - 2 * m}" height="${sz - 2 * m}"/></clipPath>
+      <path d="${yrPerf(sz, sz, 3.4)}" fill="#FFFFFF"/><rect x="${m}" y="${m}" width="${sz - 2 * m}" height="${sz - 2 * m}" fill="#188646"/>
+      <g clip-path="url(#${id})">${yrRings(c, c, sz * .26, sz * .0625, 9, '#A0EABE', .55, Math.max(4, sz / 22))}</g>
+      <circle cx="${c}" cy="${c}" r="${sz * .227}" fill="#188646"/><circle cx="${c}" cy="${c}" r="${sz * .227}" fill="none" stroke="#FFFFFF" stroke-opacity=".6"/>
+      <rect x="${m + 4}" y="${m + 4}" width="${sz - 2 * m - 8}" height="${sz - 2 * m - 8}" fill="none" stroke="#FFFFFF" stroke-opacity=".6"/>
+    </svg>
+    ${bare ? '' : `<div class="absolute flex items-start justify-between text-white" style="inset:${m + 7}px;bottom:auto"><span class="text-[9px] font-extrabold tracking-[1.6px]">SYLL</span><span class="text-[15px] font-extrabold leading-none">2028</span></div>
+    <div class="absolute inset-0 grid place-items-center text-center text-white"><div><div class="text-[30px] font-extrabold tracking-[-1.2px] leading-none tabular-nums">${vn(d.words)}</div><div class="text-[11px] font-bold">từ mới</div></div></div>`}</div>`;
+}
+function yrShareCard28(d = YR28) {
+  const st = (k, tilt, w, h, x) => `<span class="a-stamp block" style="--d:${900 + k * 180}ms"><span class="block" style="transform:rotate(${tilt})">${yrSmallStamp(w, h, ...x)}</span></span>`;
+  const t = d.topics[0];
+  const days = ['#C8C8D0', '#34343C', '#FFFFFF', vn(d.days), 'ngày học', 'sprig'], topic = ['#FFFFFF', t[2], '#FFFFFF', t[0], 'chủ đề số 1', t[3]];
+  const speak = ['#BACCF6', '#3053C2', '#FFFFFF', vn(d.speaking), 'từ luyện nói', 'mic'], pics = ['#FFE88A', '#FFB800', '#5C3E08', d.pictures, 'bức tranh', 'puzzle'];
+  const back = ['#A0EABE', '#188646', '#FFFFFF', d.comeback, 'từ lội ngược dòng', 'rotate'];
+  const prev = `<span class="absolute right-0 -top-1 rotate-[8deg]" title="Tem năm 2027"><svg viewBox="0 0 30 36" width="30" height="36"><path d="${yrPerf(30, 36, 1.6)}" fill="#FFFFFF"/><rect x="3" y="3" width="24" height="30" fill="#3053C2"/><text x="15" y="21" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff">2027</text></svg></span>`;
+  return `<div class="relative mx-auto rounded-[16px] overflow-hidden p-4 text-left" style="width:252px;height:448px;background:#F7F7F9;background-image:radial-gradient(#E2E2E7 1.1px,transparent 1.3px);background-size:12px 12px;box-shadow:0 6px 0 -2px rgba(19,18,23,.16),inset 0 0 0 1px rgba(19,18,23,.06)">
+    <div class="relative"><div class="flex items-center gap-2 pr-8"><img src="${SYLLIE}" alt="" class="w-7"><span class="text-[10px] font-extrabold tracking-[1px] uppercase text-ink-800 whitespace-nowrap">Syll · Bộ tem năm 2028</span></div>${prev}
+      <div class="relative mt-3 flex flex-col items-center">
+        <span class="a-stamp block" style="--d:250ms"><span class="block" style="transform:rotate(2deg)">${yrBigStamp28(176, d)}</span></span>
+        <div class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">${st(0, '-3deg', 104, 58, days)}${st(1, '2deg', 104, 58, topic)}${st(2, '2deg', 104, 58, speak)}${st(3, '-2deg', 104, 58, pics)}</div>
+        <div class="mt-2">${st(4, '1deg', 216, 46, back)}</div>
+        <div class="absolute a-slam" style="--d:2000ms;transform:rotate(14deg);left:6px;top:122px">${yrPostmark('2028', '#0E4A2A', '#0E4A2A')}</div>
+      </div></div></div>`;
+}
+function yrSharePage28(i) {
+  return yrPage(i, 'bg-green-50', `${ar(100, '<div class="text-center text-[22px] font-extrabold tracking-tight">Bộ tem năm 2028 của bạn</div>')}
+    <div class="mt-3">${yrShareCard28()}</div>
+    ${ar(600, '<div class="mx-auto w-[220px] seg"><span class="on">Story</span><span>Vuông</span></div>', 'mt-3')}
+    <div class="mt-auto mb-[46px] space-y-3">${ar(2400, `<button class="btn btn-ink">${ic('share', 'w-5 h-5')}Chia sẻ</button>`)}${ar(2500, '<button class="btn btn-line">Lưu ảnh</button>')}</div>`);
+}
+const yrHomeCard28 = () => `<div class="mt-6 relative rounded-[20px] bg-green-600 text-white overflow-hidden p-4">
+    <svg viewBox="0 0 342 220" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="xMidYMid slice">${yrRings(300, 50, 30, 16, 6, '#FFFFFF', .2, 8)}</svg>
+    <span class="absolute right-6 top-6 rotate-[6deg]">${yrBigStamp28(76, YR28, true)}</span>
+    <div class="relative">
+      <div class="text-[12px] font-bold tracking-[1.2px] uppercase text-white/80">Năm học của bạn</div>
+      <div class="mt-1 text-[56px] font-extrabold tracking-[-2.5px] leading-none">2028</div>
+      <p class="mt-2 text-[15px] text-white/90 tabular-nums"><b class="text-white">1.906</b> từ mới · <b class="text-white">201</b> ngày học</p>
+      <button class="btn mt-4 bg-white text-green-800">Xem lại năm của bạn</button>
+    </div></div>`;
+
+/* ---------- Stamp album (Profile): every year's set, kept after the season ends. ---------- */
+const YR_YEARS = [
+  { y: 2028, d: YR28, big: () => yrBigStamp28(176, YR28), card: () => yrShareCard28(), isNew: true },
+  { y: 2027, d: YR_DATA.full, big: () => yrBigStamp(196, 230, YR_DATA.full), card: () => yrShareCard(YR_DATA.full) },
+];
+const yrScaled = (html, w, h, k) => `<span class="relative block shrink-0 overflow-hidden" style="width:${Math.round(w * k)}px;height:${Math.round(h * k)}px"><span class="absolute left-0 top-0 origin-top-left" style="transform:scale(${k})">${html}</span></span>`;
+/* Profile block: the big stamp of the newest years (at most 3, then "+N"), on an album strip. */
+function yrAlbumShelf(years = YR_YEARS, extra = 0) {
+  const shown = years.slice(0, 3);
+  return `<div><div class="flex items-baseline justify-between"><h3 class="text-[19px] font-bold tracking-tight">Album tem <span class="ml-1 text-[15px] font-semibold text-ink-500 tabular-nums">${years.length + extra} bộ</span></h3><span class="link">Xem tất cả</span></div>
+    <div class="mt-3 rounded-[20px] px-4 pt-4 pb-3 flex items-end gap-4" style="background:${GALLERY_WALL};background-image:repeating-linear-gradient(0deg,transparent 0 23px,rgba(60,45,20,.05) 23px 24px)">
+      ${shown.map(({ y, big, ed = y }, k) => `<div class="flex flex-col items-center gap-2"><span class="block" style="transform:rotate(${[-3, 2, -1][k]}deg)">${yrScaled(big(), ed === 2028 ? 176 : 196, ed === 2028 ? 176 : 230, ed === 2028 ? .42 : .36)}</span><span class="text-[13px] font-bold tabular-nums">${y}</span></div>`).join('')}
+      ${extra ? `<div class="flex flex-col items-center gap-2"><span class="w-[60px] h-[74px] rounded-[8px] bg-white/70 grid place-items-center text-[15px] font-bold text-ink-600 tabular-nums">+${extra}</span><span class="text-[13px] font-bold text-transparent select-none">0</span></div>` : ''}
+    </div></div>`;
+}
+/* Album page: one album page per year, newest first; each row is that year's page in miniature. */
+function yrAlbumPage(years = YR_YEARS) {
+  const row = ({ y, d, card, isNew }) => `<div class="card p-4 flex items-center gap-4">
+      <span class="block rounded-[8px] overflow-hidden shrink-0" style="box-shadow:0 3px 0 -1px rgba(60,45,20,.25)">${yrScaled(card(), 252, 448, .38)}</span>
+      <div class="flex-1 min-w-0"><div class="flex items-center gap-2"><span class="text-[22px] font-extrabold tracking-tight tabular-nums">${y}</span>${isNew ? '<span class="pill bg-blue-50 text-blue-700">Mới</span>' : ''}</div>
+        <p class="mt-1 text-[14px] text-ink-600 leading-snug tabular-nums">${vn(d.words)} từ mới<br>${vn(d.days)} ngày học</p></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>`;
+  return `${status()}${backHeader}<div class="flex-1 overflow-hidden px-6">
+    <h1 class="h-display">Album tem</h1><p class="mt-2 text-[16px] text-ink-600">Mỗi năm một bộ tem, từ năm bạn bắt đầu học.</p>
+    <div class="mt-6 space-y-4">${years.map(row).join('')}</div></div>`;
+}
+/* One year: the set at full size, replay the year, share or save. */
+function yrAlbumYear(e = YR_YEARS[1]) {
+  return `${status()}<div class="px-6 h-11 flex items-center justify-end">${dcClose}</div>
+    <div class="flex-1 px-6 flex flex-col">
+      <h1 class="text-[26px] font-extrabold tracking-tight text-center tabular-nums">Bộ tem năm ${e.y}</h1>
+      <div class="mt-4">${e.card()}</div>
+      <div class="mt-auto mb-[46px] space-y-3"><button class="btn btn-ink">${ic('rotate', 'w-5 h-5')}Xem lại năm ${e.y}</button>
+        <div class="grid grid-cols-2 gap-4"><button class="btn btn-line">${ic('share', 'w-5 h-5')}Chia sẻ</button><button class="btn btn-line">Lưu ảnh</button></div></div>
+    </div>`;
+}
+
+const YR_PAGES = [yrCover, yrWords, yrFirstLast, yrTopics, yrComeback, yrReview, yrRhythm, yrTime, yrSpeaking, yrEffort, yrPuzzle, yrSharePage];
+const yrPlayer = () => `<div class="yr-player absolute inset-0 cursor-pointer select-none">${YR_PAGES.map((p, k) => `<div class="yr-page absolute inset-0 ${k ? '' : 'on'}">${p(k)}</div>`).join('')}</div>`;
+const yrSolo = html => `<div class="yr-page yr-solo on absolute inset-0">${html}</div>`;
+const yrReplayBtn = '<button onclick="yrReplay(this)" class="mt-1 inline-flex items-center gap-1 h-7 px-3 rounded-full bg-ink-950 text-white text-[12px] font-bold">▶ Phát lại chuyển động</button>';
+const yrFrame = (id, label, html, notes = []) => `<div class="shrink-0 w-[390px]">${frame(id, label, yrSolo(html), notes)}${yrReplayBtn}</div>`;
+/* 11.0 Home's entry, in season only: the cover of the flow it opens (Blue 500, the year, stamps and the white postmark), static like every Home illustration. */
+const yrHomeCard = () => `<div class="mt-6 relative rounded-[20px] bg-blue-500 text-white overflow-hidden p-4">
+    <div class="absolute right-3 top-3 w-[132px] h-[76px]">
+      ${[['-10deg', 22, 8, false], ['6deg', 56, 0, true], ['-3deg', 90, 10, false]].map(([r, x, y, g]) => `<span class="absolute" style="left:${x}px;top:${y}px;transform:rotate(${r})">${stamp('', g, 36)}</span>`).join('')}
+      <div class="absolute -left-8 top-1" style="transform:rotate(-12deg) scale(.8);transform-origin:top left">${yrPostmark('2027', '#FFFFFF', '#FFFFFF')}</div></div>
+    <div class="relative">
+      <div class="text-[12px] font-bold tracking-[1.2px] uppercase text-white/75">Năm học của bạn</div>
+      <div class="mt-1 text-[56px] font-extrabold tracking-[-2.5px] leading-none">2027</div>
+      <p class="mt-2 text-[15px] text-white/90 tabular-nums"><b class="text-white">1.248</b> từ mới · <b class="text-white">164</b> ngày học</p>
+      <button class="btn mt-4 bg-white text-blue-700">Xem lại năm của bạn</button>
+    </div></div>`;
+
+/* 11.0 · Home card after Wrapped: big shapes cropped by the edge (the app draws them as the issue's image), the year
+   oversized, cut-out stickers stuck on at angles, paper grain. The year, numbers and stickers are code in the app. */
+const yrHomeArt = (mt = 'mt-6') => `<div class="${mt} relative rounded-[20px] overflow-hidden" style="height:320px;background:#3E68DB">
+  <img src="../Syll/Resources/Assets.xcassets/YearReview/home-2027.imageset/home-2027@2x.jpg" alt="" class="absolute inset-0 w-full h-full">
+  <div class="absolute left-4 top-4 text-[11px] font-extrabold tracking-[1.6px] uppercase text-white">Syll · Năm học của bạn</div>
+  <div class="absolute left-[8px] top-[26px] text-white font-black leading-none" style="font-size:128px;letter-spacing:-8px;text-shadow:0 2px 0 rgba(19,18,23,.15)">2027</div>
+  <div class="absolute right-[18px] top-[132px] rotate-[14deg]">${stamp('', false, 46)}</div>
+  <span class="absolute left-4 top-[168px] -rotate-[6deg] inline-flex items-baseline gap-1 h-11 px-3 items-center rounded-[10px] bg-white text-ink-950 shadow-[0_4px_0_rgba(19,18,23,.3)]"><b class="text-[22px] font-black tracking-[-.6px] tabular-nums">1.248</b><span class="text-[13px] font-bold">từ mới</span></span>
+  <span class="absolute left-[158px] top-[174px] rotate-[4deg] inline-flex items-baseline gap-1 h-10 px-3 items-center rounded-[10px] bg-ink-950 text-white shadow-[0_4px_0_rgba(255,255,255,.25)]"><b class="text-[19px] font-black tabular-nums">164</b><span class="text-[12px] font-bold">ngày học</span></span>
+  <span class="absolute left-[40px] top-[222px] rotate-[3deg] inline-flex h-8 px-3 items-center gap-1 rounded-full bg-coral-400 text-white text-[13px] font-extrabold shadow-[0_3px_0_rgba(19,18,23,.3)]">↺ meticulous</span>
+  <span class="absolute right-4 bottom-4 inline-flex items-center gap-2 h-11 pl-4 pr-[6px] rounded-full bg-white text-ink-950 text-[15px] font-extrabold">Xem lại năm của bạn<span class="w-8 h-8 rounded-full bg-ink-950 text-white grid place-items-center">${ic('chev', 'w-4 h-4')}</span></span>
+</div>`;
+
+/* 11.0s · Safe zones of the Home art (docs/year-in-review.md §6), drawn over the card on its 342 × 320 grid. */
+const yrHomeZones = () => {
+  const zone = (x, y, w, h, color, label) => `<div class="absolute rounded-[6px] border-2 border-dashed grid place-items-start p-1" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-color:${color};background:${color}22">
+    <span class="text-[10px] font-bold leading-tight px-1 rounded bg-white/90" style="color:${color}">${label}</span></div>`;
+  return `${status()}<div class="px-6 pt-4"><div class="relative" style="width:342px;height:320px">${yrHomeArt('mt-0')}
+    <div class="absolute inset-0">
+      ${zone(2, 2, 338, 148, '#131217', 'Dải trên · tối, yên, không mảng trắng (chữ trắng 128pt)')}
+      ${zone(268, 124, 64, 68, '#E5432A', 'Tem')}
+      ${zone(10, 160, 248, 104, '#3053C2', 'Dải sticker · nền tự do')}
+      ${zone(150, 258, 184, 54, '#188646', 'Nút · nền không trắng')}
+    </div></div>
+    <ul class="mt-6 space-y-2 text-[14px] text-ink-700 list-disc pl-5">
+      <li>Gốc ≥ 1026 × 960 px, tỉ lệ 342:320; script cắt giữa và xuất @2x/@3x.</li>
+      <li>Không chữ, số, logo trong ảnh. Không tím chủ đạo.</li>
+      <li>Bốn góc bo 20pt bị cắt; mép được tràn.</li>
+    </ul></div>`;
+};
+
+function yrCount(root) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.querySelectorAll('[data-steps]').forEach(el => {
+    const steps = JSON.parse(el.dataset.steps), t0 = performance.now(), end = steps[steps.length - 1];
+    if (still) { el.textContent = vn(end[1]); return; }
+    const at = t => { const k = steps.findIndex(([ms]) => ms > t); if (k < 0) return end[1]; if (k === 0) return steps[0][1];
+      const [a, va] = steps[k - 1], [b, vb] = steps[k]; return va + Math.floor((vb - va) * (t - a) / (b - a)); };
+    const step = now => { const t = now - t0; el.textContent = vn(at(t)); if (t < end[0]) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  root.querySelectorAll('[data-count]').forEach(el => {
+    const to = +el.dataset.count, dur = +el.dataset.dur, t0 = performance.now() + +el.dataset.delay;
+    if (still) { el.textContent = vn(to); return; }
+    el.textContent = vn(0);
+    const step = now => { const p = Math.min(1, Math.max(0, (now - t0) / dur)); el.textContent = vn(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+function yrPlay(page) {
+  page.classList.remove('yr-run'); void page.offsetWidth; page.classList.add('yr-run');
+  yrCount(page);
+  page.querySelectorAll('canvas.syl-rive').forEach(c => playCel(c));
+}
+const yrReplay = btn => yrPlay(btn.closest('.shrink-0').querySelector('.yr-page.on'));
+function yrInit() {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { yrPlay(e.target); io.unobserve(e.target); } }), { threshold: .4 });
+  document.querySelectorAll('.yr-solo').forEach(p => io.observe(p));
+  document.querySelectorAll('.yr-player').forEach(pl => {
+    io.observe(pl.querySelector('.yr-page.on'));
+    const go = dir => {
+      const pages = [...pl.querySelectorAll('.yr-page')], k = pages.findIndex(p => p.classList.contains('on'));
+      const next = Math.max(0, Math.min(pages.length - 1, k + dir));
+      if (next === k) return;
+      pages[k].classList.remove('on'); pages[next].classList.add('on'); yrPlay(pages[next]);
+    };
+    // Holding pauses the page; a short press is a tap: left third back, the rest on.
+    let down = 0;
+    pl.addEventListener('pointerdown', e => { if (e.target.closest('.day, button, .seg')) return; down = Date.now(); pl.classList.add('yr-hold'); });
+    pl.addEventListener('pointerup', e => {
+      pl.classList.remove('yr-hold');
+      if (!down) return;
+      const short = Date.now() - down < 300; down = 0;
+      if (!short) return;
+      const r = pl.getBoundingClientRect();
+      go((e.clientX - r.left) < r.width / 3 ? -1 : 1);
+    });
+    pl.addEventListener('animationend', e => { if (e.animationName === 'yrFill' && e.target.closest('.yr-page.on')) go(1); });
+  });
 }
 
 document.getElementById('flows').innerHTML = [
@@ -3631,6 +4287,84 @@ document.getElementById('flows').innerHTML = [
     ], 1558),
     frame('10.18', 'Bốn khuôn cắt', pzCutsFrame(), ['Bốn khuôn dùng chung cho cả 12 bức, app tự cắt. Dưới mỗi tranh là ba mảnh đầu vào khay.', 'Càng nhiều mảnh thì hình càng gần giống nhau.']),
   ]),
+  flow('flow-year', 'Luồng 11 · Năm học của bạn (Year in Review)', 'Đề xuất, chưa làm. Nội dung và dữ liệu ở <a class="link" href="year-in-review.md">year-in-review.md</a>. Mở từ 1/12 đến 31/1, mỗi năm một lần, chỉ là lịch sử. Khái niệm: <b>cuốn sổ tem của năm</b>, dùng lại tem, dấu bưu điện và thẻ tem tuần đã có, để không giống app nào khác. Đây là vùng thứ ba được phủ màu cả màn (cùng paywall và phòng tranh, DESIGN_SYSTEM §7.x): mỗi trang một ramp theo đúng nghĩa của nó (Blue tiến độ, Green nhớ, Sun nỗ lực, Coral chỉ ở khoảnh khắc quên). Khung 11.P chạy thật: trang tự chạy, giữ để dừng, chạm 2/3 bên phải để sang trang, 1/3 bên trái để lùi.', [
+    frame('11.0', 'Trang chủ · trong mùa', home(false, false, yrHomeArt()), ['Học cách Wrapped làm card: mảng hình học lớn tương phản cắt tràn mép, một con số khổng lồ làm chủ bố cục, sticker cắt dán xoay lệch, vân hạt giấy phủ toàn card. Card duy nhất trên Trang chủ được phá quy ước card của app.',
+      'Chỉ dùng ramp của Syll: nền Blue 500, vòng Coral 400 với các vòng tròn đồng tâm (đọc như dấu bưu điện của năm), cung Sun 300 và Ink 950 ghép nhau ở đáy. Không Grape.',
+      'Nội dung là của người học: năm, sticker trắng "1.248 từ mới", sticker đen "164 ngày học", sticker Coral là từ lội ngược dòng (↺), con tem tuần dán nghiêng. Trang nào không có dữ liệu thì sticker đó bỏ (không có từ lội ngược dòng thì không có sticker Coral).',
+      'Nút kiểu Wrapped: viên trắng, chữ đen, nút tròn đen có mũi tên. Cả card cũng bấm được.',
+      'Mỗi đợt phát hành đổi phối màu và hình (2028 có thể là nền Green 600, vòng Sun, cung Coral…), bố cục giữ nguyên.',
+      '<b>Nền là ảnh</b> của đợt phát hành (<code>tools/year_review_backgrounds.py</code>, 342 × 320); năm, số, sticker, tem và nút vẽ bằng code trên cùng lưới, nhân theo bề rộng thật. Card giữ tỉ lệ 342:320 trên mọi máy nên chữ luôn khớp với hình.', 'Chỉ trong mùa (1/12–31/1), dưới Bài học hôm nay. Tĩnh.']),
+    frame('11.0s', 'Ảnh nền card · vùng an toàn', yrHomeZones(), ['Mỗi năm ảnh nền là một ảnh AI mới (prompt ở <code>docs/year-review/</code>); chữ và số vẫn là code ở đúng các vị trí này. Đặt ảnh mới vào khung 11.0 và soát bốn vùng trước khi đưa vào app.']),
+    go('Chạm thẻ'),
+    frame('11.P', 'Bản chạy thử · chạm để chuyển trang', yrPlayer(), [
+      '<b>Chạm</b> 2/3 bên phải: trang sau; 1/3 bên trái: trang trước; vuốt xuống hoặc ✕: đóng. Mỗi trang chạy chuyển động của nó mỗi lần mở.',
+      '<b>Tự chạy (trong app):</b> mỗi trang chạy đủ lâu để xem chuyển động và đọc (bìa 5 giây, dữ liệu 6–8 giây, từ lội ngược dòng 9 giây), đoạn hiện tại đầy dần; giữ để dừng; không tự chạy khi bật VoiceOver, khi app ở nền, và ở trang chia sẻ cuối. Mockup không có chuyển động: chạm để chuyển trang.',
+      'Thanh trang: một đoạn mỗi trang, đoạn đã xem và đang xem tô kín. Số đoạn bằng số trang người học có (trang không có dữ liệu bị bỏ, xem 11.C).',
+      'Âm thanh: tiếng đóng tem (11.7) và dấu bưu điện (11.7, 11.12) theo Cài đặt "Hiệu ứng âm thanh"; rung nhẹ mỗi lần đóng dấu. Không nhạc nền.',
+      '<b>Giảm chuyển động:</b> mọi trang hiện ngay ở trạng thái cuối, số không chạy, Syllie đứng yên.',
+      'VoiceOver: mỗi trang là một đoạn đọc liền (ví dụ "Từ vựng. Năm nay bạn đã học 1.248 từ mới"), biểu đồ có nhãn tóm tắt; nút "Trang sau" và "Trang trước" thay cho vùng chạm.']),
+    yrFrame('11.1', 'Mở đầu', yrCover(0), ['Syllie chào (Rive <code>excited</code>): một trong số ít chỗ cậu ấy xuất hiện, vì đây là lời chào. Các từ đã học năm nay trôi chậm phía sau (lấy từ danh sách từ của năm).', '"2027" lên từng chữ số. Ngày đầu tiên là ngày học đầu tiên trong năm, không phải ngày tạo tài khoản.', 'Gợi ý "Chạm để xem tiếp" chỉ có ở trang này.']),
+    yrFrame('11.2', 'Từ vựng', yrWords(1), ['Số đếm lên trong 1,3 giây, rồi 12 cột tháng mọc lên lần lượt. <b>Cột, không phải đường cộng dồn</b>, theo quyết định của Hành trình (7.1): đường cộng dồn ai cũng có cùng một hình.', 'Luôn đủ 12 tháng. Tháng trước ngày học đầu tiên: không cột, nhãn Ink 300. Tháng có học mà không có từ mới: gạch 4pt Ink 200. Tháng nhiều nhất: Blue 500 và số trên đầu cột; chỉ ghi khi có từ hai tháng trở lên.', '"+154 nghĩa mới" = <code>newMeanings − newWords</code>, như 7.1; bằng 0 thì bỏ dòng.']),
+    yrFrame('11.3', 'Từ đầu tiên và mới nhất', yrFirstLast(2), ['<b>Vé hành trình của năm:</b> Đi = từ đầu tiên, Đến = từ mới nhất (kèm nghĩa và ngày); cuống vé ghi quãng đường (số từ mới) và thời gian (số ngày giữa hai từ). Hợp với sổ tem của năm, và là một vật duy nhất, không liệt kê.', 'Chuyển động: vé trồi lên, máy bay giấy bay thẳng (~2,4 giây: cất cánh chậm, bay nhanh, hạ cánh chậm; ngóc mũi lúc cất cánh, chao nhẹ, hạ mũi lúc đáp), để lại vệt khói Blue nhạt dần về điểm đi trên đường nét đứt mờ; quãng đường đếm theo đúng nhịp đó; tới nơi thì máy bay đậu lại ở điểm đến, từ mới nhất hiện.', 'Từ dài tự co chữ (một dòng). Cùng hình từ 9 tới 12.480 từ (11.3a, 11.3b). Chỉ một từ trong năm: chỉ ô từ đầu tiên, không vé. Máy bay giấy: <code>plane-fly</code> (Blue).']),
+    yrFrame('11.4', 'Chủ đề', yrTopics(3), ['Mỗi bong bóng một chủ đề, màu của chủ đề (như thanh tỷ lệ của Hành trình), diện tích theo số từ. <b>Tối đa 6 bong bóng</b> và một bong bóng xám "+N" cho phần còn lại: 60 chủ đề vẫn cùng hình.', 'Mọi bong bóng có một dòng chú thích bên dưới (tên và số từ), kể cả bong bóng xám: không bắt người học đoán màu nào là gì.', 'Bong bóng bật lên lần lượt, lớn trước. Dòng "Học hết n chủ đề" chỉ khi có (<code>finishedInPeriod</code>), dùng Spot "done" (hũ) như Trang chủ.']),
+    yrFrame('11.5', 'Từ lội ngược dòng', yrComeback(4), ['<b>Trang cảm xúc nhất.</b> Bốn lần quên hiện lần lượt, mỗi lần ô từ Coral lắc; lần nhớ cuối, ô lật sang Green và cả trang chuyển từ Coral 50 sang Green 50. Coral chỉ có trong khoảnh khắc này, đúng nghĩa của nó (sai).', 'Chấm ghi ngày (3/4, 18/6…), không ghi "T4": T4 trong app là Thứ Tư.', 'Chọn từ: nghĩa có nhiều lần quên nhất trong năm (<code>failed_recall</code>, <code>failed_recognition</code>) mà lần gần nhất nhớ; hoà thì lần nhớ muộn hơn. Không có từ nào như vậy thì bỏ trang.', 'Câu cuối nói đúng tín hiệu của lần nhớ đó: "nhớ ngay mà không cần gợi ý" chỉ khi là <code>unaided_recall</code>; có gợi ý thì "đã nhớ ra".']),
+    yrFrame('11.6', 'Ôn tập và thành thạo', yrReview(5), ['Gộp hai thẻ cũ (ôn tập, thành thạo) thành một trang: cả hai nói về trí nhớ.', 'Thẻ ôn tập (thẻ trắng mép Green, như hình phần Ôn tập) thay cho hũ, vì hũ là "đã học xong" (9.2, 11.4). Không khoen: chồng thẻ nằm ngay trên card thành thạo.', '<b>Thẻ chính là con số:</b> số lớn không đếm riêng mà nhảy theo từng thẻ chạm chồng. Ba thẻ đầu chia chậm (đọc được từ, số 1, 2, 3), rồi tuốt nhanh như lướt một xấp bài (~1,1 giây, số nhảy theo), thẻ cuối nằm thẳng trên cùng đúng lúc số dừng ở 1.031. Chồng dày dần, tối đa 18 thẻ (11.6a, 11.6b).', 'Giảm chuyển động: chồng thẻ đầy và số cuối hiện ngay. Số từ thành thạo hiện khi thẻ cuối đã nằm yên.']),
+    yrFrame('11.7', 'Nhịp học', yrRhythm(6), ['<b>Mỗi tem là một tuần có học</b>, ghi rõ ngay trên lưới. Không vẽ ô trống cho tuần không học: như thẻ tem tuần, một tuần nghỉ không bao giờ trông như bị bỏ lỡ.', 'Tem đóng lần lượt (35 ms một tem), rồi dấu bưu điện của năm đập xuống góc lưới với số tuần đạt mục tiêu. Chưa tuần nào đạt thì không có dấu.', '52 tuần vẫn vừa 7 hàng. "Ngày học nhiều nhất" chỉ khi ngày đó hơn một ngày bình thường, như 7.1.']),
+    yrFrame('11.8', 'Giờ học', yrTime(7), ['Mặt đồng hồ 24 giờ (0 giờ ở trên), mỗi giờ một vạch dài theo số buổi; khung giờ chiếm nhiều nhất tô Blue 500. Chấm Sun chạy vòng quanh rồi dừng ở giờ nhiều nhất.', 'Bốn khung: sáng 5–12, chiều 12–18, tối 18–23, khuya 23–5. Giờ là giờ bắt đầu buổi học, theo múi giờ của người học. Không gán "kiểu người học": chỉ nói khung giờ.', 'Cần ít nhất 5 buổi học, ít hơn thì bỏ trang (một luật, ghi trong year-in-review.md).']),
+    yrFrame('11.9', 'Phát âm', yrSpeaking(8), ['Chỉ khi có lần đọc trong năm. Spot micro trên nền trắng, hai vòng thở Green 200 phía sau.', 'Điểm cao nhất ghi "của bạn" (mọi thời gian) vì backend chỉ giữ điểm cao nhất, không theo năm. Vòng điểm cùng kiểu với vòng điểm của bài đọc to.', 'Không có chữ nào nói luyện nói làm tăng tiến độ.']),
+    yrFrame('11.10', 'Nỗ lực', yrEffort(9), ['Nền Sun 400 (LP, thành tựu), chữ Sun 900. Huy hiệu Tier bật lên; có nhiều Tier mở trong năm thì hiện Tier cao nhất.', 'Thẻ hạng chỉ khi người học có tuần được xếp hạng; luôn kèm số người trên bảng tuần đó (từ <code>weekly_rank_snapshots</code>).']),
+    yrFrame('11.11', 'Tranh ghép', yrPuzzle(10), ['Tường ngà của phòng tranh (10.17) để trang này nhận ra ngay. Các bức hoàn thành trong năm được treo lần lượt, đung đưa một nhịp như <code>galleryHang</code>.', '<b>Treo hết các bức của năm</b>, không có ô "+N": một bộ năm khoảng 12 bức, 4 bức một hàng (3 hàng); năm hiếm hoi xong hơn 12 bức thì 6 bức một hàng để tường không cao thêm. Chưa bức nào xong mà có mảnh: chỉ số mảnh, không tranh.']),
+    yrFrame('11.12', 'Chia sẻ · bộ tem của năm', yrSharePage(11), ['<b>Ảnh chia sẻ là bộ tem kỷ niệm năm 2027 của chính người học</b>, dán trên trang album màu ngà (cùng tường ngà của phòng tranh): điểm kết của cuốn sổ tem. Một món đồ để khoe, không phải bảng số.', '<b>Tem lớn</b> răng cưa thật, nền dệt bằng chính các từ người học đã học trong năm (từ lội ngược dòng và từ đầu tiên sáng lên), nên ảnh của mỗi người một khác; giữa là số từ mới, góc là "mệnh giá" 2027.', '<b>Ba tem nhỏ</b> cùng bộ: số ngày học (Ink), chủ đề số 1 (Sun), từ lội ngược dòng (Green, tem nằm ngang để từ dài vẫn đủ chỗ; chữ tự co theo độ dài). Dấu bưu điện mực đen đóng qua góc tem lớn.', '<b>Họa tiết khắc một màu</b> như nhành lá của tem tuần, cùng màu chữ của tem, mờ 30%, bị mép khung cắt ở góc phải; chữ căn trái để không chồng lên. Ngày học: nhành lá. Chủ đề: icon của chủ đề (<code>iosIcon</code> từ catalog), nên chủ đề nào cũng có tem mà không phải vẽ riêng. Từ lội ngược dòng: vòng mũi tên của Ôn tập. Mỗi tem có một đường khung mảnh bên trong; tem lớn có khung đôi.', 'Chuyển động: tem lớn đóng xuống, ba tem nhỏ lần lượt, rồi dấu bưu điện đập xuống; hai nút hiện sau cùng. Ảnh xuất ra là trạng thái cuối.', 'Story 9:16 hoặc Vuông 1:1 (segmented control hệ thống). "Chia sẻ" mở share sheet của iOS; "Lưu ảnh" lưu vào Ảnh. Không tên, không email; dịch theo ngôn ngữ app, tiếng Ả Rập lật trái phải.']),
+  ]),
+  flow('flow-year-editions', 'Luồng 11 · Qua các năm (đợt phát hành)', 'Mỗi năm một đợt phát hành mới, như tem bưu chính: <b>khung giữ nguyên</b> (cách đi trang, quy tắc bỏ trang, trợ năng, nghĩa của màu), <b>diện mạo đổi</b> (màu của đợt, hoa văn bìa, dáng và nền tem, kiểu biểu đồ, dấu bưu điện, giấy album), <b>nội dung thêm bớt</b> theo dữ liệu của năm. Mỗi cặp: trái 2027, phải 2028 (đợt mẫu: Green, vòng chữ, tem vuông, chấm in). Chi tiết ở year-in-review.md §6.', [
+    frame('11.E0a', '2027 · card Trang chủ', home(false, false, yrHomeCard())),
+    frame('11.E0b', '2028 · card Trang chủ', home(false, false, yrHomeCard28()), ['Cùng chỗ, cùng cấu trúc (eyebrow, năm, một dòng số, nút trắng), đổi màu của đợt và hoa văn: vòng chữ thay cho tem rời, tem vuông của đợt 2028.', 'Màu của đợt chỉ ở card này, bìa và bộ tem: những chỗ không mang nghĩa dữ liệu.']),
+    yrFrame('11.E1a', '2027 · bìa', yrCover(0)),
+    yrFrame('11.E1b', '2028 · bìa', yrCover28(0), ['Các từ đã học năm nay chạy trên những vòng tròn đồng tâm quanh Syllie, quay rất chậm (một vòng 2 phút; giảm chuyển động: đứng yên). Các chữ số của năm bật lên thay vì trồi lên.', 'Dòng phụ có thể nói đây là năm thứ mấy của người học: chỉ từ năm thứ hai.']),
+    yrFrame('11.E2a', '2027 · từ vựng', yrWords(1)),
+    yrFrame('11.E2b', '2028 · từ vựng', yrWords28(1), ['<b>Dữ liệu vẫn Blue</b> (tiến độ), vì nghĩa màu thuộc về khung. Đợt 2028 đổi cách in: mỗi tháng là một cột chấm, một chấm = 20 từ, có chú thích ngay trên biểu đồ; trang có nền chấm lưới.', 'Số chấm có trần: chọn giá trị của một chấm để tháng nhiều nhất ≤ 12 chấm (20, 50, 100… từ), nên 12.480 từ vẫn cùng hình.']),
+    yrFrame('11.E3a', '2027 · bộ tem', yrSharePage(11)),
+    yrFrame('11.E3b', '2028 · bộ tem', yrSharePage28(11), ['Đợt 2028: tem lớn vuông, nền là các vòng chữ, số ở giữa; dấu bưu điện mực Green, đóng góc trên. Giấy album trắng chấm lưới thay cho giấy ngà kẻ dòng.', '<b>Bộ tem đổi theo năm của người học:</b> năm nay có thêm tem luyện nói (micro) và tem tranh ghép, vì năm 2028 người này đã dùng hai tính năng đó. Tem chủ đề lấy màu và icon của chủ đề số 1 năm nay.', '<b>Sưu tầm:</b> tem năm 2027 dán nhỏ ở góc trang; các bộ cũ nằm trong album tem ở Hồ sơ (chưa vẽ).']),
+  ]),
+  flow('flow-year-album', 'Luồng 11 · Album tem (Hồ sơ)', 'Mọi bộ tem đã phát hành nằm trong Hồ sơ, cạnh Bộ sưu tập tranh: hai thứ người học sưu tầm được. Hết mùa (sau 31/1) card ở Trang chủ biến mất, nhưng năm nào cũng xem lại được từ đây.', [
+    frame('11.A1', 'Hồ sơ · có Album tem', profile('premium', `${pzShelf(4, 5)}<div class="mt-8">${yrAlbumShelf()}</div>`), [
+      'Ngay dưới Bộ sưu tập tranh. Mỗi năm là tem lớn của năm đó, đúng đợt phát hành của nó (2027 Blue chữ nhật, 2028 Green vuông), đặt trên dải giấy album ngà; dưới là năm.',
+      'Tiêu đề đếm số bộ. Tối đa 3 năm mới nhất, rồi ô "+N" (11.A1a): khối không dài thêm dù học bao nhiêu năm. "Xem tất cả" mở 11.A2; chạm một tem mở thẳng năm đó (11.A3).',
+      'Chỉ hiện khi có ít nhất một bộ. Một bộ có từ 1/12 của năm đó, nếu năm ấy có ít nhất một ngày học; trong tháng 12 bộ của năm đang chạy còn đổi theo số liệu, từ 1/1 thì đứng yên.',
+    ], 1700),
+    frame('11.A1a', 'Album tem · nhiều năm', `${status()}<div class="flex-1 px-6 pt-6">${yrAlbumShelf([2035, 2034, 2033].map((y, k) => ({ ...YR_YEARS[k % 2], y: y, ed: YR_YEARS[k % 2].y })), 5)}<p class="mt-6 text-[13px] text-ink-500">Tám năm (2028–2035): ba tem mới nhất và "+5". Tem mỗi năm theo đợt phát hành của năm đó (ở đây mượn hai đợt mẫu).</p></div>`),
+    go('Xem tất cả'),
+    frame('11.A2', 'Album tem', yrAlbumPage(), [
+      'Trang con của Hồ sơ, nút quay lại của iOS. Mỗi năm một dòng: trang album của năm đó thu nhỏ (chính ảnh chia sẻ), năm, hai số chính. Mới nhất trên cùng; năm đang trong mùa có pill "Mới".',
+      'Nhiều năm thì danh sách cuộn, mỗi năm một dòng cao bằng nhau. Không lọc, không nhóm: mỗi năm chỉ có một bộ.',
+    ]),
+    go('Chạm một năm'),
+    yrFrame('11.A3', 'Một năm trong album', yrAlbumYear(), [
+      'Sheet toàn màn (✕). Bộ tem cỡ thật, như lúc phát hành.',
+      '<b>"Xem lại năm 2027"</b> mở lại cả luồng của năm đó, đúng đợt phát hành của nó (chuyển động chạy lại). Đây là lối vào duy nhất sau mùa.',
+      'Chia sẻ và Lưu ảnh cạnh nhau (cặp nút, khe 16pt), dưới nút chính.',
+    ]),
+  ]),
+  flow('flow-year-cases', 'Luồng 11 · Các trường hợp dữ liệu', 'Cùng một luật cho mọi trang: không có gì để nói thì bỏ trang (11.C). Mỗi trang dưới đây giữ nguyên hình dạng từ 9 từ tới 12.480 từ.', [
+    yrFrame('11.3a', 'Vé hành trình · ít (9 từ, 7 ngày)', yrFirstLast(2, YR_DATA.little), ['Cùng tấm vé: chỉ số đổi.']),
+    yrFrame('11.3b', 'Vé hành trình · rất nhiều (12.480 từ)', yrFirstLast(2, YR_DATA.huge), ['Số 5 chữ số vẫn vừa cuống vé; từ dài (serendipity) co chữ.']),
+    yrFrame('11.6a', 'Ôn tập · ít (9 từ)', yrReview(5, 9, 23, 0), ['Ít hơn 19 từ: mỗi từ một thẻ, số đếm đúng từng thẻ (1, 2, … 9), chia nhanh hơn để cả cảnh không quá 2,5 giây. Chưa từ nào thành thạo thì không có card thành thạo.']),
+    yrFrame('11.6b', 'Ôn tập · rất nhiều (12.480 từ)', yrReview(5, 12480, 96310, 8204), ['Cùng hình với 1.031: chồng tối đa 18 thẻ, nên chỉ số đổi. Đoạn tuốt nhanh vẫn ~1,1 giây; số nhảy theo từng thẻ.']),
+    yrFrame('11.2a', 'Từ vựng · ít (bắt đầu 20/12)', yrWords(1, YR_DATA.little), ['Một cột tháng 12, 11 tháng trước để trống với nhãn nhạt: thấy ngay là mới bắt đầu, không phải học ít. Không dòng "tháng nhiều nhất" khi chỉ có một tháng.']),
+    yrFrame('11.2b', 'Từ vựng · rất nhiều', yrWords(1, YR_DATA.huge), ['Số 5 chữ số thu về 80pt. Đủ 12 cột.']),
+    yrFrame('11.4a', 'Chủ đề · một chủ đề', yrTopics(3, YR_DATA.little), ['Một bong bóng ở giữa, một dòng chú thích.']),
+    yrFrame('11.4b', 'Chủ đề · 60 chủ đề, tên dài', yrTopics(3, YR_DATA.huge), ['Vẫn 6 bong bóng và "+54"; tên dài cắt "…" trong chú thích. Chín chủ đề học hết: nêu hai, rồi "và 7 chủ đề khác".']),
+    yrFrame('11.7a', 'Nhịp học · ít', yrRhythm(6, YR_DATA.little), ['Một tem, không dấu bưu điện (tuần đang dở chưa tính là trượt hay đạt), không dòng tuần đạt mục tiêu, không "ngày nhiều nhất".']),
+    yrFrame('11.7b', 'Nhịp học · cả năm', yrRhythm(6, YR_DATA.huge), ['52 tem, 7 hàng: trần của lưới.']),
+    yrFrame('11.10a', 'Nỗ lực · số rất lớn', yrEffort(9, YR_DATA.huge.lp), ['6 chữ số: 68pt.']),
+    yrFrame('11.12a', 'Chia sẻ · vuông', yrSharePage(11, YR_DATA.full, true), ['1:1: tem lớn bên trái, ba tem nhỏ xếp dọc bên phải, cùng kích thước nên từ lội ngược dòng co chữ.']),
+    yrFrame('11.12b', 'Chia sẻ · ít dữ liệu', yrSharePage(11, YR_DATA.little), ['Không có từ lội ngược dòng: bộ còn hai tem. Tem lớn vẫn dệt từ các từ đã học (ít từ thì lặp lại).']),
+    frame('11.C', 'Trang nào hiện khi nào', `${status()}<div class="flex-1 px-6 pt-6 overflow-hidden">
+      <h2 class="h-sheet">Một luật cho mọi trang</h2><p class="mt-2 text-[15px] text-ink-600">Trang không có gì để nói thì bỏ. Người học ít dữ liệu nhận bộ ngắn hơn, không phải bộ khác.</p>
+      <div class="mt-6 card">${[['Mở đầu', 'Luôn có'], ['Từ vựng', 'Có từ mới'], ['Từ đầu tiên và mới nhất', 'Có từ mới'], ['Chủ đề', 'Có từ mới'], ['Từ lội ngược dòng', 'Có từ quên ≥ 2 lần, lần cuối nhớ'], ['Ôn tập và thành thạo', 'Có lượt ôn'], ['Nhịp học', 'Luôn có'], ['Giờ học', 'Từ 5 buổi học'], ['Phát âm', 'Có lần đọc'], ['Nỗ lực', 'LP > 0'], ['Tranh ghép', 'Đặt ít nhất 1 mảnh'], ['Chia sẻ', 'Luôn có']]
+        .map(([a, b]) => `<div class="row min-h-[48px]"><span class="flex-1 font-semibold text-[15px]">${a}</span><span class="text-[13px] text-ink-500 text-right max-w-[150px]">${b}</span></div>`).join('')}</div>
+      <p class="mt-4 text-[13px] text-ink-500">Bộ ngắn nhất (học 1 ngày, vài từ): Mở đầu, Từ vựng, Từ đầu tiên, Chủ đề, Nhịp học, Chia sẻ.</p></div>`),
+  ]),
 ].join('');
 
 document.querySelectorAll('[data-pz]').forEach(b => b.addEventListener('click', () => pzStart(+b.dataset.pz)));
@@ -3659,7 +4393,21 @@ document.getElementById('sound-controls').innerHTML = (() => {
   </div>`;
 })();
 hydrateIcons();
+yrInit();
+yrRingsBake();
 mountCelebrations().catch(e => console.warn(e));
+/* Frames out of view hold their CSS animations and their Rive canvases; they resume when scrolled back. */
+(() => {
+  const seen = new IntersectionObserver(entries => entries.forEach(e => {
+    e.target.classList.toggle('anim-off', !e.isIntersecting);
+    
+  }), { rootMargin: '200px' });
+  document.querySelectorAll('.frame').forEach(f => { f.classList.add('anim-off'); seen.observe(f); });
+  let idle;
+  const panning = () => { document.body.classList.add('is-panning'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove('is-panning'), 180); };
+  const vp = document.getElementById('viewport');
+  ['wheel', 'pointermove', 'gesturechange'].forEach(t => vp.addEventListener(t, e => { if (t !== 'pointermove' || e.buttons) panning(); }, { passive: true }));
+})();
 </script>
 <script>
 /* ===================== CANVAS: pan & zoom like Figma ===================== */

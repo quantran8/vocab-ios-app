@@ -21,7 +21,7 @@ extension MotionTokens {
     static let mapCalloutBob = Animation.easeInOut(duration: 0.9).repeatForever(autoreverses: true)
 }
 
-/// The puzzle gallery (docs/ui-mockup.html 10.17).
+/// The puzzle gallery (design/ui-design-mockup/ui-mockup.html 10.17).
 extension MotionTokens {
     /// A picture being hung: it settles from a small tilt with one swing.
     static let galleryHang = Animation.spring(response: 0.7, dampingFraction: 0.45)

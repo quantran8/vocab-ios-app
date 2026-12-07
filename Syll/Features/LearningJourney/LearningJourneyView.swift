@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Pushed from Home's journey card (docs/ui-mockup.html, 7.1): the period control under the title scopes the
+/// Pushed from Home's journey card (design/ui-design-mockup/ui-mockup.html, 7.1): the period control under the title scopes the
 /// whole page: the vocabulary (total + one bar of new words per bucket), the period's newest words as tiles (the
 /// whole list opens in `JourneyWordsSheet`, 7.3), and three activity highlights. Every block keeps its shape in
 /// Week, Month and All; nothing is drawn once per day or per topic (DESIGN_SYSTEM 3.11). History only; it starts

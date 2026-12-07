@@ -1,6 +1,6 @@
 import SwiftUI
 
-// App redesign v1 (docs/ui-mockup.html): 60 white · 30 Ink · 10 accent.
+// App redesign v1 (design/ui-design-mockup/ui-mockup.html): 60 white · 30 Ink · 10 accent.
 // The ramps are the source of truth; the semantic names below map onto them.
 extension Color {
     // MARK: Ramps
@@ -129,7 +129,7 @@ extension Color {
     static let rewardSurface = Color.sun50
     static let rewardInk = Color.sun800
 
-    // Puzzle picture gallery only (docs/ui-mockup.html 10.17–10.17c): an ivory wall, outside the five ramps on purpose, so
+    // Puzzle picture gallery only (design/ui-design-mockup/ui-mockup.html 10.17–10.17c): an ivory wall, outside the five ramps on purpose, so
     // the pictures hang like in a gallery; a light step from the white canvas, never a dark room.
     static let galleryWall = Color(hex: 0xF5F0E6)
     /// The frame's mat (warm paper white), its bevelled core, and an empty window for a picture not reached yet.

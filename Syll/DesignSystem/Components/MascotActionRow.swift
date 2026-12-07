@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Syllie in the grid's first column, the action in the other three, both on the bottom edge
-/// (docs/DESIGN_SYSTEM.md 4.3). Takes exactly two subviews.
+/// (design/DESIGN_SYSTEM.md 4.3). Takes exactly two subviews.
 struct MascotActionRow: Layout {
     private static let columns: CGFloat = 4
 

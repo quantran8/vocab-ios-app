@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Sheet adding any word to the learning path. The whole flow stays in this one sheet: type the word, the lookup,
 /// what the backend found, editing it or looking for another meaning, and the confirmation are steps pushed inside
-/// it, each with a round back (‹) and close (✕) button (docs/ui-mockup.html, frames 3.1–3.7).
+/// it, each with a round back (‹) and close (✕) button (design/ui-design-mockup/ui-mockup.html, frames 3.1–3.7).
 struct AddWordView: View {
     @Environment(CustomWordStore.self) private var store
     @Environment(SpeechPlayer.self) private var speech
@@ -340,7 +340,7 @@ private struct InvalidWord: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // A small Scene mid-flow, the typed text right under it (3.7, docs/DESIGN_SYSTEM.md §4.7).
+            // A small Scene mid-flow, the typed text right under it (3.7, design/DESIGN_SYSTEM.md §4.7).
             IllustrationScene(art: .tumbledCubes, height: 160)
             if !text.isEmpty {
                 Text(verbatim: text)

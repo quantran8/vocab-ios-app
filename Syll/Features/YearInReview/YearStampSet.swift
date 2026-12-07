@@ -1,7 +1,7 @@
 import Photos
 import SwiftUI
 
-// The year's stamp set (docs/ui-mockup.html 11.12): the share image, and the album's picture of a year.
+// The year's stamp set (design/ui-design-mockup/ui-mockup.html 11.12): the share image, and the album's picture of a year.
 
 /// A stamp's punched outline at any size: half-round holes of `toothRadius`, equally spaced, a whole tooth at each corner.
 struct YearPerforatedShape: Shape {

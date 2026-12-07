@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Year in Review Home card backgrounds (docs/ui-mockup.html 11.0), one per issue, into the asset catalog.
+"""The Year in Review Home card backgrounds (design/ui-design-mockup/ui-mockup.html 11.0), one per issue, into the asset catalog.
 
 The art only. The year, numbers, stickers and button are drawn by `YearReviewHomeCard` on top, on a 342 × 320 grid, so
 the art must keep that ratio and the safe zones of the brief (docs/year-in-review.md §6).

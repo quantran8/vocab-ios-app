@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-// System San Francisco; identity comes from weight. Sizes follow docs/ui-mockup.html and
+// System San Francisco; identity comes from weight. Sizes follow design/ui-design-mockup/ui-mockup.html and
 // scale with Dynamic Type (sizes without an exact text style scale relative to the nearest one).
 enum Typography {
     /// Screen titles: 34 extrabold, tracking `displayTracking`.

@@ -8,10 +8,10 @@
 <!-- Rive web runtime: the celebration frames play the real CelebrateV2 artboard of syllie.riv. -->
 <script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.48.0/rive.js"></script>
 <!-- syllie.riv as base64, for opening this file straight from disk (file:// cannot fetch). Regenerate after exporting:
-     printf 'window.SYLLIE_RIV="%s";\n' "$(base64 -i Syll/Resources/Animations/syllie.riv)" > docs/syllie-riv.js -->
+     printf 'window.SYLLIE_RIV="%s";\n' "$(base64 -i Syll/Resources/Animations/syllie.riv)" > design/ui-design-mockup/syllie-riv.js -->
 <script src="syllie-riv.js"></script>
 <script>
-/* Grid (docs/DESIGN_SYSTEM.md 4.3): padding, margin and gaps only know 4 · 8 · 12 · 16 · 24 · 32, so an off-grid class does
+/* Grid (design/DESIGN_SYSTEM.md 4.3): padding, margin and gaps only know 4 · 8 · 12 · 16 · 24 · 32, so an off-grid class does
    nothing. d3/d4 = 8 clear of a tile's 3 pt or a button's 4 pt depth edge. Arbitrary values are iOS chrome, optical
    nudges or leftover room. */
 const STEPS = { 0: '0px', px: '1px', 1: '4px', 2: '8px', 3: '12px', 4: '16px', 6: '24px', 8: '32px', d3: '11px', d4: '12px' };
@@ -76,8 +76,8 @@ tailwind.config = {
   background-image: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.85) 50%, transparent 58%), linear-gradient(90deg, #7C4FF0, #FF7559);
   background-size: 300% 100%, 100% 100%; background-repeat: no-repeat; animation: premiumShimmer 4s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .premium-word { animation: none; background-image: linear-gradient(90deg, #7C4FF0, #FF7559); background-size: 100% 100%; } }
-/* Year in Review (flow 11): every entrance runs only under .yr-run, which yrPlay() restarts; without it a page shows its
-   end state. Reduce Motion: no movement at all, numbers shown final (yrCount). */
+/* Year in Review (flow 11): every animation, loops included, runs only under .yr-run, which yrPlay() adds on a press
+   (the frame's button or a tap on 11.P), never on scroll; without it a page shows its end state. Reduce Motion: no movement at all, numbers shown final (yrCount). */
 @keyframes yrRise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes yrPop { 0% { opacity: 0; transform: scale(.5); } 70% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
 @keyframes yrGrow { from { transform: scaleY(0); } to { transform: none; } }
@@ -120,8 +120,8 @@ tailwind.config = {
 .yr-run .a-deal { animation: yrDeal .6s cubic-bezier(.2,.8,.3,1) var(--d, 0ms) both; }
 .yr-run .a-sweep { animation: yrSweep 1.6s cubic-bezier(.4,0,.2,1) var(--d, 0ms) both; }
 .yr-run .a-ring { animation: yrRing 1.3s cubic-bezier(.2,.8,.2,1) var(--d, 0ms) both; }
-.a-float { animation: yrFloat var(--t, 6s) ease-in-out var(--d, 0ms) infinite; }
-.a-pulse { animation: yrPulse 2s ease-out var(--d, 0ms) infinite; }
+.yr-run .a-float { animation: yrFloat var(--t, 6s) ease-in-out var(--d, 0ms) infinite; }
+.yr-run .a-pulse { animation: yrPulse 2s ease-out var(--d, 0ms) infinite; }
 .yr-svg { transform-box: fill-box; transform-origin: center; }
 .yr-run .cb-page { animation: yrCbPage 4s linear both; }
 .yr-run .cb-tile { animation: yrShake .45s ease .9s, yrShake .45s ease 1.6s, yrShake .45s ease 2.3s, yrShake .45s ease 3s, yrFlip .6s ease 3.55s; }
@@ -260,7 +260,7 @@ body.yr-muted .yr-on { display: none; } body.yr-muted .yr-off { display: block; 
   <!-- Page intro -->
   <section class="max-w-[780px]">
     <h1 class="text-[40px] font-extrabold tracking-[-1.4px]">UI mockup</h1>
-    <p class="mt-3 text-[16px] leading-relaxed text-ink-600">Mọi màn của app, xếp theo luồng, trên grid 4 cột (lề 24, màn luyện tập 16, khe 16, thang 4 · 8 · 12 · 16 · 24 · 32). Quy tắc nằm ở <a class="link" href="DESIGN_SYSTEM.md">DESIGN_SYSTEM.md</a>; sửa UI thì sửa cả app, file này và tài liệu đó trong cùng một thay đổi. Góc dưới bên trái bật/tắt lưới cột (G), khoảng cách (S) và ghi chú (N).</p>
+    <p class="mt-3 text-[16px] leading-relaxed text-ink-600">Mọi màn của app, xếp theo luồng, trên grid 4 cột (lề 24, màn luyện tập 16, khe 16, thang 4 · 8 · 12 · 16 · 24 · 32). Quy tắc nằm ở <a class="link" href="../DESIGN_SYSTEM.md">DESIGN_SYSTEM.md</a>; sửa UI thì sửa cả app, file này và tài liệu đó trong cùng một thay đổi. Góc dưới bên trái bật/tắt lưới cột (G), khoảng cách (S) và ghi chú (N).</p>
   </section>
 
   <!-- ===================== FOUNDATIONS ===================== -->
@@ -436,7 +436,7 @@ function hydrateIcons() {
     el.classList.add('inline-block'); el.setAttribute('data-done', '');
   });
 }
-const SYLLIE = "../Syll/Resources/Assets.xcassets/LaunchSyllieV2.imageset/LaunchSyllieV2@2x.png";
+const SYLLIE = "../../Syll/Resources/Assets.xcassets/LaunchSyllieV2.imageset/LaunchSyllieV2@2x.png";
 const MARK = { everyday: "#2F9BF4", ielts: "#F0458A", business: "#14B8A6", toeic: "#FF8A1F", mine: "#FFB800" };
 
 /* ---------- board helpers ---------- */
@@ -484,8 +484,8 @@ const ILLO = (() => {
   };
 
   /* ---------- objects ---------- */
-  /* Every illustration is loaded from docs/illustrations/*.svg, generated by .claude/skills/syll-illustration/gen.py. */
-  const svgArt = (file, x, y, w, h) => `<image href="illustrations/${file}.svg" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  /* Every illustration is loaded from design/illustrations/*.svg, generated by .claude/skills/syll-illustration/gen.py. */
+  const svgArt = (file, x, y, w, h) => `<image href="../illustrations/${file}.svg" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 
   /* ---------- Spots: [art, viewBox] ---------- */
   const SPOTS = {
@@ -654,7 +654,7 @@ function journeyDetailV2() {
 }
 /* 6.6: the upgrade card leads with a small copy of the paywall's key visual instead of the crown badge. */
 /* 6.6: the chest, closed (gen.py: chest-spot). */
-const pwKeyMini = () => `<img src="illustrations/chest-spot.svg" alt="" class="w-[84px] h-[60px] shrink-0 object-contain">`;
+const pwKeyMini = () => `<img src="../illustrations/chest-spot.svg" alt="" class="w-[84px] h-[60px] shrink-0 object-contain">`;
 function profileV2() {
   const card = profileUpgradeCard();
   const head = /<div class="flex items-center gap-2\.5 text-\[18px\][\s\S]*?Nâng cấp Premium<\/div>/;
@@ -662,7 +662,7 @@ function profileV2() {
 }
 /* 6.7a: the paywall's chest, thrown open, replaces Syllie: the learner now has what that picture promised. */
 function redeemDoneV2() {
-  return redeemSheet(true).replace(`<img src="${SYLLIE}" alt="" class="w-[150px]">`, `<img src="illustrations/chest-open.svg" alt="" class="h-[170px]">`);
+  return redeemSheet(true).replace(`<img src="${SYLLIE}" alt="" class="w-[150px]">`, `<img src="../illustrations/chest-open.svg" alt="" class="h-[170px]">`);
 }
 /* 3.7 */
 function addInvalidV2() {
@@ -887,7 +887,7 @@ function replayCel(btn) {
 }
 /* CelebrateV2 has a `play` trigger; the older Celebrate (10.13) has no view model, so it is reset to its first frame. */
 function playCel(el) {
-  if (el?.dataset.mood) return el._rive?.viewModelInstance?.trigger('react')?.trigger();
+  if (el?.dataset.mood) { el._rive?.play(); return el._rive?.viewModelInstance?.trigger('react')?.trigger(); }
   if (el?.dataset.artboard) el._rive?.reset({ artboard: el.dataset.artboard, stateMachines: el.dataset.artboard, autoplay: true });
   else el?._rive?.viewModelInstance?.trigger('play')?.trigger();
 }
@@ -926,10 +926,10 @@ function celebrate({ variant = 'v1', kind = 'learn', perfect = false } = {}) {
    celebration canvas. Each one plays from the start when its frame scrolls into view. */
 async function syllieRiv() {
   try {
-    const res = await fetch('../Syll/Resources/Animations/syllie.riv');
+    const res = await fetch('../../Syll/Resources/Animations/syllie.riv');
     if (res.ok) return await res.arrayBuffer();
   } catch (e) { /* file:// */ }
-  if (!window.SYLLIE_RIV) throw new Error('syllie.riv not found: serve the repo or regenerate docs/syllie-riv.js');
+  if (!window.SYLLIE_RIV) throw new Error('syllie.riv not found: serve the repo or regenerate design/ui-design-mockup/syllie-riv.js');
   return Uint8Array.from(atob(window.SYLLIE_RIV), ch => ch.charCodeAt(0)).buffer;
 }
 async function mountCelebrations() {
@@ -947,7 +947,7 @@ async function mountCelebrations() {
       const r = new rive.Rive({
         buffer: buffer.slice(0), canvas: el, artboard: 'Syllie', stateMachines: 'Syllie', autoplay: true, autoBind: true,
         layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
-        onLoad: () => { r.viewModelInstance?.enum('mood') && (r.viewModelInstance.enum('mood').value = el.dataset.mood); r.resizeDrawingSurfaceToCanvas(); seen.observe(el); r.pause(); },
+        onLoad: () => { r.viewModelInstance?.enum('mood') && (r.viewModelInstance.enum('mood').value = el.dataset.mood); r.resizeDrawingSurfaceToCanvas(); if (!el.closest('.yr-page')) seen.observe(el); r.pause(); },
       });
       el._rive = r;
       return;
@@ -1865,7 +1865,7 @@ function resetCode() {
    behind a white word card: "unlimited", its IPA, the Vietnamese meaning. Two small Sun sparkles. A grown-up, word-led image. */
 /* The Premium picture: the chest of word cards (Grape, Sun trim), lid lifted, cards peeking out (gen.py: chest-peek). */
 function pwKeyVisual(compact = false) {
-  return `<div class="shrink-0 flex justify-center" style="height:${compact ? 120 : 150}px"><img src="illustrations/chest-peek.svg" alt="" class="h-full"></div>`;
+  return `<div class="shrink-0 flex justify-center" style="height:${compact ? 120 : 150}px"><img src="../illustrations/chest-peek.svg" alt="" class="h-full"></div>`;
 }
 /* "Premium" in a headline: the word in the signature gradient Grape 500 → Coral 400 (the key visual's two outer cards), no background. */
 const pwMark = w => `<span class="premium-word">${w}</span>`;
@@ -2154,7 +2154,7 @@ const PZ_SET = 'bộ tranh năm 2027';
 const pzPoster = (w, gap = 4) => { const s = (w - gap * 2) / 3; return `<div class="grid grid-cols-3" style="width:${w}px;gap:${gap}px">${PZ_CROPS.map((crop, i) => `<span class="relative block overflow-hidden rounded-[8px]" style="width:${s}px;height:${s}px">${pzArt({ total: pzTotal(i), placed: pzFirst(pzTotal(i), pzTotal(i)), crop, S: s })}</span>`).join('')}</div>`; };
 let pzId = 0;
 const pzFirst = (total, n) => PZ[total].order.slice(0, n);
-const pzImage = ([x, y, s], clip = '') => `<image href="puzzle/whale-demo-mockup.jpg" x="${-x / s * PZ_SIZE}" y="${-y / s * PZ_SIZE}" width="${PZ_SIZE / s}" height="${PZ_SIZE / s}" preserveAspectRatio="none" ${clip ? `clip-path="url(#${clip})"` : ''}/>`;
+const pzImage = ([x, y, s], clip = '') => `<image href="../../docs/puzzle/whale-demo-mockup.jpg" x="${-x / s * PZ_SIZE}" y="${-y / s * PZ_SIZE}" width="${PZ_SIZE / s}" height="${PZ_SIZE / s}" preserveAspectRatio="none" ${clip ? `clip-path="url(#${clip})"` : ''}/>`;
 /* The picture at side S with `placed` pieces face up. Empty places keep their outline; small sizes only a light seam. */
 function pzArt({ total, placed, crop = PZ_FULL, S, glow = -1, fresh = -1, square = false }) {
   const all = pzPieces(total), done = placed.length === total, small = S < 150, id = `pz${++pzId}`;
@@ -2876,7 +2876,7 @@ function yrWords(i, d = YR_DATA.full) {
    it stays parked at the destination. One object, same shape from 9 to 12.480 words. */
 const YR_TRIP = { start: 900, flight: 2400, w: 270, h: 72 };
 const yrDayOfYear = dm => { const [d, m] = dm.split('/').map(Number); return Math.round((Date.UTC(2027, m - 1, d) - Date.UTC(2027, 0, 1)) / 864e5); };
-const yrPlaneSvg = '<img src="illustrations/plane-fly.svg" alt="" class="block" style="width:40px;height:32px">';
+const yrPlaneSvg = '<img src="../illustrations/plane-fly.svg" alt="" class="block" style="width:40px;height:32px">';
 function yrTicket(d) {
   const { start, flight, w, h } = YR_TRIP, end = start + flight, days = yrDayOfYear(d.latest[2]) - yrDayOfYear(d.first[2]);
   const route = `M10 ${h / 2} L${w - 10} ${h / 2}`;
@@ -3287,7 +3287,7 @@ function yrAlbumYear(e = YR_YEARS[1]) {
 const YR_PAGES = [yrCover, yrWords, yrFirstLast, yrTopics, yrComeback, yrReview, yrRhythm, yrTime, yrSpeaking, yrEffort, yrPuzzle, yrSharePage];
 const yrPlayer = () => `<div class="yr-player absolute inset-0 cursor-pointer select-none">${YR_PAGES.map((p, k) => `<div class="yr-page absolute inset-0 ${k ? '' : 'on'}">${p(k)}</div>`).join('')}</div>`;
 const yrSolo = html => `<div class="yr-page yr-solo on absolute inset-0">${html}</div>`;
-const yrReplayBtn = '<button onclick="yrReplay(this)" class="mt-1 inline-flex items-center gap-1 h-7 px-3 rounded-full bg-ink-950 text-white text-[12px] font-bold">▶ Phát lại chuyển động</button>';
+const yrReplayBtn = '<button onclick="yrReplay(this)" class="mt-1 inline-flex items-center gap-1 h-7 px-3 rounded-full bg-ink-950 text-white text-[12px] font-bold">▶ Phát chuyển động</button>';
 const yrFrame = (id, label, html, notes = []) => `<div class="shrink-0 w-[390px]">${frame(id, label, yrSolo(html), notes)}${yrReplayBtn}</div>`;
 /* 11.0 Home's entry, in season only: the cover of the flow it opens (Blue 500, the year, stamps and the white postmark), static like every Home illustration. */
 const yrHomeCard = () => `<div class="mt-6 relative rounded-[20px] bg-blue-500 text-white overflow-hidden p-4">
@@ -3304,7 +3304,7 @@ const yrHomeCard = () => `<div class="mt-6 relative rounded-[20px] bg-blue-500 t
 /* 11.0 · Home card after Wrapped: big shapes cropped by the edge (the app draws them as the issue's image), the year
    oversized, cut-out stickers stuck on at angles, paper grain. The year, numbers and stickers are code in the app. */
 const yrHomeArt = (mt = 'mt-6') => `<div class="${mt} relative rounded-[20px] overflow-hidden" style="height:320px;background:#3E68DB">
-  <img src="../Syll/Resources/Assets.xcassets/YearReview/home-2027.imageset/home-2027@2x.jpg" alt="" class="absolute inset-0 w-full h-full">
+  <img src="../../Syll/Resources/Assets.xcassets/YearReview/home-2027.imageset/home-2027@2x.jpg" alt="" class="absolute inset-0 w-full h-full">
   <div class="absolute left-4 top-4 text-[11px] font-extrabold tracking-[1.6px] uppercase text-white">Syll · Năm học của bạn</div>
   <div class="absolute left-[8px] top-[26px] text-white font-black leading-none" style="font-size:128px;letter-spacing:-8px;text-shadow:0 2px 0 rgba(19,18,23,.15)">2027</div>
   <div class="absolute right-[18px] top-[132px] rotate-[14deg]">${stamp('', false, 46)}</div>
@@ -3357,12 +3357,10 @@ function yrPlay(page) {
 }
 const yrReplay = btn => yrPlay(btn.closest('.shrink-0').querySelector('.yr-page.on'));
 function yrInit() {
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { yrPlay(e.target); io.unobserve(e.target); } }), { threshold: .4 });
-  document.querySelectorAll('.yr-solo').forEach(p => io.observe(p));
   document.querySelectorAll('.yr-player').forEach(pl => {
-    io.observe(pl.querySelector('.yr-page.on'));
     const go = dir => {
       const pages = [...pl.querySelectorAll('.yr-page')], k = pages.findIndex(p => p.classList.contains('on'));
+      if (!pages[k].classList.contains('yr-run')) return yrPlay(pages[k]);
       const next = Math.max(0, Math.min(pages.length - 1, k + dir));
       if (next === k) return;
       pages[k].classList.remove('on'); pages[next].classList.add('on'); yrPlay(pages[next]);
@@ -3378,7 +3376,6 @@ function yrInit() {
       const r = pl.getBoundingClientRect();
       go((e.clientX - r.left) < r.width / 3 ? -1 : 1);
     });
-    pl.addEventListener('animationend', e => { if (e.animationName === 'yrFill' && e.target.closest('.yr-page.on')) go(1); });
   });
 }
 
@@ -4129,7 +4126,7 @@ document.getElementById('flows').innerHTML = [
       'Nghĩa người học đã tự sửa không có link: chỉ nội dung gốc mới đến tay biên tập viên.',
     ]),
   ]),
-  flow('flow-challenge', 'Luồng 10 · Thử thách ghép tranh', 'Cứ 2 ngày có học thì mở một lượt: ba chặng với 3 mạng, qua được thì ghép một mảnh tranh hoặc cược để lấy hai. Luật ở <a class="link" href="daily-challenge.md">daily-challenge.md</a>. Card ở Trang chủ (10.0) <b>push</b> màn chính (10.1) lên stack của Trang chủ, như Hành trình học; khối ở Hồ sơ (10.19) và Practice Lab vẫn mở trò chơi phủ toàn màn. Tranh là <b>ảnh demo</b>. Hàng này là một lượt liền mạch, từ Trang chủ đến lúc ghép xong hai mảnh.', [
+  flow('flow-challenge', 'Luồng 10 · Thử thách ghép tranh', 'Cứ 2 ngày có học thì mở một lượt: ba chặng với 3 mạng, qua được thì ghép một mảnh tranh hoặc cược để lấy hai. Luật ở <a class="link" href="../../docs/daily-challenge.md">daily-challenge.md</a>. Card ở Trang chủ (10.0) <b>push</b> màn chính (10.1) lên stack của Trang chủ, như Hành trình học; khối ở Hồ sơ (10.19) và Practice Lab vẫn mở trò chơi phủ toàn màn. Tranh là <b>ảnh demo</b>. Hàng này là một lượt liền mạch, từ Trang chủ đến lúc ghép xong hai mảnh.', [
     frame('10.0', 'Lối vào ở Trang chủ', home(false, false, `<div class="mt-4">${pzCard({ n: 0 })}</div>`), [
       'Ngay dưới Bài học hôm nay, cách 16pt: học trước, chơi sau.',
       'Cả card bấm được, không có nút: "Bắt đầu" bài học là nút Blue duy nhất của Trang chủ.',
@@ -4287,7 +4284,7 @@ document.getElementById('flows').innerHTML = [
     ], 1558),
     frame('10.18', 'Bốn khuôn cắt', pzCutsFrame(), ['Bốn khuôn dùng chung cho cả 12 bức, app tự cắt. Dưới mỗi tranh là ba mảnh đầu vào khay.', 'Càng nhiều mảnh thì hình càng gần giống nhau.']),
   ]),
-  flow('flow-year', 'Luồng 11 · Năm học của bạn (Year in Review)', 'Đề xuất, chưa làm. Nội dung và dữ liệu ở <a class="link" href="year-in-review.md">year-in-review.md</a>. Mở từ 1/12 đến 31/1, mỗi năm một lần, chỉ là lịch sử. Khái niệm: <b>cuốn sổ tem của năm</b>, dùng lại tem, dấu bưu điện và thẻ tem tuần đã có, để không giống app nào khác. Đây là vùng thứ ba được phủ màu cả màn (cùng paywall và phòng tranh, DESIGN_SYSTEM §7.x): mỗi trang một ramp theo đúng nghĩa của nó (Blue tiến độ, Green nhớ, Sun nỗ lực, Coral chỉ ở khoảnh khắc quên). Khung 11.P chạy thật: trang tự chạy, giữ để dừng, chạm 2/3 bên phải để sang trang, 1/3 bên trái để lùi.', [
+  flow('flow-year', 'Luồng 11 · Năm học của bạn (Year in Review)', 'Đề xuất, chưa làm. Nội dung và dữ liệu ở <a class="link" href="../../docs/year-in-review.md">year-in-review.md</a>. Mở từ 1/12 đến 31/1, mỗi năm một lần, chỉ là lịch sử. Khái niệm: <b>cuốn sổ tem của năm</b>, dùng lại tem, dấu bưu điện và thẻ tem tuần đã có, để không giống app nào khác. Đây là vùng thứ ba được phủ màu cả màn (cùng paywall và phòng tranh, DESIGN_SYSTEM §7.x): mỗi trang một ramp theo đúng nghĩa của nó (Blue tiến độ, Green nhớ, Sun nỗ lực, Coral chỉ ở khoảnh khắc quên). Khung 11.P chạy thật: trang tự chạy, giữ để dừng, chạm 2/3 bên phải để sang trang, 1/3 bên trái để lùi.', [
     frame('11.0', 'Trang chủ · trong mùa', home(false, false, yrHomeArt()), ['Học cách Wrapped làm card: mảng hình học lớn tương phản cắt tràn mép, một con số khổng lồ làm chủ bố cục, sticker cắt dán xoay lệch, vân hạt giấy phủ toàn card. Card duy nhất trên Trang chủ được phá quy ước card của app.',
       'Chỉ dùng ramp của Syll: nền Blue 500, vòng Coral 400 với các vòng tròn đồng tâm (đọc như dấu bưu điện của năm), cung Sun 300 và Ink 950 ghép nhau ở đáy. Không Grape.',
       'Nội dung là của người học: năm, sticker trắng "1.248 từ mới", sticker đen "164 ngày học", sticker Coral là từ lội ngược dòng (↺), con tem tuần dán nghiêng. Trang nào không có dữ liệu thì sticker đó bỏ (không có từ lội ngược dòng thì không có sticker Coral).',
@@ -4298,7 +4295,7 @@ document.getElementById('flows').innerHTML = [
     go('Chạm thẻ'),
     frame('11.P', 'Bản chạy thử · chạm để chuyển trang', yrPlayer(), [
       '<b>Chạm</b> 2/3 bên phải: trang sau; 1/3 bên trái: trang trước; vuốt xuống hoặc ✕: đóng. Mỗi trang chạy chuyển động của nó mỗi lần mở.',
-      '<b>Tự chạy (trong app):</b> mỗi trang chạy đủ lâu để xem chuyển động và đọc (bìa 5 giây, dữ liệu 6–8 giây, từ lội ngược dòng 9 giây), đoạn hiện tại đầy dần; giữ để dừng; không tự chạy khi bật VoiceOver, khi app ở nền, và ở trang chia sẻ cuối. Mockup không có chuyển động: chạm để chuyển trang.',
+      '<b>Tự chạy (trong app):</b> mỗi trang chạy đủ lâu để xem chuyển động và đọc (bìa 5 giây, dữ liệu 6–8 giây, từ lội ngược dòng 9 giây), đoạn hiện tại đầy dần; giữ để dừng; không tự chạy khi bật VoiceOver, khi app ở nền, và ở trang chia sẻ cuối. Mockup không tự chạy: chạm lần đầu chạy trang đang mở, các lần sau chuyển trang và chạy trang mới; khung 11.1–11.12 chạy bằng nút "▶ Phát chuyển động".',
       'Thanh trang: một đoạn mỗi trang, đoạn đã xem và đang xem tô kín. Số đoạn bằng số trang người học có (trang không có dữ liệu bị bỏ, xem 11.C).',
       'Âm thanh: tiếng đóng tem (11.7) và dấu bưu điện (11.7, 11.12) theo Cài đặt "Hiệu ứng âm thanh"; rung nhẹ mỗi lần đóng dấu. Không nhạc nền.',
       '<b>Giảm chuyển động:</b> mọi trang hiện ngay ở trạng thái cuối, số không chạy, Syllie đứng yên.',

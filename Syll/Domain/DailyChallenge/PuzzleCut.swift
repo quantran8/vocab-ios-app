@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 
 /// How a square picture is cut into 5, 8, 10 or 15 jigsaw pieces. The four cuts serve every picture. Pieces are numbered
-/// from 0, left to right, top to bottom. The same shapes are drawn in docs/ui-mockup.html (`pzPieces`).
+/// from 0, left to right, top to bottom. The same shapes are drawn in design/ui-design-mockup/ui-mockup.html (`pzPieces`).
 struct PuzzleCut {
     struct Piece: Identifiable {
         let id: Int

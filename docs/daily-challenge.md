@@ -4,7 +4,7 @@
 
 Tên cũ là "Thử thách mỗi ngày" (Daily Challenge). Code và tên file còn dùng tên cũ.
 
-**Màn hình:** Luồng 10 trong [ui-mockup.html](ui-mockup.html#flow-challenge).
+**Màn hình:** Luồng 10 trong [ui-mockup.html](../design/ui-design-mockup/ui-mockup.html#flow-challenge).
 
 Cứ 2 ngày có học thì mở một lượt chơi. Mỗi lượt khoảng 2 phút, trộn ba kiểu: nối từ, trọng âm, chính tả. Vượt qua cả ba thì được ghép một mảnh tranh, hoặc cược mảnh đó để lấy hai. Mỗi người có đề riêng, ghép từ các từ họ đã học.
 

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Creating an account with email and password (docs/ui-mockup.html, 0.3), pushed from the log-in screen
+/// Creating an account with email and password (design/ui-design-mockup/ui-mockup.html, 0.3), pushed from the log-in screen
 /// with the system back button. Once sent, the page turns into "Check your email" (0.4).
 struct SignUpView: View {
     private enum Field {

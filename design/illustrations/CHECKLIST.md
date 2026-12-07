@@ -1,10 +1,10 @@
 # Illustration: checklist
 
-Tiến độ vẽ các hình trong [illustration-inventory.md](../illustration-inventory.md) (màn nào dùng hình nào, dữ liệu
+Tiến độ vẽ các hình trong [illustration-inventory.md](../../docs/illustration-inventory.md) (màn nào dùng hình nào, dữ liệu
 ít/nhiều). Quy tắc vẽ: [DESIGN_SYSTEM.md §4.7](../DESIGN_SYSTEM.md). Hình sinh từ
 `.claude/skills/syll-illustration/gen.py`; xem trong [index.html](index.html).
 
-Một mục chỉ đánh dấu xong khi hình đã được chốt và gắn vào khung trong [ui-mockup.html](../ui-mockup.html).
+Một mục chỉ đánh dấu xong khi hình đã được chốt và gắn vào khung trong [ui-mockup.html](../ui-design-mockup/ui-mockup.html).
 
 ## Spot
 

@@ -2,7 +2,7 @@
 
 **Trạng thái:** đang làm. App đã có luồng 12 trang, ảnh chia sẻ, card Trang chủ trong mùa, nối `GET /v1/me/year-review` (backend FRONTEND_FLOW §20); vào thử từ Cài đặt → Year in Review (năm thật từ server, hoặc dữ liệu mẫu); Album tem trong Hồ sơ (11.A1–11.A3). Tên hiển thị chưa chốt; không dùng "Wrapped" (tên sản phẩm của Spotify).
 
-**Màn hình:** Luồng 11 trong [ui-mockup.html](ui-mockup.html#flow-year) (khung 11.P chạy thử được); quy tắc hình ảnh ở DESIGN_SYSTEM §7 "Năm học của bạn".
+**Màn hình:** Luồng 11 trong [ui-mockup.html](../design/ui-design-mockup/ui-mockup.html#flow-year) (khung 11.P chạy thử được); quy tắc hình ảnh ở DESIGN_SYSTEM §7 "Năm học của bạn".
 
 ## 1. Nguyên tắc
 

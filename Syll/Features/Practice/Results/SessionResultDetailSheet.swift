@@ -218,7 +218,7 @@ struct SessionResultDetailSheet: View {
                     .font(Typography.body.weight(.semibold))
                     .foregroundStyle(item.isExpansion ? Color.bodyInk : Color.ink)
                 if item.isExpansion {
-                    // The word is already known, so the meaning carries the stress (docs/DESIGN_SYSTEM.md 6.4).
+                    // The word is already known, so the meaning carries the stress (design/DESIGN_SYSTEM.md 6.4).
                     Text("\(Text(verbatim: item.gloss).fontWeight(.semibold).foregroundStyle(Color.ink)) · new meaning")
                         .font(Typography.micro)
                         .foregroundStyle(Color.mutedInk)

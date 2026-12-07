@@ -5,7 +5,7 @@ extension EnvironmentValues {
     @Entry var labPuzzle: DailyChallengeStore?
 }
 
-/// The Puzzle Challenge, full screen (docs/daily-challenge.md; flow 10 in docs/ui-mockup.html). The same screens serve the
+/// The Puzzle Challenge, full screen (docs/daily-challenge.md; flow 10 in design/ui-design-mockup/ui-mockup.html). The same screens serve the
 /// live game and the Practice Lab's trial; the store in the environment decides which.
 struct DailyChallengeView: View {
     var startsAt: DailyChallengeStore.Screen = .home

@@ -1,7 +1,7 @@
 import Photos
 import SwiftUI
 
-/// One set's pictures as a gallery wall (docs/ui-mockup.html 10.17–10.17c): an ivory wall, one framed picture at a time with a
+/// One set's pictures as a gallery wall (design/ui-design-mockup/ui-mockup.html 10.17–10.17c): an ivory wall, one framed picture at a time with a
 /// museum label, swiped along the wall. Opened from a finished picture of the collection; the pictures before and after it,
 /// finished or not, hang on the same wall. The collection presents it full screen: zooming out of the picture's tile on iOS 18
 /// and later (`galleryZoom`), sliding up and hanging the picture with a swing before that.

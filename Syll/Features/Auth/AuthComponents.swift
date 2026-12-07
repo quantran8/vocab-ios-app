@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Pieces shared by the log-in, sign-up and reset screens (docs/ui-mockup.html, flow 0).
+// Pieces shared by the log-in, sign-up and reset screens (design/ui-design-mockup/ui-mockup.html, flow 0).
 
 /// Syllie over the "Syll" wordmark, opening the log-in screen.
 struct AuthBrand: View {

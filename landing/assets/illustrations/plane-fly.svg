@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 -6 120 96">
+<path d="M128 44 49.06 57.11 36.27 81.13Z" fill="#3E68DB"/>
+<path d="M49.06 57.11 56.39 66.18 36.27 81.13Z" fill="#28449E"/>
+<path d="M128 44 70.25 64.23 36.27 81.13Z" fill="#3053C2"/>
+<path d="M128 44 19.45 18.86 49.06 57.11Z" fill="#92AEEF"/>
+<defs><clipPath id="ppw"><path d="M128 44 19.45 18.86 49.06 57.11Z"/></clipPath></defs><g clip-path="url(#ppw)" stroke="#BACCF6" stroke-width="2"><path d="M-6.02 24.46 140.13 58.45"/><path d="M-4.35 36.35 141.8 70.34"/></g>
+<path d="M101.42 41.68 19.45 18.86 26.78 27.93Z" fill="#6A8DE6"/>
+<path d="M122.06 44.84 49.06 57.11" stroke="#DCE6FB" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Welcome → Level (optionally through the placement test) → Collection → Topics → Routine → Ready → Account
-/// (docs/ui-mockup.html, flow 0b). It runs before sign-up: nothing is saved until the account step.
+/// (design/ui-design-mockup/ui-mockup.html, flow 0b). It runs before sign-up: nothing is saved until the account step.
 /// Welcome, the test, Account and Ready are whole screens; the four questions share `SetupFlowView`'s frame.
 struct OnboardingView: View {
     private enum Screen {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Home's journey block, after "Learning" (docs/ui-mockup.html, 1.1): this week's new words and study days,
+/// Home's journey block, after "Learning" (design/ui-design-mockup/ui-mockup.html, 1.1): this week's new words and study days,
 /// the days drawn as a stamp card. History only. "See details" (and the whole card) opens `LearningJourneyView`.
 /// A failed load shows a retry line and never zeros (backend FRONTEND_FLOW §17).
 struct LearningJourneyCard: View {

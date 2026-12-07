@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A sentence with one word marked like a highlighter: bold Blue 800 text on a rounded Blue 100 fill
-/// (`<mark class="… rounded-md px-1">` in docs/ui-mockup.html). Font and the sentence colour come from the
+/// (`<mark class="… rounded-md px-1">` in design/ui-design-mockup/ui-mockup.html). Font and the sentence colour come from the
 /// environment. iOS 18+ draws the rounded fill with a `TextRenderer`; iOS 17 has no way to round a text
 /// background, so it falls back to a square one.
 struct HighlightedSentence: View {

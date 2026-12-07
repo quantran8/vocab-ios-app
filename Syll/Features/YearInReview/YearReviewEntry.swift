@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Home's card in season (docs/ui-mockup.html 11.0): the one card on Home that leaves the app's card style, after Wrapped.
+/// Home's card in season (design/ui-design-mockup/ui-mockup.html 11.0): the one card on Home that leaves the app's card style, after Wrapped.
 /// The issue's art is an image (big shapes cropped by the edge, paper grain); the year, the numbers, the stickers and the
 /// button are drawn here on the art's 342 × 320 grid, scaled to the card's width. The card keeps that ratio on every phone,
 /// so the year always runs across the circle and the stickers sit on the seam.

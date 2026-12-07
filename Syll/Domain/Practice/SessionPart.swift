@@ -1,7 +1,7 @@
 import Foundation
 
 /// A stretch of a plan with its own progress and, for the daily parts, its own opening screen
-/// (docs/DESIGN_SYSTEM.md 6.1).
+/// (design/DESIGN_SYSTEM.md 6.1).
 struct SessionPart: Equatable {
     enum Kind {
         case review, newWords, newMeanings

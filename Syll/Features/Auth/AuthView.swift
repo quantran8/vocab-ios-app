@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Log in with email and password, Apple or Google (docs/ui-mockup.html, 0.1–0.2), opened from
+/// Log in with email and password, Apple or Google (design/ui-design-mockup/ui-mockup.html, 0.1–0.2), opened from
 /// onboarding's Welcome ("I already have an account"), which `onBack` returns to.
 struct AuthView: View {
     var onBack: (() -> Void)?

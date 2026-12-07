@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Pages of Year in Review, in order (docs/ui-mockup.html 11.1–11.11). Each page plays its entrance once when it opens.
+// Pages of Year in Review, in order (design/ui-design-mockup/ui-mockup.html 11.1–11.11). Each page plays its entrance once when it opens.
 
 // MARK: - Cover
 
@@ -285,7 +285,7 @@ private struct YearMonthChart: View {
 
 // MARK: - First and latest word
 
-/// The year as a ticket (docs/ui-mockup.html 11.3): from the first word to the latest, its distance in new words and its
+/// The year as a ticket (design/ui-design-mockup/ui-mockup.html 11.3): from the first word to the latest, its distance in new words and its
 /// length in days. A paper plane flies the route while the distance counts on the same curve, then stays at the
 /// destination. One object, the same shape for 9 words or 12.480.
 struct YearFirstLatestPage: View {
@@ -777,7 +777,7 @@ struct YearComebackPage: View {
 
 // MARK: - Review and mastery
 
-/// The reviewed words as a pile of review cards (docs/ui-mockup.html 11.6). The cards are the number: the hero counts
+/// The reviewed words as a pile of review cards (design/ui-design-mockup/ui-mockup.html 11.6). The cards are the number: the hero counts
 /// with them. A small year deals one card per word; a big one deals three slowly, riffles the rest and lays the last one
 /// straight on top as the count stops. The pile is capped, so 12.480 words keep the same shape.
 struct YearReviewedPage: View {

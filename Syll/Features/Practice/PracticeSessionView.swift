@@ -384,7 +384,7 @@ private struct OtherMeaningsLink: View {
     }
 }
 
-/// The end of a session in two beats (docs/ui-mockup.html, 1.12): the celebration first, then the numbers.
+/// The end of a session in two beats (design/ui-design-mockup/ui-mockup.html, 1.12): the celebration first, then the numbers.
 private struct SessionFinishView: View {
     let summary: CommitSummary
     @Environment(PracticeSessionStore.self) private var store

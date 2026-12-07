@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Opens each daily part (review, new words, new meanings) with the same frame: what was just finished, the part's
-/// name, one sentence, its Spot and its words, never their meanings (docs/DESIGN_SYSTEM.md 6.1).
+/// name, one sentence, its Spot and its words, never their meanings (design/DESIGN_SYSTEM.md 6.1).
 /// Sits in the flow, which draws the header above it.
 struct PartOpeningView: View {
     let opening: PartOpening

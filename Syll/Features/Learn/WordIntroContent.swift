@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The Learn word introduction: centered spelling hero (animated unless turned off) with IPA and audio.
-/// `.card` (live practice, docs/ui-mockup.html 1.10): the part of speech is an italic line under the word
+/// `.card` (live practice, design/ui-design-mockup/ui-mockup.html 1.10): the part of speech is an italic line under the word
 /// (it belongs to the word, not the meaning); one card, labelled new word or new meaning, holds the meaning and the
 /// example, and the English definition opens in place behind "See details".
 /// `.flat` (demo engine): Part of speech, Meaning, Definition and In context sections, each under an eyebrow.

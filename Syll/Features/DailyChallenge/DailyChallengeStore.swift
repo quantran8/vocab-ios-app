@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import OSLog
 
-/// The Puzzle Challenge (docs/daily-challenge.md; flow 10 of docs/ui-mockup.html). The rules of a run are in `DailyChallengeRun`;
+/// The Puzzle Challenge (docs/daily-challenge.md; flow 10 of design/ui-design-mockup/ui-mockup.html). The rules of a run are in `DailyChallengeRun`;
 /// turns, commits and pieces come from a `PuzzleSource`: the server, or the Practice Lab's on-device trial. This adds the screens,
 /// pacing, sound and speech, and keeps an unfinished run and an unsent commit on the device.
 @Observable

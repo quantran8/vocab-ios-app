@@ -18,7 +18,7 @@
 
 <script src="https://cdn.tailwindcss.com/3.4.16"></script>
 <script>
-/* Colour ramps from Syll/DesignSystem/Tokens/Colors.swift (same config as docs/ui-mockup.html). */
+/* Colour ramps from Syll/DesignSystem/Tokens/Colors.swift (same config as design/ui-design-mockup/ui-mockup.html). */
 tailwind.config = {
   theme: {
     extend: {
@@ -174,7 +174,7 @@ tailwind.config = {
 #pzStage.out { opacity: 0; }
 .pz-seg { transition: background-color 250ms ease; }
 .pz-seg.on { background: #3E68DB; }
-/* Game tiles: the app's answer tiles (TILE in docs/ui-mockup.html), smaller. */
+/* Game tiles: the app's answer tiles (TILE in design/ui-design-mockup/ui-mockup.html), smaller. */
 .gt { display: grid; place-items: center; border-radius: 12px; border: 2px solid #E2E2E7; background: #fff; padding: 0 6px; text-align: center; font-weight: 600; line-height: 1.15; box-shadow: 0 3px 0 #E2E2E7;
   transition: background-color 200ms, border-color 200ms, color 200ms, box-shadow 200ms, transform 200ms, opacity 250ms; }
 .gt.sel { border-color: #3E68DB; background: #EEF3FD; color: #28449E; box-shadow: 0 3px 0 #BACCF6; }
@@ -193,6 +193,56 @@ tailwind.config = {
 @keyframes pzFlipOut { to { transform: scaleX(0); } }
 @keyframes pzFlipIn { to { transform: scaleX(1); } }
 @keyframes pzRing { 25% { opacity: 1; } to { opacity: 0; } }
+
+/* Year in Review story (yearStory below): pages swap in place; entrances replay each time a page opens (.ys-run). */
+.ys-page { opacity: 0; transition: opacity 250ms ease; }
+.ys-page.on { opacity: 1; z-index: 1; }
+.yr-card { position: relative; width: 252px; height: 448px; padding: 16px; border-radius: 16px; overflow: hidden; background: #F5F0E6 repeating-linear-gradient(0deg, transparent 0 27px, rgba(60,45,20,.05) 27px 28px); box-shadow: 0 12px 30px -6px rgba(60,45,20,.45); }
+.yr-stamp { position: relative; filter: drop-shadow(0 1px 1.5px rgba(60,45,20,.3)); }
+.yr-stamp svg { position: absolute; inset: 0; }
+.ys-cb-page { background: #EAFBF1; }
+.ys-cb-face { background: #EAFBF1; border-color: #2BC86A; box-shadow: 0 5px 0 #A0EABE; color: #12673A; }
+.ys-ring { stroke-dashoffset: var(--off); }
+#ysList.live .ys-c { cursor: pointer; transition: opacity 300ms ease; }
+#ysList.live .ys-c:not(.on) { opacity: .45; }
+.ys-run .ys-rise { animation: ysRise 550ms cubic-bezier(.2,.8,.2,1) var(--d, 0ms) both; }
+.ys-run .ys-pop { animation: ysPop 500ms cubic-bezier(.3,.7,.4,1) var(--d, 0ms) both; }
+.ys-run .ys-fade { animation: ysFade 600ms ease var(--d, 0ms) both; }
+.ys-run .ys-grow { transform-origin: bottom; animation: ysGrow 700ms cubic-bezier(.2,.8,.2,1) var(--d, 0ms) both; }
+.ys-run .ys-strike { animation: ysStrike 450ms cubic-bezier(.3,.7,.4,1) var(--d, 0ms) both; }
+.ys-run .ys-slam { animation: ysSlam 600ms cubic-bezier(.3,.7,.4,1) var(--d, 0ms) both; }
+.ys-run .ys-ring { animation: ysRing 1.3s cubic-bezier(.2,.8,.2,1) 1.9s both; }
+.ys-float { animation: ysFloat var(--t, 6s) ease-in-out infinite; }
+.ys-pulse { animation: ysPulse 2s ease-out infinite; }
+/* Comeback word: four misses shake the Coral tile, the last answer flips it Green and the page follows (YearComebackPage). */
+.ys-run.ys-cb-page { animation: ysCbPage 4s linear both; }
+.ys-run .ys-cb-tile { animation: ysShake 450ms ease 900ms, ysShake 450ms ease 1600ms, ysShake 450ms ease 2300ms, ysShake 450ms ease 3000ms, ysFlip 600ms ease 3550ms; }
+.ys-run .ys-cb-face { animation: ysCbFace 3.85s linear both; }
+/* Page bars fill by transform, on the compositor: a width transition relaid out the whole scaled screen every frame. */
+.ys-bar { will-change: transform; }
+@keyframes ysBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.ys-run .ys-fly { animation: ysFly 2.4s cubic-bezier(.65,0,.35,1) 900ms both; }
+.ys-run .ys-trail { transform-origin: left; animation: ysTrail 2.4s cubic-bezier(.65,0,.35,1) 900ms both; }
+.ys-run .ys-tilt { animation: ysTilt 2.4s ease-in-out 900ms both; }
+[dir=rtl] .ys-route { transform: scaleX(-1); }
+.ys-run .ys-hang { transform-origin: 50% 0; animation: ysHang 1.1s cubic-bezier(.3,.7,.4,1) var(--d, 0ms) both; }
+@keyframes ysFly { from { left: -10px; } }
+@keyframes ysTrail { from { transform: scaleX(0); } }
+@keyframes ysTilt { 0% { transform: rotate(-14deg); } 15% { transform: rotate(-5deg) translateY(-3px); } 45% { transform: rotate(1deg) translateY(1px); } 70% { transform: rotate(-1deg) translateY(-2px); } 92% { transform: rotate(6deg); } 100% { transform: none; } }
+@keyframes ysHang { from { opacity: 0; transform: translateY(-140px) rotate(-14deg); } 70% { opacity: 1; transform: rotate(4deg); } }
+@keyframes ysRise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ysPop { from { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.06); } }
+@keyframes ysFade { from { opacity: 0; } }
+@keyframes ysGrow { from { transform: scaleY(0); } }
+@keyframes ysStrike { from { opacity: 0; transform: scale(1.9) rotate(-14deg); } }
+@keyframes ysSlam { 0% { opacity: 0; transform: scale(1.7); } 55% { opacity: 1; transform: scale(.94); } }
+@keyframes ysRing { from { stroke-dashoffset: var(--len); } }
+@keyframes ysFloat { 50% { transform: translateY(-10px); } }
+@keyframes ysPulse { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes ysShake { 20% { transform: translateX(-9px) rotate(-2deg); } 40% { transform: translateX(8px) rotate(2deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes ysFlip { 50% { transform: rotateY(90deg); } }
+@keyframes ysCbPage { 0%, 80% { background: #FFF1EE; } 100% { background: #EAFBF1; } }
+@keyframes ysCbFace { 0%, 97% { background: #FFF1EE; border-color: #FF5A3C; box-shadow: 0 5px 0 #FFBFB1; color: #8C2A1D; } 100% { background: #EAFBF1; border-color: #2BC86A; box-shadow: 0 5px 0 #A0EABE; color: #12673A; } }
 
 /* Rive host: canvas over a PNG fallback */
 .rive { position: relative; }
@@ -286,7 +336,7 @@ tailwind.config = {
     <div class="relative flex min-w-0 flex-col items-center gap-3.5">
       <div class="w-[340px] max-w-full rounded-[52px] bg-ink-950 p-2.5 shadow-[0_40px_80px_-40px_rgba(23,23,23,.45)]">
         <!-- A still of the select task right after a correct answer, drawn at the app's 390×844 pt and scaled to fit.
-             Sizes follow TaskScaffold, ChoiceTaskView, FeedbackActionPanel and FlowHeader (docs/ui-mockup.html, selectTask('ok')). -->
+             Sizes follow TaskScaffold, ChoiceTaskView, FeedbackActionPanel and FlowHeader (design/ui-design-mockup/ui-mockup.html, selectTask('ok')). -->
         <div id="appShot" class="relative aspect-[390/844] overflow-hidden rounded-[42px] bg-white" role="img" data-i18n-aria="shot.alt" aria-label="A lesson in Syll">
           <div id="appScreen" class="absolute left-0 top-0 flex h-[844px] w-[390px] origin-top-left flex-col bg-white text-ink-950" aria-hidden="true">
             <div class="relative flex h-[54px] flex-none items-end justify-between px-8 pb-2.5 text-[16px] font-semibold" dir="ltr">
@@ -497,6 +547,28 @@ tailwind.config = {
             <span class="pz-label grid pb-0.5 text-end text-[13px] font-semibold text-ink-500"><span class="pz-of" data-i18n="pz.of" data-n="1">Painting 1 of 12</span><span class="pz-name italic text-ink-800" data-i18n="pz.name">The Koi above the Falls</span></span>
           </div>
           <div class="relative aspect-square overflow-hidden rounded-2xl" dir="ltr" id="pzBoard"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Year in Review (docs/year-in-review.md): six of the app's story pages (YearReviewPages.swift, flow 11 of the mockup) with
+         its full2027 sample, playing on by themselves in a phone while the block is on screen; the list line of the page shown lights up.
+         The last page is the share image, the 2027 stamp set (YearStampSetCard, story format). -->
+    <div class="mt-24 grid items-center gap-9 lg:mt-32 lg:grid-cols-2 lg:gap-[72px]">
+      <div class="in-view">
+        <h3 class="h3 mb-3.5" data-i18n="b5.h">Look back on a whole year of words.</h3>
+        <p class="lead" data-i18n="b5.p">Every December, relive your year in a few quick pages.</p>
+        <ul class="mt-6 grid gap-3" id="ysList">
+          <li class="check ys-c" data-pages="1,2,3,5,6,7,8"><svg><use href="#i-check"/></svg><span data-i18n="b5.c1">Every word, topic, study day and win, all counted up</span></li>
+          <li class="check ys-c" data-pages="4"><svg><use href="#i-check"/></svg><span data-i18n="b5.c2">The word you kept forgetting, and finally got</span></li>
+          <li class="check ys-c" data-pages="9"><svg><use href="#i-check"/></svg><span data-i18n="b5.c3">A stamp set made from your own words, ready to share</span></li>
+        </ul>
+      </div>
+      <div class="in-view flex justify-center rounded-[32px] bg-blue-50 p-6 sm:p-9" role="img" data-i18n-aria="yr.aria" aria-label="Example: a 2027 stamp set made from the words one learner studied that year">
+        <div class="w-[300px] max-w-full rounded-[46px] bg-ink-950 p-2 shadow-[0_40px_80px_-40px_rgba(23,23,23,.45)]">
+          <div class="relative aspect-[390/844] cursor-pointer overflow-hidden rounded-[38px] bg-white" id="ysShot">
+            <div class="absolute left-0 top-0 h-[844px] w-[390px] origin-top-left" id="ysScreen" aria-hidden="true"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -718,7 +790,353 @@ tailwind.config = {
     });
   })();
 
-  /* Puzzle board: the app's 5-piece cut (PuzzleCut.swift / pzPieces in docs/ui-mockup.html) on a 220-unit picture.
+  /* Year in Review: six pages of the app's story (YearReviewPages.swift) with its full2027 sample, at 390 pt and scaled to
+     the phone. Pages play on by themselves while the block is on screen and loop; a tap goes to the next page, a list line
+     to its page. The last page is the share image, the 2027 stamp set (YearStampSet.swift, story format 252 × 448). */
+  (function yearStory() {
+    const shot = $('#ysShot'), screen = $('#ysScreen'), list = $('#ysList');
+    const LEMMAS = ['itinerary', 'layover', 'customs', 'souvenir', 'deadline', 'salary', 'recipe', 'harvest', 'resilient', 'ambiguous', 'commute', 'invoice', 'fragile', 'thrive', 'meticulous', 'genuine', 'remedy', 'sincere', 'venture', 'abundant', 'compromise', 'curious', 'diligent', 'embrace', 'frugal', 'gratitude', 'hesitate', 'journey', 'landmark', 'negotiate', 'outcome', 'patience', 'quarrel', 'rehearse', 'scenery', 'tolerate', 'urgent', 'vivid', 'wander', 'yearn'];
+    const FIRST = 'itinerary', COMEBACK = 'meticulous';
+    const MONTHS = [null, null, 62, 148, 131, 96, 170, 188, 121, 140, 112, 80], PEAK = 7;
+    const MISSES = [[3, 4], [18, 6], [2, 7], [9, 9]], REMEMBERED = [2, 11];
+    /* Seconds per page, a little shorter than YearReviewPage.playDuration: a landing visitor reads less. */
+    const DUR = [4, 5, 5.5, 5.5, 6.5, 5.5, 5, 5, 5, 6.5];
+    const ICONS = {
+      plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+      mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+      puzzle: '<path d="M19.44 7.85c-.05.32.06.65.29.88l1.57 1.57c.47.47.7 1.09.7 1.7s-.23 1.23-.7 1.7l-1.61 1.61a.98.98 0 0 1-.84.28c-.47-.07-.8-.48-.97-.93a2.5 2.5 0 1 0-3.21 3.21c.45.17.86.5.93.97a.98.98 0 0 1-.28.84l-1.61 1.61a2.4 2.4 0 0 1-3.4 0l-1.57-1.57a1.03 1.03 0 0 0-.88-.29c-.49.07-.84.5-1.02.97a2.5 2.5 0 1 1-3.24-3.24c.46-.18.9-.53.97-1.02a1.03 1.03 0 0 0-.29-.88L2.7 13.7a2.4 2.4 0 0 1 0-3.4l1.53-1.53c.24-.24.58-.35.92-.3.51.08.88.53 1.07 1.01a2.5 2.5 0 1 0 3.26-3.26c-.48-.2-.93-.56-1.01-1.07-.05-.34.06-.68.3-.92L10.3 2.7a2.4 2.4 0 0 1 3.4 0l1.57 1.57c.23.23.56.34.88.29.49-.07.84-.5 1.02-.97a2.5 2.5 0 1 1 3.24 3.24c-.46.18-.9.53-.97 1.02Z"/>',
+      rotate: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+      share: '<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+      x: '<path d="M6 6l12 12M18 6L6 18"/>',
+      check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+      chev: '<path d="M9 6l6 6-6 6"/>',
+      calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    };
+    const ic = (name, cls, sw = 2.4) => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+    const leaf = ([y, l, a, g]) => `<path transform="translate(28 ${y}) rotate(${a})" d="M0 0C${-g} ${-l * .35} ${-g * .8} ${-l * .75} 0 ${-l}C${g * .8} ${-l * .75} ${g} ${-l * .35} 0 0Z"/>`;
+    const SPRIG = '<rect x="27.25" y="17.25" width="1.5" height="24.5" rx=".75"/>'
+      + [[21, 11, 0, 3.6], [28, 11, -48, 3.4], [28, 11, 48, 3.4], [36, 12.5, -56, 3.6], [36, 12.5, 56, 3.6]].map(leaf).join('');
+    /* YearPerforatedShape: half-round holes of radius r, equally spaced, a whole tooth at each corner. */
+    const perf = (w, h, r) => {
+      const f = n => +n.toFixed(2);
+      const side = (len, cmd, sign, dx, dy) => {
+        const n = Math.max(3, Math.round(len / (r * 4.4))), t = (len - n * 2 * r) / (n + 1);
+        return `${cmd}${f(sign * t)}${`a${r} ${r} 0 0 0 ${f(dx)} ${f(dy)}${cmd}${f(sign * t)}`.repeat(n)}`;
+      };
+      return `M0 0${side(w, 'h', 1, 2 * r, 0)}${side(h, 'v', 1, 0, 2 * r)}${side(w, 'h', -1, -2 * r, 0)}${side(h, 'v', -1, 0, -2 * r)}Z`;
+    };
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    let rtl = false, num = n => String(n), day = (d, m) => `${d}/${m}`;
+
+    /* ---------- Stamps and postmark ---------- */
+    function bigStamp(w) {
+      const h = w * 230 / 196, m = w * .04, fs = w * .043, lh = w * .056, rows = Math.floor(h / lh) + 1;
+      const lines = Array.from({ length: rows }, (_, row) => {
+        const lit = row === 4 ? FIRST : row === rows - 6 ? COMEBACK : null;
+        const words = Array.from({ length: 9 }, (_, k) => LEMMAS[(row * 7 + k * 3) % LEMMAS.length]);
+        if (lit) words[1] = lit;
+        return `<text x="${m - (row % 3) * w * .07}" y="${m + row * lh + lh * .72}">${words.map(t => t === lit ? `<tspan fill="#fff" fill-opacity="1">${t}</tspan>` : `<tspan>${t}</tspan>`).join('<tspan> · </tspan>')}</text>`;
+      }).join('');
+      const pw = w - 2 * m, ph = h - 2 * m;
+      return `<div class="yr-stamp" style="width:${w}px;height:${h}px">
+        <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+          <defs><clipPath id="yrClip"><rect x="${m}" y="${m}" width="${pw}" height="${ph}"/></clipPath>
+            <radialGradient id="yrGlow" gradientUnits="userSpaceOnUse" cx="${w / 2}" cy="${h / 2}" r="${w / 2}"><stop offset="0" stop-color="#3053C2" stop-opacity=".95"/><stop offset=".5" stop-color="#3053C2" stop-opacity=".5"/><stop offset="1" stop-color="#3053C2" stop-opacity="0"/></radialGradient></defs>
+          <path d="${perf(w, h, w * .017)}" fill="#fff"/>
+          <rect x="${m}" y="${m}" width="${pw}" height="${ph}" fill="#3053C2"/>
+          <g clip-path="url(#yrClip)" fill="#92AEEF" fill-opacity=".5" font-size="${fs}" font-weight="700">${lines}</g>
+          <rect x="${m}" y="${m}" width="${pw}" height="${ph}" fill="url(#yrGlow)"/>
+          <rect x="${m + 4.5}" y="${m + 4.5}" width="${pw - 9}" height="${ph - 9}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>
+          <rect x="${m + 7.3}" y="${m + 7.3}" width="${pw - 14.6}" height="${ph - 14.6}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".6"/>
+        </svg>
+        <div class="absolute flex flex-col text-white" style="inset:${m + 7}px">
+          <div class="flex items-start justify-between font-extrabold leading-none"><span style="font-size:${w * .046}px;letter-spacing:1.6px">SYLL</span><span style="font-size:${w * .077}px">2027</span></div>
+          <div class="grid flex-1 place-items-center text-center"><div><div class="font-extrabold leading-none tabular-nums" style="font-size:${w * .27}px;letter-spacing:-1.5px">${num(1248)}</div><div class="mt-0.5 font-bold" style="font-size:${w * .066}px" dir="auto">${esc(t('yr.new'))}</div></div></div>
+        </div></div>`;
+    }
+
+    /* YearSmallStamp: one figure, its caption, an engraved one-colour vignette cropped at the trailing bottom corner. */
+    function smallStamp(w, h, [paper, panel, ink, value, caption, art]) {
+      const s = h * .95, x0 = w - 5 - s + h * .18, x = rtl ? w - x0 - s : x0, y = h - 5 - s + h * .12;
+      const vignette = art === 'sprig'
+        ? `<g transform="translate(${x + (s - s * 56 / 66) / 2} ${y}) scale(${s / 66})" fill="${ink}">${SPRIG}</g>`
+        : `<g transform="translate(${x} ${y}) scale(${s / 24})" fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[art]}</g>`;
+      const room = w - 13 - h * .5, size = Math.max(9, Math.min(16, room / (value.length * .62)));
+      return `<div class="yr-stamp" style="width:${w}px;height:${h}px">
+        <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+          <defs><clipPath id="yrc${art}"><rect x="5" y="5" width="${w - 10}" height="${h - 10}"/></clipPath></defs>
+          <path d="${perf(w, h, 2.6)}" fill="${paper}"/><rect x="5" y="5" width="${w - 10}" height="${h - 10}" fill="${panel}"/>
+          <g clip-path="url(#yrc${art})" opacity=".3">${vignette}</g>
+          <rect x="8.4" y="8.4" width="${w - 16.8}" height="${h - 16.8}" fill="none" stroke="${ink}" stroke-opacity=".45" stroke-width=".8"/>
+        </svg>
+        <div class="absolute inset-y-0 flex flex-col justify-center text-start" style="inset-inline-start:13px;inset-inline-end:${h * .5}px;color:${ink}">
+          <b class="whitespace-nowrap font-extrabold leading-tight" style="font-size:${size}px">${esc(value)}</b>
+          <span class="mt-0.5 text-[8.5px] font-bold uppercase leading-tight tracking-[.6px] opacity-85">${esc(caption)}</span>
+        </div></div>`;
+    }
+
+    /* Postmark (LearningJourneyCard.swift): double ring cut by a bridge carrying the word, waves towards the stamps. */
+    function postmark(word, ink, textInk) {
+      const mirror = rtl ? 'transform="translate(98 0) scale(-1 1)"' : '', cx = rtl ? 38 : 60;
+      const waves = [20, 32, 44, 56].map(y => `M0 ${y}` + Array.from({ length: y === 20 || y === 56 ? 27 : 23 }, (_, i) => ` ${i + 1} ${(y + 2 * Math.sin((i + 1) / 14 * 2 * Math.PI)).toFixed(1)}`).join('')).join('');
+      return `<svg viewBox="0 0 98 76" width="98" height="76" class="block -rotate-12">
+        <g fill="none" stroke="${ink}" ${mirror}><circle cx="60" cy="38" r="37" stroke-width="2"/>
+          <path d="M28.55 28A33 33 0 0 1 91.45 28M28.55 48A33 33 0 0 0 91.45 48M24.38 28H95.62M24.38 48H95.62"/>
+          <path stroke-width="1.5" stroke-linecap="round" d="${waves}"/></g>
+        <g fill="${textInk}" text-anchor="middle" font-weight="800"><text x="${cx + .75}" y="22.6" font-size="10" letter-spacing="1.5">SYLL</text>
+          <text x="${cx}" y="42.7" font-size="${word.length > 8 ? 9 : 13}" font-weight="900">${esc(word.toUpperCase())}</text>
+          <g transform="translate(${cx - 14} 45.5) scale(.5)">${SPRIG}</g></g></svg>`;
+    }
+
+    /* YearWeekStamp: Blue 700 panel on Blue 200 perforated paper, the sprig in the middle. */
+    const weekStamp = w => { const u = w / 56, h = w * 66 / 56;
+      return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="block"><path d="${perf(w, h, w * .045)}" fill="#BACCF6"/><rect x="${6 * u}" y="${6 * u}" width="${w - 12 * u}" height="${h - 12 * u}" fill="#28449E"/><g transform="translate(0 ${7.5 * u}) scale(${u})" fill="#BACCF6">${SPRIG}</g></svg>`; };
+
+    /* ---------- Pages ---------- */
+    const rise = (d, html, cls = '') => `<div class="ys-rise ${cls}" style="--d:${d}ms">${html}</div>`;
+    const eyebrow = (key, cls = 'text-ink-500') => rise(0, `<div class="text-[12px] font-bold uppercase tracking-[1.2px] ${cls}">${esc(t(key))}</div>`);
+    const hero = (n, cls, d = 300, size = 88) => `<span class="block font-extrabold leading-none tabular-nums ${cls}" dir="ltr" style="font-size:${size}px;letter-spacing:-3px" data-count="${n}" data-delay="${d}">${num(n)}</span>`;
+    const glass = html => `<span class="grid h-11 w-11 flex-none place-items-center rounded-full text-ink-950 backdrop-blur-md" style="background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 1px 3px rgba(19,18,23,.12)">${html}</span>`;
+    const page = (bg, light, body, extra = '') => `<div class="ys-page absolute inset-0 flex flex-col ${bg} ${light ? 'text-white' : 'text-ink-950'}" ${extra}>
+      <div class="h-[54px] flex-none"></div>
+      <div class="flex h-11 flex-none items-center gap-3 px-4">${glass(ic('x', 'h-5 w-5'))}
+        <div class="flex flex-1 gap-1">${DUR.map(() => `<i class="relative h-[3px] flex-1 overflow-hidden rounded-full ${light ? 'bg-white/35' : 'bg-ink-950/15'}"><b class="ys-bar absolute inset-0 origin-left rtl:origin-right ${light ? 'bg-white' : 'bg-ink-800'}"></b></i>`).join('')}</div>
+        ${glass('<svg class="h-5 w-5"><use href="#i-vol"/></svg>')}</div>
+      <div class="relative flex flex-1 flex-col px-6 pb-[46px] pt-8">${body}</div></div>`;
+
+    function cover() {
+      const FLOAT = [['itinerary', 4, 0, 7], ['resilient', 222, 18, 8], ['deadline', 20, 104, 8.5], ['souvenir', 244, 112, 7], ['meticulous', 0, 540, 6.5], ['layover', 252, 552, 7.5], ['recipe', 128, 584, 6.8]];
+      const tiles = FLOAT.map(([w, x, y, s], k) => `<span class="ys-fade absolute" style="left:${x}px;top:${y}px;--d:${200 + k * 120}ms"><span class="ys-float inline-flex h-10 items-center rounded-xl border-2 border-white/20 bg-white/10 px-3 text-[15px] font-bold text-white/70" style="--t:${s}s;animation-delay:${k * -700}ms">${w}</span></span>`).join('');
+      return page('bg-blue-500', true, `<div class="pointer-events-none absolute inset-0" dir="ltr">${tiles}</div>
+        <div class="relative flex flex-1 flex-col items-center justify-center text-center">
+          <div class="ys-pop" style="--d:100ms"><img class="w-[170px]" src="assets/syllie.png" alt=""></div>
+          ${rise(500, `<div class="mt-6 text-[12px] font-bold uppercase tracking-[1.2px] text-white/80">${esc(t('ys.cover'))}</div>`)}
+          <div class="mt-2 text-[112px] font-extrabold leading-none tracking-[-6px]" dir="ltr">${'2027'.split('').map((c, k) => `<span class="ys-rise inline-block" style="--d:${700 + k * 110}ms">${c}</span>`).join('')}</div>
+          ${rise(1300, `<p class="mt-4 max-w-[300px] text-[17px] leading-snug text-white/90">${esc(t('ys.from', { s: day(14, 3) }))}</p>`)}
+        </div>
+        ${rise(2000, `<div class="flex h-11 items-center justify-center gap-1 text-[15px] font-semibold text-white/80">${esc(t('ys.tap'))}${ic('chev', 'h-4 w-4 rtl:-scale-x-100')}</div>`)}`);
+    }
+
+    function words() {
+      const max = Math.max(...MONTHS.filter(Boolean));
+      const cols = MONTHS.map((v, k) => v == null ? '<div class="flex-1"></div>'
+        : `<div class="flex h-full flex-1 flex-col items-center justify-end">${k === PEAK ? `<span class="ys-fade mb-1 text-[11px] font-extrabold tabular-nums text-blue-700" style="--d:${1200 + k * 70}ms">${num(v)}</span>` : ''}
+            <i class="ys-grow block w-full rounded-[6px] ${k === PEAK ? 'bg-blue-500' : 'bg-blue-300'}" style="height:${Math.round(160 * v / max)}px;--d:${700 + k * 70}ms"></i></div>`).join('');
+      const month = new Intl.DateTimeFormat(lang, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, PEAK, 1)));
+      return page('bg-blue-50', false, `${eyebrow('ys.vocab', 'text-blue-700')}
+        ${rise(150, `<div class="mt-6 text-[22px] font-bold">${esc(t('ys.newYear'))}</div>`)}
+        ${rise(300, `<div class="mt-2">${hero(1248, 'text-blue-700')}</div>`)}
+        ${rise(500, `<div class="text-[13px] font-bold text-ink-500">${esc(t('ys.perMonth'))}</div>
+          <div class="mt-3 flex h-[180px] items-end gap-1" dir="ltr">${cols}</div>
+          <div class="mt-2 flex gap-1" dir="ltr">${MONTHS.map((v, k) => `<span class="flex-1 text-center text-[11px] font-semibold tabular-nums ${v == null ? 'text-ink-300' : 'text-ink-500'}">${k + 1}</span>`).join('')}</div>
+          ${rise(1900, `<p class="mt-3 text-[14px] text-ink-600">${esc(t('ys.busiest', { s: month }))}</p>`)}`, 'card mt-auto bg-white p-4')}`);
+    }
+
+    function comeback() {
+      const marks = [...MISSES, REMEMBERED].map(([d, m], k) => { const ok = k === MISSES.length;
+        return `<div class="ys-pop flex flex-col items-center gap-1" style="--d:${900 + k * 700}ms"><span class="grid h-10 w-10 place-items-center rounded-full text-white ${ok ? 'bg-green-500' : 'bg-coral-500'}">${ic(ok ? 'check' : 'x', 'h-5 w-5', 2.8)}</span><span class="text-[12px] font-semibold tabular-nums text-ink-500">${esc(day(d, m))}</span></div>`; }).join('');
+      return page('ys-cb-page', false, `${eyebrow('ys.comeback')}
+        <div class="flex flex-1 flex-col items-center justify-center text-center">
+          <div class="max-w-full [perspective:600px]"><div class="ys-cb-tile"><div class="ys-cb-face flex flex-col items-center rounded-[20px] border-2 px-8 py-4">
+            <span class="text-[40px] font-extrabold leading-tight tracking-tight" lang="en" dir="ltr">${COMEBACK}</span><span class="text-[17px] font-semibold opacity-80">${esc(t('ys.meaning'))}</span></div></div></div>
+          <div class="mt-8 flex items-start justify-center gap-3" dir="ltr">${marks}</div>
+          ${rise(3000, `<div class="mt-8 text-[30px] font-extrabold leading-tight tracking-tight">${esc(t('ys.forgot', { n: num(4) }))}</div>`)}
+          ${rise(3900, `<div class="text-[30px] font-extrabold leading-tight tracking-tight text-green-700">${esc(t('ys.now'))}</div>`)}
+          ${rise(4300, `<p class="mt-3 max-w-[300px] text-[16px] leading-snug text-ink-600">${esc(t('ys.on', { s: day(...REMEMBERED) }))}</p>`)}
+        </div>`);
+    }
+
+    function rhythm() {
+      const weeks = 38, slam = 600 + weeks * 35 + 300;
+      const busiest = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, 7, 14)));
+      const stamps = Array.from({ length: weeks }, (_, k) => `<span class="ys-pop block" style="--d:${600 + k * 35}ms">${weekStamp(34)}</span>`).join('');
+      return page('bg-white', false, `${eyebrow('ys.rhythm')}
+        ${rise(100, `<div class="mt-6 text-[22px] font-bold">${esc(t('ys.days'))}</div>`)}
+        ${rise(150, `<div class="mt-2">${hero(164, 'text-ink-950', 150)}</div>`)}
+        ${rise(400, `<p class="mt-2 text-[16px] text-ink-600">${esc(t('ys.sessions', { n: num(231) }))} · ${esc(t('ys.goal', { a: num(31), b: num(42) }))}</p>`)}
+        ${rise(500, `<div class="mt-6 text-[13px] font-semibold text-ink-500">${esc(t('ys.eachStamp'))}</div>`)}
+        <div class="relative mt-3 grid w-max grid-cols-[repeat(8,34px)] gap-2">${stamps}
+          <div class="absolute -bottom-8 -end-3"><div class="ys-slam" style="--d:${slam}ms">${postmark(t('ys.weeks', { n: num(31) }), '#1FA857', '#188646')}</div></div></div>
+        ${rise(slam + 400, `<span class="grid h-10 w-10 flex-none place-items-center rounded-xl bg-blue-50 text-blue-600">${ic('calendar', 'h-5 w-5', 2.2)}</span>
+          <div class="min-w-0"><div class="text-[13px] text-ink-500">${esc(t('ys.busiestDay'))}</div><div class="text-[16px] font-bold">${esc(busiest)} · ${esc(t('ys.sessions5', { n: num(5) }))}</div></div>`, 'card mt-auto flex items-center gap-3 bg-white p-4')}`);
+    }
+
+    function speaking() {
+      const R = 26, L = 2 * Math.PI * R;
+      return page('bg-green-50', false, `${eyebrow('ys.speaking', 'text-green-800')}
+        <div class="ys-pop relative mx-auto mt-6 grid h-[140px] w-[140px] place-items-center" style="--d:100ms">
+          <span class="ys-pulse absolute inset-0 rounded-full bg-green-200"></span><span class="ys-pulse absolute inset-0 rounded-full bg-green-200" style="animation-delay:1s"></span>
+          <span class="relative grid h-[124px] w-[124px] place-items-center rounded-full bg-white"><img class="h-[84px] w-[84px]" src="assets/illustrations/mic-spot.svg" alt=""></span></div>
+        ${rise(500, `<div class="mt-6 text-center text-[22px] font-bold">${esc(t('ys.aloud'))}</div>`)}
+        ${rise(600, `<div class="mt-1 text-center">${hero(86, 'text-green-700', 600, 72)}</div>`)}
+        ${rise(1300, `<div class="mt-3 flex justify-center"><span class="inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-[14px] font-semibold text-green-800">${ic('check', 'h-4 w-4', 2.8)}${esc(t('ys.fluent', { n: num(23) }))}</span></div>`)}
+        ${rise(1700, `<div class="relative h-[58px] w-[58px] flex-none"><svg viewBox="0 0 64 64" class="h-full w-full -rotate-90"><circle cx="32" cy="32" r="${R}" fill="none" stroke="#EFEFF2" stroke-width="6"/><circle class="ys-ring" cx="32" cy="32" r="${R}" fill="none" stroke="#2BC86A" stroke-width="6" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)}" style="--len:${L.toFixed(1)};--off:${(L * .03).toFixed(1)}"/></svg>
+            <span class="absolute inset-0 grid place-items-center text-[18px] font-extrabold tabular-nums text-green-700" data-count="97" data-delay="1900">${num(97)}</span></div>
+          <div class="min-w-0 flex-1"><div class="text-[13px] text-ink-500">${esc(t('ys.best'))}</div><div class="truncate text-[20px] font-extrabold tracking-tight" lang="en">comfortable</div></div>`, 'card mt-auto flex items-center gap-4 bg-white p-4')}`);
+    }
+
+    /* 11.3 The year as a ticket: from the first word to the latest; a paper plane flies the route while the distance counts. */
+    function ticket() {
+      const W = 342, TOP = 200, H = 292, r = 20, n = 12;
+      const outline = `M${r} 1H${W - r}A${r - 1} ${r - 1} 0 0 1 ${W - 1} ${r}V${TOP - n}A${n} ${n} 0 0 0 ${W - 1} ${TOP + n}V${H - r}A${r - 1} ${r - 1} 0 0 1 ${W - r} ${H - 1}H${r}A${r - 1} ${r - 1} 0 0 1 1 ${H - r}V${TOP + n}A${n} ${n} 0 0 0 1 ${TOP - n}V${r}A${r - 1} ${r - 1} 0 0 1 ${r} 1Z`;
+      const place = (label, word, meaning, end, d = 0) => `<div class="min-w-0 flex-1 ${end ? 'ys-fade text-end' : ''}" ${end ? `style="--d:${d}ms"` : ''}>
+          <div class="text-[12px] font-bold uppercase tracking-[1.2px] text-ink-500">${esc(label)}</div>
+          <div class="mt-1 truncate text-[28px] font-extrabold leading-tight tracking-[-.5px]" lang="en">${word}</div>
+          <div class="truncate text-[15px] text-ink-500">${esc(meaning)}</div></div>`;
+      // The distance is sized by its final text, like YearWordCount; it scales down rather than cut (minimumScaleFactor 0.6).
+      const stat = (label, html, text, grow) => `<div class="min-w-0" style="flex:${grow}"><div class="text-[12px] font-bold uppercase tracking-[1.2px] text-ink-500">${esc(label)}</div><div class="mt-1 whitespace-nowrap font-extrabold" style="font-size:${Math.max(14.4, Math.min(24, (grow * 56) / (text.length * .55)))}px">${html}</div></div>`;
+      return page('bg-blue-50', false, `${eyebrow('ys.flTitle', 'text-blue-700')}
+        ${rise(100, `<div class="mt-3 text-[22px] font-bold">${esc(t('ys.flSub'))}</div>`)}
+        ${rise(200, `<div class="relative" style="width:${W}px;height:${H}px">
+          <svg class="absolute inset-0" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><path d="${outline}" fill="#fff" stroke="#E2E2E7" stroke-width="2"/><path d="M${n + 4} ${TOP}H${W - n - 4}" stroke="#E2E2E7" stroke-width="2" stroke-dasharray="6 6"/></svg>
+          <div class="absolute inset-x-0 top-0 flex flex-col gap-6 px-6 pt-6" style="height:${TOP}px">
+            <div class="flex justify-between text-[12px] font-extrabold uppercase tracking-[1.4px] text-blue-700"><span>Syll · ${esc(t('ys.ticket'))}</span><span>2027</span></div>
+            <div class="flex items-start gap-4">${place(t('ys.from2', { s: day(14, 3) }), FIRST, t('ys.mFirst'))}${place(t('ys.to', { s: day(6, 12) }), 'resilient', t('ys.mLatest'), true, 3300)}</div>
+          </div>
+          <div class="ys-route absolute inset-x-6 h-14" style="top:${TOP - 74}px" dir="ltr">
+            <i class="absolute left-[10px] right-[10px] top-[27px] border-t-2 border-dashed border-blue-200"></i>
+            <i class="ys-trail absolute left-[10px] top-[26.5px] h-[3px] rounded-full" style="width:calc(100% - 20px);background:linear-gradient(90deg,rgba(146,174,239,0),#6A8DE6)"></i>
+            <i class="absolute left-[4px] top-[22px] h-3 w-3 rounded-full bg-blue-600"></i>
+            <i class="absolute right-[3px] top-[21px] h-[14px] w-[14px] rounded-full border-[3px] border-blue-600 bg-white"></i>
+            <span class="ys-fly absolute top-[12px] block" style="left:calc(100% - 30px)"><img class="ys-tilt block h-8 w-10" src="assets/illustrations/plane-fly.svg" alt=""></span>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 flex gap-4 px-6 py-4" style="height:${H - TOP}px">
+            ${stat(t('ys.distance'), `<span class="text-blue-700" data-count="1248" data-delay="900" data-dur="2400" data-tpl="ys.newN">${esc(t('ys.newN', { n: num(1248) }))}</span>`, t('ys.newN', { n: num(1248) }), 3)}
+            ${stat(t('ys.duration'), esc(t('ys.daysN', { n: num(267) })), t('ys.daysN', { n: num(267) }), 2)}
+          </div></div>`, 'mt-auto mb-auto pt-6')}`);
+    }
+
+    /* 11.4 Topics: one bubble per topic (area = words), six at most, one grey bubble for the rest, a legend row each. */
+    function topics() {
+      const TOPICS = [['ys.travel', 214, '#2F9BF4'], ['ys.tWork', 188, '#14B8A6'], ['ys.tFood', 141, '#FF8A1F'], ['ys.tHealth', 120, '#F0458A'], ['ys.tShop', 96, '#FFB800'], ['ys.tBiz', 88, '#45D17E']];
+      const SLOTS = [[72, 80, 67], [206, 74, 63], [70, 210, 55], [188, 196, 50], [150, 290, 45], [296, 170, 43]], k = 252 / 340, inset = (342 - 342 * k) / 2;
+      const bubble = (x, y, rad, color, text, ink, d) => `<span class="ys-pop absolute grid place-items-center rounded-full font-extrabold tabular-nums" style="left:${inset + x * k - rad * k}px;top:${y * k - rad * k}px;width:${2 * rad * k}px;height:${2 * rad * k}px;background:${color};color:${ink};font-size:${rad > 50 ? 22 : 16}px;--d:${d}ms">${text}</span>`;
+      const bubbles = TOPICS.map(([, w, c], i) => bubble(SLOTS[i][0], SLOTS[i][1], Math.max(30, Math.min(SLOTS[i][2], 67 * Math.sqrt(w / 214))), c, num(w), '#fff', 300 + i * 140)).join('')
+        + bubble(262, 282, 30, '#E2E2E7', `+${num(12)}`, '#4A4A54', 300 + 6 * 140);
+      const row = (color, title, words, d) => rise(d, `<div class="flex h-7 items-center gap-2"><i class="h-3 w-3 flex-none rounded-full" style="background:${color}"></i><span class="flex-1 truncate text-[15px] font-semibold">${esc(title)}</span><span class="text-[13px] font-bold tabular-nums text-ink-600">${num(words)}</span></div>`);
+      const finished = new Intl.ListFormat(lang, { type: 'conjunction' }).format([t('yr.travel'), t('ys.tShop')]);
+      return page('bg-white', false, `${eyebrow('ys.topics')}
+        ${rise(150, `<div class="mt-3 text-[26px] font-extrabold leading-tight tracking-[-.6px]">${esc(t('ys.explored', { n: num(18) }))}</div>`)}
+        <div class="relative mt-2 h-[252px]" dir="ltr">${bubbles}</div>
+        <div class="mt-3">${TOPICS.map(([key, w, c], i) => row(c, t(key === 'ys.travel' ? 'yr.travel' : key), w, 1300 + i * 60)).join('')}
+          ${row('#E2E2E7', t('ys.others', { n: num(12) }), 389, 1700)}${row('#FFB800', t('ys.own'), 12, 1750)}</div>
+        ${rise(1900, `<span class="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-ink-50"><img class="h-9 w-9" src="assets/illustrations/jar-spot.svg" alt=""></span>
+          <div class="min-w-0"><div class="text-[17px] font-bold">${esc(t('ys.finished', { n: num(2) }))}</div><div class="truncate text-[15px] text-ink-600">${esc(finished)}</div></div>`, 'mt-4 flex items-center gap-3')}`);
+    }
+
+    /* 11.10 Effort: LP counts up on Sun, the Tier badge pops, the best weekly rank. */
+    function effort() {
+      const card = (img, caption, value, d) => rise(d, `<span class="grid h-16 w-16 flex-none place-items-center">${img}</span>
+          <div class="min-w-0 flex-1"><div class="text-[13px] text-ink-500">${esc(caption)}</div><div class="text-[20px] font-extrabold leading-tight tracking-tight text-ink-950">${esc(value)}</div></div>`, 'card flex items-center gap-4 bg-white p-4');
+      return page('bg-sun-400', false, `<div class="contents text-sun-900">${eyebrow('ys.effort', 'text-sun-900/70')}
+        ${rise(150, `<div class="mt-6 text-[22px] font-bold text-sun-900">${esc(t('ys.lp'))}</div>`)}
+        ${rise(300, `<div class="mt-2 flex items-baseline gap-2 text-sun-900" dir="ltr">${hero(18240, 'text-sun-900', 300, 84)}<span class="text-[28px] font-extrabold">LP</span></div>`)}
+        ${rise(1000, `<p class="mt-2 text-[16px] text-sun-900/80">${esc(t('ys.bestWeek', { s: day(9, 6), n: num(1020), b: num(1020) }))}</p>`)}
+        <div class="mt-auto grid gap-3">
+          ${card('<img class="ys-pop h-16 w-16" style="--d:1600ms" src="assets/illustrations/tier-4-spot.svg" alt="">', t('ys.newTier'), t('ys.tier4'), 1400)}
+          ${card('<img class="h-14 w-14" src="assets/illustrations/trophy-small.svg" alt="">', t('ys.bestRank', { s: day(9, 6) }), t('ys.rank', { a: num(12), b: num(340) }), 1900)}
+        </div></div>`);
+    }
+
+    /* 11.11 Puzzle: the year's finished pictures hang on the gallery wall one after another, four a row. */
+    function puzzle() {
+      const CROPS = [[0, 0, 1], [.03, .58, .36], [.6, .48, .26], [.34, .68, .32], [.54, .04, .45]];
+      const frame = k => { const [x, y, s] = CROPS[k % CROPS.length], pos = v => s >= 1 ? 0 : v / (1 - s) * 100;
+        return `<div class="ys-hang flex flex-col items-center" style="--d:${400 + k * 120}ms"><i class="mb-1 h-2 w-2 rounded-full bg-ink-700"></i>
+          <div class="p-1 shadow-[0_8px_16px_-4px_rgba(60,45,20,.4)]" style="background:linear-gradient(135deg,#3B3A40,#1E1D22 50%,#121115)"><div class="bg-[#FBF9F4] p-1.5"><div class="h-[56px] w-[56px]" style="background:url(assets/puzzle-koi.jpg) ${pos(x)}% ${pos(y)}%/${100 / s}% no-repeat"></div></div></div></div>`; };
+      return page('bg-[#F5F0E6]', false, `${eyebrow('ys.puzzle')}
+        ${rise(100, `<div class="mt-6 text-[22px] font-bold">${esc(t('ys.pics'))}</div>`)}
+        ${rise(150, hero(12, 'text-ink-950', 150, 72))}
+        ${rise(300, `<p class="text-[17px] text-ink-600">${esc(t('ys.pieces', { n: num(104) }))}</p>`)}
+        <div class="mt-6 grid grid-cols-4 justify-items-center gap-x-3 gap-y-4" dir="ltr">${Array.from({ length: 12 }, (_, k) => frame(k)).join('')}</div>`);
+    }
+
+    /* The share page: the stamp set on its album page (YearSharePage). Four small stamps and the comeback word give the big
+       stamp 200 pt of height (YearStampSetCard.story). */
+    function share() {
+      const smalls = [
+        ['#C8C8D0', '#34343C', '#fff', num(164), t('yr.days'), 'sprig'],
+        ['#fff', '#2F9BF4', '#fff', t('yr.travel'), t('yr.topic'), 'plane'],
+        ['#BACCF6', '#3053C2', '#fff', num(86), t('yr.spoken'), 'mic'],
+        ['#FFE88A', '#FFB800', '#5C3E08', num(12), t('yr.pics'), 'puzzle'],
+      ];
+      const tilt = [-3, 2, 2, -2, 1], at = k => 900 + k * 200;
+      const strike = (html, d, deg) => `<span class="ys-strike block" style="--d:${d}ms"><span class="block" style="transform:rotate(${deg}deg)">${html}</span></span>`;
+      const card = `<div class="yr-card">
+        <div class="flex h-7 items-center gap-2"><img class="w-7" src="assets/syllie.png" alt=""><span class="truncate text-[10.5px] font-extrabold uppercase tracking-[1px] text-ink-800">${esc(t('yr.set', { n: '2027' }))}</span></div>
+        <div class="mt-3 flex flex-col items-center gap-3">
+          <div class="relative" dir="ltr">${strike(bigStamp(170), 300, -2)}
+            <div class="absolute bottom-[-26px]" style="${rtl ? 'right' : 'left'}:-30px"><div class="ys-slam" style="--d:${at(5) + 250}ms">${postmark('2027', '#34343C', '#34343C')}</div></div></div>
+          <div class="grid grid-cols-[104px_104px] gap-x-3 gap-y-2">${smalls.map((s, k) => strike(smallStamp(104, 52, s), at(k), tilt[k])).join('')}</div>
+          ${strike(smallStamp(216, 44, ['#A0EABE', '#188646', '#fff', COMEBACK, t('yr.comeback'), 'rotate']), at(4), tilt[4])}
+        </div></div>`;
+      return page('bg-blue-50', false, `${rise(100, `<div class="-mt-4 text-center text-[22px] font-extrabold tracking-tight">${esc(t('ys.yourSet', { s: '2027' }))}</div>`)}
+        <div class="mt-3 flex justify-center">${card}</div>
+        ${rise(600, `<div class="mx-auto mt-3 grid h-8 w-[220px] grid-cols-2 rounded-lg bg-ink-950/[.07] p-0.5 text-[13px] font-semibold"><span class="grid place-items-center rounded-md bg-white shadow-sm">${esc(t('ys.story'))}</span><span class="grid place-items-center">${esc(t('ys.square'))}</span></div>`)}
+        <div class="mt-auto grid gap-3">
+          ${rise(2200, `<div class="flex h-[50px] items-center justify-center gap-2 rounded-full bg-ink-800 text-[16px] font-bold text-white shadow-[0_4px_0_theme(colors.ink.950)]">${ic('share', 'h-5 w-5', 2.2)}${esc(t('ys.share'))}</div>`)}
+          ${rise(2300, `<div class="flex h-[50px] items-center justify-center rounded-full text-[16px] font-bold shadow-[inset_0_0_0_2px_theme(colors.ink.200)]">${esc(t('ys.save'))}</div>`)}
+        </div>`);
+    }
+
+    /* ---------- Player ---------- */
+    let pages = [], index = 0, timer = 0, visible = false, counters = [];
+    function count(node) {
+      const target = +node.dataset.count, start = performance.now() + +(node.dataset.delay || 0), dur = +(node.dataset.dur || 1200);
+      const text = v => node.dataset.tpl ? t(node.dataset.tpl, { n: num(v) }) : num(v);
+      const step = now => {
+        const k = Math.min(1, Math.max(0, (now - start) / dur));
+        node.textContent = text(Math.round(target * (1 - Math.pow(1 - k, 3))));
+        if (k < 1) counters.push(requestAnimationFrame(step));
+      };
+      node.textContent = text(0);
+      counters.push(requestAnimationFrame(step));
+    }
+    function show(i) {
+      index = i;
+      counters.forEach(cancelAnimationFrame); counters = [];
+      pages.forEach((p, k) => {
+        p.classList.toggle('on', k === i);
+        p.classList.remove('ys-run');
+        p.querySelectorAll('.ys-bar').forEach((b, n) => {
+          b.style.animation = 'none';
+          b.style.transform = n < i ? 'none' : 'scaleX(0)';
+        });
+      });
+      const p = pages[i];
+      list.querySelectorAll('.ys-c').forEach(li => li.classList.toggle('on', li.dataset.pages.split(',').includes(String(i))));
+      if (reduce) return;
+      void p.offsetWidth;
+      p.classList.add('ys-run');
+      const bar = p.querySelectorAll('.ys-bar')[i];
+      bar.style.animation = `ysBar ${DUR[i]}s linear forwards`;
+      p.querySelectorAll('[data-count]').forEach(count);
+      clearTimeout(timer);
+      if (visible) timer = setTimeout(() => show((i + 1) % pages.length), DUR[i] * 1000);
+    }
+    function draw() {
+      rtl = document.documentElement.dir === 'rtl';
+      const nf = new Intl.NumberFormat(lang), df = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+      num = n => nf.format(n);
+      day = (d, m) => df.format(new Date(Date.UTC(2027, m - 1, d)));
+      screen.dir = rtl ? 'rtl' : 'ltr';
+      screen.innerHTML = [cover(), words(), ticket(), topics(), comeback(), rhythm(), speaking(), effort(), puzzle(), share()].join('');
+      pages = [...screen.querySelectorAll('.ys-page')];
+      list.classList.toggle('live', true);
+      show(reduce ? 9 : index);
+    }
+    new ResizeObserver(() => { screen.style.transform = `scale(${shot.clientWidth / 390})`; }).observe(shot);
+    shot.addEventListener('click', () => { clearTimeout(timer); show((index + 1) % pages.length); });
+    list.querySelectorAll('.ys-c').forEach(li => li.addEventListener('click', () => { clearTimeout(timer); show(+li.dataset.pages.split(',')[0]); }));
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      clearTimeout(timer);
+      if (visible && pages.length) show(reduce ? index : 0);
+    }, { threshold: .35 }).observe(shot);
+    listeners.push(draw);
+  })();
+
+  /* Puzzle board: the app's 5-piece cut (PuzzleCut.swift / pzPieces in design/ui-design-mockup/ui-mockup.html) on a 220-unit picture.
      Pieces are numbered left to right, top to bottom: 0 1 on top, 2 3 4 below. */
   (function puzzle() {
     const Z = 220, KNOB = 12, ROWS = [[.46, .54], [.36, .3, .34]], H = Z / ROWS.length;

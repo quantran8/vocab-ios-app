@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A short confirmation that something the learner did took effect (`docs/DESIGN_SYSTEM.md` 5.8).
+/// A short confirmation that something the learner did took effect (`design/DESIGN_SYSTEM.md` 5.8).
 /// A white capsule at the top of the screen, hugging its text, led by a filled icon that says its kind.
 /// One at a time: a new toast replaces the one showing. It has no ✕; it goes by itself or with a swipe up.
 struct ToastMessage: Equatable {

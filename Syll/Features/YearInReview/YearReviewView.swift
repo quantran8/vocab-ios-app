@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Year in Review (docs/year-in-review.md, docs/ui-mockup.html flow 11): full-screen pages that play on by themselves, each
+/// Year in Review (docs/year-in-review.md, design/ui-design-mockup/ui-mockup.html flow 11): full-screen pages that play on by themselves, each
 /// for long enough to watch its entrance and read it. A tap on the right two thirds goes on, on the left third goes back;
 /// holding a finger down pauses. Nothing plays on with VoiceOver, in the background, or on the last page (it has buttons).
 struct YearReviewView: View {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Beat 2 of the end of a session (docs/ui-mockup.html, 1.12b / 1.12c), after `SessionCelebrationView`:
+/// Beat 2 of the end of a session (design/ui-design-mockup/ui-mockup.html, 1.12b / 1.12c), after `SessionCelebrationView`:
 /// the "Summary" title, the result tiles that have something to show, the LP card and the scope card.
 /// Takes plain data so the Practice Lab can show it from fixtures.
 struct PracticeResultsView: View {

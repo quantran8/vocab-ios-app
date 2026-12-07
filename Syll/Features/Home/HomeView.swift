@@ -93,7 +93,7 @@ struct HomeView: View {
         }
     }
 
-    /// Today is already a study day (docs/ui-mockup.html, 1.1c): the card then offers the next session as an extra
+    /// Today is already a study day (design/ui-design-mockup/ui-mockup.html, 1.1c): the card then offers the next session as an extra
     /// ("Up next", "Keep learning"). Unknown while the journey hasn't loaded, and then the card stays as before.
     private var hasStudiedToday: Bool {
         journey.summary?.hasStudied(on: .now) == true
@@ -115,7 +115,7 @@ struct HomeView: View {
     }
 
     /// What the next session holds, naming only the parts it has ("8 new", not "0 to review · 8 new").
-    /// One column per part of the session, in session order, each with its Spot (docs/ui-mockup.html, 1.1).
+    /// One column per part of the session, in session order, each with its Spot (design/ui-design-mockup/ui-mockup.html, 1.1).
     /// The picture names the kind of part, never the amount; a part with nothing in it has no column.
     private func sessionParts(_ status: DailyLessonStatus) -> some View {
         let parts: [(Illustration, Int, LocalizedStringKey)] = [
@@ -174,7 +174,7 @@ struct HomeView: View {
 
     // MARK: Header
 
-    /// One row, no wordmark and no greeting (docs/ui-mockup.html, 1.1): Syllie on the left, the learner's lifetime LP
+    /// One row, no wordmark and no greeting (design/ui-design-mockup/ui-mockup.html, 1.1): Syllie on the left, the learner's lifetime LP
     /// on the right, centred on his body. LP is the only number at the top; "Today’s lesson" is the screen's VoiceOver header.
     private var header: some View {
         HStack(alignment: .top) {

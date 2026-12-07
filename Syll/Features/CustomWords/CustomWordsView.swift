@@ -103,7 +103,7 @@ struct CustomWordsView: View {
                         .padding(.bottom, Spacing.s)
                 }
                 if groups.isEmpty {
-                    // A sheet that is wholly empty gets a small Scene (E4, docs/DESIGN_SYSTEM.md §4.7).
+                    // A sheet that is wholly empty gets a small Scene (E4, design/DESIGN_SYSTEM.md §4.7).
                     VStack(spacing: Spacing.s) {
                         IllustrationScene(art: .openEnvelope, height: 160)
                         Text("Words you add will collect here.")

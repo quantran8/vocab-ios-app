@@ -1,6 +1,6 @@
 # Illustration: danh sách màn hình
 
-Danh sách các chỗ dùng Spot và Scene theo [DESIGN_SYSTEM.md §4.7](DESIGN_SYSTEM.md), lấy từ code hiện tại. Mỗi dòng ghi đồ vật đề xuất, ramp chính, và hình làm gì khi không có, có ít hoặc có rất nhiều dữ liệu (§3.11).
+Danh sách các chỗ dùng Spot và Scene theo [DESIGN_SYSTEM.md §4.7](../design/DESIGN_SYSTEM.md), lấy từ code hiện tại. Mỗi dòng ghi đồ vật đề xuất, ramp chính, và hình làm gì khi không có, có ít hoặc có rất nhiều dữ liệu (§3.11).
 
 Nguyên tắc chung cho dữ liệu:
 
@@ -91,4 +91,4 @@ Không thêm illustration: lỗi nhỏ trong trang (thẻ Journey "Couldn't load
 
 ## Trong file thiết kế
 
-Mọi hình đã chốt nằm trong các khung của [ui-mockup.html](ui-mockup.html), nạp thẳng từ `docs/illustrations/*.svg`. Tiến độ vẽ: [illustrations/CHECKLIST.md](illustrations/CHECKLIST.md).
+Mọi hình đã chốt nằm trong các khung của [ui-mockup.html](../design/ui-design-mockup/ui-mockup.html), nạp thẳng từ `design/illustrations/*.svg`. Tiến độ vẽ: [illustrations/CHECKLIST.md](../design/illustrations/CHECKLIST.md).

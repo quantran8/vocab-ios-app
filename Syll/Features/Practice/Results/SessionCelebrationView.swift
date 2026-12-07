@@ -1,7 +1,7 @@
 import RiveRuntime
 import SwiftUI
 
-/// Beat 1 of the end of a session (docs/ui-mockup.html, 1.12 / 1.12a): Syllie celebrates finishing the session on the
+/// Beat 1 of the end of a session (design/ui-design-mockup/ui-mockup.html, 1.12 / 1.12a): Syllie celebrates finishing the session on the
 /// `CelebrateV2` artboard of `syllie.riv`, then the title, one line of counts, the LP pill and "Continue" pop in as he lands.
 /// The numbers live on the next screen (`PracticeResultsView`). The celebration never depends on the words or the answers,
 /// except for the extra beat of a perfect session (crown) or a finished collection (trophy and rays).

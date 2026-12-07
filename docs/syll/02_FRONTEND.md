@@ -458,7 +458,7 @@ Mỗi task có một `TaskAttempt` (struct, không phụ thuộc UI) giữ statu
 
 ## 20. Design system và motion
 
-Quy tắc đầy đủ: `docs/DESIGN_SYSTEM.md`; màn hình theo flow: `docs/ui-mockup.html`. App, hai tài liệu này phải đồng bộ: sửa UI thì sửa tài liệu trong cùng thay đổi; khi lệch thì app đúng.
+Quy tắc đầy đủ: `design/DESIGN_SYSTEM.md`; màn hình theo flow: `design/ui-design-mockup/ui-mockup.html`. App, hai tài liệu này phải đồng bộ: sửa UI thì sửa tài liệu trong cùng thay đổi; khi lệch thì app đúng.
 
 - **Token** trong `DesignSystem/Tokens/` (năm dải màu Ink, Blue, Green, Coral, Sun; dải Grape chỉ cho Premium). Dùng token, không dùng giá trị literal.
 - **Thiết kế cho dữ liệu thật:** mỗi màn dữ liệu phải ổn khi không có, ít, và rất nhiều dữ liệu, ở mọi kỳ của bộ lọc.

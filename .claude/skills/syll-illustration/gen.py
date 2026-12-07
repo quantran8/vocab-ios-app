@@ -1,14 +1,14 @@
-"""Generates Syll's illustration SVGs (DESIGN_SYSTEM §4.7, style F) into docs/illustrations/.
+"""Generates Syll's illustration SVGs (DESIGN_SYSTEM §4.7, style F) into design/illustrations/.
 
 This file is the single source of the art: the SVGs are its output, never edit them by hand.
 Objects only (no Syllie, who is composed in the app). No <text>: letters are stroked paths. Light from the right.
-Usage: python3 -I .claude/skills/syll-illustration/gen.py [out_dir]   (default: docs/illustrations, and then the
+Usage: python3 -I .claude/skills/syll-illustration/gen.py [out_dir]   (default: design/illustrations, and then the
 SVGs are copied into Syll/Resources/Assets.xcassets/Illustrations; with out_dir nothing is shipped)
 See SKILL.md next to this file for the workflow and the construction rules."""
 import math, sys, os, re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'docs', 'illustrations')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'design', 'illustrations')
 K = dict(
     w='#FFFFFF', i50='#F7F7F9', i100='#EFEFF2', i200='#E2E2E7', i300='#C8C8D0', i400='#A3A3AE', i500='#80808C', i700='#4C4C57', i800='#34343C', i950='#131217',
     b50='#EEF3FD', b100='#DCE6FB', b200='#BACCF6', b300='#92AEEF', b400='#6A8DE6', b500='#3E68DB', b600='#3053C2', b700='#28449E', b800='#22387D',

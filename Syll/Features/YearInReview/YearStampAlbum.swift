@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The stamp album (docs/ui-mockup.html 11.A1–11.A3, docs/year-in-review.md §6): every year's set, kept after the season.
+// The stamp album (design/ui-design-mockup/ui-mockup.html 11.A1–11.A3, docs/year-in-review.md §6): every year's set, kept after the season.
 
 /// A year the album opens (11.A3).
 struct YearAlbumSelection: Identifiable, Hashable {

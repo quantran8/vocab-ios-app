@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Every new word of the period (docs/ui-mockup.html, 7.3–7.5), opened from the journey's word card.
+/// Every new word of the period (design/ui-design-mockup/ui-mockup.html, 7.3–7.5), opened from the journey's word card.
 /// Filter chips scroll sideways ("All N", then the period's topics, most words first; the topic's symbol in its
 /// colour is the only colour on a chip, the selected chip is the shared selection style). The glossary is grouped by
 /// time (Week → day, Month → week, All → month): each group a card under its own pinned label, open by default; a

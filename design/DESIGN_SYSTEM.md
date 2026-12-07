@@ -5,7 +5,7 @@ Tài liệu thiết kế của Syll (repo VocabFlow), app iOS học từ vựng 
 Bản trực quan đi kèm:
 
 - [color-palette-v2.html](color-palette-v2.html): các dải màu và quy tắc 60 · 30 · 10.
-- [ui-mockup.html](ui-mockup.html): token, component và toàn bộ màn hình xếp theo luồng, trên grid 4.3. Góc dưới bên trái bật/tắt lưới cột (G), khoảng cách (S) và ghi chú (N).
+- [ui-mockup.html](ui-design-mockup/ui-mockup.html): token, component và toàn bộ màn hình xếp theo luồng, trên grid 4.3. Góc dưới bên trái bật/tắt lưới cột (G), khoảng cách (S) và ghi chú (N).
 
 ---
 
@@ -241,7 +241,7 @@ SF Symbols, nét vừa. Luôn kèm nhãn hoặc mô tả cho VoiceOver. Icon tro
 
 ### 4.7 Illustration
 
-Style "vẽ tay từng vật" (bảng so sánh các hướng: [illustration-style.html](illustration-style.html), hướng F). Danh sách màn dùng Spot/Scene: [illustration-inventory.md](illustration-inventory.md). Illustration nói **thứ này là gì**, còn Syllie nói **cảm xúc**.
+Style "vẽ tay từng vật" (bảng so sánh các hướng: [illustration-style.html](illustration-style.html), hướng F). Danh sách màn dùng Spot/Scene: [illustration-inventory.md](../docs/illustration-inventory.md). Illustration nói **thứ này là gì**, còn Syllie nói **cảm xúc**.
 
 **Dùng ở đâu:**
 
@@ -250,7 +250,7 @@ Style "vẽ tay từng vật" (bảng so sánh các hướng: [illustration-styl
 | Spot  | 40–72pt    | Trong card, trên ô bo 20 nền bậc 50 của ramp chính: các phần của Daily card, lối vào luyện tập ở Từ của tôi, bước Lịch học của onboarding. Hình 48×44 đứng đầu mỗi dòng của khối Hoạt động ở Hành trình |
 | Scene | 160–220pt  | Màn trống, màn "xong" (hết từ trong phạm vi, đã ôn hết), lỗi (mất kết nối, server), xin quyền thông báo, giới thiệu bài kiểm tra trình độ |
 
-- **Tranh ghép** của Thử thách ghép tranh (đã duyệt, chưa làm) không theo mục này: đó là tranh để sưu tầm, có chất hội hoạ, cảnh và màu tự do, kể cả tím. Một bộ 12 bức chung một chất liệu, bộ sau đổi chất liệu. Yêu cầu ở [daily-challenge.md](daily-challenge.md) mục 3. Tranh chỉ xuất hiện trong trò chơi, ở card của nó trên Trang chủ và khối Bộ sưu tập ở Hồ sơ.
+- **Tranh ghép** của Thử thách ghép tranh (đã duyệt, chưa làm) không theo mục này: đó là tranh để sưu tầm, có chất hội hoạ, cảnh và màu tự do, kể cả tím. Một bộ 12 bức chung một chất liệu, bộ sau đổi chất liệu. Yêu cầu ở [daily-challenge.md](../docs/daily-challenge.md) mục 3. Tranh chỉ xuất hiện trong trò chơi, ở card của nó trên Trang chủ và khối Bộ sưu tập ở Hồ sơ.
 - Chỉ ở vùng sản phẩm. Vùng luyện tập (bài tập, giới thiệu từ, kết quả) chỉ có Syllie. Ngoại lệ:
   - Màn trạng thái toàn màn (`StatusScreen`: không có gì để luyện, đã học hết, lỗi) dùng Scene cả trong buổi học, vì không hỏi người học trả lời gì. Màn chờ (Syllie bay) giữ nguyên.
   - Tổng kết (1.12b): mỗi ô kết quả đứng đầu bằng Spot 40pt (không nền ô) của đúng phần đó, cùng hình ở Daily card và ô Luyện nói, để buổi học mở và đóng bằng một hình. Không vẽ hình mới cho kết quả; LP giữ icon tia.
@@ -530,7 +530,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 ### 6.7 Quy tắc nội dung trong bài học
 
 - Không lộ đáp án trước khi bài tập kết thúc. Đáp án chỉ nằm trong panel đáy.
-- Âm thanh không tự phát. Ngoại lệ: Thử thách ghép tranh tự đọc từ ở hai câu trọng âm đầu và sau khi trả lời ([daily-challenge.md](daily-challenge.md) mục 2).
+- Âm thanh không tự phát. Ngoại lệ: Thử thách ghép tranh tự đọc từ ở hai câu trọng âm đầu và sau khi trả lời ([daily-challenge.md](../docs/daily-challenge.md) mục 2).
 - Mỗi lúc chỉ có một hành động chính.
 - Sai không bị phạt về cảm xúc: giọng trung tính, luôn có đường đi tiếp.
 

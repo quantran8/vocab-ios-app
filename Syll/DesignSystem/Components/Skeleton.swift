@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Placeholders for content that is loading: docs/DESIGN_SYSTEM.md 5.7.
+// Placeholders for content that is loading: design/DESIGN_SYSTEM.md 5.7.
 
 /// One line of text. It takes the font's real line height, so the content replaces it without a jump.
 struct SkeletonLine: View {

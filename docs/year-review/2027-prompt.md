@@ -1,6 +1,6 @@
 # Ảnh nền card Trang chủ · năm 2027
 
-Prompt để dán vào công cụ gen ảnh. Brief và vùng an toàn: [year-in-review.md](../year-in-review.md) §6 "Ảnh card Trang chủ mỗi năm"; khung kiểm tra: `docs/ui-mockup.html` 11.0s. Màu của đợt 2027: Blue 500 `#3E68DB` nền, Coral 400 `#FF7559`, Sun 300 `#FFD84A`, Ink 950 `#131217`.
+Prompt để dán vào công cụ gen ảnh. Brief và vùng an toàn: [year-in-review.md](../year-in-review.md) §6 "Ảnh card Trang chủ mỗi năm"; khung kiểm tra: `design/ui-design-mockup/ui-mockup.html` 11.0s. Màu của đợt 2027: Blue 500 `#3E68DB` nền, Coral 400 `#FF7559`, Sun 300 `#FFD84A`, Ink 950 `#131217`.
 
 ## Cách dùng
 

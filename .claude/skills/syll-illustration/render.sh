@@ -3,13 +3,13 @@
 #
 #   render.sh <out.png> <name> [<name> ...]
 #
-# Each <name> is a file in docs/illustrations without ".svg" (e.g. jar, jar-spot). Every file is drawn large (300px
+# Each <name> is a file in design/illustrations without ".svg" (e.g. jar, jar-spot). Every file is drawn large (300px
 # wide) and, for names ending in -spot, also at 56 and 40 pt on a tinted 20-radius tile, as the app shows Spots.
 # Read the PNG afterwards and check it against the checklist in SKILL.md.
 set -e
 OUTPNG=$1; shift
 ROOT=${0:A:h:h:h:h}
-DIR=$ROOT/docs/illustrations
+DIR=$ROOT/design/illustrations
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 TMP=$(mktemp -d)/render.html
 {

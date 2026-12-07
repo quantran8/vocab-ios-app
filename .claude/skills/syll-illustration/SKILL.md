@@ -1,6 +1,6 @@
 ---
 name: syll-illustration
-description: Draw, redraw or add Syll's illustrations (Spot and Scene art for empty, done, error and other moments, DESIGN_SYSTEM §4.7 style F) as SVG code in docs/illustrations/. Use whenever the user asks for an illustration, a spot, a scene, a picture for an empty/done/error state, or to fix or vary an existing drawing.
+description: Draw, redraw or add Syll's illustrations (Spot and Scene art for empty, done, error and other moments, DESIGN_SYSTEM §4.7 style F) as SVG code in design/illustrations/. Use whenever the user asks for an illustration, a spot, a scene, a picture for an empty/done/error state, or to fix or vary an existing drawing.
 ---
 
 # Syll illustrations
@@ -12,14 +12,14 @@ before it is shown. The user can judge a drawing but cannot fix one.
 
 | What | Where |
 |---|---|
-| Style rules (style F) | `docs/DESIGN_SYSTEM.md` §4.7 |
+| Style rules (style F) | `design/DESIGN_SYSTEM.md` §4.7 |
 | Which screen uses which object, ramp, data cases | `docs/illustration-inventory.md` |
-| How the style was chosen (A…F) | `docs/illustration-style.html` |
-| The art (generated SVGs) and the gallery | `docs/illustrations/*.svg`, `docs/illustrations/index.html` |
+| How the style was chosen (A…F) | `design/illustration-style.html` |
+| The art (generated SVGs) and the gallery | `design/illustrations/*.svg`, `design/illustrations/index.html` |
 | The generator (single source of the art) | `.claude/skills/syll-illustration/gen.py` |
 | Render helper | `.claude/skills/syll-illustration/render.sh` |
-| The art on real screens | `docs/ui-mockup.html` (frames load `docs/illustrations/*.svg` through `svgArt`) |
-| What is still to draw | `docs/illustrations/CHECKLIST.md` (tick an item once it is chosen and wired into the frames) |
+| The art on real screens | `design/ui-design-mockup/ui-mockup.html` (frames load `design/illustrations/*.svg` through `svgArt`) |
+| What is still to draw | `design/illustrations/CHECKLIST.md` (tick an item once it is chosen and wired into the frames) |
 
 Read §4.7 and the inventory before drawing. The SVGs are output: never edit one by hand, change `gen.py` and regenerate.
 
@@ -35,13 +35,13 @@ Read §4.7 and the inventory before drawing. The SVGs are output: never edit one
    `RENDER_W=1400 RENDER_H=560 .claude/skills/syll-illustration/render.sh <scratchpad>/r.png thing thing-spot`
    then Read the PNG. Look at the large render for joins, overlaps and draw order, and at 56/40 pt for legibility.
    Go through the checklist below; fix and re-render until it passes.
-5. **Gallery**: add the object to the `OBJ` list in `docs/illustrations/index.html` (name, file, spot, tile colour, use).
-   When the user picks a drawing and it is wired into the frames, tick it in `docs/illustrations/CHECKLIST.md`.
+5. **Gallery**: add the object to the `OBJ` list in `design/illustrations/index.html` (name, file, spot, tile colour, use).
+   When the user picks a drawing and it is wired into the frames, tick it in `design/illustrations/CHECKLIST.md`.
 6. **Report** what was drawn, what was checked, and anything still rough. Wait for the user's verdict.
 
 **Variants**: when the user asks for a different take ("vẽ bản v2"), add a new function and new files (`thing-v2`,
 `thing-v2-spot`) and a new gallery row next to the old one. Never overwrite a version until the user picks one
-(same rule as `docs/ui-mockup.html`: new frame beside the original). When one is chosen, wire that file into
+(same rule as `design/ui-design-mockup/ui-mockup.html`: new frame beside the original). When one is chosen, wire that file into
 the frames and leave the others for reference unless the user asks to delete them.
 
 ## Style F in one screen (full rules in §4.7)

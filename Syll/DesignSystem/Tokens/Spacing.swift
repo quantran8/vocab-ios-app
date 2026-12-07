@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// The layout grid and the spacing scale: docs/DESIGN_SYSTEM.md 4.3.
+/// The layout grid and the spacing scale: design/DESIGN_SYSTEM.md 4.3.
 enum Spacing {
     static let xxs: CGFloat = 4
     static let xs: CGFloat = 8

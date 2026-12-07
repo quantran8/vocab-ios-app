@@ -1,10 +1,10 @@
 import SwiftUI
 
-// Controls that replace the iOS defaults (docs/ui-mockup.html, "Điều khiển").
+// Controls that replace the iOS defaults (design/ui-design-mockup/ui-mockup.html, "Điều khiển").
 
 // MARK: - Segmented control
 
-/// The iOS segmented control (docs/DESIGN_SYSTEM.md: system controls stay native, tinted only).
+/// The iOS segmented control (design/DESIGN_SYSTEM.md: system controls stay native, tinted only).
 struct SegmentedControl<Value: Hashable>: View {
     let options: [(value: Value, title: LocalizedStringKey)]
     @Binding var selection: Value

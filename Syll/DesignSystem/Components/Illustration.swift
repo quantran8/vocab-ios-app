@@ -12,7 +12,6 @@ enum Illustration: String, CaseIterable {
     case weakWords = "weakcard-spot"
     case speaking = "mic-spot"
     case stampBookSpot = "stampbook-spot"
-    case blankMedal = "medal-spot"
     case calendar = "calendar-spot"
     case stamps = "stamps-small"
     case trophy = "trophy-small"
@@ -33,6 +32,15 @@ enum Illustration: String, CaseIterable {
     // Premium only (Grape): the chest of word cards, lid lifted on the paywall, thrown open once redeemed
     case premiumChestPeek = "chest-peek"
     case premiumChestOpen = "chest-open"
+    // Tier badges: their own palette, shown bare (no tile), from the profile card down to a leaderboard row (§4.7)
+    case tierNone = "tier-0-spot"
+    case tier1 = "tier-1-spot"
+    case tier2 = "tier-2-spot"
+    case tier3 = "tier-3-spot"
+    case tier4 = "tier-4-spot"
+    case tier5 = "tier-5-spot"
+    case tier6 = "tier-6-spot"
+    case tier7 = "tier-7-spot"
 
     var image: Image { Image("Illustrations/\(rawValue)") }
 
@@ -45,7 +53,7 @@ enum Illustration: String, CaseIterable {
         case .reviewCards, .speaking, .cardStack: .green50
         case .weakWords, .micOff, .crashedPlane, .tumbledCubes: .coral50
         case .premiumChest, .premiumChestPeek, .premiumChestOpen: .grape50
-        case .jarSpot, .stampBookSpot, .blankMedal, .trophy, .fullJar, .stampBook, .podium, .coveredPodium: .sun50
+        case .jarSpot, .stampBookSpot, .trophy, .fullJar, .stampBook, .podium, .coveredPodium: .sun50
         default: .blue50
         }
     }
@@ -94,13 +102,22 @@ struct IllustrationScene: View {
 
 #Preview("Spots") {
     let spots: [Illustration] = [.reviewCards, .newWordBox, .newMeaning, .jarSpot, .weakWords, .speaking, .stampBookSpot,
-                                 .blankMedal, .calendar]
+                                 .calendar]
     return ScrollView {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: Spacing.m) {
             ForEach(spots, id: \.self) { SpotTile(art: $0) }
         }
         .padding()
     }
+}
+
+#Preview("Tier badges") {
+    HStack(spacing: Spacing.xs) {
+        ForEach([Illustration.tierNone, .tier1, .tier2, .tier3, .tier4, .tier5, .tier6, .tier7], id: \.self) {
+            IllustrationImage(art: $0).frame(width: Spacing.iconBadge, height: Spacing.iconBadge)
+        }
+    }
+    .padding()
 }
 
 #Preview("Scene") {

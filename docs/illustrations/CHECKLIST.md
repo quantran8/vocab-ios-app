@@ -15,7 +15,7 @@ Một mục chỉ đánh dấu xong khi hình đã được chốt và gắn và
 - [x] **S5** Từ của tôi, Từ còn yếu: trang vở gấp góc có vết sửa, bút chì đang viết (Coral) · `weakcard-spot`
 - [x] **S6** Từ của tôi, Luyện nói: micro để bàn, viền nút xanh (Green) · `mic-spot`
 - [x] **S7** Home, thẻ Journey chưa có ngày học: sổ tem mở, ô tem răng cưa còn trống, con tem đầu tiên (Sun) · `stampbook-spot`
-- [x] **S8** Xếp hạng, chưa có Tier: huy hiệu trống chưa khắc, dây Blue luồn qua quai (Sun) · `medal-spot`
+- [x] **S8** Tier: bộ huy hiệu 8 hình (chưa có Tier + Tier 1–7), sách mở khắc chìm, khung và màu theo bậc (bảng màu Tier) · `tier-0-spot` … `tier-7-spot`
 - [x] **Lịch học** Onboarding, bước Lịch học: lịch để bàn, gáy lò xo, hôm nay màu Sun (Blue) · `calendar-spot`
 
 ## Scene

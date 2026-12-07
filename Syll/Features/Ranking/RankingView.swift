@@ -407,11 +407,14 @@ struct LeaderboardRowView: View {
                 .minimumScaleFactor(0.6)
                 .frame(width: Spacing.l + Spacing.xxs)
                 AvatarView(key: row.avatarKey, size: Spacing.iconBadge, initial: row.username)
-                Text(verbatim: row.username)
-                    .font(Typography.body.weight(.semibold))
-                    .foregroundStyle(Color.ink)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: Spacing.xxs) {
+                    Text(verbatim: row.username)
+                        .font(Typography.body.weight(.semibold))
+                        .foregroundStyle(Color.ink)
+                        .lineLimit(1)
+                    TierBadgeIcon(badge: row.lifetimeTier)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if row.isMe {
                     StatusPill("You", tone: .accentSolid)
                 }

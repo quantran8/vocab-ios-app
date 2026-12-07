@@ -729,47 +729,95 @@ svg('stampbook', '12 38 176 126', stampbook())
 svg('stampbook-spot', '12 38 176 126', stampbook(spot=True))
 
 # =====================================================================
-# 11. BLANK MEDAL (Sun, Blue ribbon accent). S8 no Tier yet: a medal not yet engraved, seen in 3/4 (its thickness on
-#     the lower left), a beaded inner ring round a plain centre, one glint (metal). After the reference photo: a slotted
-#     bail on top of the disc, a wide ribbon looped through the slot (one strand behind the bail, one in front curling
-#     in), its strands opening upward.
+# 11. TIER BADGES (S8 and the Tier card). One emblem (an open book) on every Tier; the frame's shape and colour step up with the Tier, so
+#      the set reads as ranks down to a leaderboard row. Tier colours are their own palette (TIER), used nowhere else;
+#      they avoid Green (review), Coral (error) and Grape (Premium). Each tone set: edge, rim, panel shade, panel, emblem.
 # =====================================================================
-def medal(spot=True):
-    cx, cy, r = 100, 128, 32
-    sw = 1.6 if spot else 1
-    bt = cy - r - 13                             # the bail: a low slotted frame on top of the disc, part of it
-    bx0, bx1 = cx - 16, cx + 16
-    sx0, sx1, st, sb = bx0 + 3, bx1 - 3, bt + 3, bt + 12       # the slot: a thin metal frame round it
-    rt = -2                                      # where the strands are cut at the top
-    poly = lambda pts: ' '.join(f'{f(x)},{f(y)}' for x, y in pts)
-    # the ribbon loops through the slot: the back strand (left, darker) goes down behind the bail, the front strand
-    # (right, lighter) comes down over the top bar and its end curls in through the slot. Both are as wide as the
-    # slot at the bottom and open upward like a lanyard; each carries one lighter facet (after the reference's print)
-    back = [(sx0, bt + 8), (sx1, bt + 8), (cx - 6, rt), (bx0 - 11, rt)]
-    out = [f'<polygon points="{poly(back)}" fill="{K["b600"]}"/>',
-           f'<polygon points="{poly([back[3], (cx - 10, 22), back[2]])}" fill="{K["b500"]}"/>']
-    # disc with its bail: thickness, then face; the slot shows the ribbon inside it, in shadow
-    bail = f'<rect x="{bx0}" y="{bt}" width="{bx1 - bx0}" height="20" rx="4"/>'
-    disc = f'<circle cx="{cx}" cy="{cy}" r="{r}"/>'
-    out.append(f'<circle cx="{cx - 1.3}" cy="{cy + 1}" r="{r}" fill="{K["s600"]}"/>'          # thin edge: a medal is flat
-               f'<g fill="{K["s300"]}">{bail}{disc}</g>'
-               f'<rect x="{sx0}" y="{st}" width="{sx1 - sx0}" height="{sb - st}" rx="2" fill="{K["b700"]}"/>')
-    # front strand: over the top bar, its end curling in through the slot (a darker roll where it turns under)
-    curl = st + 3                                # where the curl starts at the sides
-    front = (f'M{f(cx + 6)} {rt}H{f(bx1 + 11)}L{sx1} {curl}Q{cx} {curl + 9} {sx0} {curl}Z')
-    out.append(f'<path d="{front}" fill="{K["b400"]}"/>'
-               f'<path d="M{sx1} {curl - 3}Q{cx} {curl + 6} {sx0} {curl - 3}L{sx0} {curl}Q{cx} {curl + 9} {sx1} {curl}Z" fill="{K["b500"]}"/>'
-               f'<polygon points="{poly([(bx1 + 11, rt), (bx1 + 11 + (sx1 - bx1 - 11) * .55, rt + (curl - rt) * .55), (cx + 12, 4)])}" fill="{K["b300"]}"/>')
-    # shade crescent, beaded inner ring round a plain centre, one glint
-    beads = ''.join(f'<circle cx="{f(cx + 21 * math.cos(math.radians(k * 15)))}" cy="{f(cy + 21 * math.sin(math.radians(k * 15)))}" r="{1.5 * (1.15 if spot else 1)}"/>' for k in range(24))
-    out.append(f'<path d="M{cx - 14} {cy - r + 3.3}A{r} {r} 0 0 0 {cx - 6} {cy + r - .6}A{r * 1.15} {r} 0 0 1 {cx - 14} {cy - r + 3.3}Z" fill="{K["s400"]}"/>'
-               f'<circle cx="{cx}" cy="{cy}" r="21" fill="{K["s200"]}"/>'
-               f'<g fill="{K["s400"]}">{beads}</g>'
-               f'<circle cx="{cx}" cy="{cy}" r="16.5" fill="{K["s300"]}"/>'
-               f'<path d="M{cx + 19} {cy - r + 11}A{r - 6} {r - 6} 0 0 1 {cx + r - 6} {cy - 2}" fill="none" stroke="{K["w"]}" stroke-width="{3 * sw}" stroke-linecap="round"/>')
+TIER = dict(
+    none=('#C8C8D0', '#E2E2E7', '#EFEFF2', '#F7F7F9', None),
+    clay=('#8A4F33', '#C27A52', '#D99470', '#EBB491', '#93533A'),
+    tangerine=('#B4530C', '#EE7A1C', '#FB9640', '#FFB571', '#BF5A0E'),
+    teal=('#0E6E66', '#1FA396', '#38BDAF', '#6FD6CB', '#0F716A'),
+    sky=('#1C679C', '#3894D4', '#56AEE8', '#87C9F3', '#1E6596'),
+    rose=('#A62B66', '#DB4F92', '#EC70AC', '#F6A1C9', '#A8306B'),
+    indigo=('#2E3796', '#4F5ED3', '#6B79E6', '#A0AAF4', '#323C9C'),
+    gold=(K['s700'], K['s500'], K['s400'], K['s300'], K['s700']),
+)
+
+def tier_shape(kind):
+    """Outline of a frame in a 100 × 108 box centred on (50, 54)."""
+    cx, cy = 50, 54
+    if kind == 'shield':
+        return 'M12 20Q12 10 22 10H78Q88 10 88 20V56Q88 90 50 102Q12 90 12 56Z'
+    if kind == 'pointed':
+        return 'M12 18Q12 10 20 10H80Q88 10 88 18V50Q88 80 50 104Q12 80 12 50Z'
+    if kind == 'hexagon':
+        pts = [(cx + 47 * math.cos(math.radians(-90 + 60 * k)), cy + 47 * math.sin(math.radians(-90 + 60 * k))) for k in range(6)]
+    elif kind == 'concave':                      # octagon whose sides curve in, like an award plaque
+        pts = [(cx + 47 * math.cos(math.radians(22.5 + 45 * k)), cy + 47 * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)]
+        mids = [(cx + 41 * math.cos(math.radians(45 + 45 * k)), cy + 36 * math.sin(math.radians(45 + 45 * k))) for k in range(8)]
+        return f'M{f(pts[0][0])} {f(pts[0][1])}' + ''.join(f'Q{f(mx)} {f(my)} {f(x)} {f(y)}' for (mx, my), (x, y) in zip(mids, pts[1:] + pts[:1])) + 'Z'
+    elif kind == 'star8':                        # two squares, one turned 45°
+        pts = [(cx + (48 if k % 2 == 0 else 39) * math.cos(math.radians(-90 + 22.5 * k)),
+                cy + (48 if k % 2 == 0 else 39) * math.sin(math.radians(-90 + 22.5 * k))) for k in range(16)]
+    elif kind == 'octagon':
+        pts = [(cx + 46 * math.cos(math.radians(22.5 + 45 * k)), cy + 46 * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)]
+    if kind == 'rosette':                                        # rosette: 16 small round lobes
+        n, R = 16, 42
+        pts = [(cx + R * math.cos(math.radians(-90 + 360 / n * k)), cy + R * math.sin(math.radians(-90 + 360 / n * k))) for k in range(n)]
+        r = R * math.sin(math.pi / n) * 1.1
+        return f'M{f(pts[0][0])} {f(pts[0][1])}' + ''.join(f'A{f(r)} {f(r)} 0 0 1 {f(x)} {f(y)}' for x, y in pts[1:] + pts[:1]) + 'Z'
+    return 'M' + 'L'.join(f'{f(x)} {f(y)}' for x, y in pts) + 'Z'
+
+def tier_badge(tone, kind):
+    edge, rim, shade, panel, ink = TIER[tone]
+    d, cid = tier_shape(kind), f'tb-{tone}-{kind}'
+    inner = 'translate(50 54) scale(.76) translate(-50 -54)'
+    round_panel = kind in ('rosette', 'star8')   # a plain round panel inside lobes and points
+    pd = 'M50 21A33 33 0 1 1 50 87A33 33 0 1 1 50 21Z' if round_panel else d
+    pin = '' if round_panel else inner
+    lit = '#' + ''.join(f'{round(int(panel[i:i + 2], 16) * .45 + 255 * .55):02X}' for i in (1, 3, 5))
+    # the panel: a lit strip along its top and right edges (light from the right), then the face with its shade
+    # band down the left; the strip follows the frame's own shape
+    out = [f'<defs><clipPath id="{cid}"><path d="{pd}" transform="{pin}"/></clipPath>'
+           f'<clipPath id="{cid}-in"><path d="{pd}" transform="translate(-2.4 2.4) {pin}"/></clipPath></defs>',
+           # thickness: the frame swept along the offset, so its sides join every corner of the face
+           f'<g fill="{edge}" stroke="{edge}" stroke-width="3" stroke-linejoin="round">'
+           + ''.join(f'<path d="{d}" transform="translate({f(-3.5 * k / 10)} {f(4.5 * k / 10)})"/>' for k in range(1, 11)) + '</g>',
+           f'<path d="{d}" fill="{rim}" stroke="{rim}" stroke-width="3" stroke-linejoin="round"/>',
+           f'<g clip-path="url(#{cid})"><path d="{pd}" transform="{pin}" fill="{lit}"/>'
+           f'<g clip-path="url(#{cid}-in)"><path d="{pd}" transform="{pin}" fill="{shade}"/>'
+           f'<path d="{pd}" transform="translate(5 -4) {pin}" fill="{panel}"/></g></g>']
+    if ink:
+        out.append(f'<g opacity=".9">{open_book(ink, panel)}</g>')
     return '\n'.join(out)
 
-svg('medal-spot', '50 -2 100 172', medal())
+def open_book(ink, cut):
+    """The emblem: pages curving up from the gutter over a dark cover that shows as the book's thickness,
+    two faint lines of text on each page and a ribbon bookmark hanging from the gutter."""
+    page = lambda sx: (f'M{50 - sx} 43Q{50 - 9 * (1 if sx > 0 else -1) - sx} 35.5 {50 - 23 * (1 if sx > 0 else -1) - sx} 38.5'
+                       f'V64.5Q{50 - 11 * (1 if sx > 0 else -1) - sx} 62 {50 - sx} 68.5Z')
+    txt = lambda y, side: (f'<path d="M{50 - side * 20} {y}Q{50 - side * 11} {y - 2.6} {50 - side * 4} {y + 2}" fill="none" '
+                           f'stroke="{ink}" stroke-width="2" stroke-linecap="round" opacity=".35"/>')
+    mix = lambda a, b, t: '#' + ''.join(f'{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02X}' for i in (1, 3, 5))
+    paper = mix(cut, K['w'], .6)                 # pages tinted by the Tier, so the book sits in the badge, not on it
+    return (f'<g transform="translate(50 56) scale(.9) translate(-50 -56)" opacity=".85">'
+            # ribbon first: it comes out from under the pages at the gutter
+            f'<path d="M53.5 64V81L56.5 78L59.5 81V63Z" fill="{ink}"/>'
+            # cover: wider and lower than the pages, so it shows as the book's edge and spine
+            f'<path d="M50 74.5Q38 67.5 23 70.5V41Q37 38 50 46Q63 38 77 41V70.5Q62 67.5 50 74.5Z" fill="{ink}"/>'
+            # the page block's edges: a light strip between the top page and the cover
+            f'<path d="M48.5 71.6Q38 65.4 25.5 67.4M51.5 71.6Q62 65.4 74.5 67.4" fill="none" stroke="{paper}" stroke-width="1.4" stroke-linecap="round"/>'
+            f'<g fill="{paper}"><path d="{page(1)}"/><path d="{page(-1)}"/></g>'
+            + txt(47.5, 1) + txt(55.5, 1) + txt(47.5, -1) + txt(55.5, -1) +
+            '</g>')
+
+TIER_SET = [('tier-0', 'none', 'shield'), ('tier-1', 'clay', 'shield'), ('tier-2', 'tangerine', 'pointed'),
+            ('tier-3', 'teal', 'hexagon'), ('tier-4', 'sky', 'octagon'), ('tier-5', 'rose', 'concave'),
+            ('tier-6', 'indigo', 'star8'), ('tier-7', 'gold', 'rosette')]
+for name, tone, kind in TIER_SET:
+    extra = spark(90, 12, .9) + spark(10, 86, .55) if name == 'tier-7' else ''
+    svg(name + '-spot', '-2 0 104 112', tier_badge(tone, kind) + extra)
 
 # =====================================================================
 # 12. DESK CALENDAR (Blue, Sun accent). Onboarding's Routine step (Spot): a calendar board, its thickness on the lower

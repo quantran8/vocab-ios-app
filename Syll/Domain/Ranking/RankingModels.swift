@@ -279,20 +279,6 @@ extension TierKey {
         }
     }
 
-    /// Stand-in art until the Tier visuals are drawn (spec gate P4).
-    var systemImage: String {
-        switch self {
-        case .firstSteps: "shoeprints.fill"
-        case .inMotion: "wind"
-        case .buildingUp: "square.stack.3d.up.fill"
-        case .steadyEffort: "calendar"
-        case .committed: "flame.fill"
-        case .dedicated: "mountain.2.fill"
-        case .lastingMark: "seal.fill"
-        case .unknown: "sparkles"
-        }
-    }
-
     var mood: SyllieMood {
         switch self {
         case .firstSteps, .inMotion: .happy

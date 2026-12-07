@@ -47,12 +47,8 @@ struct ProfileTierCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             HStack(spacing: Spacing.s) {
-                if let key {
-                    IconBadge(systemImage: key.systemImage, tone: .reward)
-                } else {
-                    // No Tier yet: a medal not yet engraved (S8).
-                    SpotTile(art: .blankMedal, tile: Spacing.iconBadge, artSize: Spacing.iconBadge - Spacing.xxs)
-                }
+                IllustrationImage(art: .tierBadge(level: summary.level, key: key))
+                    .frame(width: Spacing.iconBadge, height: Spacing.iconBadge)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Group {
                         if let key { Text(key.name) } else { Text("No Tier yet") }
@@ -98,20 +94,35 @@ struct ProfileTierCard: View {
     }
 }
 
-/// Small lifetime-Tier marker for a leaderboard row. Level 0 shows nothing: there is no "Tier 0".
-struct TierBadgeLabel: View {
+/// Lifetime-Tier badge beside a name on a leaderboard row. Level 0 shows nothing: there is no "Tier 0".
+struct TierBadgeIcon: View {
     let badge: TierBadge
 
     var body: some View {
-        if let key = badge.key, badge.level > 0 {
-            Label {
-                Text(key.name)
-            } icon: {
-                Image(systemName: key.systemImage)
-            }
-            .font(Typography.micro.weight(.semibold))
-            .foregroundStyle(Color.mutedInk)
-            .labelStyle(.titleAndIcon)
+        if badge.level > 0 {
+            IllustrationImage(art: .tierBadge(level: badge.level, key: badge.key))
+                .frame(width: Spacing.l, height: Spacing.l)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text((badge.key ?? .unknown).name))
+        }
+    }
+}
+
+extension Illustration {
+    /// The badge for a Tier. A key this build doesn't know (a Tier added on the server) falls back to its level.
+    static func tierBadge(level: Int, key: TierKey?) -> Illustration {
+        guard level > 0 else { return .tierNone }
+        switch key {
+        case .firstSteps: return .tier1
+        case .inMotion: return .tier2
+        case .buildingUp: return .tier3
+        case .steadyEffort: return .tier4
+        case .committed: return .tier5
+        case .dedicated: return .tier6
+        case .lastingMark: return .tier7
+        case .unknown, nil:
+            let byLevel: [Illustration] = [.tier1, .tier2, .tier3, .tier4, .tier5, .tier6, .tier7]
+            return byLevel[min(level, byLevel.count) - 1]
         }
     }
 }

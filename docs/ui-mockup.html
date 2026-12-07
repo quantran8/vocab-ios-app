@@ -435,14 +435,13 @@ const ILLO = (() => {
     weak: () => [svgArt('weakcard-spot', 14, -12, 172, 168), '14 -12 172 168'],
     speaking: () => [svgArt('mic-spot', 40, 6, 100, 182), '40 6 100 182'],
     journey: () => [svgArt('stampbook-spot', 12, 38, 176, 126), '12 38 176 126'],
-    tier: () => [svgArt('medal-spot', 50, -2, 100, 172), '50 -2 100 172'],
     routine: () => [svgArt('calendar-spot', 44, 32, 118, 124), '44 32 118 124'],
     stamps: () => [svgArt('stamps-small', 0, 2, 60, 52), '0 2 60 52'],
     cup: () => [svgArt('trophy-small', 4, 4, 56, 52), '4 4 56 52'],
   };
   const spotSvg = name => { const [art, vb] = SPOTS[name](); return `<svg viewBox="${vb}" width="100%" height="100%">${art}<\/svg>`; };
   /* A Spot on its 20-radius tile in the 50 step of its ramp. */
-  const TILE = { review: 'bg-green-50', newWords: 'bg-blue-50', meanings: 'bg-blue-50', done: 'bg-sun-50', weak: 'bg-coral-50', speaking: 'bg-green-50', journey: 'bg-sun-50', tier: 'bg-sun-50', routine: 'bg-blue-50' };
+  const TILE = { review: 'bg-green-50', newWords: 'bg-blue-50', meanings: 'bg-blue-50', done: 'bg-sun-50', weak: 'bg-coral-50', speaking: 'bg-green-50', journey: 'bg-sun-50', routine: 'bg-blue-50' };
   const spot = (name, tile = 72, art = 56) => `<span class="grid place-items-center shrink-0 rounded-[20px] ${TILE[name]}" style="width:${tile}px;height:${tile}px"><span class="block" style="width:${art}px;height:${art}px">${spotSvg(name)}</span></span>`;
 
   /* ---------- Scenes (240 × 172, the object alone, centred) ---------- */
@@ -461,7 +460,9 @@ const ILLO = (() => {
     planSave: () => svgArt('planner', 58, 6, 124, 155),
   };
   const scene = (name, cls = 'w-[240px]') => `<svg viewBox="0 0 240 172" class="${cls} h-auto block mx-auto">${SCENES[name]()}<\/svg>`;
-  return { spot, spotSvg, scene, K };
+  /* Tier badge (DESIGN_SYSTEM 4.7): bare, no tile; 0 = no Tier yet. */
+  const tier = (n, size = 40) => `<span class="block shrink-0" style="width:${size}px;height:${size}px"><svg viewBox="-2 0 104 112" width="100%" height="100%">${svgArt(`tier-${n}-spot`, -2, 0, 104, 112)}<\/svg></span>`;
+  return { spot, spotSvg, scene, tier, K };
 })();
 
 /* ---------- Illustrations in the screens ---------- */
@@ -566,7 +567,7 @@ function rankingEmpty(closed = false) {
   <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display pt-6">Xếp hạng tuần</h1>
     <div class="mt-2 text-[14px] text-ink-500">09–15/11 · Đặt lại Thứ Hai, 07:00</div>
-    <div class="mt-6 card p-4 flex items-center gap-4">${ILLO.spot('tier', 64, 50)}
+    <div class="mt-6 card p-4 flex items-center gap-4">${ILLO.tier(0, 56)}
       <div class="flex-1 min-w-0"><div class="font-bold text-[16px]">Chưa có Tier</div><p class="mt-1 text-[14px] text-ink-500 leading-snug">Kiếm LP trong các buổi học để nhận Tier đầu tiên.</p></div></div>
     <div class="mt-[48px] text-center">${ILLO.scene(closed ? 'rankingSoon' : 'rankingJoin')}
       <h2 class="mt-6 text-[22px] font-extrabold tracking-tight">${closed ? 'Bảng xếp hạng sắp mở' : 'Bạn chưa có trên bảng xếp hạng'}</h2>
@@ -1490,7 +1491,7 @@ function profile(plan = 'free', gallery = '') {
       <div class="flex-1 min-w-0"><div class="text-[18px] font-extrabold tracking-tight">Premium</div><div class="mt-1 text-[13px] text-ink-500">Gia hạn ngày 23 thg 11, 2027</div></div>
       ${ic('chev', 'w-4 h-4 text-ink-400')}</div>` : profileUpgradeCard()}
     <div class="mt-6 card p-4">
-      <div class="flex items-center gap-3"><span class="ico bg-sun-50 text-sun-600">${ic('trophy')}</span><div class="flex-1"><div class="font-bold">Silver</div><div class="text-[13px] text-ink-500">Tiến độ lên Gold</div></div><span class="text-[14px] font-bold tabular-nums">1.240 / 2.000 LP</span></div>
+      <div class="flex items-center gap-3">${ILLO.tier(4)}<div class="flex-1"><div class="font-bold">Nỗ lực đều đặn</div><div class="text-[13px] text-ink-500">Tiến độ lên Kiên trì</div></div><span class="text-[14px] font-bold tabular-nums">1.240 / 2.000 LP</span></div>
       <div class="mt-3">${bar(62, 'bg-sun-500', 'h-2.5')}</div>
     </div>
     ${gallery ? `<div class="mt-8">${gallery}</div>` : ''}
@@ -1567,7 +1568,7 @@ function deleteAccount() {
 }
 
 function ranking() {
-  const rows = [[1, 'linh.ng', 'L', 2840, true], [2, 'minh_k', 'M', 2610], [3, 'thao.vu', 'T', 2395], [11, 'an.pham', 'A', 1290], [12, 'quan.tran', 'Q', 1240, false, true], [13, 'huy.do', 'H', 1185]];
+  const rows = [[1, 'linh.ng', 'L', 2840, true, false, 7], [2, 'minh_k', 'M', 2610, false, false, 5], [3, 'thao.vu', 'T', 2395, false, false, 6], [11, 'an.pham', 'A', 1290, false, false, 2], [12, 'quan.tran', 'Q', 1240, false, true, 4], [13, 'huy.do', 'H', 1185, false, false, 0]];
   return `${status()}
   <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display pt-6">Xếp hạng tuần</h1>
@@ -1577,12 +1578,12 @@ function ranking() {
       <div class="p-4 border-l-[1.5px] border-ink-100"><div class="flex items-center gap-1 text-[28px] font-extrabold tracking-tight">${ic('zap', 'w-6 h-6 text-sun-500', true)}1.240</div><div class="text-[13px] text-ink-500 font-semibold flex items-center gap-1">LP tuần này ${ic('info', 'w-3.5 h-3.5')}</div></div>
     </div>
     <div class="mt-6 seg"><span class="on">Tất cả</span><span>Quanh tôi</span></div>
-    <div class="mt-4 card overflow-hidden">${rows.map(([n, name, ini, lp, top, me], i) => `
+    <div class="mt-4 card overflow-hidden">${rows.map(([n, name, ini, lp, top, me, tier], i) => `
       ${i === 3 ? '<div class="h-8 grid place-items-center text-ink-300 border-t-[1.5px] border-ink-100">···</div>' : ''}
       <div class="flex items-center gap-3 px-4 h-[60px] ${i ? 'border-t-[1.5px] border-ink-100' : ''} ${me ? 'bg-blue-50' : ''}">
         <span class="w-7 text-center font-extrabold ${top ? 'text-sun-600' : 'text-ink-400'}">${n}</span>
         <span class="w-10 h-10 rounded-full ${me ? 'bg-blue-100 text-blue-700' : 'bg-ink-100 text-ink-700'} grid place-items-center font-bold">${ini}</span>
-        <span class="flex-1 font-semibold">${name}</span>${me ? '<span class="pill bg-blue-500 text-white">Bạn</span>' : ''}
+        <span class="flex-1 min-w-0 flex items-center gap-1"><span class="font-semibold truncate">${name}</span>${tier ? ILLO.tier(tier, 24) : ''}</span>${me ? '<span class="pill bg-blue-500 text-white">Bạn</span>' : ''}
         <span class="font-bold tabular-nums text-[15px]">${lp.toLocaleString('vi-VN')} LP</span>
       </div>`).join('')}</div>
   </div>${tabbar('Xếp hạng')}`;
@@ -3195,7 +3196,7 @@ document.getElementById('flows').innerHTML = [
   ]),
   flow('flow-profile', 'Luồng 4 · Hồ sơ & cài đặt', 'Ngoài luyện tập lấy cảm hứng Brilliant: gọn, nhiều khoảng trống. Nút chính Ink có cạnh dày như nút Blue.', [
     frame('4.1', 'Hồ sơ', profile(), [
-      'Tiêu đề lớn; Tier, LP và tiến độ lên Tier kế gộp vào một card.',
+      'Tiêu đề lớn; Tier, LP và tiến độ lên Tier kế gộp vào một card, đứng đầu là huy hiệu Tier 40pt.',
       'Toggle giữ bản iOS; dòng dữ liệu bỏ icon.',
       'Nút cài đặt là nút của thanh điều hướng iOS (vòng kính trên iOS 26), không phải nút tròn Ink 100.',
       'Lịch học: dòng "Mỗi buổi học · Khoảng 10 phút" (Tự động) hoặc "Mỗi buổi học · 10 từ mới" (Tự chọn) thay "Từ mới / ngày" (sai đơn vị: số đó là mỗi buổi). "Từ ôn / buổi" chỉ hiện ở Tự chọn. Toggle mới "Học thêm nghĩa mới" (<code>expandKnownWords</code>, mặc định bật, lưu ngay), ⓘ mở popover "Mỗi buổi thêm tối đa 3 nghĩa khác của những từ bạn đã nhớ chắc."',
@@ -3229,10 +3230,10 @@ document.getElementById('flows').innerHTML = [
     frame('4.4', 'Xóa tài khoản (sheet xác nhận)', deleteAccount(), ['ConfirmSheet kiểu phá hủy, giống 2.6: nút viền "Hủy" và nút Coral "Xóa tài khoản".']),
   ]),
   flow('flow-ranking', 'Luồng 5 · Xếp hạng', 'Một màn chính; báo cáo người chơi chuyển từ nhấn giữ sang nút ⋯ (chưa vẽ).', [
-    frame('5.1', 'Xếp hạng tuần', ranking(), ['Segmented control gốc của iOS.', 'Top 1 số hạng màu Sun; dòng của bạn nền Blue 50.', 'Chưa có báo cáo người chơi: dòng không có nút ⋯.']),
+    frame('5.1', 'Xếp hạng tuần', ranking(), ['Segmented control gốc của iOS.', 'Top 1 số hạng màu Sun; dòng của bạn nền Blue 50.', 'Chưa có báo cáo người chơi: dòng không có nút ⋯.', 'Huy hiệu Tier trọn đời 24pt ngay sau tên; người chưa có Tier thì không có huy hiệu.']),
     frame('5.2', 'Xếp hạng · chưa tham gia', rankingEmpty(), [
       'Scene E6: bục ba bậc còn trống (Sun); nút Ink "Tham gia bảng xếp hạng".',
-      'S8 trong thẻ Tier: huy hiệu trống chưa khắc (Sun), "Chưa có Tier". Có Tier: thay bằng huy hiệu Tier thật.',
+      'S8 trong thẻ Tier: khiên trống chưa khắc (tier-0), "Chưa có Tier". Có Tier: huy hiệu của Tier đó (DESIGN_SYSTEM 4.7).',
       'Một mình trên bảng: không Scene, hiện bảng 1 dòng. 10.000 người: không Scene.',
     ]),
     frame('5.3', 'Xếp hạng · bảng chưa mở', rankingEmpty(true), [

@@ -112,6 +112,8 @@ Màu nhấn và màu trạng thái phải **tươi**, không làm trầm đi. L�
 | Sun   | LP, sao, thành tựu, ăn mừng. Sun 400 còn là điểm lấp lánh của Premium (vương miện, nút Premium).                   |
 | Grape | **Chỉ Premium** (màu nhận diện): paywall, lối vào Premium, card gói trên Hồ sơ. Không màn nào khác dùng.            |
 
+Ngoài năm dải và Grape còn **bảng màu Tier** (4.7), chỉ dùng trên huy hiệu Tier.
+
 **Quy ước bậc** (giống nhau cho mọi dải)
 
 | Bậc | Dùng cho                                                  |
@@ -245,7 +247,7 @@ Style "vẽ tay từng vật" (bảng so sánh các hướng: [illustration-styl
 
 | Cỡ    | Kích thước | Chỗ dùng                                                                                                                             |
 | ----- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Spot  | 40–72pt    | Trong card, trên ô bo 20 nền bậc 50 của ramp chính: các phần của Daily card, lối vào luyện tập ở Từ của tôi, bước Lịch học của onboarding, thẻ Tier. Hình 48×44 đứng đầu mỗi dòng của khối Hoạt động ở Hành trình |
+| Spot  | 40–72pt    | Trong card, trên ô bo 20 nền bậc 50 của ramp chính: các phần của Daily card, lối vào luyện tập ở Từ của tôi, bước Lịch học của onboarding. Hình 48×44 đứng đầu mỗi dòng của khối Hoạt động ở Hành trình |
 | Scene | 160–220pt  | Màn trống, màn "xong" (hết từ trong phạm vi, đã ôn hết), lỗi (mất kết nối, server), xin quyền thông báo, giới thiệu bài kiểm tra trình độ |
 
 - **Tranh ghép** của Thử thách ghép tranh (đã duyệt, chưa làm) không theo mục này: đó là tranh để sưu tầm, có chất hội hoạ, cảnh và màu tự do, kể cả tím. Một bộ 12 bức chung một chất liệu, bộ sau đổi chất liệu. Yêu cầu ở [daily-challenge.md](daily-challenge.md) mục 3. Tranh chỉ xuất hiện trong trò chơi, ở card của nó trên Trang chủ và khối Bộ sưu tập ở Hồ sơ.
@@ -254,6 +256,11 @@ Style "vẽ tay từng vật" (bảng so sánh các hướng: [illustration-styl
   - Tổng kết (1.12b): mỗi ô kết quả đứng đầu bằng Spot 40pt (không nền ô) của đúng phần đó, cùng hình ở Daily card và ô Luyện nói, để buổi học mở và đóng bằng một hình. Không vẽ hình mới cho kết quả; LP giữ icon tia.
   - Màn mở đầu mỗi phần của buổi học (Ôn, Từ mới, Nghĩa mới; 6.1) dùng đúng Spot của phần đó ở Daily card, cỡ 136pt, không nền ô, không có Syllie.
 - Mỗi màn tối đa một Scene, hoặc một hàng Spot trong cùng một card. Không đặt trong danh sách, chi tiết từ, Cài đặt hay sheet dữ liệu. Ngoại lệ Scene nhỏ (160–200pt): sheet trống hoàn toàn (Từ đã thêm), sheet "Không phải từ" khi thêm từ (3.7, chữ đã nhập ngay dưới hình), và bước Tạo tài khoản của onboarding (0b.8, nhỏ để ba nút đăng ký vẫn ở nửa trên màn).
+- **Huy hiệu Tier** (`tier-0-spot` … `tier-7-spot`, `Illustration.tierBadge(level:key:)`) là một bộ riêng, theo cách các huy hiệu giải đấu làm: cùng một cuốn sách mở khắc chìm ở giữa, bậc đọc ra từ **dáng khung và màu**, nên vẫn nhận ra ở 24pt trên dòng bảng xếp hạng.
+  - Khung tăng dần: khiên tròn đáy, khiên nhọn đáy, lục giác, bát giác, bát giác cạnh lõm, sao 8 cánh, hoa 16 cánh có tia Sun. "Chưa có Tier" là khiên trống màu Ink, chưa khắc.
+  - **Bảng màu Tier** (ngoại lệ của 4.1, chỉ dùng ở đây): Đất nung, Cam, Ngọc lam, Xanh trời, Hồng, Chàm, Vàng Sun cho Tier 1 → 7. Tránh Green (ôn tập), Coral (lỗi) và Grape (Premium). Giá trị trong `TIER` của `gen.py`.
+  - Hiện trần, không đặt trên ô nền: thẻ Tier ở Hồ sơ 40pt, cạnh tên trên dòng bảng xếp hạng 24pt (cấp 0 không hiện gì). Không có chữ hay số trong hình.
+  - Nổi bằng một gờ sáng chạy dọc mép trên và mép phải của lòng huy hiệu, theo đúng dáng khung, thay cho vệt bóng.
 - Premium có một vật riêng, **rương thẻ từ** (Grape, viền và ổ khóa Sun; chỉ Premium được dùng Grape, 4.1): nắp hé, thẻ nhô ra ở paywall; đóng (Spot) ở card Nâng cấp trên Hồ sơ; mở hẳn, có tia Sun ở màn Đã đổi mã. Cùng một vật ở cả ba chỗ để lối vào Premium trông giống paywall mà nó mở ra. Paywall không có Syllie.
 
 **Kỹ thuật:**
@@ -277,7 +284,7 @@ Style "vẽ tay từng vật" (bảng so sánh các hướng: [illustration-styl
 | Coral | Lỗi, thiếu                                                |
 | Ink   | Phụ tùng (khoen, nắp, kim loại), không làm ramp chính     |
 
-Grape chỉ dành cho Premium (4.1): chỉ rương thẻ từ của Premium dùng Grape làm ramp chính.
+Grape chỉ dành cho Premium (4.1): chỉ rương thẻ từ của Premium dùng Grape làm ramp chính. Huy hiệu Tier dùng bảng màu Tier riêng, không theo bảng trên.
 
 **Nội dung:**
 

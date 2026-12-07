@@ -20,7 +20,7 @@ Nguyên tắc chung cho dữ liệu:
 | S5 | Từ của tôi: ô **Weak Words** | `IconBadge` scope, Coral | Trang vở kẻ dòng gấp góc, vết sửa Coral, bút chì đang viết, `weakcard-spot` | Coral | 0 từ cần luyện: giữ Spot, phụ đề "No words need practice", không nút | 1 từ | Không hiện số trên ô, hình không đổi |
 | S6 | Từ của tôi: ô **Speaking Practice** | `IconBadge` mic, Green | Micro để bàn đủ giá và đế, viền nút xanh (bật), `mic-spot` | Green | Chưa có từ học: vẫn hiện, bấm vào ra Scene E2 | — | — |
 | S7 | Home, thẻ Journey: **chưa có ngày học** | `IconBadge` đường đi | Sổ tem mở, các ô tem răng cưa còn trống, con tem đầu tiên nằm trên trang, `stampbook-spot` | Sun | Spot + "Your journey starts with one word" | 1 ngày: không Spot, `StampCard` 1 tem | Không Spot |
-| S8 | Xếp hạng: thẻ Tier **chưa có Tier** | `IconBadge` trophy xám | Huy hiệu trống chưa khắc, dây Blue luồn qua quai, `medal-spot` | Sun | Spot + "No Tier yet" | Có Tier: thay bằng huy hiệu Tier thật | — |
+| S8 | Hồ sơ: thẻ Tier; dòng bảng xếp hạng | `IconBadge` SF Symbol tạm | Bộ huy hiệu Tier `tier-0-spot` … `tier-7-spot` (DESIGN_SYSTEM 4.7): sách mở khắc chìm, khung và màu theo bậc | Bảng màu Tier | "No Tier yet": khiên trống `tier-0-spot` | Huy hiệu của Tier hiện tại, 40pt trên thẻ, 24pt cạnh tên | Tier của server chưa biết: lấy theo cấp, tối đa Tier 7 |
 
 Không đổi sang Spot: dòng "Random Practice" và dòng "Extra review" (là dòng danh sách, giữ icon theo §4.6), icon chủ đề, badge Premium (crown, Grape) và mọi icon trong Cài đặt.
 

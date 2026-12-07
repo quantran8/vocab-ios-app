@@ -178,4 +178,14 @@ final class RankingTests: XCTestCase {
         XCTAssertNotNil(WeekLabel.range("2026-11-09"))
         XCTAssertNil(WeekLabel.range("not-a-date"))
     }
+
+    func testTierBadgeFollowsTheKeyAndFallsBackToTheLevel() {
+        XCTAssertEqual(Illustration.tierBadge(level: 0, key: nil), .tierNone)
+        XCTAssertEqual(Illustration.tierBadge(level: 0, key: .firstSteps), .tierNone)
+        XCTAssertEqual(Illustration.tierBadge(level: 1, key: .firstSteps), .tier1)
+        XCTAssertEqual(Illustration.tierBadge(level: 6, key: .dedicated), .tier6)
+        XCTAssertEqual(Illustration.tierBadge(level: 7, key: .lastingMark), .tier7)
+        XCTAssertEqual(Illustration.tierBadge(level: 3, key: .unknown), .tier3)
+        XCTAssertEqual(Illustration.tierBadge(level: 9, key: .unknown), .tier7)
+    }
 }

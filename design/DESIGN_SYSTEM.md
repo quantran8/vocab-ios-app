@@ -237,7 +237,9 @@ Khi nhấn, bề mặt lún xuống bằng đúng độ dày cạnh. Shadow mề
 
 ### 4.6 Icon
 
-SF Symbols, nét vừa. Luôn kèm nhãn hoặc mô tả cho VoiceOver. Icon trong card dùng ô vuông bo 12 với nền bậc 50 của màu mang nghĩa (Sun cho thử thách, Green cho ôn tập) hoặc ink-50.
+SF Symbols, nét vừa. Luôn kèm nhãn hoặc mô tả cho VoiceOver. Icon trong card dùng ô vuông bo 12 với nền bậc 50 của màu mang nghĩa (Sun cho thử thách, Green cho ôn tập) hoặc ink-50. Icon đứng trước nhãn nhỏ (tiêu đề ô kết quả) thì 16pt, không ô nền, màu bậc 600 của dải mang nghĩa; chữ nhãn giữ màu Ink.
+
+Một nghĩa một icon, dùng lại ở mọi nơi: ôn tập `arrow.clockwise`, học mới `sparkles`, nói `mic`, luyện ngẫu nhiên `shuffle`, từ còn yếu `scope`, thêm từ `plus`, nghĩa khác `book`, Premium `crown.fill`.
 
 ### 4.7 Illustration
 
@@ -253,7 +255,6 @@ Style "vẽ tay từng vật" (bảng so sánh các hướng: [illustration-styl
 - **Tranh ghép** của Thử thách ghép tranh (đã duyệt, chưa làm) không theo mục này: đó là tranh để sưu tầm, có chất hội hoạ, cảnh và màu tự do, kể cả tím. Một bộ 12 bức chung một chất liệu, bộ sau đổi chất liệu. Yêu cầu ở [daily-challenge.md](../docs/daily-challenge.md) mục 3. Tranh chỉ xuất hiện trong trò chơi, ở card của nó trên Trang chủ và khối Bộ sưu tập ở Hồ sơ.
 - Chỉ ở vùng sản phẩm. Vùng luyện tập (bài tập, giới thiệu từ, kết quả) chỉ có Syllie. Ngoại lệ:
   - Màn trạng thái toàn màn (`StatusScreen`: không có gì để luyện, đã học hết, lỗi) dùng Scene cả trong buổi học, vì không hỏi người học trả lời gì. Màn chờ (Syllie bay) giữ nguyên.
-  - Tổng kết (1.12b): mỗi ô kết quả đứng đầu bằng Spot 40pt (không nền ô) của đúng phần đó, cùng hình ở Daily card và ô Luyện nói, để buổi học mở và đóng bằng một hình. Không vẽ hình mới cho kết quả; LP giữ icon tia.
   - Màn mở đầu mỗi phần của buổi học (Ôn, Từ mới, Nghĩa mới; 6.1) dùng đúng Spot của phần đó ở Daily card, cỡ 136pt, không nền ô, không có Syllie.
 - Mỗi màn tối đa một Scene, hoặc một hàng Spot trong cùng một card. Không đặt trong danh sách, chi tiết từ, Cài đặt hay sheet dữ liệu. Ngoại lệ Scene nhỏ (160–200pt): sheet trống hoàn toàn (Từ đã thêm), sheet "Không phải từ" khi thêm từ (3.7, chữ đã nhập ngay dưới hình), và bước Tạo tài khoản của onboarding (0b.8, nhỏ để ba nút đăng ký vẫn ở nửa trên màn).
 - **Huy hiệu Tier** (`tier-0-spot` … `tier-7-spot`, `Illustration.tierBadge(level:key:)`) là một bộ riêng, theo cách các huy hiệu giải đấu làm: cùng một cuốn sách mở khắc chìm ở giữa, bậc đọc ra từ **dáng khung và màu**, nên vẫn nhận ra ở 24pt trên dòng bảng xếp hạng.
@@ -416,7 +417,7 @@ Quy tắc của khung xám (`Skeleton.swift`, frame 9.4–9.4e):
 Một dòng xác nhận việc người học vừa làm đã xong (`Toast.swift`, frame 8.6–8.6c; lưu lỗi trong sheet: 4.2b): "Đã cập nhật lịch học", "Đã gửi báo cáo. Cảm ơn bạn!".
 
 - **Ở trên**, ngay dưới thanh trạng thái, trượt xuống từ mép trên (Reduce Motion: chỉ mờ dần). Không bao giờ ở dưới: chỗ đó là của nút chính và tab bar.
-- Capsule trắng ôm vừa chữ (rộng tối đa bằng màn trừ lề 24), viền thẻ 2pt Ink 200 và một bóng mềm: thứ duy nhất nổi trên nội dung nên là card duy nhất có bóng; viền giữ nó tách khỏi card trắng bên dưới. Cao tối thiểu 48, bo 24: một dòng là capsule, hai dòng (tối đa) giữ góc bo đó.
+- Capsule ôm vừa chữ (rộng tối đa bằng màn trừ lề 24) trên nền nổi của hệ thống: Liquid Glass (`glassEffect(.regular)`) trên iOS 26+, material mờ (`.regularMaterial`) và một bóng mềm trên iOS cũ hơn. Không viền thẻ: ngoại lệ duy nhất của quy tắc viền `Borders.card`, vì toast nổi trên nội dung chứ không nằm trong nó, và nền kính đã tách nó khỏi card bên dưới. Cao tối thiểu 48, bo 24: một dòng là capsule, hai dòng (tối đa) giữ góc bo đó.
 - Đầu dòng là icon tròn đặc 24pt nói loại toast, để biết trước khi đọc: **thành công** Green 500 ✓, **thông tin** Blue 500 i, **lỗi** Coral 500 !. Chữ callout semibold Ink 900, căn đầu dòng. Không có loại cảnh báo (Sun trên nền trắng không đủ tương phản).
 - Lỗi đi bằng toast chỉ khi không có chỗ nào báo tại chỗ. Lưu trong một sheet mà lỗi thì sheet ở lại, lỗi hiện ngay trên nút, giữ nháp (sheet Trình độ / Trọng tâm / Lịch học, báo lỗi nội dung).
 - Một toast mỗi lúc: toast mới thay toast cũ, không xếp chồng. Không có ✕: tự ẩn sau 2 s + 0,04 s mỗi ký tự (tối đa 6 s, thêm 3 s khi VoiceOver bật), vuốt lên để ẩn sớm. Thành công kèm haptic success, lỗi kèm haptic error; VoiceOver đọc ngay khi hiện.
@@ -433,7 +434,7 @@ Một dòng xác nhận việc người học vừa làm đã xong (`Toast.swift
 3. **Mở đầu phần Từ mới**, rồi thẻ từ mới và bài tập của chúng.
 4. **Mở đầu phần Nghĩa mới**, rồi thẻ nghĩa mới và bài tập của chúng.
 5. Đang lưu tiến độ (với buổi chỉ có từ ôn, bước lưu diễn ra trước khi sang từ mới).
-6. Ăn mừng, rồi Tổng kết.
+6. Ăn mừng và Tổng kết trên cùng một màn (6.6).
 
 **Màn mở đầu phần** (`PartOpeningView`). Phần nào có trong buổi thì luôn có màn của phần đó, không ngưỡng, kể cả phần chỉ có 1 mục hay người học đã bấm "Tôi biết từ này" cho mọi từ mới. Ba màn cùng khung, từ trên xuống:
 
@@ -514,11 +515,12 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 
 ### 6.6 Kết quả
 
-- **Đầu màn:** Syllie, chip sun-100 "Hoàn thành buổi học", tiêu đề "Làm tốt lắm".
-- **Tile cho từng phần có số liệu:** Ôn tập "7/9 · nhớ chắc", Học mới "2/4 · nắm ngay" (đếm cả nghĩa mở rộng nên không gọi "Từ mới"; tách "3 từ mới · 1 nghĩa mới" ở dòng phụ màn ăn mừng và đầu khối trong sheet). Tile trống thì ẩn. Có ghi âm được chấm thì thêm tile Nói "2/3 · nói đúng". Mỗi tile chỉ có số và chú thích, không có link riêng. Dưới hàng tile là **một** link "Xem chi tiết buổi học ›" (căn giữa) mở sheet; chạm tile cũng mở sheet đó, cuộn tới khối của tile. Các nhóm yếu hơn chỉ xuất hiện trong sheet chi tiết, không lặp lại trên tile.
-- **Card LP:** "+45 LP", tổng LP, các chip chia theo nguồn.
-- **Nút:** "Xong" (Ink); với Random hoặc Weak thêm "Luyện tiếp".
-- **Buổi học dùng hết từ mới của Collection:** card hoàn thành dưới card LP (icon cúp sun-50, "Bạn đã học hết mọi từ trong …"). Nút của nó thay "Xong": "Chọn bộ từ khác" (Ink) và "Để sau" (viền).
+- **Một màn cho cả ăn mừng và kết quả** (1.12): Syllie ăn mừng toàn cỡ (biến thể ngẫu nhiên); khi Syllie đáp, tiêu đề ("Làm tốt lắm" / "Đã ôn xong" / "Buổi học hoàn hảo"), viên "+45 LP", hàng tile, link chi tiết và nút lần lượt hiện bên dưới. Không có dòng phụ đếm số và không có card LP: tile đã nói con số, tổng LP ở đầu Trang chủ. Màn thấp hơn nội dung thì phần dưới Syllie cuộn, nút ghim ở đáy.
+- **Tile cho từng phần có số liệu:** Ôn tập "7/9 · nhớ chắc", Học mới "2/4 · nắm ngay" (đếm cả nghĩa mở rộng nên không gọi "Từ mới"; tách "3 từ mới · 1 nghĩa mới" ở đầu khối trong sheet). Tile không có Spot vì màn có Syllie (4.7); tiêu đề tile có icon 16pt không ô nền (4.6), màu 600, mỗi ô một màu để ba ô không lẫn nhau: Ôn tập vòng mũi tên Green, Học mới `sparkles` Sun (tia Sun của Spot từ mới), Nói `mic` Blue (nút micro của bài đọc to); Luyện tập (Ngẫu nhiên, Từ còn yếu) `shuffle` Green, Còn cần luyện `scope` Coral. Ngoại lệ có chủ đích: Sun ở đây không phải LP, Nói ở Từ của tôi vẫn Green. Tile trống thì ẩn. Có ghi âm được chấm thì thêm tile Nói "2/3 · nói đúng". Mỗi tile chỉ có số và chú thích, không có link riêng. Dưới hàng tile là **một** link "Xem chi tiết buổi học ›" (căn giữa) mở sheet; chạm tile cũng mở sheet đó, cuộn tới khối của tile. Các nhóm yếu hơn chỉ xuất hiện trong sheet chi tiết, không lặp lại trên tile.
+- **LP:** chỉ viên "+N LP" dưới tiêu đề. Buổi được 0 LP thì thêm một dòng nhỏ dưới viên giải thích vì sao (mỗi từ chỉ được LP một số lần trong ngày).
+- **Mở khoá Tier:** chỉ khi buổi này mở khoá một Tier, một card dưới hàng tile: huy hiệu Tier 40pt (như card Tier ở Hồ sơ), "Bạn đã mở khoá …" và câu chuyện của Tier. Không có Syllie trong card vì màn đã có Syllie.
+- **Nút:** "Xong" (Ink); với Random, Weak hoặc Luyện nói thêm "Luyện tiếp" (viền) bên dưới.
+- **Buổi học dùng hết từ mới của Collection** (1.12a): cúp Sun trong phần ăn mừng, tiêu đề "Bạn đã học hết …". Hai nút thay "Xong": "Chọn bộ từ khác" (Ink) và "Để sau" (viền). Không có card hoàn thành.
 - **Sheet Chi tiết buổi học:**
   - Mỗi khối có thanh tỷ lệ ba mức: blue-600 / blue-300 / sọc blue-300 trên blue-50.
   - Mỗi nhóm có ô màu tương ứng, dòng giải thích và lịch gặp lại.
@@ -620,8 +622,9 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - **Paywall là màn sản phẩm duy nhất được nhiều màu sắc** (ngoài Năm học của bạn, ở dưới, nơi mỗi trang chỉ một ramp) (bố cục paywall của Brilliant, chất liệu của Syll: chữ SF, card 2pt). Không serif, không Syllie, không pill khuyến mãi tối. Sheet lớn, hai bước; trên cùng là wash Premium mờ dần về trắng trước bảng/gói. Chỉ nút Premium ghim đáy.
   - Key visual: rương thẻ từ nắp hé (illustration `chest-peek`, §4.7): rương Grape nhìn 3/4, đai và ổ khóa Sun, ba thẻ từ trắng mép Grape nhô ra khỏi khe nắp, một tia Sun. Trang trí, VoiceOver bỏ qua.
   - Bước 1 (so sánh): eyebrow "Syll Premium" Grape 700, tiêu đề h-display "… với / Premium" (`PremiumWord`: gradient chữ ký + dải sáng quét như nút "Bắt đầu"; Reduce Motion: không quét), một dòng theo giới hạn vừa gặp, rồi bảng. Bảng xếp **từ có đến không**: quyền lợi gói Miễn phí cũng có (✓) ở trên, rồi những gì chỉ Premium có (✕); trong nhóm ✕, giới hạn vừa gặp đứng đầu, chữ đậm, kèm mức miễn phí. Cột Miễn phí là dải Ink 50 bo góc trên, thiếu là ✕ trắng trên tròn Ink 200. Cột Premium cao hơn, khối Grape 500 phẳng (không cạnh dày), chữ "Premium" trắng, lòng trắng bo 13pt. Mọi tick (cả cột Miễn phí) là tròn Grape 500 phẳng, tick trắng. Nút: "Xem các gói".
-  - Bước 2 (chọn gói): rương thu nhỏ, tiêu đề "Chọn gói Premium" (Premium tô gradient), "Học không giới hạn. Hủy bất cứ lúc nào." Hai card gói (Hằng năm chọn sẵn, đứng trên): gói đang chọn nền Grape 50, viền 2pt Grape 500, tick Grape; gói kia trắng viền 2pt Ink 200, vòng tròn trống. Giá/tháng to; gói năm thêm "12 tháng · tổng" và 12 tháng gói tháng gạch ngang. Dùng thử là pill Grape 100 chữ Grape 800 (không Green). Mức tiết kiệm thật là pill Coral 500 chữ trắng vắt trên mép card gói năm. Giá, tiền tệ và thời gian dùng thử luôn lấy từ App Store. Điều khoản gia hạn, khôi phục, "Có mã?", Điều khoản, Chính sách nằm trong nội dung.
-  - Không bịa nội dung marketing: không "Phổ biến nhất", không khuyến mãi giả, không đếm ngược. Pill chỉ hiện khi có mức tiết kiệm thật.
+  - Bước 2 (chọn gói, 6.2): rương nhỏ (72pt), tiêu đề "Chọn gói Premium" (Premium tô gradient), "Học không giới hạn. Hủy bất cứ lúc nào." Server chọn gói và thứ tự (`features.appStorePaywall`, tối đa bốn: Hằng năm chọn sẵn, 6 tháng, Hằng tháng, rồi dòng "Hoặc trả một lần" và Trọn đời). **Mỗi gói một hàng** để thấy hết không cần cuộn: tick bên trái, tên và một dòng chi tiết ("399.000 ₫ / năm", "Thanh toán mỗi tháng", "Không gia hạn"), giá/tháng bên phải (Trọn đời: giá, dưới là "một lần"). Gói đang chọn nền Grape 50, viền 2pt Grape 500, tick Grape; gói khác trắng viền 2pt Ink 200, vòng tròn trống. Gói 6 tháng đứng ngay dưới gói năm để so giá/tháng trực tiếp; nó không có pill. Dùng thử là pill Grape 100 chữ Grape 800 (không Green). Mức tiết kiệm thật là pill Coral 500 chữ trắng vắt trên mép hàng gói năm, chỉ ở đó. Giá, tiền tệ và thời gian dùng thử luôn lấy từ App Store. Điều khoản gia hạn (nhắc Trọn đời là mua một lần), khôi phục, "Có mã?", Điều khoản, Chính sách nằm trong nội dung. Nút ghim đổi theo gói: "Bắt đầu dùng thử miễn phí", "Đăng ký", "Mua trọn đời", "Nhận ưu đãi".
+  - **Ưu đãi khi chạm giới hạn** (6.2b): thay bước 1 khi paywall mở vì hết từ miễn phí, trong lúc `limitOffer` còn hạn và App Store cho Apple ID này giá năm đầu; tự mở một lần sau buổi học làm chạm giới hạn. Một gói duy nhất: "Hằng năm · năm đầu", giá năm đầu to, giá năm thường gạch ngang (giá thật sẽ trả từ năm thứ hai), "Chỉ … / tháng", dòng "Từ năm thứ hai: … / năm". Hạn ghi bằng giờ thật ("Ưu đãi đến 21:30, thứ Năm 10 thg 12"), không đếm ngược. "Xem các gói khác" mở bước 2, nơi gói ưu đãi đứng ở chỗ gói năm (một gói không có hai giá).
+  - Không bịa nội dung marketing: không "Phổ biến nhất", không khuyến mãi giả, không đồng hồ đếm ngược. Pill chỉ hiện khi có mức tiết kiệm thật; giá gạch ngang chỉ là giá người học thật sự trả nếu không có ưu đãi.
   - Paywall tự đóng khi server xác nhận Premium. Lỗi hiện dưới nội dung, không dùng alert.
   - Lượt miễn phí đếm theo **từ**; nghĩa mới của từ đã biết không tốn lượt. Hết lượt: card Bài học hôm nay vẫn có ôn và nghĩa mới ("10 từ ôn · 2 nghĩa mới · khoảng 7 phút", nút Blue "Bắt đầu"), chỉ từ mới bị khóa.
   - Giới hạn hiện ở nơi người học gặp nó, không chặn trước: chạm chủ đề vượt giới hạn mở paywall; nhãn chủ đề đếm "3/3 chủ đề miễn phí" và không có "Chọn tất cả".

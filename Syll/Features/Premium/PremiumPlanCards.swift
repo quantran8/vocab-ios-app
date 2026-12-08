@@ -100,8 +100,9 @@ enum PremiumPlanText {
         date.formatted(.dateTime.day().month(.abbreviated).year().locale(AppLanguage.active.locale))
     }
 
-    /// "Renews 23 Nov 2027" for an App Store plan that renews, otherwise "Until …".
+    /// "Renews 23 Nov 2027" for an App Store plan that renews, "Lifetime" for a one-time purchase, otherwise "Until …".
     static func dateLine(_ plan: PremiumPlan?) -> LocalizedStringKey? {
+        if plan?.isLifetime == true { return "Lifetime" }
         guard let until = plan?.premiumUntil else { return nil }
         return plan?.autoRenew == true ? "Renews \(date(until))" : "Until \(date(until))"
     }
@@ -111,7 +112,7 @@ enum PremiumPlanText {
 /// pronunciation scoring minutes left (when the server counts them), one line about
 /// cancelling in the App Store, the links "Restore purchases" and "Redeem a code" (while the server allows it), and the
 /// outline "Manage subscription" pinned at the bottom (the App Store's manage sheet). A redeemed plan shows "Expires"
-/// instead of "Renews", and has no price and no manage button.
+/// instead of "Renews", and has no price and no manage button; a lifetime purchase has no date, no cancel line and no manage button.
 struct PremiumPlanSheet: View {
     @Environment(LearnerStore.self) private var learner
     @Environment(PurchaseStore.self) private var purchases
@@ -121,6 +122,7 @@ struct PremiumPlanSheet: View {
     var body: some View {
         let plan = learner.profile?.plan
         let isAppStore = plan?.source == .appstore
+        let renews = isAppStore && plan?.isLifetime != true
         FittedSheet {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
@@ -133,7 +135,7 @@ struct PremiumPlanSheet: View {
 
                 VStack(spacing: 0) {
                     infoRow("Plan", value: planName(plan))
-                    if let until = plan?.premiumUntil {
+                    if let until = plan?.premiumUntil, plan?.isLifetime != true {
                         CardDivider()
                         infoRow(isAppStore && plan?.autoRenew == true ? "Renews" : "Expires", value: Text(verbatim: PremiumPlanText.date(until)))
                     }
@@ -150,7 +152,7 @@ struct PremiumPlanSheet: View {
                         .padding(.top, Spacing.s)
                 }
 
-                if isAppStore {
+                if renews {
                     Text("Your plan is managed in the App Store. Cancel at least 24 hours before it renews to avoid being charged for the next period.")
                         .font(Typography.micro)
                         .foregroundStyle(Color.mutedInk)
@@ -180,7 +182,7 @@ struct PremiumPlanSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                if isAppStore {
+                if renews {
                     SecondaryButton(title: "Manage subscription", kind: .outline) { isManaging = true }
                         .padding(.top, Spacing.m)
                 }
@@ -214,9 +216,18 @@ struct PremiumPlanSheet: View {
     }
 
     private func planName(_ plan: PremiumPlan?) -> Text {
-        if plan?.productId == PremiumProduct.yearly { return Text(verbatim: "Syll Premium · ") + Text("Yearly") }
-        if plan?.productId == PremiumProduct.monthly { return Text(verbatim: "Syll Premium · ") + Text("Monthly") }
-        return Text(verbatim: "Syll Premium")
+        let name: Text? = if plan?.isLifetime == true {
+            Text("Lifetime")
+        } else {
+            switch plan?.productId {
+            case PremiumProduct.yearly?, PremiumProduct.yearlyWelcome?: Text("Yearly")
+            case PremiumProduct.halfYear?: Text("6 months")
+            case PremiumProduct.monthly?: Text("Monthly")
+            default: nil
+            }
+        }
+        guard let name else { return Text(verbatim: "Syll Premium") }
+        return Text(verbatim: "Syll Premium · ") + name
     }
 
     /// The App Store's price for the learner's product, once the offers have loaded.
@@ -224,8 +235,9 @@ struct PremiumPlanSheet: View {
         guard let offer = purchases.offers.first(where: { $0.id == plan?.productId }) else { return nil }
         switch offer.period {
         case .year: return Text("\(offer.displayPrice) / year")
+        case .sixMonths: return Text("\(offer.displayPrice) / 6 months")
         case .month: return Text("\(offer.displayPrice) / month")
-        case .other: return Text(verbatim: offer.displayPrice)
+        case .lifetime, .other: return Text(verbatim: offer.displayPrice)
         }
     }
 }

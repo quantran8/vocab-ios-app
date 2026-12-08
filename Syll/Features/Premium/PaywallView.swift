@@ -24,28 +24,50 @@ enum PremiumLinks {
 
 /// Premium sheet in two steps (redesign v1, 6.1 and 6.2), laid out after Brilliant's paywall in Syll's own materials and the
 /// Premium identity: the Grape → Coral wash, a fan of word cards as the key visual, "Premium" in the signature gradient.
-/// Step 1 compares Free and Premium (the Premium column a flat Grape block); step 2 shows both plans as cards.
-/// Only the Sun Premium button is pinned. Prices and the trial come from StoreKit.
-/// It closes itself once the server says the learner is Premium.
+/// Step 1 compares Free and Premium (the Premium column a flat Grape block); step 2 lists the server's plans as rows.
+/// Out of free words with the limit offer open, the offer (6.2b) replaces step 1. Only the Sun Premium button is pinned.
+/// Prices, the trial and the offer's first-year price come from StoreKit. It closes itself once the server says the learner is Premium.
 struct PaywallView: View {
     let reason: PaywallReason
     @Environment(PurchaseStore.self) private var purchases
     @Environment(LearnerStore.self) private var learner
     @Environment(\.dismiss) private var dismiss
     @Environment(\.motion) private var motion
-    @State private var step = Step.compare
+    /// Nil until the learner moves: the sheet then opens on the offer or the comparison.
+    @State private var chosenStep: Step?
     @State private var selectedID: String?
     @State private var isRedeeming = false
+    @State private var offersLoaded = false
 
     private enum Step {
-        case compare, plans
+        case offer, compare, plans
+    }
+
+    /// The limit offer's yearly plan, shown while it lasts and the App Store gives this Apple ID its first-year price.
+    private var limitOffer: (offer: PremiumOffer, expiresAt: Date)? {
+        guard let open = learner.openLimitOffer(),
+              let offer = purchases.offers.first(where: { $0.id == open.productId }), offer.introPrice != nil else { return nil }
+        return (offer, open.expiresAt)
+    }
+
+    /// Opens on the offer only when the free words ran out. While the products load it holds the offer's place;
+    /// without a first-year price for this Apple ID it falls back to the comparison.
+    private var firstStep: Step {
+        guard case .words = reason, learner.openLimitOffer() != nil else { return .compare }
+        return !offersLoaded || limitOffer != nil ? .offer : .compare
+    }
+
+    private var step: Step { chosenStep ?? firstStep }
+
+    private func go(_ next: Step) {
+        motion.perform(MotionTokens.transition) { chosenStep = next }
     }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
                 if step == .plans {
-                    SheetBackButton { motion.perform(MotionTokens.transition) { step = .compare } }
+                    SheetBackButton { go(firstStep) }
                 }
                 Spacer()
                 SheetCloseButton()
@@ -55,12 +77,15 @@ struct PaywallView: View {
 
             ZStack {
                 switch step {
+                case .offer:
+                    PaywallOfferStep(offer: limitOffer?.offer, expiresAt: limitOffer?.expiresAt, onOtherPlans: { go(.plans) })
+                        .transition(motion.stepTransition(isMovingBack: { step != .plans }))
                 case .compare:
                     PaywallCompareStep(reason: reason)
-                        .transition(motion.stepTransition(isMovingBack: { step == .compare }))
+                        .transition(motion.stepTransition(isMovingBack: { step != .plans }))
                 case .plans:
                     PaywallPlansStep(selectedID: $selectedID, onRedeem: { isRedeeming = true })
-                        .transition(motion.stepTransition(isMovingBack: { step == .compare }))
+                        .transition(motion.stepTransition(isMovingBack: { step != .plans }))
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -76,8 +101,10 @@ struct PaywallView: View {
         .task {
             purchases.clearNotice()
             await purchases.loadOffers()
+            offersLoaded = true
             if selectedID == nil {
-                selectedID = (purchases.offers.first { $0.period == .year } ?? purchases.offers.first)?.id
+                let plans = PaywallPlanList(offers: purchases.offers, order: learner.paywallProductIDs, limitOfferID: learner.openLimitOffer()?.productId)
+                selectedID = (plans.subscriptions.first { $0.period == .year } ?? plans.subscriptions.first ?? plans.lifetime)?.id
             }
         }
         .onChange(of: purchases.didUnlock) { _, unlocked in
@@ -86,9 +113,10 @@ struct PaywallView: View {
             dismiss()
         }
         .onChange(of: learner.isPremium) { _, premium in
-            if premium { dismiss() }
+            // A redeem keeps the paywall up until its own "You’re Premium!" screen is closed.
+            if premium, !isRedeeming { dismiss() }
         }
-        .sheet(isPresented: $isRedeeming) {
+        .sheet(isPresented: $isRedeeming, onDismiss: { if learner.isPremium { dismiss() } }) {
             RedeemCodeSheet()
         }
     }
@@ -97,20 +125,40 @@ struct PaywallView: View {
         purchases.offers.first { $0.id == selectedID } ?? purchases.offers.first
     }
 
+    private var actionTitle: LocalizedStringKey {
+        switch selectedOffer {
+        case let offer? where offer.period == .lifetime: "Buy lifetime"
+        case let offer? where offer.introPrice != nil: "Claim offer"
+        case let offer? where offer.freeTrial != nil: "Start free trial"
+        default: "Subscribe"
+        }
+    }
+
     /// Only the main action is pinned, like Brilliant: the Sun Premium button. Restore and redeem sit in the plan step's content.
     private var actionBar: some View {
         VStack(spacing: Spacing.xs) {
             switch step {
             case .compare:
-                PrimaryButton(title: "See plans", systemImage: "crown.fill", kind: .premium) {
-                    motion.perform(MotionTokens.transition) { step = .plans }
+                PrimaryButton(title: "See plans", systemImage: "crown.fill", kind: .premium) { go(.plans) }
+            case .offer:
+                if purchases.activity != .idle, purchases.activity != .loadingOffers {
+                    ProgressView()
+                }
+                PrimaryButton(
+                    title: "Claim offer",
+                    systemImage: "crown.fill",
+                    isEnabled: limitOffer != nil && purchases.activity == .idle,
+                    kind: .premium
+                ) {
+                    guard let offer = limitOffer?.offer else { return }
+                    Task { await purchases.purchase(offer) }
                 }
             case .plans:
                 if purchases.activity != .idle, purchases.activity != .loadingOffers {
                     ProgressView()
                 }
                 PrimaryButton(
-                    title: selectedOffer?.freeTrial == nil ? "Subscribe" : "Start free trial",
+                    title: actionTitle,
                     systemImage: "crown.fill",
                     isEnabled: selectedOffer != nil && purchases.activity == .idle,
                     kind: .premium
@@ -145,11 +193,25 @@ extension [PremiumOffer] {
 /// cards peeking out. The Profile's upgrade card shows it closed and the redeemed screen thrown open, so every way into
 /// Premium looks like the paywall it opens. Decorative.
 private struct PaywallKeyVisual: View {
-    var compact = false
+    enum Size {
+        case full, compact
+        /// The plan step, which keeps four plans on one screen.
+        case small
+
+        var height: CGFloat {
+            switch self {
+            case .full: 150
+            case .compact: 120
+            case .small: 72
+            }
+        }
+    }
+
+    var size = Size.full
 
     var body: some View {
         IllustrationImage(art: .premiumChestPeek)
-            .frame(height: compact ? 120 : 150)
+            .frame(height: size.height)
             .frame(maxWidth: .infinity)
     }
 }
@@ -351,26 +413,57 @@ private struct PaywallCompareStep: View {
 
 // MARK: - Step 2: plans
 
-/// The yearly and monthly cards while the App Store answers.
+/// The plan rows while the App Store answers.
 private struct PlanCardsSkeleton: View {
     var body: some View {
-        VStack(spacing: Spacing.m) {
-            ForEach(0..<2, id: \.self) { _ in
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    HStack {
-                        SkeletonLine(font: Typography.wordClass, width: 80)
-                        Spacer(minLength: Spacing.s)
-                        SkeletonBlock(width: 28, height: 28, radius: 14)
+        VStack(spacing: Spacing.s) {
+            ForEach(0..<3, id: \.self) { _ in
+                HStack(spacing: Spacing.s) {
+                    SkeletonBlock(width: 28, height: 28, radius: 14)
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        SkeletonLine(font: Typography.wordClass, width: 96)
+                        SkeletonLine(font: Typography.caption, width: 128)
                     }
-                    SkeletonLine(font: Typography.stat, width: 152)
-                    SkeletonLine(font: Typography.secondary, width: 184)
+                    Spacer(minLength: Spacing.s)
+                    SkeletonLine(font: Typography.stat, width: 88)
                 }
-                .padding(Spacing.m)
+                .padding(.horizontal, Spacing.m)
+                .padding(.vertical, Spacing.s)
                 .skeletonSweep()
                 .cardSurface()
             }
         }
         .skeletonAccessibility()
+    }
+}
+
+/// What the plan step lists (6.2): the server's products in its order, with the limit offer's yearly plan in the yearly
+/// slot while it lasts (one plan never shows two prices), and the lifetime purchase apart, below "Or pay once".
+struct PaywallPlanList: Equatable {
+    var subscriptions: [PremiumOffer] = []
+    var lifetime: PremiumOffer?
+
+    init(offers: [PremiumOffer], order: [String], limitOfferID: String?) {
+        let byID = Dictionary(offers.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var listed = order.compactMap { byID[$0] }
+        if let id = limitOfferID, let welcome = byID[id], welcome.introPrice != nil {
+            if let yearly = listed.firstIndex(where: { $0.period == .year }) {
+                listed[yearly] = welcome
+            } else {
+                listed.insert(welcome, at: 0)
+            }
+        }
+        lifetime = listed.first { $0.period == .lifetime }
+        subscriptions = listed.filter { $0.period != .lifetime }
+    }
+}
+
+extension PremiumOffer {
+    /// The first-year discount against the plan's own price, in whole percent.
+    var introSavingPercent: Int? {
+        guard let intro = introPrice, price > 0 else { return nil }
+        let percent = Int(((1 - NSDecimalNumber(decimal: intro.price).doubleValue / NSDecimalNumber(decimal: price).doubleValue) * 100).rounded())
+        return percent > 0 ? percent : nil
     }
 }
 
@@ -382,9 +475,10 @@ private struct PaywallPlansStep: View {
     @Environment(\.motion) private var motion
 
     var body: some View {
+        let plans = PaywallPlanList(offers: purchases.offers, order: learner.paywallProductIDs, limitOfferID: learner.openLimitOffer()?.productId)
         ScrollView {
             VStack(spacing: 0) {
-                PaywallKeyVisual(compact: true)
+                PaywallKeyVisual(size: .small)
                 Text("Choose your \(Text(verbatim: "Premium").foregroundStyle(PremiumGradient.accent)) plan")
                     .font(Typography.display)
                     .tracking(Typography.displayTracking)
@@ -399,18 +493,22 @@ private struct PaywallPlansStep: View {
                     .multilineTextAlignment(.center)
                     .padding(.top, Spacing.xs)
 
-                if purchases.offers.isEmpty {
+                if plans.subscriptions.isEmpty, plans.lifetime == nil {
                     if purchases.activity == .loadingOffers {
                         PlanCardsSkeleton()
-                            .padding(.top, Spacing.l)
+                            .padding(.top, Spacing.m)
                     }
                 } else {
-                    VStack(spacing: Spacing.m) {
-                        ForEach(plans) { offer in
-                            planCard(offer)
+                    VStack(spacing: Spacing.s) {
+                        ForEach(plans.subscriptions) { offer in
+                            planRow(offer)
+                        }
+                        if let lifetime = plans.lifetime {
+                            payOnceDivider
+                            planRow(lifetime)
                         }
                     }
-                    .padding(.top, Spacing.l)
+                    .padding(.top, Spacing.m)
                 }
 
                 if let notice = purchases.notice {
@@ -418,87 +516,91 @@ private struct PaywallPlansStep: View {
                         .padding(.top, Spacing.s)
                 }
 
-                legal
-                    .padding(.top, Spacing.l)
+                legal(hasLifetime: plans.lifetime != nil)
+                    .padding(.top, Spacing.m)
             }
             .padding(.horizontal, Spacing.screenGutter)
             .padding(.bottom, Spacing.l)
         }
     }
 
-    /// Yearly first (chosen by default), then monthly, then anything else the App Store sends.
-    private var plans: [PremiumOffer] {
-        let rank: (PremiumOffer.Period) -> Int = { $0 == .year ? 0 : $0 == .month ? 1 : 2 }
-        return purchases.offers.sorted { rank($0.period) < rank($1.period) }
-    }
-
     private var selectedOffer: PremiumOffer? {
         purchases.offers.first { $0.id == selectedID } ?? purchases.offers.first
     }
 
-    /// The chosen plan: Grape 50 with a 2 pt Grape 500 border and a Grape check, no shadow. The other: white, Ink 200, an empty ring.
-    /// The yearly card carries the real saving as a Coral pill over its top edge.
-    private func planCard(_ offer: PremiumOffer) -> some View {
+    private var payOnceDivider: some View {
+        HStack(spacing: Spacing.s) {
+            CardDivider()
+            Text("Or pay once")
+                .font(Typography.caption.weight(.semibold))
+                .foregroundStyle(Color.mutedInk)
+                .fixedSize()
+            CardDivider()
+        }
+        .padding(.top, Spacing.xxs)
+    }
+
+    /// One plan per row so four fit without scrolling: the tick leading, name and one detail line, the price per month
+    /// trailing. Chosen: Grape 50 with a 2 pt Grape 500 border and a Grape check; the others white, Ink 200, an empty ring.
+    /// Only the yearly row carries a Coral saving pill over its top edge (the offer's row: its first-year discount).
+    private func planRow(_ offer: PremiumOffer) -> some View {
         let isOn = offer.id == selectedOffer?.id
         let shape = RoundedRectangle(cornerRadius: Radii.card, style: .continuous)
-        let monthly = purchases.offers.first { $0.period == .month }
-        let saving = offer.period == .year ? purchases.offers.yearlySavingPercent : nil
+        let saving: Int? = switch offer.period {
+        case .year where offer.introPrice != nil: offer.introSavingPercent
+        case .year: purchases.offers.filter { learner.paywallProductIDs.contains($0.id) }.yearlySavingPercent
+        default: nil
+        }
         return Button {
             motion.perform(MotionTokens.snap) { selectedID = offer.id }
         } label: {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                HStack {
+            HStack(spacing: Spacing.s) {
+                if isOn {
+                    BenefitMark(included: true)
+                } else {
+                    Circle()
+                        .strokeBorder(Color.ink300, lineWidth: Borders.card)
+                        .frame(width: 28, height: 28)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    name(offer)
+                        .font(Typography.wordClass.weight(.bold))
+                        .foregroundStyle(Color.ink)
+                    detail(offer)
+                        .font(Typography.caption.monospacedDigit())
+                        .foregroundStyle(Color.mutedInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let trial = offer.freeTrial {
+                        Text("\(trial) free, then \(offer.displayPrice)")
+                            .font(Typography.micro.weight(.bold))
+                            .foregroundStyle(Color.grape800)
+                            .padding(.horizontal, Spacing.xs)
+                            .padding(.vertical, Spacing.xxs)
+                            .background(Color.grape100, in: Capsule())
+                            .padding(.top, Spacing.xxs)
+                    }
+                }
+                Spacer(minLength: Spacing.xs)
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(verbatim: offer.introPrice?.monthlyDisplayPrice ?? offer.monthlyDisplayPrice ?? offer.displayPrice)
+                        .font(.system(size: 22, weight: .heavy).monospacedDigit())
+                        .tracking(-0.5)
+                        .foregroundStyle(Color.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     Group {
                         switch offer.period {
-                        case .year: Text("Yearly")
-                        case .month: Text("Monthly")
-                        case .other: Text(verbatim: offer.displayName)
+                        case .lifetime: Text("one time")
+                        case .other: EmptyView()
+                        default: Text("/ month")
                         }
                     }
-                    .font(Typography.wordClass.weight(.bold))
-                    Spacer(minLength: Spacing.s)
-                    if isOn {
-                        BenefitMark(included: true)
-                    } else {
-                        Circle()
-                            .strokeBorder(Color.ink300, lineWidth: Borders.card)
-                            .frame(width: 28, height: 28)
-                    }
-                }
-                switch offer.period {
-                case .year:
-                    priceLine(offer.monthlyDisplayPrice ?? offer.displayPrice)
-                    HStack(spacing: Spacing.xxs) {
-                        Text("12 months · \(offer.displayPrice)")
-                        if saving != nil, let monthly {
-                            Text(verbatim: (monthly.price * 12).formatted(monthly.priceFormat))
-                                .strikethrough()
-                                .foregroundStyle(Color.ink400)
-                        }
-                    }
-                    .font(Typography.secondary.monospacedDigit())
-                case .month:
-                    priceLine(offer.displayPrice)
-                    Text("Billed monthly")
-                        .font(Typography.secondary)
-                        .foregroundStyle(Color.mutedInk)
-                case .other:
-                    Text(verbatim: offer.displayPrice)
-                        .font(.system(size: 30, weight: .heavy).monospacedDigit())
-                }
-                if let trial = offer.freeTrial {
-                    Text("\(trial) free, then \(offer.displayPrice)")
-                        .font(Typography.micro.weight(.bold))
-                        .foregroundStyle(Color.grape800)
-                        .padding(.horizontal, Spacing.xs)
-                        .padding(.vertical, Spacing.xxs)
-                        .background(Color.grape100, in: Capsule())
-                        .padding(.top, Spacing.xs)
+                    .font(Typography.caption.weight(.semibold))
+                    .foregroundStyle(Color.mutedInk)
                 }
             }
-            .foregroundStyle(Color.ink)
             .padding(.horizontal, Spacing.m)
-            .padding(.vertical, Spacing.m)
+            .padding(.vertical, Spacing.s)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(isOn ? Color.grape50 : Color.surface, in: shape)
             .overlay(shape.strokeBorder(isOn ? Color.grape500 : Color.stroke, lineWidth: Borders.card))
@@ -510,9 +612,10 @@ private struct PaywallPlansStep: View {
                         .padding(.horizontal, Spacing.s)
                         .frame(height: 28)
                         .background(Color.coral500, in: Capsule())
-                        .offset(x: -Spacing.xl - Spacing.l, y: -14)
+                        .offset(x: -Spacing.m, y: -14)
                 }
             }
+            .padding(.top, saving == nil ? 0 : Spacing.xs)
             .contentShape(shape)
         }
         .buttonStyle(.plain)
@@ -520,37 +623,213 @@ private struct PaywallPlansStep: View {
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// The price per month, large, with a smaller muted "/ month".
-    private func priceLine(_ price: String) -> some View {
-        Text("\(Text(verbatim: price).font(.system(size: 30, weight: .heavy)).tracking(-1).foregroundStyle(Color.ink)) / month")
-            .font(Typography.body.weight(.semibold))
-            .foregroundStyle(Color.mutedInk)
-            .monospacedDigit()
+    private func name(_ offer: PremiumOffer) -> Text {
+        switch offer.period {
+        case .year: Text("Yearly")
+        case .sixMonths: Text("6 months")
+        case .month: Text("Monthly")
+        case .lifetime: Text("Lifetime")
+        case .other: Text(verbatim: offer.displayName)
+        }
     }
 
-    private var legal: some View {
+    private func detail(_ offer: PremiumOffer) -> Text {
+        if let intro = offer.introPrice {
+            return Text("\(intro.displayPrice) first year, then \(offer.displayPrice) / year")
+        }
+        return switch offer.period {
+        case .year: Text("\(offer.displayPrice) / year")
+        case .sixMonths: Text("\(offer.displayPrice) / 6 months")
+        case .month: Text("Billed monthly")
+        case .lifetime: Text("No renewal")
+        case .other: Text(verbatim: "")
+        }
+    }
+
+    private func legal(hasLifetime: Bool) -> some View {
         VStack(spacing: Spacing.s) {
-            Text("Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period. Manage or cancel them in your App Store account settings.")
-                .font(Typography.caption)
-                .foregroundStyle(Color.mutedInk)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: Spacing.m) {
-                Button("Restore purchases") { Task { await purchases.restore() } }
-                    .disabled(purchases.activity != .idle)
-                if learner.canRedeem {
-                    Button("Have a code?", action: onRedeem)
-                }
-                Link("Terms of Use", destination: PremiumLinks.terms)
-                if let privacy = PremiumLinks.privacy {
-                    Link("Privacy Policy", destination: privacy)
+            Group {
+                if hasLifetime {
+                    Text("Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period, in your App Store account settings. Lifetime is a one-time purchase.")
+                } else {
+                    Text("Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period. Manage or cancel them in your App Store account settings.")
                 }
             }
-            .font(Typography.caption.weight(.semibold))
-            .foregroundStyle(Color.link)
-            .buttonStyle(.plain)
+            .font(Typography.caption)
+            .foregroundStyle(Color.mutedInk)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            PaywallLinks(onRedeem: onRedeem)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Restore, redeem (while the server allows it), Terms and Privacy, as App Review asks next to a subscription.
+private struct PaywallLinks: View {
+    var onRedeem: (() -> Void)?
+    @Environment(PurchaseStore.self) private var purchases
+    @Environment(LearnerStore.self) private var learner
+
+    var body: some View {
+        HStack(spacing: Spacing.m) {
+            Button("Restore purchases") { Task { await purchases.restore() } }
+                .disabled(purchases.activity != .idle)
+            if learner.canRedeem, let onRedeem {
+                Button("Have a code?", action: onRedeem)
+            }
+            Link("Terms of Use", destination: PremiumLinks.terms)
+            if let privacy = PremiumLinks.privacy {
+                Link("Privacy Policy", destination: privacy)
+            }
+        }
+        .font(Typography.caption.weight(.semibold))
+        .foregroundStyle(Color.link)
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - The limit offer (6.2b)
+
+/// Shown once the free words run out, while the server's deadline lasts: one plan, the first year at its introductory
+/// price against the plan's own price, the deadline as a real time (never a ticking countdown), and the way to every plan.
+private struct PaywallOfferStep: View {
+    /// Nil while the App Store answers.
+    let offer: PremiumOffer?
+    let expiresAt: Date?
+    let onOtherPlans: () -> Void
+    @Environment(LearnerStore.self) private var learner
+    @Environment(PurchaseStore.self) private var purchases
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                PaywallKeyVisual(size: .compact)
+                Text("An offer for you")
+                    .font(Typography.eyebrow)
+                    .tracking(Typography.eyebrowTracking)
+                    .textCase(.uppercase)
+                    .foregroundStyle(Color.grape700)
+                Group {
+                    if let saving = offer?.introSavingPercent {
+                        Text("Your first year of \(Text(verbatim: "Premium").foregroundStyle(PremiumGradient.accent)), \(saving)% off")
+                    } else {
+                        Text("Your first year of \(Text(verbatim: "Premium").foregroundStyle(PremiumGradient.accent)) for less")
+                    }
+                }
+                .font(Typography.display)
+                .tracking(Typography.displayTracking)
+                .foregroundStyle(Color.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, Spacing.xs)
+                if let max = learner.freeLimits?.maxNewWords {
+                    Text("You’ve learned your \(max) free words. Keep learning without limits.")
+                        .font(Typography.body)
+                        .foregroundStyle(Color.bodyInk)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Spacing.xs)
+                }
+
+                if let offer, let intro = offer.introPrice {
+                    card(offer, intro: intro)
+                        .padding(.top, Spacing.l)
+                } else {
+                    PlanCardsSkeleton()
+                        .padding(.top, Spacing.l)
+                }
+
+                if let expiresAt {
+                    Label {
+                        Text("Offer ends \(Self.deadline(expiresAt))")
+                    } icon: {
+                        Image(systemName: "clock")
+                    }
+                    .font(Typography.secondary.weight(.semibold))
+                    .foregroundStyle(Color.bodyInk)
+                    .padding(.top, Spacing.m)
+                }
+
+                if let notice = purchases.notice {
+                    FieldErrorText(message: notice)
+                        .padding(.top, Spacing.s)
+                }
+
+                Button("See other plans", action: onOtherPlans)
+                    .font(Typography.body.weight(.semibold))
+                    .foregroundStyle(Color.link)
+                    .buttonStyle(.plain)
+                    .frame(minHeight: Spacing.minTouchTarget)
+                    .padding(.top, Spacing.xs)
+
+                if let offer {
+                    Text("Renews at \(offer.displayPrice) a year unless cancelled at least 24 hours before the end of the period, in your App Store account settings.")
+                        .font(Typography.caption)
+                        .foregroundStyle(Color.mutedInk)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Spacing.xs)
+                }
+                PaywallLinks()
+                    .padding(.top, Spacing.s)
+            }
+            .padding(.horizontal, Spacing.screenGutter)
+            .padding(.bottom, Spacing.l)
+        }
+    }
+
+    /// The one plan, chosen: Grape 50, 2 pt Grape 500. The struck price is what the learner pays without the offer.
+    private func card(_ offer: PremiumOffer, intro: PremiumOffer.IntroPrice) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Radii.card, style: .continuous)
+        return VStack(alignment: .leading, spacing: Spacing.xxs) {
+            Text("Yearly · first year")
+                .font(Typography.wordClass.weight(.bold))
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                Text(verbatim: intro.displayPrice)
+                    .font(.system(size: 30, weight: .heavy).monospacedDigit())
+                    .tracking(-1)
+                Text(verbatim: offer.displayPrice)
+                    .font(Typography.body.monospacedDigit())
+                    .strikethrough()
+                    .foregroundStyle(Color.ink400)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            Text("Just \(intro.monthlyDisplayPrice) / month")
+                .font(Typography.secondary.monospacedDigit())
+                .foregroundStyle(Color.bodyInk)
+            CardDivider()
+                .padding(.top, Spacing.xs)
+            Text("From the second year: \(offer.displayPrice) / year. Cancel anytime.")
+                .font(Typography.caption.monospacedDigit())
+                .foregroundStyle(Color.mutedInk)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Spacing.xxs)
+        }
+        .foregroundStyle(Color.ink)
+        .padding(Spacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.grape50, in: shape)
+        .overlay(shape.strokeBorder(Color.grape500, lineWidth: Borders.card))
+        .overlay(alignment: .topTrailing) {
+            if let saving = offer.introSavingPercent {
+                Text("Save \(saving)%")
+                    .font(Typography.micro.weight(.bold))
+                    .foregroundStyle(Color.white)
+                    .padding(.horizontal, Spacing.s)
+                    .frame(height: 28)
+                    .background(Color.coral500, in: Capsule())
+                    .offset(x: -Spacing.m, y: -14)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// "21:30, Thursday 10 Dec" in the learner's language.
+    static func deadline(_ date: Date) -> String {
+        date.formatted(.dateTime.hour().minute().weekday(.wide).day().month(.abbreviated).locale(AppLanguage.active.locale))
     }
 }
 

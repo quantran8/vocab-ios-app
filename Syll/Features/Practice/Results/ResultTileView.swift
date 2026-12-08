@@ -8,7 +8,7 @@ struct ResultTileView: View {
     /// False until the screen has appeared: the number counts up and the bar grows from it.
     let revealed: Bool
     var onTap: (() -> Void)?
-    @Environment(\.motion) private var motion
+    @ScaledMetric(relativeTo: .caption) private var iconSize: CGFloat = 16
 
     var body: some View {
         if let onTap {
@@ -20,37 +20,18 @@ struct ResultTileView: View {
         }
     }
 
-    /// Each part's own Spot, the same picture the Daily card and Speaking Practice open with (§4.7):
-    /// the session starts and ends on one picture. No Spot for Random practice.
-    private var art: Illustration? {
-        switch tile.kind {
-        case .review: .reviewCards
-        case .newWords: .newWordBox
-        case .speaking: .speaking
-        case .weakRemaining: .weakWords
-        case .practice: nil
-        }
-    }
-
     private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let art {
-                IllustrationImage(art: art)
-                    .frame(width: 40, height: 40)
-                    .padding(.bottom, Spacing.xs)
-            }
-            HStack(alignment: .top, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xxs) {
+                Image(systemName: tile.kind.systemImage)
+                    .font(.system(size: iconSize, weight: .semibold))
+                    .foregroundStyle(tile.kind.tint)
+                    .accessibilityHidden(true)
                 Text(tile.title)
                     .font(Typography.micro.weight(.semibold))
                     .foregroundStyle(Color.mutedInk)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                if tile.celebrates {
-                    SyllieReactionView(reaction: motion.reduceMotion ? .idle : .proud)
-                        .frame(width: 36, height: 32)
-                        .accessibilityHidden(true)
-                }
             }
 
             numberText
@@ -153,6 +134,28 @@ private struct Stripes: View {
                 x += step
             }
             context.stroke(path, with: .color(.resultWeakStripe), lineWidth: 1.5)
+        }
+    }
+}
+
+extension ResultTile.Kind {
+    /// One icon per meaning, used everywhere (design/DESIGN_SYSTEM.md 4.6); each tile in a row gets its own colour (6.6).
+    var systemImage: String {
+        switch self {
+        case .review: "arrow.clockwise"
+        case .newWords: "sparkles"
+        case .practice: "shuffle"
+        case .weakRemaining: "scope"
+        case .speaking: "mic"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .review, .practice: .green600
+        case .newWords: .sun600
+        case .weakRemaining: .coral600
+        case .speaking: .blue600
         }
     }
 }

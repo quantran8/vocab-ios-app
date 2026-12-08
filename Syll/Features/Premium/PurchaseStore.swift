@@ -15,6 +15,7 @@ final class PurchaseStore {
     }
 
     private(set) var offers: [PremiumOffer] = []
+    private var loadedIDs: Set<String> = []
     private(set) var activity: Activity = .idle
     /// A message for the paywall: a failure, or a purchase waiting for approval.
     private(set) var notice: String?
@@ -51,12 +52,18 @@ final class PurchaseStore {
         }
     }
 
+    /// The paywall's products plus the limit offer's; loads again only when that set changes.
     func loadOffers() async {
-        guard offers.isEmpty, activity == .idle else { return }
+        var ids = learner.paywallProductIDs
+        if let limitOffer = learner.openLimitOffer(), !ids.contains(limitOffer.productId) { ids.append(limitOffer.productId) }
+        // The plan sheet prices the learner's own product, which may have left the paywall.
+        if let own = learner.profile?.plan?.productId, !ids.contains(own) { ids.append(own) }
+        guard Set(ids) != loadedIDs || offers.isEmpty, activity == .idle else { return }
         activity = .loadingOffers
         defer { activity = .idle }
         do {
-            offers = try await client.offers(ids: PremiumProduct.ids)
+            offers = try await client.offers(ids: ids)
+            loadedIDs = Set(ids)
             if offers.isEmpty { notice = String(localized: "Premium isn’t available right now. Please try again later.", bundle: .appLanguage) }
         } catch {
             notice = String(localized: "Couldn’t load the plans. Check your connection and try again.", bundle: .appLanguage)
@@ -98,7 +105,7 @@ final class PurchaseStore {
             await deliver(transaction, reportsFailure: true)
         }
         if !learner.isPremium, notice == nil {
-            notice = String(localized: "No subscription found for this Apple ID.", bundle: .appLanguage)
+            notice = String(localized: "No purchase found for this Apple ID.", bundle: .appLanguage)
         }
     }
 

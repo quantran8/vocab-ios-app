@@ -24,12 +24,24 @@ struct PremiumPlan: Decodable, Equatable {
 
     let tier: Tier
     var premiumUntil: Date? = nil
+    /// Premium for life (a one-time purchase): `premiumUntil` is then a far date, never shown.
+    var lifetime: Bool? = nil
     var source: Source? = nil
     var productId: String? = nil
     var autoRenew: Bool? = nil
     var limits: Limits? = nil
 
     var isPremium: Bool { tier == .premium }
+    var isLifetime: Bool { lifetime == true }
+}
+
+/// `GET /me` `limitOffer` (FRONTEND_FLOW §16.1): the discounted first year offered once the free words run out,
+/// until a real deadline the server set. Nil once it has passed.
+struct LimitOffer: Decodable, Equatable {
+    let productId: String
+    let expiresAt: Date
+
+    func isOpen(at now: Date) -> Bool { now < expiresAt }
 }
 
 /// Server-side switches the app follows. Nil from an older backend: no freemium, no redeem.
@@ -38,6 +50,8 @@ struct AppFeatures: Decodable, Equatable {
     var redeemEnabled: Bool? = nil
     /// Free learners see an interstitial after every this many finished sessions; 0 or nil means no ads.
     var adEverySessions: Int? = nil
+    /// The App Store products the paywall lists, in order. Nil from an older backend: yearly and monthly.
+    var appStorePaywall: [String]? = nil
 }
 
 /// `GET /me` `speechAllowance` (FRONTEND_FLOW §16.2): seconds of server scoring left in the current window.
@@ -87,9 +101,14 @@ struct FreeAllowance: Decodable, Equatable {
 }
 
 /// The App Store products that grant Premium. Must match the backend's `APPSTORE_PRODUCT_IDS`
-/// and `Syll.storekit`.
+/// and `Syll.storekit`. `yearlyWelcome` is the limit offer's yearly plan (a first-year introductory price);
+/// `lifetime` is a non-consumable.
 enum PremiumProduct {
     static let monthly = "syll.premium.monthly"
+    static let halfYear = "syll.premium.halfyear"
     static let yearly = "syll.premium.yearly"
-    static let ids = [yearly, monthly]
+    static let yearlyWelcome = "syll.premium.yearly.welcome"
+    static let lifetime = "syll.premium.lifetime"
+    /// The paywall without `features.appStorePaywall`.
+    static let defaultPaywall = [yearly, monthly]
 }

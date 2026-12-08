@@ -69,7 +69,7 @@ Không thêm illustration: lỗi nhỏ trong trang (thẻ Journey "Couldn't load
 ## Giữ nguyên, không thêm illustration
 
 - **Syllie đã là hình chính:** Chào (onboarding), Sẵn sàng, đăng nhập, màn chờ (Syllie bay), Home (`HomeSyllie`), ăn mừng cuối buổi.
-- **Vùng luyện tập:** bài tập, giới thiệu từ. Tổng kết chỉ dùng lại Spot có sẵn (Đã quyết 4), không có hình riêng. Màn mở đầu phần Ôn, Từ mới, Nghĩa mới dùng lại S1, S2, S3 ở 136pt, không có Syllie (Luồng 1 trong ui-mockup.html).
+- **Vùng luyện tập:** bài tập, giới thiệu từ. Tổng kết không có Spot (Đã quyết 4). Màn mở đầu phần Ôn, Từ mới, Nghĩa mới dùng lại S1, S2, S3 ở 136pt, không có Syllie (Luồng 1 trong ui-mockup.html).
 - **Paywall:** không có Syllie; hình là rương thẻ từ (Đã quyết 6).
 - **Challenge:** hiện không vào được từ UI, để sau.
 
@@ -85,7 +85,7 @@ Không thêm illustration: lỗi nhỏ trong trang (thẻ Journey "Couldn't load
 1. **`StatusScreen` trong buổi học** (E2, E3, C1, C2, X1, X2) dùng Scene: là màn trạng thái, không hỏi người học trả lời gì. Ghi ở §4.7.
 2. **Sheet trống hoàn toàn** (E4) được một Scene nhỏ 160–180pt. Ghi ở §4.7.
 3. **Onboarding:** chỉ bước Lịch học có Spot (lịch bàn, Blue). Bước Tạo tài khoản (0b.8) có Scene nhỏ: sổ kế hoạch (Blue).
-4. **Tổng kết (1.12b):** mỗi ô kết quả dùng lại Spot của phần đó (từ ôn, từ mới, Luyện nói), 40pt không nền ô. Ghi ở §4.7.
+4. **Tổng kết (1.12):** không có Spot. Tổng kết nằm chung màn với Syllie ăn mừng, và illustration không đứng cạnh Syllie (§4.7).
 5. **Sheet "Không phải từ" (3.7)** có Scene nhỏ: các khối chữ đổ, một khối Coral có dấu "?". Ghi ở §4.7.
 6. **Premium (paywall, 6.6, 6.7a):** một vật riêng, rương thẻ từ Grape viền Sun: nắp hé ở paywall (`chest-peek`), đóng ở card Nâng cấp (`chest-spot`), mở hẳn ở màn Đã đổi mã (`chest-open`). Thay quạt thẻ `PremiumKeyVisual`.
 

@@ -33,7 +33,7 @@ struct PracticeSessionView: View {
             // The free plan's new words are used up and nothing is due.
             StatusScreen(title: "You’ve learned all your free words", message: Text("Upgrade to Premium to keep learning new words. You can still practise the words you learned."),
                          art: .fullJar) {
-                PrimaryButton(title: "Get Premium", systemImage: "sparkles") {
+                PrimaryButton(title: "Get Premium", systemImage: "crown.fill", kind: .premium) {
                     motion.perform(MotionTokens.transition) { store.close(followUp: .upgrade) }
                 }
                 SecondaryButton(title: "Practise") {
@@ -384,37 +384,24 @@ private struct OtherMeaningsLink: View {
     }
 }
 
-/// The end of a session in two beats (design/ui-design-mockup/ui-mockup.html, 1.12): the celebration first, then the numbers.
+/// The end of a session: one screen, Syllie's celebration with the results under it (ui-mockup.html 1.12).
 private struct SessionFinishView: View {
     let summary: CommitSummary
     @Environment(PracticeSessionStore.self) private var store
     @Environment(LearningPlanStore.self) private var plan
     @Environment(\.motion) private var motion
-    @State private var showsSummary = false
 
     var body: some View {
-        let result = store.result(for: summary)
-        ZStack {
-            if showsSummary {
-                PracticeResultsView(
-                    result: result,
-                    effort: store.effort,
-                    scopeEvents: store.scopeEvents,
-                    onChooseTopics: { motion.perform(MotionTokens.transition) { store.close(followUp: .chooseTopics) } },
-                    firstTryCount: store.firstTryCount,
-                    onPracticeAgain: store.canPracticeAgain ? { Task { await store.practiceAgain() } } : nil,
-                    onDone: { motion.perform(MotionTokens.transition) { store.close() } }
-                )
-                .transition(motion.stepTransition)
-            } else {
-                SessionCelebrationView(
-                    celebration: SessionCelebration(result: result, effort: store.effort, scopeEvents: store.scopeEvents,
-                                                    finishedScopeName: finishedScopeName),
-                    onContinue: { motion.perform(MotionTokens.transition) { showsSummary = true } }
-                )
-                .transition(motion.stepTransition)
-            }
-        }
+        PracticeResultsView(
+            result: store.result(for: summary),
+            effort: store.effort,
+            scopeEvents: store.scopeEvents,
+            finishedScopeName: finishedScopeName,
+            onChooseTopics: { motion.perform(MotionTokens.transition) { store.close(followUp: .chooseTopics) } },
+            firstTryCount: store.firstTryCount,
+            onPracticeAgain: store.canPracticeAgain ? { Task { await store.practiceAgain() } } : nil,
+            onDone: { motion.perform(MotionTokens.transition) { store.close() } }
+        )
     }
 
     /// The collection this session finished; a finished topic alone is not called out.
@@ -424,37 +411,3 @@ private struct SessionFinishView: View {
     }
 }
 
-/// Shown under the results when this session finished the whole collection.
-struct ScopeCompletionCard: View {
-    let events: ScopeEvents
-    @Environment(PracticeSessionStore.self) private var store
-    @Environment(LearningPlanStore.self) private var plan
-    @Environment(\.motion) private var motion
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            HStack(alignment: .top, spacing: Spacing.s) {
-                IconBadge(systemImage: "trophy.fill", tone: .reward)
-                    .symbolBounceOnce(after: MotionTokens.resultSymbolBounce)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    title
-                        .font(Typography.emphasis)
-                        .foregroundStyle(Color.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("Your learned words will still be reviewed. Choose another collection to learn new words.")
-                        .font(Typography.secondary)
-                        .foregroundStyle(Color.mutedInk)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .padding(Spacing.m)
-        .cardSurface()
-        .accessibilityElement(children: .contain)
-    }
-
-    private var title: Text {
-        Text("You’ve learned every word in \(plan.current.collection?.name ?? "")!")
-    }
-}

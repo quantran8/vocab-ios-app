@@ -292,6 +292,13 @@ final class LearnerStore {
     /// Premium can be bought: the server runs freemium, or the learner already has it (to manage it).
     var offersPremium: Bool { profile?.features?.freemiumEnabled == true || isPremium }
     var canRedeem: Bool { profile?.features?.redeemEnabled == true }
+    /// The products the paywall lists, in the server's order.
+    var paywallProductIDs: [String] { profile?.features?.appStorePaywall ?? PremiumProduct.defaultPaywall }
+    /// The limit offer while it lasts and the free plan still limits the learner.
+    func openLimitOffer(at now: Date = .now) -> LimitOffer? {
+        guard freeLimits != nil, let offer = profile?.limitOffer, offer.isOpen(at: now) else { return nil }
+        return offer
+    }
     /// The most topics the learner may choose; nil means no limit.
     var maxTopics: Int? { freeLimits?.maxTopics }
     /// The collection a limited learner is kept on: the backend answers `FREE_COLLECTION_LOCKED` to any other.

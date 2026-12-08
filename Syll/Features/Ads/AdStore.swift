@@ -67,15 +67,18 @@ final class AdStore {
     }
 
     /// Called when the shell reappears after a session screen closed.
-    func presentIfDue() async {
-        guard isDue, finishedSinceLaunch else { return }
+    /// True when an ad was shown.
+    @discardableResult
+    func presentIfDue() async -> Bool {
+        guard isDue, finishedSinceLaunch else { return false }
         guard await provider.present() else {
             // Not loaded yet (no fill, offline): try again after the next session.
             Task { await provider.preload() }
-            return
+            return false
         }
         sessionsSinceAd = 0
         save()
+        return true
     }
 
     private func save() {

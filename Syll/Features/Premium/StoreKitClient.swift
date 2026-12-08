@@ -4,14 +4,25 @@ import StoreKit
 /// A Premium product as the paywall shows it. Prices and names come from the App Store, already localized.
 struct PremiumOffer: Identifiable, Equatable, Sendable {
     enum Period: Equatable, Sendable {
-        case month, year, other
+        case month, sixMonths, year
+        /// A one-time purchase that never ends.
+        case lifetime
+        case other
+    }
+
+    /// A first period paid up front at a lower price (the limit offer's yearly plan), when the learner is eligible.
+    struct IntroPrice: Equatable, Sendable {
+        let displayPrice: String
+        let price: Decimal
+        /// The introductory price per month, formatted like `displayPrice`.
+        let monthlyDisplayPrice: String
     }
 
     let id: String
     let displayName: String
     let displayPrice: String
     let period: Period
-    /// A yearly plan's price per month, formatted like `displayPrice` (the storefront's currency). Nil otherwise.
+    /// A yearly or six-month plan's price per month, formatted like `displayPrice` (the storefront's currency). Nil otherwise.
     let monthlyDisplayPrice: String?
     /// For comparing plans ("Save 40%" and the struck-out twelve months); formatted with `priceFormat`.
     var price: Decimal = 0
@@ -19,6 +30,7 @@ struct PremiumOffer: Identifiable, Equatable, Sendable {
     var priceFormat: Decimal.FormatStyle.Currency = .currency(code: "USD")
     /// "1 week free" and the like, when the learner is eligible for an introductory offer.
     let freeTrial: String?
+    var introPrice: IntroPrice? = nil
 }
 
 /// A transaction StoreKit has verified. The backend verifies `signedTransaction` again; `finish` runs only after it answers.
@@ -43,7 +55,7 @@ protocol StoreKitClient: Sendable {
     /// Every verified transaction made or changed outside a purchase call: renewals, Ask to Buy, other devices,
     /// and unfinished ones StoreKit delivers again at launch.
     func transactionUpdates() -> AsyncStream<VerifiedTransaction>
-    /// The subscriptions the Apple ID is entitled to now.
+    /// The subscriptions and the lifetime purchase the Apple ID is entitled to now.
     func currentEntitlements() async -> [VerifiedTransaction]
     /// "Restore purchases": asks the App Store for the latest transactions (may show a sign-in).
     func sync() async throws
@@ -111,30 +123,47 @@ struct LiveStoreKit: StoreKitClient {
     }
 
     private static func offer(_ product: Product) async -> PremiumOffer {
-        let unit = product.subscription?.subscriptionPeriod
-        let period: PremiumOffer.Period
-        if let unit, unit.value == 1, unit.unit == .month {
-            period = .month
-        } else if let unit, unit.value == 1, unit.unit == .year {
-            period = .year
-        } else {
-            period = .other
+        let period = period(product)
+        let months: Decimal? = switch period {
+        case .year: 12
+        case .sixMonths: 6
+        default: nil
         }
         var trial: String?
-        if let intro = product.subscription?.introductoryOffer, intro.paymentMode == .freeTrial,
-           await product.subscription?.isEligibleForIntroOffer == true {
-            trial = intro.period.formatted(product.subscriptionPeriodFormatStyle)
+        var introPrice: PremiumOffer.IntroPrice?
+        if let intro = product.subscription?.introductoryOffer, await product.subscription?.isEligibleForIntroOffer == true {
+            switch intro.paymentMode {
+            case .freeTrial:
+                trial = intro.period.formatted(product.subscriptionPeriodFormatStyle)
+            case .payUpFront where intro.period.unit == .year && intro.period.value == 1 && intro.periodCount == 1:
+                introPrice = .init(displayPrice: intro.displayPrice, price: intro.price,
+                                   monthlyDisplayPrice: (intro.price / 12).formatted(product.priceFormatStyle))
+            default:
+                break
+            }
         }
         return PremiumOffer(
             id: product.id,
             displayName: product.displayName,
             displayPrice: product.displayPrice,
             period: period,
-            monthlyDisplayPrice: period == .year ? (product.price / 12).formatted(product.priceFormatStyle) : nil,
+            monthlyDisplayPrice: months.map { (product.price / $0).formatted(product.priceFormatStyle) },
             price: product.price,
             priceFormat: product.priceFormatStyle,
-            freeTrial: trial
+            freeTrial: trial,
+            introPrice: introPrice
         )
+    }
+
+    private static func period(_ product: Product) -> PremiumOffer.Period {
+        if product.type == .nonConsumable { return .lifetime }
+        guard let unit = product.subscription?.subscriptionPeriod else { return .other }
+        switch (unit.unit, unit.value) {
+        case (.month, 1): return .month
+        case (.month, 6): return .sixMonths
+        case (.year, 1): return .year
+        default: return .other
+        }
     }
 }
 

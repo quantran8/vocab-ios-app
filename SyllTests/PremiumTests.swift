@@ -25,6 +25,26 @@ final class PremiumTests: XCTestCase {
         XCTAssertEqual(profile.features?.redeemEnabled, false)
     }
 
+    func testDecodesLifetimeThePaywallAndTheLimitOffer() throws {
+        let json = #"""
+        {"id":"u1","proficiencyLevel":"B1","learningLevel":null,
+         "settings":{"explanationLocale":"vi-VN","uiLocale":"vi-VN","timeZone":"Asia/Ho_Chi_Minh","dailyNewWordGoal":5},"scope":null,
+         "plan":{"tier":"free","premiumUntil":null,"lifetime":false,"limits":{"maxTopics":3,"maxNewWords":150,"newWordsUsed":150}},
+         "limitOffer":{"productId":"syll.premium.yearly.welcome","expiresAt":"2026-12-10T14:30:00.000Z"},
+         "features":{"freemiumEnabled":true,"appStorePaywall":["syll.premium.yearly","syll.premium.lifetime"]}}
+        """#
+        let profile = try APIClient.decoder.decode(UserProfile.self, from: Data(json.utf8))
+        XCTAssertEqual(profile.features?.appStorePaywall, [PremiumProduct.yearly, PremiumProduct.lifetime])
+        let offer = try XCTUnwrap(profile.limitOffer)
+        XCTAssertEqual(offer.productId, PremiumProduct.yearlyWelcome)
+        XCTAssertTrue(offer.isOpen(at: offer.expiresAt.addingTimeInterval(-1)))
+        XCTAssertFalse(offer.isOpen(at: offer.expiresAt))
+
+        let lifetime = try APIClient.decoder.decode(PremiumPlan.self, from: Data(#"{"tier":"premium","premiumUntil":"9999-12-31T00:00:00.000Z","lifetime":true}"#.utf8))
+        XCTAssertTrue(lifetime.isLifetime)
+        XCTAssertEqual(PremiumPlanText.dateLine(lifetime), "Lifetime")
+    }
+
     func testAnOlderBackendLimitsNothing() throws {
         let json = #"""
         {"id":"u1","proficiencyLevel":null,"learningLevel":null,
@@ -33,6 +53,53 @@ final class PremiumTests: XCTestCase {
         let profile = try APIClient.decoder.decode(UserProfile.self, from: Data(json.utf8))
         XCTAssertNil(profile.plan)
         XCTAssertNil(profile.features)
+        XCTAssertNil(profile.limitOffer)
+    }
+
+    // MARK: Paywall plans
+
+    private func offer(_ id: String, _ period: PremiumOffer.Period, price: Decimal, intro: Decimal? = nil) -> PremiumOffer {
+        PremiumOffer(id: id, displayName: id, displayPrice: "\(price)", period: period, monthlyDisplayPrice: nil, price: price, freeTrial: nil,
+                     introPrice: intro.map { .init(displayPrice: "\($0)", price: $0, monthlyDisplayPrice: "") })
+    }
+
+    func testPlansFollowTheServerOrderWithLifetimeApart() {
+        let offers = [
+            offer(PremiumProduct.monthly, .month, price: 49_000), offer(PremiumProduct.lifetime, .lifetime, price: 1_490_000),
+            offer(PremiumProduct.yearly, .year, price: 399_000), offer(PremiumProduct.halfYear, .sixMonths, price: 249_000),
+        ]
+        let order = [PremiumProduct.yearly, PremiumProduct.halfYear, PremiumProduct.monthly, PremiumProduct.lifetime]
+        let plans = PaywallPlanList(offers: offers, order: order, limitOfferID: nil)
+        XCTAssertEqual(plans.subscriptions.map(\.id), [PremiumProduct.yearly, PremiumProduct.halfYear, PremiumProduct.monthly])
+        XCTAssertEqual(plans.lifetime?.id, PremiumProduct.lifetime)
+
+        let hidden = PaywallPlanList(offers: offers, order: [PremiumProduct.yearly, PremiumProduct.monthly], limitOfferID: nil)
+        XCTAssertEqual(hidden.subscriptions.map(\.id), [PremiumProduct.yearly, PremiumProduct.monthly], "The server hides six months and lifetime")
+        XCTAssertNil(hidden.lifetime)
+        XCTAssertEqual(offers.filter { order.contains($0.id) }.yearlySavingPercent, 32)
+    }
+
+    func testTheLimitOfferTakesTheYearlySlotOnlyWithItsFirstYearPrice() {
+        let yearly = offer(PremiumProduct.yearly, .year, price: 399_000)
+        let welcome = offer(PremiumProduct.yearlyWelcome, .year, price: 399_000, intro: 299_000)
+        let order = [PremiumProduct.yearly, PremiumProduct.monthly]
+        let plans = PaywallPlanList(offers: [yearly, welcome], order: order, limitOfferID: PremiumProduct.yearlyWelcome)
+        XCTAssertEqual(plans.subscriptions.map(\.id), [PremiumProduct.yearlyWelcome])
+        XCTAssertEqual(welcome.introSavingPercent, 25)
+
+        let ineligible = offer(PremiumProduct.yearlyWelcome, .year, price: 399_000)
+        XCTAssertEqual(PaywallPlanList(offers: [yearly, ineligible], order: order, limitOfferID: PremiumProduct.yearlyWelcome).subscriptions.map(\.id),
+                       [PremiumProduct.yearly], "No first-year price for this Apple ID: the regular yearly plan")
+    }
+
+    func testTheLimitOfferIsOpenOnlyWhileTheFreePlanLimits() async {
+        let learner = await signedInLearner(limitOffer: LimitOffer(productId: PremiumProduct.yearlyWelcome, expiresAt: .now.addingTimeInterval(3_600)))
+        XCTAssertNotNil(learner.openLimitOffer())
+        XCTAssertNil(learner.openLimitOffer(at: .now.addingTimeInterval(7_200)))
+        XCTAssertEqual(learner.paywallProductIDs, PremiumProduct.defaultPaywall)
+        api.storedProfile?.plan = PremiumPlan(tier: .premium, source: .appstore)
+        await learner.reloadProfile()
+        XCTAssertNil(learner.openLimitOffer(), "Premium closes it even before the deadline")
     }
 
     func testUnknownTierAndSourceStillDecode() throws {
@@ -188,12 +255,13 @@ final class PremiumTests: XCTestCase {
 
     // MARK: Purchases
 
-    private func signedInLearner() async -> LearnerStore {
+    private func signedInLearner(limitOffer: LimitOffer? = nil) async -> LearnerStore {
         api.storedProfile = UserProfile(
             id: "0193f0a0-0000-7000-8000-000000000001", proficiencyLevel: .b1, learningLevel: nil,
             settings: UserSettings(explanationLocale: "vi-VN", uiLocale: "vi-VN", timeZone: TimeZone.current.identifier, dailyNewWordGoal: 5),
             scope: nil,
-            plan: PremiumPlan(tier: .free, limits: .init(maxTopics: 3, maxNewWords: 150, newWordsUsed: 0))
+            plan: PremiumPlan(tier: .free, limits: .init(maxTopics: 3, maxNewWords: 150, newWordsUsed: 0)),
+            limitOffer: limitOffer
         )
         let plan = LearningPlanStore(storage: InMemoryPreferencesStore(preferences: .default, hasCompletedOnboarding: true), reminders: NoReminders())
         let learner = LearnerStore(api: api, plan: plan)
@@ -303,7 +371,7 @@ final class FakeAds: InterstitialAdProviding {
 
 /// Scripted StoreKit: every purchase succeeds with transaction 1.
 final class FakeStoreKit: StoreKitClient, @unchecked Sendable {
-    static let offer = PremiumOffer(id: PremiumProduct.monthly, displayName: "Monthly", displayPrice: "$6.99", period: .month,
+    static let offer = PremiumOffer(id: PremiumProduct.monthly, displayName: "Monthly", displayPrice: "$5.99", period: .month,
                                     monthlyDisplayPrice: nil, freeTrial: nil)
     var entitlements: [UInt64] = []
     private(set) var finished: [UInt64] = []

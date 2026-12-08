@@ -63,6 +63,8 @@ struct MainShellView: View {
     @State private var rankingPath: [ShellPage] = []
     @State private var planSheet: PlanSheet?
     @State private var paywallReason: PaywallReason?
+    /// The deadline of the limit offer last opened by itself, so each offer opens once on this device.
+    @AppStorage("limitOfferShownUntil") private var limitOfferShownUntil: Double = 0
 
     var body: some View {
         TabView(selection: $tab) {
@@ -89,12 +91,13 @@ struct MainShellView: View {
         }
         .task {
             // A session screen may have asked for the next step (choose topics, practise) as it closed.
+            var mayOfferLimit = false
             switch practice.consumeFollowUp() {
             case .chooseTopics?: openFocus()
             case .randomPractice?: openRandomPractice()
             case .upgrade?: paywallReason = .words(max: learner.freeLimits?.maxNewWords ?? 0)
             // Between sessions only, and never over a next step the learner just picked.
-            case nil: await ads.presentIfDue()
+            case nil: mayOfferLimit = await !ads.presentIfDue()
             }
             async let learnerRefresh: Void = learner.refresh()
             async let mapRefresh: Void = challengeMap.refresh()
@@ -107,7 +110,16 @@ struct MainShellView: View {
             // Settles a run the app was killed in; it refreshes the map again once done.
             await challengeRun.recoverPendingRun()
             _ = await (learnerRefresh, mapRefresh, journeyRefresh, puzzleRefresh, yearRefresh)
+            if mayOfferLimit { presentLimitOfferOnce() }
         }
+    }
+
+    /// The commit that used up the free words opens the limit offer on the next `/me`: shown at once, a single time.
+    private func presentLimitOfferOnce() {
+        guard paywallReason == nil, planSheet == nil, let offer = learner.openLimitOffer(),
+              offer.expiresAt.timeIntervalSince1970 != limitOfferShownUntil else { return }
+        limitOfferShownUntil = offer.expiresAt.timeIntervalSince1970
+        paywallReason = .words(max: learner.freeLimits?.maxNewWords ?? 0)
     }
 
     private var homeStack: some View {

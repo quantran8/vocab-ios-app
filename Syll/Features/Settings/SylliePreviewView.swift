@@ -86,10 +86,12 @@ struct SylliePreviewView: View {
                     .id(replays)
             }
         }
-        // The real results celebration, full screen as after a session; "Continue" comes back here.
+        // The real end-of-session celebration, full screen as after a session (without the result tiles); "Done" comes back here.
         .fullScreenCover(isPresented: $showsResultCelebration) {
-            SessionCelebrationView(celebration: sampleCelebration, fixedVariant: variant) {
-                showsResultCelebration = false
+            SessionCelebrationView(celebration: sampleCelebration, fixedVariant: variant) { _ in
+                EmptyView()
+            } actions: {
+                PrimaryButton(title: "Done") { showsResultCelebration = false }
             }
             .background(Color.canvas)
         }
@@ -120,7 +122,6 @@ struct SylliePreviewView: View {
             kind: finishedCollection ? .collection : .session,
             perfect: perfect,
             title: title,
-            line: Text("You learned \(4) new words and reviewed \(9) words."),
             earnedLP: 45
         )
     }

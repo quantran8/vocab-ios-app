@@ -72,6 +72,7 @@ struct UserProfile: Decodable, Equatable {
     var tierSummary: TierSummary? = nil
     /// Premium and the free-tier limits (FRONTEND_FLOW §16). Nil from an older backend: nothing is limited.
     var plan: PremiumPlan? = nil
+    var limitOffer: LimitOffer? = nil
     var speechAllowance: SpeechAllowance? = nil
     var features: AppFeatures? = nil
 

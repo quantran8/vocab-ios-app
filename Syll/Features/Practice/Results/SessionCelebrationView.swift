@@ -1,15 +1,17 @@
 import RiveRuntime
 import SwiftUI
 
-/// Beat 1 of the end of a session (design/ui-design-mockup/ui-mockup.html, 1.12 / 1.12a): Syllie celebrates finishing the session on the
-/// `CelebrateV2` artboard of `syllie.riv`, then the title, one line of counts, the LP pill and "Continue" pop in as he lands.
-/// The numbers live on the next screen (`PracticeResultsView`). The celebration never depends on the words or the answers,
-/// except for the extra beat of a perfect session (crown) or a finished collection (trophy and rays).
-struct SessionCelebrationView: View {
+/// The end of a session, one screen (design/ui-design-mockup/ui-mockup.html, 1.12 / 1.12a / 1.12b): Syllie celebrates finishing
+/// the session on the `CelebrateV2` artboard of `syllie.riv`; as he lands the title, the LP pill, the caller's `details`
+/// (the result tiles) and its `actions` pop in. The celebration never depends on the words or the answers, except for the
+/// extra beat of a perfect session (crown) or a finished collection (trophy and rays).
+struct SessionCelebrationView<Details: View, Actions: View>: View {
     let celebration: SessionCelebration
     /// Settings' Syllie preview plays one variant; a session picks at random.
     var fixedVariant: CelebrationVariant? = nil
-    let onContinue: () -> Void
+    /// Gets whether Syllie has landed, so its parts can pop in after the title.
+    @ViewBuilder var details: (_ revealed: Bool) -> Details
+    @ViewBuilder var actions: Actions
 
     @Environment(\.motion) private var motion
     @Environment(\.soundEffects) private var sounds
@@ -20,37 +22,42 @@ struct SessionCelebrationView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            // The artboard is a 390×844 screen: Syllie's stage is centred 230 pt down, about 220 pt tall.
+            // The artboard is a 390×844 screen drawn from the top of the display, status bar included, like the design
+            // frame: Syllie's stage is centred 230 pt down, about 220 pt tall. Below it the content scrolls on short screens.
             let width = proxy.size.width
             let scale = width / Self.artboardSize.width
-            ZStack(alignment: .top) {
-                if motion.reduceMotion {
-                    CelebrationBadge()
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, Self.copyTop * scale - Self.badgeLift)
-                } else if let variant {
-                    CelebrateV2View(variant: variant, kind: celebration.kind, perfect: celebration.perfect) {
-                        animationStarted = true
-                    }
-                    .frame(width: width, height: Self.artboardSize.height * scale)
+            let safeTop = proxy.safeAreaInsets.top
+            ScrollView {
+                VStack(spacing: 0) {
+                    copy
+                    details(showsCopy)
                 }
-                copy
-                    .padding(.horizontal, Spacing.screenGutter)
-                    .padding(.top, Self.copyTop * scale)
+                .padding(.horizontal, Spacing.screenGutter)
+                .padding(.top, max(Self.copyTop * scale - safeTop, 0))
+                .padding(.bottom, Spacing.l)
+                .frame(width: width)
+                .background(alignment: .top) {
+                    stage(width: width, scale: scale)
+                        .offset(y: -safeTop)
+                }
             }
-            .frame(width: width, height: proxy.size.height, alignment: .top)
+            .scrollBounceBehavior(.basedOnSize)
+            // Syllie's effects may fall behind the action bar.
+            .scrollClipDisabled()
         }
-        // The artboard is drawn from the top of the screen, status bar included, like the design frame.
+        // The reader reaches the top of the display so it can place the artboard there; the scroll view inside still
+        // insets its content by the status bar.
         .ignoresSafeArea(edges: .top)
         .contentShape(Rectangle())
         // Tapping before he lands skips to the end.
         .onTapGesture { reveal() }
         .safeAreaInset(edge: .bottom) {
             PinnedActionBar {
-                PrimaryButton(title: "Continue", action: onContinue)
+                VStack(spacing: Spacing.s) { actions }
             }
             .opacity(showsCopy ? 1 : 0)
             .allowsHitTesting(showsCopy)
+            .animation(motion.travel(MotionTokens.entrance.delay(Self.stagger * 4)), value: showsCopy)
         }
         .task {
             let variant = fixedVariant ?? CelebrationVariant.next()
@@ -71,6 +78,19 @@ struct SessionCelebrationView: View {
         }
     }
 
+    @ViewBuilder private func stage(width: CGFloat, scale: CGFloat) -> some View {
+        if motion.reduceMotion {
+            CelebrationBadge()
+                .frame(maxWidth: .infinity)
+                .padding(.top, Self.copyTop * scale - Self.badgeLift)
+        } else if let variant {
+            CelebrateV2View(variant: variant, kind: celebration.kind, perfect: celebration.perfect) {
+                animationStarted = true
+            }
+            .frame(width: width, height: Self.artboardSize.height * scale)
+        }
+    }
+
     private var copy: some View {
         VStack(spacing: 0) {
             Text(celebration.title)
@@ -78,20 +98,22 @@ struct SessionCelebrationView: View {
                 .tracking(Typography.displayTracking)
                 .foregroundStyle(Color.ink)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .popIn(showsCopy, delay: 0)
-            if let line = celebration.line {
-                line
-                    .font(Typography.ipaCard)
-                    .foregroundStyle(Color.mutedInk)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, Spacing.xs)
-                    .popIn(showsCopy, delay: Self.stagger)
-            }
             if let lp = celebration.earnedLP {
-                LPPill(lp: lp)
-                    .padding(.top, Spacing.l)
-                    .popIn(showsCopy, delay: Self.stagger * 2)
+                VStack(spacing: Spacing.xs) {
+                    LPPill(lp: lp)
+                    if lp == 0 {
+                        Text("Each word earns LP a limited number of times a day, so this session added none.")
+                            .font(Typography.micro)
+                            .foregroundStyle(Color.mutedInk)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.top, Spacing.l)
+                .popIn(showsCopy, delay: Self.stagger)
             }
         }
         .frame(maxWidth: .infinity)
@@ -103,12 +125,12 @@ struct SessionCelebrationView: View {
         motion.perform(MotionTokens.entrance) { showsCopy = true }
     }
 
-    private static let artboardSize = CGSize(width: 390, height: 844)
+    private static var artboardSize: CGSize { CGSize(width: 390, height: 844) }
     /// Where the title starts, in artboard points: just under Syllie's stage.
-    private static let copyTop: CGFloat = 364
-    private static let stagger: Double = 0.15
+    private static var copyTop: CGFloat { 364 }
+    static var stagger: Double { 0.15 }
     /// With reduced motion the badge stands where Syllie would be, just above the title.
-    private static let badgeLift: CGFloat = 140
+    private static var badgeLift: CGFloat { 140 }
 }
 
 /// What the celebration says, decided from the commit so it can be tested and previewed without a session.
@@ -116,14 +138,12 @@ struct SessionCelebration {
     var kind: CelebrationKind
     var perfect: Bool
     var title: LocalizedStringKey
-    var line: Text?
     var earnedLP: Int?
 
-    init(kind: CelebrationKind, perfect: Bool, title: LocalizedStringKey, line: Text? = nil, earnedLP: Int? = nil) {
+    init(kind: CelebrationKind, perfect: Bool, title: LocalizedStringKey, earnedLP: Int? = nil) {
         self.kind = kind
         self.perfect = perfect
         self.title = title
-        self.line = line
         self.earnedLP = earnedLP
     }
 
@@ -144,23 +164,10 @@ struct SessionCelebration {
         } else {
             title = "Nice work"
         }
-
-        // Only counts, new and reviewed words alike: nothing about right or wrong.
-        line = switch (counts.newWords, counts.newMeanings, counts.reviewed) {
-        case (0, 0, 0): nil
-        case (0, 0, let reviewed): Text("You reviewed \(reviewed) words.")
-        case (let new, 0, 0): Text("You learned \(new) new words.")
-        case (let new, 0, let reviewed): Text("You learned \(new) new words and reviewed \(reviewed) words.")
-        case (0, let meanings, 0): Text("You learned \(meanings) new meanings.")
-        case (0, let meanings, let reviewed): Text("You learned \(meanings) new meanings and reviewed \(reviewed) words.")
-        case (let new, let meanings, 0): Text("You learned \(new) new words and \(meanings) new meanings.")
-        case (let new, let meanings, let reviewed):
-            Text("You learned \(new) new words, \(meanings) new meanings and reviewed \(reviewed) words.")
-        }
     }
 }
 
-/// The counts on the celebration and whether the session had no wrong answer, read from the server's groups.
+/// The counts behind the title and whether the session had no wrong answer, read from the server's groups.
 struct CelebrationCounts: Equatable {
     var newWords = 0
     /// Further meanings of known words, counted apart from `newWords`.
@@ -259,14 +266,14 @@ private struct LPPill: View {
     }
 }
 
-private extension View {
+extension View {
     /// The copy pops in from slightly below, one line after the other.
     func popIn(_ shown: Bool, delay: Double) -> some View {
         modifier(PopIn(shown: shown, delay: delay))
     }
 }
 
-private struct PopIn: ViewModifier {
+struct PopIn: ViewModifier {
     let shown: Bool
     let delay: Double
     @Environment(\.motion) private var motion

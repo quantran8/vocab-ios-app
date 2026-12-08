@@ -1,89 +1,71 @@
 import SwiftUI
 
-/// Beat 2 of the end of a session (design/ui-design-mockup/ui-mockup.html, 1.12b / 1.12c), after `SessionCelebrationView`:
-/// the "Summary" title, the result tiles that have something to show, the LP card and the scope card.
-/// Takes plain data so the Practice Lab can show it from fixtures.
+/// The end of a session (design/ui-design-mockup/ui-mockup.html, 1.12 / 1.12a / 1.12b): `SessionCelebrationView` with the
+/// result tiles that have something to show under Syllie, and a Tier this session unlocked. LP is only the pill; there
+/// is no LP card. Takes plain data so the Practice Lab can show it from fixtures.
 struct PracticeResultsView: View {
     let result: PracticeResult
     var effort: SessionEffort?
     var scopeEvents: ScopeEvents?
+    /// The collection this session finished, for the title; nil otherwise.
+    var finishedScopeName: String?
     var onChooseTopics: (() -> Void)?
-
-    /// Only a finished collection gets the card; a finished topic is not called out.
-    private var hasCompletion: Bool { scopeEvents?.collectionCompleted == true }
     /// Only for the fallback grid of a session saved before the result groups existed.
     var firstTryCount = 0
-    /// Random and Weak: plan the same practice again.
+    /// Random, Weak and Speaking: plan the same practice again.
     var onPracticeAgain: (() -> Void)?
     let onDone: () -> Void
 
     @Environment(\.motion) private var motion
-    @State private var hasAppeared = false
     @State private var sheetSection: ResultSection?
 
+    /// Only a finished collection changes the actions; a finished topic is not called out.
+    private var finishedCollection: Bool { scopeEvents?.collectionCompleted == true }
+
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                Text("Summary")
-                    .font(Typography.display)
-                    .tracking(Typography.displayTracking)
-                    .foregroundStyle(Color.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityAddTraits(.isHeader)
-
-                if let tiles = result.tiles {
-                    if !tiles.isEmpty {
-                        tileRow(tiles)
-                            .padding(.top, Spacing.l)
-                        detailsLink(opening: tiles[0].section)
-                            .padding(.top, Spacing.xs)
-                    }
-                } else {
-                    LegacyResultGrid(summary: result.summary, firstTryCount: firstTryCount, hasAppeared: hasAppeared)
-                        .padding(.top, Spacing.l)
-                }
-
-                if let effort {
-                    ResultEffortCard(effort: effort)
-                        .padding(.top, result.tiles?.isEmpty == false ? Spacing.xxs : Spacing.s)
-                }
-
-                if hasCompletion, let scopeEvents {
-                    ScopeCompletionCard(events: scopeEvents)
-                        .padding(.top, Spacing.s)
-                }
-            }
-            .padding(.horizontal, Spacing.screenGutter)
-            .padding(.top, Spacing.l)
-            .padding(.bottom, Spacing.l)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom) {
-            PinnedActionBar {
-                VStack(spacing: Spacing.s) {
-                    if hasCompletion, let onChooseTopics {
-                        PrimaryButton(title: "Choose another collection", action: onChooseTopics)
-                        SecondaryButton(title: "Later", kind: .outline, action: onDone)
-                    } else {
-                        PrimaryButton(title: "Done", action: onDone)
-                    }
-                    if !hasCompletion, let onPracticeAgain {
-                        SecondaryButton(title: "Practice again", action: onPracticeAgain)
-                    }
+        SessionCelebrationView(
+            celebration: SessionCelebration(result: result, effort: effort, scopeEvents: scopeEvents,
+                                            finishedScopeName: finishedScopeName)
+        ) { revealed in
+            details(revealed: revealed || motion.reduceMotion)
+        } actions: {
+            if finishedCollection, let onChooseTopics {
+                PrimaryButton(title: "Choose another collection", action: onChooseTopics)
+                SecondaryButton(title: "Later", kind: .outline, action: onDone)
+            } else {
+                PrimaryButton(title: "Done", action: onDone)
+                if let onPracticeAgain {
+                    SecondaryButton(title: "Practice again", action: onPracticeAgain)
                 }
             }
         }
         .sheet(item: $sheetSection) { section in
             SessionResultDetailSheet(result: result, focus: section)
         }
-        .onAppear {
-            // Numbers count up and bars grow once; with reduced motion they are simply there.
-            motion.perform(MotionTokens.progress.delay(MotionTokens.celebrationStatsDelay)) { hasAppeared = true }
+    }
+
+    @ViewBuilder private func details(revealed: Bool) -> some View {
+        VStack(spacing: 0) {
+            if let tiles = result.tiles {
+                if !tiles.isEmpty {
+                    tileRow(tiles, revealed: revealed)
+                    detailsLink(opening: tiles[0].section, revealed: revealed)
+                        .padding(.top, Spacing.xs)
+                }
+            } else {
+                LegacyResultGrid(summary: result.summary, firstTryCount: firstTryCount, hasAppeared: revealed)
+            }
+            if let tierUp = effort?.celebratedTierUp, let key = tierUp.key {
+                TierUnlockedCard(level: tierUp.level, key: key)
+                    .padding(.top, Spacing.s)
+                    .appear(revealed, delay: Self.statsDelay + MotionTokens.celebrationStagger * 3)
+            }
         }
+        .padding(.top, Spacing.l)
     }
 
     /// The one way in to the detail sheet shown as a link; it opens at the top (the first tile's block).
-    private func detailsLink(opening section: ResultSection) -> some View {
+    private func detailsLink(opening section: ResultSection, revealed: Bool) -> some View {
         Button { sheetSection = section } label: {
             HStack(spacing: Spacing.xxs) {
                 Text("See session details")
@@ -97,28 +79,72 @@ struct PracticeResultsView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleButtonStyle())
-        .opacity(hasAppeared || motion.reduceMotion ? 1 : 0)
-        .animation(motion.travel(MotionTokens.entrance.delay(MotionTokens.celebrationStatsDelay)), value: hasAppeared)
+        .appear(revealed, delay: Self.statsDelay + MotionTokens.celebrationStagger * 3)
     }
 
     /// Tiles of equal height and width; a part with nothing to report has no tile.
-    private func tileRow(_ tiles: [ResultTile]) -> some View {
+    private func tileRow(_ tiles: [ResultTile], revealed: Bool) -> some View {
         HStack(alignment: .top, spacing: Spacing.xs) {
             ForEach(Array(tiles.enumerated()), id: \.element.id) { index, tile in
-                ResultTileView(
-                    tile: tile,
-                    revealed: hasAppeared || motion.reduceMotion,
-                    onTap: { sheetSection = tile.section }
-                )
-                .opacity(hasAppeared || motion.reduceMotion ? 1 : 0)
-                .offset(y: hasAppeared || motion.reduceMotion ? 0 : MotionTokens.enterOffset)
-                .animation(
-                    motion.travel(MotionTokens.entrance.delay(MotionTokens.celebrationStatsDelay + Double(index) * MotionTokens.celebrationStagger)),
-                    value: hasAppeared
-                )
+                ResultTileView(tile: tile, revealed: revealed, onTap: { sheetSection = tile.section })
+                    .appear(revealed, delay: Self.statsDelay + Double(index) * MotionTokens.celebrationStagger)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The tiles come in after the title and the LP pill.
+    private static var statsDelay: Double { SessionCelebrationView<EmptyView, EmptyView>.stagger * 2 }
+}
+
+/// Shown under the tiles only when this session unlocked a Tier: its badge, its name and its story. Never a rank change.
+private struct TierUnlockedCard: View {
+    let level: Int
+    let key: TierKey
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Spacing.s) {
+            IllustrationImage(art: .tierBadge(level: level, key: key))
+                .frame(width: Self.badgeSize, height: Self.badgeSize)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text("You unlocked \(key.localizedName)")
+                    .font(Typography.emphasis)
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(key.story)
+                    .font(Typography.secondary)
+                    .foregroundStyle(Color.mutedInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(Spacing.m)
+        .cardSurface()
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The Profile Tier card's size (DESIGN_SYSTEM 4.7).
+    private static let badgeSize: CGFloat = 40
+}
+
+private extension View {
+    /// Fades and rises into place once Syllie has landed.
+    func appear(_ shown: Bool, delay: Double) -> some View {
+        modifier(Appear(shown: shown, delay: delay))
+    }
+}
+
+private struct Appear: ViewModifier {
+    let shown: Bool
+    let delay: Double
+    @Environment(\.motion) private var motion
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(shown ? 1 : 0)
+            .offset(y: shown || motion.reduceMotion ? 0 : MotionTokens.enterOffset)
+            .animation(motion.travel(MotionTokens.entrance.delay(delay)), value: shown)
     }
 }
 

@@ -74,8 +74,6 @@ struct ResultTile: Equatable, Identifiable {
     var lines: [Line] = []
     /// Nothing to report: the screen leaves the tile out.
     var isEmpty = false
-    /// Weak practice cleared every weak word.
-    var celebrates = false
 
     var id: Kind { kind }
 
@@ -154,7 +152,7 @@ enum ResultTiles {
             lines.append(.weakDelta(after - before))
         }
         return ResultTile(kind: .weakRemaining, number: .count(after), caption: after == 0 ? .noWeakWordsLeft : .weakRemaining,
-                          lines: lines, celebrates: after == 0)
+                          lines: lines)
     }
 
     /// Recordings said right (first take on the device, first score on Azure) out of those scored.

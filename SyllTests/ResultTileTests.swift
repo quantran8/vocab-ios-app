@@ -70,10 +70,9 @@ final class ResultTileTests: XCTestCase {
         XCTAssertEqual(ResultTiles.weakTile(NeedPracticeCount(before: 4, after: 4)).lines, [])
     }
 
-    func testWeakTileAtZeroCelebrates() {
+    func testWeakTileAtZeroSaysNoneLeft() {
         let tile = ResultTiles.weakTile(NeedPracticeCount(before: 1, after: 0))
         XCTAssertEqual(tile.caption, .noWeakWordsLeft)
-        XCTAssertTrue(tile.celebrates)
         XCTAssertTrue(ResultTiles.weakTile(nil).isEmpty)
     }
 

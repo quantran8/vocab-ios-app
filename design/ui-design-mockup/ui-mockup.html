@@ -49,7 +49,7 @@ tailwind.config = {
 .playing .w2 { animation: wave2 .84s infinite; }
 .playing .w3 { animation: wave3 .84s infinite; }
 @media (prefers-reduced-motion: reduce) { .playing .w2, .playing .w3 { animation: none; } }
-/* Session celebration (1.12, 1.12a, V1–V5): Syllie and every effect (fireworks, confetti, air rings, sparkles, dust,
+/* Session celebration (1.12, 1.12a, 1.12b, V1–V5): Syllie and every effect (fireworks, confetti, air rings, sparkles, dust,
    crown, trophy, rays) are the CelebrateV2 artboard of syllie.riv, played by the Rive runtime. Only the copy pops in here. */
 @keyframes celPop { 0% { transform: translateY(14px) scale(.85); opacity: 0; } 70% { transform: translateY(-2px) scale(1.04); opacity: 1; } 100% { transform: none; opacity: 1; } }
 .cel-pop { animation: celPop .42s cubic-bezier(.3,.7,.4,1) both; }
@@ -371,7 +371,7 @@ body.yr-muted .yr-on { display: none; } body.yr-muted .yr-off { display: block; 
 /* ---------- icons (Lucide-style strokes) ---------- */
 const I = {
   frame: '<path d="M22 6H2M22 18H2M6 2v20M18 2v20"/>',
-  crown: '<path d="m2 7 5 5 5-8 5 8 5-5-2 12H4z"/>', sparkles: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/>',
+  crown: '<path d="m2 7 5 5 5-8 5 8 5-5-2 12H4z"/>', sparkles: '<path d="M10 3l1.7 4.8L16.5 9.5l-4.8 1.7L10 16l-1.7-4.8L3.5 9.5l4.8-1.7z"/><path d="M18 14l.8 2.2 2.2.8-2.2.8L18 20l-.8-2.2-2.2-.8 2.2-.8z"/>',
   ticket: '<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   ad: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/>',
   save: '<path d="M12 3v12M8 11l4 4 4-4M4 17v3h16v-3"/>',
@@ -666,14 +666,6 @@ function redeemDoneV2() {
 function addInvalidV2() {
   return addInvalid().replace(`<img src="${SYLLIE}" alt="" class="w-24 rotate-[-8deg]">`, ILLO.scene('notAWord', 'w-[200px]'));
 }
-/* 1.12b: each tile leads with the Spot of its part, the same art as on Home's Daily card. LP keeps its zap. */
-function resultsV2() {
-  const sp = n => `<span class="block w-10 h-10 mb-2">${ILLO.spotSvg(n)}</span>`;
-  return results()
-    .replace('<div class="text-[13px] font-semibold text-ink-500">Ôn tập</div>', sp('review') + '<div class="text-[13px] font-semibold text-ink-500">Ôn tập</div>')
-    .replace('<div class="text-[13px] font-semibold text-ink-500">Học mới</div>', sp('newWords') + '<div class="text-[13px] font-semibold text-ink-500">Học mới</div>')
-    .replace('<div class="text-[13px] font-semibold text-ink-500">Nói</div>', sp('speaking') + '<div class="text-[13px] font-semibold text-ink-500">Nói</div>');
-}
 /* 0b.8 */
 function obAccountV2() {
   const t = obTitle('Lưu kế hoạch học của bạn', 'Tạo tài khoản miễn phí để giữ kế hoạch và tiến độ học trên mọi thiết bị.');
@@ -903,21 +895,33 @@ const VARIANTS = {
 };
 
 /* variant: v1 Phồng bay · v2 Pháo hoa · v3 Lộn nhào · v4 Bay vòng · v5 Nảy bóng.
-   kind: 'learn' (daily with new words), 'review' (review only, Random, Weak), 'collection'. perfect: no wrong answer. */
-function celebrate({ variant = 'v1', kind = 'learn', perfect = false } = {}) {
+   kind: 'learn' (daily with new words), 'review' (review only, Random, Weak), 'collection'. perfect: no wrong answer.
+   One screen: Syllie celebrates at full size, then the title, LP, the result tiles and the action come in when he lands.
+   still: no canvas and no pop-in (the screen under the detail sheet). */
+function celebrate({ variant = 'v1', kind = 'learn', perfect = false, still = false, again = false } = {}) {
   const v = VARIANTS[variant], c = v.copy, collection = kind === 'collection';
-  const canvas = `<canvas class="cel-rive" width="780" height="1688" data-variant="${v.rive}" data-kind="${collection ? 'collection' : 'session'}" data-perfect="${perfect && !collection}"></canvas>`;
+  const canvas = still ? '' : `<canvas class="cel-rive" width="780" height="1688" data-variant="${v.rive}" data-kind="${collection ? 'collection' : 'session'}" data-perfect="${perfect && !collection}"></canvas>`;
+  const at = still ? (ms, html, cls = '') => `<div class="${cls}">${html}</div>` : pop;
   const title = collection ? 'Bạn đã học hết Everyday' : perfect ? 'Buổi học hoàn hảo' : kind === 'review' ? 'Đã ôn xong' : 'Làm tốt lắm';
-  const sub = collection ? 'Cả 600 từ đã ở trong Từ của tôi.' : kind === 'review' ? 'Bạn đã ôn 9 từ.' : 'Bạn đã học 3 từ mới, 1 nghĩa mới và ôn 9 từ.';
-  const bar = collection ? pop(c + 300, `<div class="mx-auto w-[260px] h-2.5 rounded-full overflow-hidden bg-ink-100"><div class="h-full rounded-full" style="background:${MARK.everyday};width:100%"></div></div>`, 'mt-6') : '';
+  /* Tiles carry no link: every tile opens the same sheet, so one "Xem chi tiết buổi học" row under them says so once.
+     No Spot on the tiles (this screen has Syllie, §4.7): a 16pt icon before each title instead, coloured per part: review Green, new Sun, speaking Blue (§6.6). */
+  const tile = (t, num, cap, icon, tint) => `<div class="card p-4 flex-1 min-w-0 text-left">
+    <div class="flex items-center gap-1 text-[13px] font-semibold text-ink-500"><span class="${tint} shrink-0">${ic(icon, 'w-4 h-4')}</span><span class="truncate">${t}</span></div>
+    <div class="mt-1 text-[30px] font-extrabold tracking-tight tabular-nums">${num}</div>
+    <div class="text-[13px] text-ink-500 -mt-[2px]">${cap}</div></div>`;
+  const tiles = kind === 'review' ? tile('Luyện tập', '8/9', 'tự làm đúng', 'shuffle', 'text-green-600') + tile('Nói', '2/3', 'nói đúng', 'mic', 'text-blue-600')
+    : tile('Ôn tập', '7/9', 'nhớ chắc', 'rotate', 'text-green-600') + tile('Học mới', '2/4', 'nắm ngay', 'sparkles', 'text-sun-600') + tile('Nói', '2/3', 'nói đúng', 'mic', 'text-blue-600');
+  const actions = collection ? '<button class="btn btn-ink">Chọn bộ từ khác</button><button class="btn btn-line">Để sau</button>'
+    : again ? '<button class="btn btn-ink">Xong</button><button class="btn btn-line">Luyện tiếp</button>' : '<button class="btn btn-ink">Xong</button>';
   // The empty stage keeps the copy under Syllie, who is drawn by the canvas.
   return `${canvas}${status()}
-  <div class="relative flex-1 overflow-hidden px-6 text-center"><div class="mx-auto mt-[56px] w-[240px] h-[220px]"></div>
-    ${pop(c, `<h1 class="h-display">${title}</h1>`, 'mt-6')}
-    ${pop(c + 150, `<p class="text-[17px] text-ink-600">${sub}</p>`, 'mt-2')}
-    ${bar}${pop(c + (collection ? 450 : 300), lpPill(kind === 'review' ? 30 : 45), 'mt-6')}
+  <div class="relative flex-1 overflow-hidden px-6 text-center"><div class="mx-auto mt-[56px] w-[240px] h-[220px]">${still ? `<img src="${SYLLIE}" alt="" class="mx-auto h-full object-contain">` : ''}</div>
+    ${at(c, `<h1 class="h-display">${title}</h1>`, 'mt-6')}
+    ${at(c + 150, lpPill(kind === 'review' ? 30 : 45), 'mt-6')}
+    ${at(c + 300, `<div class="flex gap-3">${tiles}</div>`, 'mt-6')}
+    ${at(c + 400, `<div class="h-11 flex items-center justify-center gap-1 text-[15px] font-semibold text-blue-600">Xem chi tiết buổi học${ic('chev', 'w-4 h-4')}</div>`, 'mt-3')}
   </div>
-  ${pop(c + 600, '<button class="btn btn-ink">Tiếp tục</button>', 'px-6 pt-4 pb-safe')}`;
+  ${at(c + 500, actions, `px-6 pt-4 pb-safe ${collection || again ? 'space-y-3' : ''}`)}`;
 }
 
 /* Loads syllie.riv once (next to the app sources when served, else the embedded copy) and starts one Rive instance per
@@ -970,30 +974,6 @@ async function mountCelebrations() {
 }
 
 /* ---------- results + detail sheet ---------- */
-/* collectionDone: this session used up the collection. The completion card sits under the LP card and its
-   actions replace "Xong", so the screen keeps one main action. */
-function results(collectionDone = false) {
-  /* Tiles carry no link: every tile opens the same sheet, so one "Xem chi tiết buổi học" row under them says so once. */
-  const tile = (title, num, cap) => `<div class="card p-4 flex-1 min-w-0">
-    <div class="text-[13px] font-semibold text-ink-500">${title}</div>
-    <div class="mt-1 text-[30px] font-extrabold tracking-tight tabular-nums">${num}</div>
-    <div class="text-[13px] text-ink-500 -mt-[2px]">${cap}</div></div>`;
-  return `${status()}
-  <div class="flex-1 overflow-hidden px-6">
-    <h1 class="h-display pt-6">Tổng kết</h1>
-    <div class="mt-6 flex gap-3">${tile('Ôn tập', '7/9', 'nhớ chắc')}${tile('Học mới', '2/4', 'nắm ngay')}${tile('Nói', '2/3', 'nói đúng')}</div>
-    <div class="mt-3 h-11 flex items-center justify-center gap-1 text-[15px] font-semibold text-blue-600">Xem chi tiết buổi học${ic('chev', 'w-4 h-4')}</div>
-    <div class="mt-1 card p-4">
-      <div class="flex items-center gap-2"><span class="text-sun-500">${ic('zap', 'w-6 h-6', true)}</span><span class="text-[24px] font-extrabold tracking-tight flex-1">+45 LP</span><span class="text-[13px] text-ink-500">Tổng 1.285 LP</span></div>
-      <div class="mt-3 flex gap-2"><span class="pill bg-ink-100 text-ink-700">Từ mới +30</span><span class="pill bg-ink-100 text-ink-700">Ôn tập +15</span></div>
-    </div>
-    ${collectionDone ? `<div class="mt-4 card p-4 flex items-start gap-3"><span class="ico bg-sun-50 text-sun-600">${ic('trophy', 'w-5 h-5')}</span>
-      <div class="flex-1"><div class="text-[17px] font-bold leading-snug">Tiếp theo với Everyday</div>
-        <p class="mt-1 text-[14px] text-ink-600 leading-snug">Từ đã học vẫn được ôn đều. Chọn bộ từ khác để học thêm từ mới.</p></div></div>` : ''}
-  </div>
-  <div class="px-6 pt-4 pb-safe ${collectionDone ? 'space-y-3' : ''}">${collectionDone ? '<button class="btn btn-ink">Chọn bộ từ khác</button><button class="btn btn-line">Để sau</button>' : '<button class="btn btn-ink">Xong</button>'}</div>`;
-}
-
 const STRIPE = 'background:repeating-linear-gradient(135deg,#92AEEF 0 3px,#EEF3FD 3px 6px)';
 const sw = level => level === 'strong' ? '<i class="w-3.5 h-2.5 rounded-sm bg-blue-600"></i>' : level === 'mid' ? '<i class="w-3.5 h-2.5 rounded-sm bg-blue-300"></i>' : level === 'weak' ? `<i class="w-3.5 h-2.5 rounded-sm" style="${STRIPE}"></i>` : '<i class="w-3.5 h-2.5"></i>';
 const segBar = (a, b, c) => `<div class="mt-2 h-2.5 rounded-full bg-ink-100 flex overflow-hidden gap-[2px]"><i class="bg-blue-600" style="flex:${a}"></i><i class="bg-blue-300" style="flex:${b}"></i><i style="flex:${c};${STRIPE}"></i></div>`;
@@ -1028,7 +1008,7 @@ function resultDetail(focusSpeaking = false) {
         ${focusSpeaking ? group('strong', 'Nắm ngay (2)', 'Đúng ngay, không gợi ý · Gặp lại ngày mai', false) : ''}
       </div>`;
   const body = focusSpeaking ? `${newWords(false)}<div class="mt-6"></div>${speakingBlock()}` : `${review}<div class="mt-6"></div>${newWords(true)}`;
-  return sheetOver(results(), `
+  return sheetOver(celebrate({ still: true }), `
     <div class="flex items-center justify-between px-6 pt-3"><h2 class="text-[20px] font-extrabold tracking-tight">Chi tiết buổi học</h2><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
     <div class="flex-1 overflow-hidden px-6 pt-4">${body}
     </div>`, 110);
@@ -1900,25 +1880,51 @@ function paywallCompare(reason = 'words') {
     </div>
   </div>${pwFooter('Xem các gói')}`;
 }
-function paywallPlans() {
-  /* Selected plan: Grape 50 card, 2pt Grape 500 border, Grape tick like the table's, no shadow (not the app's usual Blue outline). */
-  const plan = (on, name, price, lines, extra = '') => `<div class="relative rounded-[20px] px-4 py-4 outline outline-2 -outline-offset-2 ${on ? 'bg-grape-50 outline-grape-500' : 'bg-white outline-ink-200'}">
-    ${extra}<div class="flex items-center justify-between"><span class="text-[17px] font-bold">${name}</span>
-    <span class="w-7 h-7 rounded-full grid place-items-center ${on ? 'bg-grape-500 text-white' : 'border-2 border-ink-300'}">${on ? ic('check', 'w-3.5 h-3.5') : ''}</span></div>
-    <div class="mt-1 text-[30px] font-extrabold tracking-[-1px] tabular-nums">${price}<span class="text-[15px] font-semibold tracking-normal text-ink-500"> / tháng</span></div>${lines}</div>`;
+function paywallPlans(chosen = 'year') {
+  /* Plan rows: name and one detail line on the leading side, the price per month on the trailing side, so four choices fit without scrolling.
+     Chosen: Grape 50, 2pt Grape 500 border, Grape tick like the table's; the others white, 2pt Ink 200, an empty ring. No shadow. */
+  const tick = on => `<span class="shrink-0 w-7 h-7 rounded-full grid place-items-center ${on ? 'bg-grape-500 text-white' : 'border-2 border-ink-300'}">${on ? ic('check', 'w-3.5 h-3.5') : ''}</span>`;
+  const plan = (key, name, detail, price, unit, extra = '') => `<div class="relative rounded-[20px] px-4 py-3 flex items-center gap-3 outline outline-2 -outline-offset-2 ${key === chosen ? 'bg-grape-50 outline-grape-500' : 'bg-white outline-ink-200'}">
+    ${extra}${tick(key === chosen)}<div class="flex-1 min-w-0"><div class="text-[17px] font-bold">${name}</div><div class="text-[13px] text-ink-500 tabular-nums">${detail}</div></div>
+    <div class="text-right"><div class="text-[22px] font-extrabold tracking-[-0.5px] tabular-nums leading-tight">${price}</div><div class="text-[13px] font-semibold text-ink-500">${unit}</div></div></div>`;
+  const cta = { year: 'Bắt đầu dùng thử miễn phí', half: 'Đăng ký', month: 'Đăng ký', life: 'Mua trọn đời' }[chosen];
   return `${PW_WASH}<div class="relative">${status()}</div><div class="relative flex items-center justify-between px-6 pt-1"><span class="icon-btn">${ic('back', 'w-4 h-4')}</span><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
   <div class="relative flex-1 overflow-hidden px-6">
-    ${pwKeyVisual(true)}
+    <div class="shrink-0 flex justify-center h-[72px]"><img src="../illustrations/chest-peek.svg" alt="" class="h-full"></div>
     <h2 class="h-display text-center mt-1">Chọn gói ${pwMark('Premium')}</h2>
     <p class="mt-2 text-center text-[16px] text-ink-600">Học không giới hạn. Hủy bất cứ lúc nào.</p>
-    <div class="mt-6 space-y-4">
-      ${plan(true, 'Hằng năm', '83.250 ₫', `<div class="mt-1 text-[14px] tabular-nums">12 tháng · 999.000 ₫ <s class="ml-1 text-ink-400">2.100.000 ₫</s></div>
-        <div class="mt-2 inline-flex pill bg-grape-100 text-grape-800">Miễn phí 1 tuần đầu</div>`, `<span class="absolute -top-3 right-14 pill h-7 px-3 bg-coral-500 text-white text-[13px]">Tiết kiệm 52%</span>`)}
-      ${plan(false, 'Hằng tháng', '175.000 ₫', `<div class="mt-1 text-[14px] text-ink-500">Thanh toán mỗi tháng</div>`)}
+    <div class="mt-4 space-y-3">
+      ${plan('year', 'Hằng năm', `399.000 ₫ / năm<br><span class="inline-flex mt-1 pill h-6 px-2 text-[12px] bg-grape-100 text-grape-800">Miễn phí 1 tuần đầu</span>`, '33.250 ₫', '/ tháng',
+        `<span class="absolute -top-3 right-4 pill h-7 px-3 bg-coral-500 text-white text-[13px]">Tiết kiệm 32%</span>`)}
+      ${plan('half', '6 tháng', '249.000 ₫ / 6 tháng', '41.500 ₫', '/ tháng')}
+      ${plan('month', 'Hằng tháng', 'Thanh toán mỗi tháng', '49.000 ₫', '/ tháng')}
+      <div class="flex items-center gap-3 pt-1 text-[13px] font-semibold text-ink-500"><span class="flex-1 h-[1.5px] bg-ink-100"></span>Hoặc trả một lần<span class="flex-1 h-[1.5px] bg-ink-100"></span></div>
+      ${plan('life', 'Trọn đời', 'Không gia hạn', '1.490.000 ₫', 'một lần')}
     </div>
-    <p class="mt-6 text-center text-[12px] text-ink-500 leading-snug">Gói đăng ký tự động gia hạn trừ khi bạn hủy ít nhất 24 giờ trước khi kỳ hạn kết thúc. Quản lý hoặc hủy trong cài đặt tài khoản App Store.</p>
+    <p class="mt-4 text-center text-[12px] text-ink-500 leading-snug">Gói năm, 6 tháng và tháng tự gia hạn trừ khi bạn hủy ít nhất 24 giờ trước khi hết kỳ, trong cài đặt App Store. Trọn đời trả một lần.</p>
     <div class="mt-2 flex justify-center gap-4 text-[12px] font-semibold text-blue-600"><span>Khôi phục giao dịch</span><span>Có mã?</span><span>Điều khoản</span></div>
-  </div>${pwFooter('Bắt đầu dùng thử miễn phí')}`;
+  </div>${pwFooter(cta)}`;
+}
+
+/* The limit offer: shown once the free words run out, a real server deadline (no ticking countdown), one plan only. */
+function paywallOffer() {
+  return `${PW_WASH}<div class="relative">${status()}</div><div class="relative flex justify-end px-6 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+  <div class="relative flex-1 overflow-hidden px-6">
+    ${pwKeyVisual(true)}
+    <div class="text-center eyebrow text-grape-700">Ưu đãi dành cho bạn</div>
+    <h2 class="h-display text-center mt-2">Năm đầu ${pwMark('Premium')}<br>giảm 25%</h2>
+    <p class="mt-2 text-center text-[16px] text-ink-600">Bạn đã học hết 150 từ miễn phí. Học tiếp không giới hạn.</p>
+    <div class="relative mt-6 rounded-[20px] px-4 py-4 bg-grape-50 outline outline-2 -outline-offset-2 outline-grape-500">
+      <span class="absolute -top-3 right-4 pill h-7 px-3 bg-coral-500 text-white text-[13px]">Giảm 25%</span>
+      <div class="text-[17px] font-bold">Hằng năm · năm đầu</div>
+      <div class="mt-1 flex items-baseline gap-2 tabular-nums"><span class="text-[30px] font-extrabold tracking-[-1px]">299.000 ₫</span><s class="text-[16px] text-ink-400">399.000 ₫</s></div>
+      <div class="text-[14px] text-ink-600 tabular-nums">Chỉ 24.917 ₫ / tháng</div>
+      <div class="mt-3 pt-3 border-t-[1.5px] border-grape-100 text-[13px] text-ink-500 tabular-nums">Từ năm thứ hai: 399.000 ₫ / năm. Hủy bất cứ lúc nào.</div>
+    </div>
+    <div class="mt-4 flex items-center justify-center gap-2 text-[14px] font-semibold text-ink-700">${ic('clock', 'w-4 h-4')}<span>Ưu đãi đến 21:30, thứ Năm 10/12</span></div>
+    <div class="mt-3 text-center text-[15px] font-semibold text-blue-600">Xem các gói khác</div>
+    <p class="mt-3 text-center text-[12px] text-ink-500 leading-snug">Tự gia hạn 399.000 ₫ mỗi năm trừ khi bạn hủy ít nhất 24 giờ trước khi hết kỳ, trong cài đặt App Store.</p>
+  </div>${pwFooter('Nhận ưu đãi')}`;
 }
 
 /* Home when the free plan's new words are used up: reviews stay, Premium is the second button. */
@@ -1983,7 +1989,7 @@ function planSheet(usedUp = false) {
         <div class="mt-2">${bar(pct, 'bg-grape-500')}</div><p class="mt-2 text-[13px] text-ink-500">${line}</p></div>`;
   return sheetOver(profile('premium'), `<div class="flex justify-end px-6 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
     <div class="flex-1 px-6"><h2 class="h-sheet">Gói của bạn</h2>
-      <div class="mt-6 card">${info('Gói', 'Syll Premium · Hằng năm')}${info('Gia hạn', '23 thg 11, 2027')}${info('Giá', '999.000 ₫ / năm')}</div>
+      <div class="mt-6 card">${info('Gói', 'Syll Premium · Hằng năm')}${info('Gia hạn', '23 thg 11, 2027')}${info('Giá', '399.000 ₫ / năm')}</div>
       ${speech}
       <p class="mt-3 text-[13px] text-ink-500 leading-snug">Gói được quản lý trong App Store. Hủy ít nhất 24 giờ trước ngày gia hạn để không bị tính phí kỳ sau.</p>
       <div class="mt-6 flex justify-center gap-6 text-[15px] font-semibold text-blue-600"><span>Khôi phục giao dịch</span><span>Nhập mã</span></div></div>
@@ -2885,7 +2891,7 @@ function reportTask(on, extra = {}) {
 function reportTaskBeforeAnswer() {
   return sheetOver(selectTask('sel'), reportContent({ subtitle: 'Từ này nghĩa là gì?', reasons: pick(['Câu hỏi hoặc đáp án chưa hợp lý', 'Nghĩa hoặc bản dịch chưa đúng', 'Vấn đề khác'], null) }), 230);
 }
-/* Toast (DESIGN_SYSTEM 5.8): a white capsule at the top, hugging its text, with a filled 24pt icon in front.
+/* Toast (DESIGN_SYSTEM 5.8): a system glass capsule at the top, hugging its text, with a filled 24pt icon in front.
    One toast at a time (a new one replaces it), no ✕: it goes by itself or with a swipe up. `top` is its offset below the status bar. */
 const TOAST_KIND = { success: ['bg-green-500', 'check'], info: ['bg-blue-500', 'info'], error: ['bg-coral-500', 'bang'] };
 const toast = (t, kind = 'success', top = 4) => {
@@ -2894,7 +2900,7 @@ const toast = (t, kind = 'success', top = 4) => {
     ? `<span class="text-[15px] font-extrabold leading-none">!</span>`
     : icon === 'info' ? `<span class="text-[14px] font-extrabold leading-none font-serif italic">i</span>` : ic('check', 'w-[14px] h-[14px]');
   return `<div class="absolute inset-x-6 z-30 flex justify-center pointer-events-none" style="top:${50 + top}px">
-    <div class="max-w-full min-h-[48px] rounded-[24px] bg-white pl-3 pr-4 py-3 flex items-center gap-3 shadow-[0_8px_24px_rgba(18,17,24,0.12)]" style="outline:2px solid #E2E2E7;outline-offset:-2px">
+    <div class="max-w-full min-h-[48px] rounded-[24px] bg-white/70 backdrop-blur-xl backdrop-saturate-150 pl-3 pr-4 py-3 flex items-center gap-3 shadow-[0_8px_24px_rgba(18,17,24,0.12)]">
       <span class="w-6 h-6 rounded-full ${bg} text-white grid place-items-center shrink-0 [&_svg]:stroke-[3]">${glyph}</span>
       <span class="text-[15px] font-semibold text-ink-900 leading-snug">${t}</span>
     </div></div>`;
@@ -3661,7 +3667,7 @@ document.getElementById('flows').innerHTML = [
       replay,
       'Chuyển động, giống nhau ở 1.2, 1.8 và 1.9: màn trượt vào xong thì các ô từ nảy nhẹ vào chỗ lần lượt, cách nhau 60ms, ô cuối không quá 500ms sau ô đầu. Ô giữ sẵn chỗ; tiêu đề, câu, hình và nút đứng yên. Reduce Motion: hiện ngay.',
       'Khung chung của cả ba phần, từ trên xuống: dòng "đã xong" (nếu có), tên phần, một câu nói rõ sắp làm gì, hình của phần, các ô từ của riêng phần này, một nút. Khung giống nhau để dễ đoán; <b>hình và ô từ khác nhau</b> để che tiêu đề vẫn biết đang ở phần nào.',
-      'Hình là đúng Spot của phần này trên card Bài học hôm nay (1.1) và Tổng kết (1.12b): chùm thẻ (Green), 136pt, không nền ô, hiện sẵn, ẩn với VoiceOver. Không có Syllie: đám mây đen ở cùng một chỗ làm ba màn giống hệt nhau, và không đặt hình cạnh Syllie (§4.7).',
+      'Hình là đúng Spot của phần này trên card Bài học hôm nay (1.1): chùm thẻ (Green), 136pt, không nền ô, hiện sẵn, ẩn với VoiceOver. Không có Syllie: đám mây đen ở cùng một chỗ làm ba màn giống hệt nhau, và không đặt hình cạnh Syllie (§4.7).',
       'Đầu màn là ✕ và thanh tiến độ như mọi màn trong buổi học; ✕ là lối thoát duy nhất. Chưa làm gì thì ✕ thoát luôn.',
       'Nút luôn là "Bắt đầu", bấm được ngay, không chờ chuyển động.',
       'Ô từ kèm tên Topic của từ.',
@@ -3731,25 +3737,21 @@ document.getElementById('flows').innerHTML = [
       'Sửa bản dịch "Rời khỏi flow này?" thành "Rời buổi học?".',
     ]),
     go('Hết bài'),
-    frame('1.12', 'Ăn mừng', celebrate(), [
+    frame('1.12', 'Ăn mừng · Tổng kết', celebrate(), [
       replay,
-      'Kết thúc buổi học chia hai nhịp: <b>ăn mừng trước, số liệu sau</b> (Tổng kết 1.12b giữ nguyên).',
-      'Syllie ăn mừng việc <b>hoàn thành buổi học</b>, không phụ thuộc vào từ hay đúng sai: một animation chung cho buổi có từ mới, buổi chỉ ôn, Luyện tập ngẫu nhiên và Từ còn yếu. Trả lời sai vài từ không đổi gì ở màn này.',
-      'Mỗi lần chọn ngẫu nhiên một trong năm biến thể (V1–V5, section "Syllie ăn mừng"), không lặp lại biến thể của lần trước. Đây là V1 Phồng bay.',
-      'Dòng phụ chỉ nêu số lượng, từ mới và từ ôn ngang nhau: "Bạn đã học 3 từ mới, 1 nghĩa mới và ôn 9 từ." (số từ mới = <code>newWords.total − newWords.expansions</code>; không có mở rộng thì bỏ "1 nghĩa mới") / buổi chỉ ôn "Bạn đã ôn 9 từ." (tiêu đề "Đã ôn xong"). Không có câu nào về nhớ chắc hay sai.',
-      'Tiêu đề, dòng phụ, LP và nút hiện khi Syllie đáp (sự kiện Rive <code>land</code>). Chạm vào màn trước lúc đó thì tua nhanh tới tư thế cuối.',
+      'Kết thúc buổi học là <b>một màn</b>: Syllie ăn mừng toàn cỡ, rồi tiêu đề, LP, các ô kết quả và nút hiện ra bên dưới khi Syllie đáp (sự kiện Rive <code>land</code>). Không có màn Tổng kết riêng và không có nút "Tiếp tục".',
+      'Syllie ăn mừng việc <b>hoàn thành buổi học</b>, không phụ thuộc vào từ hay đúng sai: một animation chung cho buổi có từ mới, buổi chỉ ôn, Luyện tập ngẫu nhiên và Từ còn yếu. Mỗi lần chọn ngẫu nhiên một trong năm biến thể (V1–V5), không lặp lại biến thể của lần trước. Đây là V1 Phồng bay.',
+      'Thứ tự hiện: tiêu đề, LP, hàng ô, "Xem chi tiết buổi học ›", nút "Xong". Chạm vào màn trước lúc Syllie đáp thì tua nhanh tới tư thế cuối.',
+      'Không còn dòng phụ đếm số ("Bạn đã học 3 từ mới…") vì các ô đã nói con số; tách từ mới / nghĩa mới nằm ở đầu khối Học mới trong sheet. Không còn card LP (chip chia theo nguồn, tổng LP): chỉ giữ viên "+45 LP"; tổng LP ở đầu Trang chủ.',
+      'Ô Ôn tập (nhớ chắc) và <b>Học mới</b> (nắm ngay; đếm cả nghĩa mở rộng, <code>newWords.total</code>); ô trống thì ẩn. Có ghi âm được chấm (Daily bật nói, Ngẫu nhiên, Luyện nói) thì thêm ô Nói: số "nói đúng" trên số từ đã ghi âm. Không có ô Kỹ năng.',
+      'Ô không có Spot: màn đã có Syllie, và illustration không đứng cạnh Syllie (§4.7). Thay vào đó mỗi tiêu đề ô có một icon 16pt, không ô nền, màu bậc 600, mỗi ô một màu: Ôn tập Green (nghĩa ôn tập), Học mới Sun (tia Sun của Spot từ mới), Nói Blue (nút micro của bài đọc to); chữ vẫn Ink 500, dùng lại nghĩa đã có: Ôn tập vòng mũi tên (<code>arrow.clockwise</code>), Học mới <code>sparkles</code>, Nói <code>mic</code>. Ô cũng không có link riêng: mọi ô mở cùng một sheet, cuộn tới khối của ô; hàng "Xem chi tiết buổi học ›" (Blue 600, 15 Semibold, cao 44) mở sheet từ đầu.',
+      'Màn thấp (iPhone SE, chữ lớn): phần dưới Syllie cuộn cùng sân khấu, nút "Xong" ghim ở đáy.',
       'Giọng văn bình tĩnh ("Làm tốt lắm", không "!"): phần ăn mừng nằm ở chuyển động, âm thanh và rung.',
     ]),
-    go('Chạm Tiếp tục'),
-    frame('1.12b', 'Tổng kết', resultsV2(), [
-      'Số liệu chuyển sang màn thứ hai, tiêu đề "Tổng kết"; Syllie và chip "Hoàn thành buổi học" bỏ khỏi đây vì 1.12 đã nói điều đó.',
-      'Tile Ôn tập (nhớ chắc) và <b>Học mới</b> (nắm ngay); tile trống thì ẩn. Tile đổi tên từ "Từ mới" vì số của nó đếm cả nghĩa mở rộng (<code>newWords.total</code>), mà "từ" trong app luôn là Word; tách từ mới / nghĩa mới nằm ở dòng phụ 1.12 và đầu khối trong sheet, không chia tile (ba tile đã kín hàng). Có ghi âm được chấm (Daily bật nói, Ngẫu nhiên, Luyện nói) thì thêm tile Nói: số "nói đúng" trên số từ đã ghi âm. Từ còn yếu có tile Còn phải luyện; không còn tile Kỹ năng.',
-      'Tile chỉ có tiêu đề, số và chú thích, <b>không có link riêng</b>: mọi tile mở cùng một sheet, nên link lặp ở từng tile khiến mỗi tile trông như mở một nội dung khác.',
-      'Một hàng "Xem chi tiết buổi học ›" (link Blue 600, 15 Semibold, căn giữa, cao 44) dưới hàng tile mở sheet từ đầu. Chạm vào tile vẫn mở sheet đó, cuộn tới khối của tile.',
-      'Card LP có chip chia theo nguồn.',
-      'Mỗi ô đứng đầu bằng Spot của phần đó, đúng hình đã dùng ở Daily card (từ ôn, từ mới) và ô Luyện nói: buổi học mở và đóng bằng cùng một hình. 40pt, không nền ô. Ngoại lệ của vùng luyện tập, ghi ở §4.7.',
-      'Ô nào bị bỏ (không có phần đó) thì Spot đi theo ô. Không vẽ hình mới cho kết quả.',
-      'Card LP giữ icon tia: LP là điểm số, không phải đồ vật; vẽ một vật cho nó (đồng xu, huy chương) sẽ thêm một ẩn dụ mới mà Trang chủ và Xếp hạng không dùng.',
+    frame('1.12b', 'Ăn mừng · Tổng kết · Luyện tập ngẫu nhiên', celebrate({ kind: 'review', again: true }), [
+      replay,
+      'Ngẫu nhiên: tiêu đề "Đã ôn xong", ô Luyện tập (<code>shuffle</code>, Green) và ô Nói nếu có ghi âm được chấm. Từ còn yếu: Luyện tập và Còn cần luyện (<code>scope</code>, Coral). Daily chỉ ôn: một ô Ôn tập.',
+      'Ngẫu nhiên, Từ còn yếu và Luyện nói có thêm "Luyện tiếp" (viền) dưới "Xong"; Daily chỉ ôn thì chỉ có "Xong".',
     ]),
     go('Chạm Xem chi tiết buổi học'),
     frame('1.13', 'Chi tiết buổi học (sheet)', resultDetail(), [
@@ -3767,19 +3769,14 @@ document.getElementById('flows').innerHTML = [
       'Dữ liệu: <code>speaking.groups: {passed: [SItem], notPassed: [SItem]}</code>, SItem có <code>score</code> và <code>band</code> (FRONTEND_FLOW §15.3b). Backend cũ không gửi <code>groups</code>: khối chỉ có dòng "Nói đúng: 2/3 từ" và hai nhóm thay đổi trạng thái.',
     ]),
     go('Hết bài, buổi học dùng hết từ mới của Collection'),
-    frame('1.12a', 'Ăn mừng · học hết Collection', celebrate({ kind: 'collection' }), [
+    frame('1.12a', 'Ăn mừng · Tổng kết · học hết Collection', celebrate({ kind: 'collection' }), [
       replay,
       'Biến thể ngẫu nhiên như 1.12 (đây là V1), rồi lúc đáp <b>chiếc cúp</b> Sun rơi xuống, Syllie đỡ lấy và nâng lên cao; vầng tia sun-100 xoay chậm phía sau. Cúp thay vương miện Hoàn hảo nếu buổi cũng không sai câu nào.',
-      'Tiêu đề nói thẳng thành tựu: "Bạn đã học hết Everyday". Thanh tiến độ đầy màu dấu Collection thay cho con số "600 / 600".',
-      'Chỉ hết các Topic đang chọn: tiêu đề "Bạn đã học hết Daily conversation, Shopping", có cúp nhưng không có vầng tia (mốc nhỏ hơn).',
-      'Một nút "Tiếp tục" như 1.12; các lựa chọn tiếp theo nằm ở Tổng kết.',
-    ]),
-    go('Chạm Tiếp tục'),
-    frame('1.12c', 'Tổng kết · học hết Collection', results(true), [
-      'Tổng kết như 1.12b, thêm card "Tiếp theo với Everyday" dưới card LP: một dòng nói rõ điều gì xảy ra tiếp.',
-      'Nút của card thay nút "Xong" để màn chỉ có một hành động chính: "Chọn bộ từ khác" (Ink) mở màn chọn Collection/Topic trên tab Hồ sơ; "Để sau" (viền phẳng, không cạnh dày) về Trang chủ.',
-      'Chỉ hết một Topic (Collection chưa xong): không có card này, màn như 1.12b.',
-    ]),
+      'Tiêu đề nói thẳng thành tựu: "Bạn đã học hết Everyday". Chỉ hết các Topic đang chọn: "Bạn đã học hết Daily conversation, Shopping", có cúp nhưng không có vầng tia (mốc nhỏ hơn).',
+      'Cùng màn như 1.12; hai nút thay "Xong": "Chọn bộ từ khác" (Ink) mở màn chọn Collection/Topic trên tab Hồ sơ, "Để sau" (viền phẳng) về Trang chủ. Không còn card "Tiếp theo với Everyday" và thanh tiến độ đầy: tiêu đề và nút đã nói điều đó, và màn không còn chỗ.',
+      'Chỉ hết một Topic (Collection chưa xong): màn như 1.12.',
+      'Tiêu đề hai dòng và hai nút làm màn cao hơn 844: phần dưới Syllie cuộn, hai nút ghim ở đáy (khung này vẽ cao 900 để thấy cả).',
+    ], 900),
     go('Để sau'),
     frame('1.1a', 'Trang chủ · đã học hết Collection', home(true), [
       'Card Bài học hôm nay nói thẳng trạng thái (không giấu trong ⓘ): icon cúp Sun, "Bạn đã học hết Everyday", một dòng hướng dẫn.',
@@ -3841,7 +3838,7 @@ document.getElementById('flows').innerHTML = [
     frame('V+', 'Hoàn hảo', celebrate({ variant: 'v3', perfect: true }), [
       replay,
       '<b>Nhịp thêm</b> chồng lên sau mọi biến thể khi buổi không sai câu nào và không xem đáp án: một vương miện nhỏ rơi từ trên xuống, đậu lệch trên đầu Syllie; Syllie liếc lên nhìn rồi cười. Thêm ~0.6s.',
-      'Tiêu đề đổi thành "Buổi học hoàn hảo". Dòng phụ và LP như thường.',
+      'Tiêu đề đổi thành "Buổi học hoàn hảo". LP và các ô như thường.',
       'Vương miện màu Ink, không Sun: Sun để dành cho cúp khi học hết Collection (1.12a). Hai mốc không hiện cùng lúc; cúp thắng.',
     ]),
   ]),
@@ -4030,7 +4027,7 @@ document.getElementById('flows').innerHTML = [
       'Scene E7: bục phủ khăn trắng (cùng bục của E6), không có nút.',
     ]),
   ]),
-  flow('flow-premium', 'Luồng 6 · Premium & gói miễn phí', 'Gói miễn phí: một Collection (bộ lưu đầu tiên), tối đa 3 chủ đề, 150 từ mới (đếm theo từ; nghĩa mới của từ đã biết không tính), chấm phát âm trên máy (đúng/sai), một quảng cáo sau mỗi 3 buổi học. Premium bán qua App Store (tháng, năm); server quyết định ai là Premium. Paywall hai bước: so sánh, rồi chọn gói. <b>Màu nhận diện Premium: Grape</b> (ramp riêng, 50…950, Grape 500 = #7C4FF0), chỉ dùng cho Premium; Sun 400 là điểm lấp lánh (vương miện, nút Premium); gradient chữ ký Grape 500 → Coral 400.', [
+  flow('flow-premium', 'Luồng 6 · Premium & gói miễn phí', 'Gói miễn phí: một Collection (bộ lưu đầu tiên), tối đa 3 chủ đề, 150 từ mới (đếm theo từ; nghĩa mới của từ đã biết không tính), chấm phát âm trên máy (đúng/sai), một quảng cáo sau mỗi 3 buổi học. Premium bán qua App Store (tháng, 6 tháng, năm, trọn đời; 6 tháng và trọn đời do server bật); server quyết định ai là Premium. Paywall hai bước: so sánh, rồi chọn gói. <b>Màu nhận diện Premium: Grape</b> (ramp riêng, 50…950, Grape 500 = #7C4FF0), chỉ dùng cho Premium; Sun 400 là điểm lấp lánh (vương miện, nút Premium); gradient chữ ký Grape 500 → Coral 400.', [
     frame('6.1', 'Paywall · so sánh', paywallCompare('words'), [
       '<b>Màn duy nhất trong app được nhiều màu.</b> Vẫn là màn của Syll (chữ SF, card 2pt); màu đến từ bộ nhận diện Premium: khối Grape, điểm nhấn Sun, gradient Grape → Coral. Không serif, không Syllie.',
       'Nền: trắng, phía trên là dải chuyển màu chéo Grape 100 → Grape 50 → Coral 100 ở độ đậm đầy đủ, mờ dần về trắng trước bảng. Giống ở 6.2.',
@@ -4040,11 +4037,26 @@ document.getElementById('flows').innerHTML = [
       'Chỉ nút chính ghim đáy, là nút Premium (Sun 400, nhãn Sun 900, vương miện, cạnh dày Sun 600): "Xem các gói".',
     ]),
     go('Xem các gói'),
-    frame('6.2', 'Paywall · chọn gói', paywallPlans(), [
-      'Chồng thẻ thu nhỏ ở trên; tiêu đề "Chọn gói Premium" (Premium tô gradient như 6.1) và "Học không giới hạn. Hủy bất cứ lúc nào."',
-      'Hai card gói (Hằng năm chọn sẵn). Khác ô lựa chọn mặc định của app: gói đang chọn là card nền Grape 50, viền 2pt Grape 500, tick tròn Grape 500 như trong bảng, không shadow; gói kia trắng viền 2pt Ink 200 với vòng tròn trống. Không dùng card nền tối. Giá/tháng to; gói năm thêm "12 tháng · tổng" và 12 tháng gói tháng gạch ngang; dùng thử là pill Grape 100, chữ Grape 800 (không dùng Green: Green là màu "đúng").',
-      'Mức tiết kiệm thật là pill Coral 500 "Tiết kiệm 52%" (chữ trắng, màu ưu đãi) vắt trên mép card gói năm; chỉ hiện khi gói năm rẻ hơn 12 tháng gói tháng (giá App Store).',
-      'Điều khoản gia hạn, "Khôi phục giao dịch", "Có mã?" (khi server bật), Điều khoản, Chính sách nằm trong nội dung; chỉ nút chính ghim đáy (nút Premium Sun, như 6.1): "Bắt đầu dùng thử miễn phí" hoặc "Đăng ký".',
+    frame('6.2', 'Paywall · chọn gói', paywallPlans('year'), [
+      'Rương thu nhỏ (72pt) ở trên; tiêu đề "Chọn gói Premium" (Premium tô gradient như 6.1) và "Học không giới hạn. Hủy bất cứ lúc nào."',
+      '<b>Tối đa bốn gói, mỗi gói một hàng</b> để thấy hết mà không cuộn: tick bên trái, tên và một dòng chi tiết, giá/tháng bên phải. Gói đang chọn: nền Grape 50, viền 2pt Grape 500, tick tròn Grape 500; gói khác trắng viền 2pt Ink 200, vòng tròn trống. Không shadow.',
+      'Thứ tự: <b>Hằng năm</b> (chọn sẵn), <b>6 tháng</b>, <b>Hằng tháng</b>, rồi dòng "Hoặc trả một lần" và <b>Trọn đời</b>. Gói 6 tháng nằm ngay dưới gói năm để so trực tiếp: 41.500 ₫ so với 33.250 ₫ mỗi tháng, thêm 150.000 ₫ được gấp đôi thời gian. Giá VN: tháng 49.000 ₫ (giá gốc), 6 tháng 249.000 ₫ (rẻ hơn 15%), năm 399.000 ₫ (rẻ hơn 32%), trọn đời 1.490.000 ₫.',
+      'Pill Coral 500 "Tiết kiệm 32%" chỉ trên gói năm (so với 12 tháng gói tháng, giá App Store), thay cho giá gạch ngang cũ; gói 6 tháng không có pill, giá/tháng tự nói. Dùng thử là pill Grape 100 chỉ trên gói năm.',
+      'Gói 6 tháng và Trọn đời do server bật tắt (danh sách gói hiển thị trong <code>GET /me</code>); tắt thì hàng đó biến mất, tắt Trọn đời thì mất cả dòng "Hoặc trả một lần". Tắt cả hai là paywall hai gói như cũ.',
+      'Dòng điều khoản nhắc gói nào tự gia hạn; "Khôi phục giao dịch", "Có mã?" (khi server bật), Điều khoản. Chỉ nút chính ghim đáy (nút Premium Sun): "Bắt đầu dùng thử miễn phí" khi gói chọn có dùng thử, còn lại "Đăng ký".',
+    ]),
+    frame('6.2a', 'Paywall · chọn Trọn đời', paywallPlans('life'), [
+      'Trọn đời là mua một lần (non-consumable), không gia hạn, không dùng thử, không pill tiết kiệm. Giá bên phải, dưới là "một lần" thay "/ tháng".',
+      'Nút ghim đáy đổi thành "Mua trọn đời". Quyền lợi như Premium năm, kể cả hạn mức chấm phát âm mỗi tháng.',
+    ]),
+    go('Chạm giới hạn 150 từ'),
+    frame('6.2b', 'Ưu đãi khi chạm giới hạn', paywallOffer(), [
+      '<b>Mở ngay khi người học chạm giới hạn 150 từ</b>: tự mở một lần khi về Trang chủ sau buổi học làm chạm giới hạn (không đè lên quảng cáo), và thay cho 6.1 mỗi khi paywall mở vì hết từ (buổi học dừng vì hết từ, nút "Dùng Premium" ở 6.3) trong lúc ưu đãi còn hạn. Server quyết định ai được ưu đãi (chưa từng Premium) và hạn đến khi nào (48 giờ từ lúc chạm giới hạn); app không tự tính.',
+      'Giá năm đầu là introductory offer "trả trước 1 năm" của một gói năm riêng (Apple chỉ cho promotional offer tới người đã đăng ký). Apple ID không đủ điều kiện giá năm đầu thì không có 6.2b: paywall mở 6.1 như thường.',
+      'Chỉ một gói: năm đầu 299.000 ₫ thay vì 399.000 ₫ (giảm 25%), gia hạn 399.000 ₫ từ năm thứ hai. Giá gạch ngang ở đây là giá thật người học sẽ trả nếu không nhận ưu đãi. Không có gói 6 tháng (cùng tầm giá, gây rối).',
+      '<b>Hạn ghi bằng giờ thật</b> ("Ưu đãi đến 21:30, thứ Năm 10/12"), không có đồng hồ đếm ngược nhảy từng giây: rõ cho người học (§3.12) và không tạo áp lực giả.',
+      '"Xem các gói khác" mở 6.2; khi ưu đãi còn hạn, card Hằng năm ở 6.2 cũng mang giá năm đầu 299.000 ₫, để một gói không có hai giá. Hết hạn thì 6.3 mở 6.1 như cũ.',
+      'Nút ghim đáy (nút Premium Sun): "Nhận ưu đãi". ✕ đóng màn; ưu đãi vẫn còn tới hạn.',
     ]),
     go('Từ Luồng 1: hết từ miễn phí'),
     frame('6.3', 'Trang chủ · hết từ miễn phí', homeFreeLimit(), [
@@ -4241,7 +4253,7 @@ document.getElementById('flows').innerHTML = [
     frame('8.6', 'Đã gửi', reportSent(), [
       'Sheet đóng, quay lại đúng bài đang làm. Không có màn cảm ơn, không tự chuyển bài.',
       'Toast ở <b>trên</b>, ngay dưới thanh trạng thái, đè tạm lên ✕ và thanh tiến độ: không bao giờ che nút Check/Continue hay tab bar.',
-      'Capsule trắng ôm vừa chữ (rộng tối đa = màn trừ lề 24), viền thẻ 2pt Ink 200 cộng bóng mềm: thứ duy nhất nổi trên nội dung nên có bóng; viền giữ nó tách khỏi card trắng bên dưới.',
+      'Capsule ôm vừa chữ (rộng tối đa = màn trừ lề 24) trên nền kính của hệ thống (Liquid Glass iOS 26+, material mờ + bóng mềm trước đó), không viền thẻ: nền kính đã tách nó khỏi card bên dưới.',
       'Icon tròn đặc 24pt ở đầu: biết loại trước khi đọc chữ. Chữ 15pt semibold Ink 900, căn đầu dòng.',
       'Không có ✕, không chồng: toast mới thay toast cũ. Tự ẩn sau 2 s + theo độ dài chữ (lâu hơn khi VoiceOver bật), vuốt lên để ẩn sớm. Thành công kèm haptic success.',
       'Trượt xuống từ trên (motion.popTransition hướng trên); Giảm chuyển động: chỉ mờ dần.',

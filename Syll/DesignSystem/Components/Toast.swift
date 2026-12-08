@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A short confirmation that something the learner did took effect (`design/DESIGN_SYSTEM.md` 5.8).
-/// A white capsule at the top of the screen, hugging its text, led by a filled icon that says its kind.
+/// A system glass capsule at the top of the screen, hugging its text, led by a filled icon that says its kind.
 /// One at a time: a new toast replaces the one showing. It has no ✕; it goes by itself or with a swipe up.
 struct ToastMessage: Equatable {
     enum Kind: Equatable {
@@ -129,16 +129,26 @@ struct ToastView: View {
         .padding(.trailing, Spacing.m)
         .padding(.vertical, Spacing.s)
         .frame(minHeight: Spacing.toastMinHeight)
-        .background {
-            // One line is a capsule; two lines keep the same corner, half a one-line toast's height.
-            let shape = RoundedRectangle(cornerRadius: Spacing.toastMinHeight / 2, style: .continuous)
-            shape
-                .fill(Color.white)
-                .overlay { shape.strokeBorder(Color.ink200, lineWidth: Borders.card) }
-                // The only element floating over content, so the only card with a shadow.
-                .shadow(color: Color.ink950.opacity(0.12), radius: 12, y: 8)
-        }
+        .toastSurface()
         .accessibilityElement(children: .combine)
+    }
+}
+
+private extension View {
+    /// The system's own floating surface, no card border (`design/DESIGN_SYSTEM.md` 5.8).
+    @ViewBuilder
+    func toastSurface() -> some View {
+        // One line is a capsule; two lines keep the same corner, half a one-line toast's height.
+        let shape = RoundedRectangle(cornerRadius: Spacing.toastMinHeight / 2, style: .continuous)
+        if #available(iOS 26.0, *) {
+            glassEffect(.regular, in: shape)
+        } else {
+            background {
+                shape
+                    .fill(.regularMaterial)
+                    .shadow(color: Color.ink950.opacity(0.12), radius: 12, y: 8)
+            }
+        }
     }
 }
 

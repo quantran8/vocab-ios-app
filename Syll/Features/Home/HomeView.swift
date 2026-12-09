@@ -48,8 +48,20 @@ struct HomeView: View {
                 }
 
                 if let collection = TopicCatalog.collection(id: plan.current.collectionID) {
-                    learningSection(collection)
-                        .padding(.top, Spacing.xl)
+                    // A level collection reads by level, once the backend has described its levels.
+                    Group {
+                        if collection.isByLevel, !collection.levels.isEmpty {
+                            LevelLearningSection(
+                                collection: collection,
+                                level: learner.profile?.proficiencyLevel,
+                                priorityTopics: plan.current.priorityTopics,
+                                onChange: onChooseTopics
+                            )
+                        } else {
+                            learningSection(collection)
+                        }
+                    }
+                    .padding(.top, Spacing.xl)
                 }
 
                 // History comes after what to learn today; a failure here never blocks the lesson above.
@@ -239,6 +251,14 @@ struct HomeView: View {
                 }
                 .frame(minHeight: Spacing.l)
 
+                if !learner.isLoadingHome, let notice = completionNotice {
+                    Text(verbatim: notice)
+                        .font(Typography.secondary.weight(.semibold))
+                        .foregroundStyle(Color.success)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Spacing.xs)
+                }
+
                 if learner.isLoadingHome {
                     sessionPartsSkeleton
                         .padding(.top, Spacing.m)
@@ -345,7 +365,19 @@ struct HomeView: View {
     /// mark colour, a finished collection's or topic's bar is green.
     private func learningSection(_ collection: VocabCollection) -> some View {
         let mark = CollectionMarkColor.color(for: collection)
-        let topics = TopicCatalog.topics(ids: plan.current.topicIDs)
+        let preferences = plan.current
+        // Learning one by one: the topics in their learning order, the current one and the next named under the name.
+        let topics = preferences.sequentialTopics
+            ? preferences.orderedTopicIDs.compactMap { TopicCatalog.topic(id: $0) }
+            : TopicCatalog.topics(ids: preferences.topicIDs)
+        // The server knows which topics still have words, so its sequence wins over this device's order.
+        let sequence = learner.home?.scope?.sequence
+        let open: [Topic] = {
+            let current = sequence?.currentTopicId.flatMap { TopicCatalog.topic(id: $0) }
+            let next = sequence?.nextTopicId.flatMap { TopicCatalog.topic(id: $0) }
+            if let current { return [current] + (next.map { [$0] } ?? []) }
+            return topics.filter { !$0.isFinished }
+        }()
         return VStack(alignment: .leading, spacing: 0) {
             SectionTitle("Learning") {
                 TextLink(title: "Change", action: onChooseTopics)
@@ -363,6 +395,20 @@ struct HomeView: View {
                             .minimumScaleFactor(0.8)
                             .truncationMode(.tail)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    if preferences.sequentialTopics, let current = open.first {
+                        Group {
+                            if open.count > 1 {
+                                Text("Learning \(current.name) · next \(open[1].name)")
+                            } else {
+                                Text("Learning \(current.name)")
+                            }
+                        }
+                        .font(Typography.secondary)
+                        .foregroundStyle(Color.mutedInk)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .padding(.top, Spacing.xxs)
                     }
                     if let total = collection.total, total > 0 {
                         let learned = collection.learned ?? 0
@@ -443,8 +489,22 @@ struct HomeView: View {
 
     // MARK: Lesson info
 
+    /// "Finished Travel. New words now come from other topics." until the next Daily is planned (the server clears it).
+    private var completionNotice: String? {
+        guard let scope = learner.home?.scope,
+              let names = scope.justCompletedTopicIds?.compactMap({ TopicCatalog.topic(id: $0)?.name }), !names.isEmpty
+        else { return nil }
+        let list = names.formatted(.list(type: .and).locale(AppLanguage.active.locale))
+        if let next = scope.sequence?.currentTopicId.flatMap({ TopicCatalog.topic(id: $0)?.name }) {
+            return String(localized: "Finished \(list). Now on to \(next).", bundle: .appLanguage)
+        }
+        return String(localized: "Finished \(list). New words now come from other topics.", bundle: .appLanguage)
+    }
+
     private var topicNames: String {
-        TopicCatalog.topics(ids: plan.current.topicIDs).map(\.name)
+        // A level collection is learned whole: naming its dozen topics would say nothing.
+        if let collection = plan.current.collection, collection.isByLevel { return collection.name }
+        return TopicCatalog.topics(ids: plan.current.topicIDs).map(\.name)
             .formatted(.list(type: .and).locale(AppLanguage.active.locale))
     }
 

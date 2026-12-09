@@ -56,8 +56,11 @@ struct ProfileView: View {
                         .padding(.top, Spacing.xl)
                 }
 
-                levelSection
-                    .padding(.top, Spacing.xl)
+                // Only a collection divided by level has a level; topic collections don't use one.
+                if preferences.isByLevel {
+                    levelSection
+                        .padding(.top, Spacing.xl)
+                }
 
                 focusSection(preferences)
                     .padding(.top, Spacing.xl)
@@ -167,7 +170,7 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle("Your level") { editLink("Edit level", action: onEditLevel) }
             card {
-                dataRow("English level", value: learner.profile?.proficiencyLevel.map { Text(verbatim: $0.rawValue) } ?? Text("Not set"))
+                dataRow("Vocabulary level", value: learner.profile?.proficiencyLevel.map { Text(verbatim: $0.rawValue) } ?? Text("Not set"))
             }
         }
     }

@@ -10,7 +10,8 @@ protocol PreferencesStoring: AnyObject {
 
 /// Onboarding choices made before the account existed, sent once it does (FRONTEND_FLOW §3.1).
 struct PendingOnboarding: Codable, Equatable {
-    let level: CEFRLevel
+    /// Nil for a topic-organised collection, which has no level.
+    let level: CEFRLevel?
     let preferences: LearningPreferences
 }
 
@@ -152,8 +153,21 @@ final class LearningPlanStore {
     /// scope and daily goal; learning days and reminders stay on this device.
     func adopt(_ scope: LearningScope, settings: UserSettings) {
         var next = current
+        // Priority topics belong to one collection.
+        if next.collectionID != scope.collectionId { next.priorityTopicIDs = [] }
         next.collectionID = scope.collectionId
-        next.topicIDs = Set(scope.topicIds)
+        // A level collection is learned whole and the server sends no topics for it.
+        if let collection = TopicCatalog.collection(id: scope.collectionId), collection.isByLevel {
+            next.topicIDs = collection.topicIDs
+            next.priorityTopicIDs = Set(scope.priorityTopicIds ?? []).intersection(collection.topicIDs)
+            next.sequentialTopics = false
+            next.topicOrder = []
+        } else {
+            next.topicIDs = Set(scope.topicIds ?? [])
+            next.priorityTopicIDs = []
+            next.sequentialTopics = scope.sequential ?? false
+            next.topicOrder = next.sequentialTopics ? scope.topicIds ?? [] : []
+        }
         next.sessionMinutes = settings.sessionMinutes
         // Auto mode has no goal on the server: keep this device's last fixed goal for switching back.
         if let goal = settings.dailyNewWordGoal {

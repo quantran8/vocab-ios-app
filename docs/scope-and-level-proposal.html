@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đề xuất · Phạm vi học và trình độ từ vựng</title>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+/* Same tokens as design/ui-design-mockup/ui-mockup.html (grid 4 · 8 · 12 · 16 · 24 · 32). */
+const STEPS = { 0: '0px', px: '1px', 1: '4px', 2: '8px', 3: '12px', 4: '16px', 6: '24px', 8: '32px' };
+tailwind.config = {
+  theme: {
+    padding: STEPS, margin: { ...STEPS, auto: 'auto' }, gap: STEPS, space: STEPS,
+    extend: {
+      fontFamily: { sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Segoe UI"', 'Roboto', 'sans-serif'] },
+      colors: {
+        ink:   { 50:'#F7F7F9',100:'#EFEFF2',200:'#E2E2E7',300:'#C8C8D0',400:'#A3A3AE',500:'#80808C',600:'#62626D',700:'#4A4A54',800:'#34343C',900:'#222228',950:'#131217' },
+        blue:  { 50:'#EEF3FD',100:'#DCE6FB',200:'#BACCF6',300:'#92AEEF',400:'#6A8DE6',500:'#3E68DB',600:'#3053C2',700:'#28449E',800:'#22387D',900:'#1A2A5B' },
+        green: { 50:'#EAFBF1',100:'#CFF5DE',500:'#2BC86A',600:'#1FA857',700:'#188646',800:'#12673A' },
+        coral: { 50:'#FFF1EE',600:'#E5432A',700:'#BA3421',800:'#8C2A1D' },
+        sun:   { 50:'#FFFBEA',100:'#FFF4C5',400:'#FFC81F',500:'#FFB800',600:'#E09A00',800:'#875A06',900:'#5C3E08' },
+        figma: '#E9E9EC',
+      },
+    },
+  },
+};
+</script>
+<style type="text/tailwindcss">
+@layer components {
+  .frame { @apply relative w-[390px] h-[844px] bg-white overflow-hidden flex flex-col text-ink-950 shrink-0; }
+  .frame-label { @apply text-[12px] font-medium text-ink-500 mb-2 flex items-center gap-2; }
+  .note { @apply w-full bg-sun-100 text-ink-900 text-[13px] leading-[1.5] rounded-md p-4 mt-4; }
+  .note > b { @apply block mb-1; }
+  .note li { @apply ml-4 list-disc; }
+  .eyebrow { @apply text-[12px] font-bold tracking-[1.2px] uppercase text-ink-500; }
+  .h-display { @apply text-[34px] font-extrabold tracking-[-1.2px] leading-[1.1]; }
+  .h-sheet { @apply text-[26px] font-extrabold tracking-[-0.8px] leading-[1.15]; }
+  .card { @apply bg-white rounded-[20px]; outline: 2px solid #E2E2E7; outline-offset: -2px; }
+  .pb-safe { padding-bottom: 46px; }
+  .row { @apply flex items-center gap-3 px-4 min-h-[56px]; }
+  .row + .row { @apply border-t-[1.5px] border-ink-100; }
+  .btn { @apply h-[50px] w-full rounded-full px-4 flex items-center justify-center gap-2 text-[16px] font-bold; }
+  .btn-blue { @apply bg-blue-500 text-white shadow-[0_4px_0_#28449E]; }
+  .btn-ink { @apply bg-ink-800 text-white shadow-[0_4px_0_#131217]; }
+  .btn-off { @apply bg-ink-100 text-ink-400; }
+  .btn-line { @apply bg-white text-ink-900 border-2 border-ink-200; }
+  .link { @apply text-[15px] font-semibold text-blue-600; }
+  .chip { @apply inline-flex items-center gap-1 h-9 px-3 rounded-full border-[1.5px] border-ink-200 text-[14px] font-semibold; }
+  .chip.on { @apply border-2 border-blue-500 bg-blue-50 text-blue-700; }
+  .chip .cnt { @apply ml-1 text-[12px] font-semibold text-ink-400 tabular-nums; }
+  .chip.on .cnt { @apply text-blue-500; }
+  .pill { @apply inline-flex items-center gap-1 h-6 px-2 rounded-full text-[12px] font-bold; }
+  .icon-btn { @apply w-9 h-9 rounded-full bg-ink-100 grid place-items-center text-ink-800 shrink-0; }
+  .ico { @apply w-10 h-10 rounded-xl grid place-items-center shrink-0; }
+  .status { @apply h-[50px] shrink-0 px-8 flex items-end justify-between pb-[10px] text-[16px] font-semibold; }
+  .home-ind { @apply absolute bottom-2 left-1/2 -translate-x-1/2 w-[134px] h-[5px] rounded-full bg-ink-950 z-30; }
+  .tabbar { @apply shrink-0 h-[83px] border-t-[0.5px] border-black/30 bg-white/95 flex justify-around pt-[6px]; }
+  .tab { @apply flex flex-col items-center gap-[3px] text-[10px] font-medium text-[#999999] w-20; }
+  .tab.on { @apply text-blue-500; }
+  .scrim { @apply absolute inset-0 bg-ink-950/40 z-10; }
+  .sheet { @apply absolute inset-x-0 bottom-0 top-[54px] bg-white rounded-t-[28px] z-20 flex flex-col overflow-hidden; }
+  .grabber { @apply mx-auto mt-2 w-9 h-[5px] rounded-full bg-ink-200 shrink-0; }
+  .tag-now { @apply pill bg-ink-100 text-ink-600; }
+  .tag-new { @apply pill bg-blue-50 text-blue-700; }
+}
+</style>
+</head>
+<body class="bg-figma font-sans antialiased text-ink-950">
+<main class="px-[40px] py-[48px] space-y-[96px] w-max">
+  <section class="max-w-[900px]">
+    <div class="tag-new">Đề xuất, chưa có trong app</div>
+    <h1 class="mt-3 text-[40px] font-extrabold tracking-[-1.4px]">Phạm vi học và trình độ từ vựng</h1>
+    <p class="mt-3 text-[16px] leading-relaxed text-ink-600"><b>Đã chốt hướng ngày 09/12/2026, sửa lại cùng ngày.</b> Vấn đề và các hướng đã cân nhắc nằm ở <a class="link" href="scope-and-level-proposal.md">scope-and-level-proposal.md</a>. Mỗi bộ từ chỉ có <b>một cách chia</b>, ghi ngay trên dòng của bộ: <b>Theo trình độ</b> (Everyday: chọn trình độ từ vựng, học cả bộ; chủ đề nằm bên trong từng mức, "Ưu tiên chủ đề" là tuỳ chọn) hoặc <b>Theo chủ đề</b> (IELTS, TOEIC, Business: chọn chủ đề, không có trình độ, cả ở backend). <b>(A)</b> onboarding theo loại bộ; <b>(B)</b> Trang chủ và sheet Trọng tâm; <b>(C)</b> mức của từng nghĩa, chỉ ở Chi tiết từ; <b>(D)</b> chế độ "Đúng mức tôi chọn" hoãn lại; <b>(E)</b> học lần lượt, chỉ ở bộ theo chủ đề.</p>
+    <p class="mt-3 text-[13px] text-ink-500">Số từ trong trang là số mẫu.</p>
+  </section>
+  <div id="flows" class="space-y-[96px]"></div>
+</main>
+
+<script>
+const I = {
+  back: '<path d="m15 18-6-6 6-6"/>', check: '<path d="M20 6 9 17l-5-5"/>', chev: '<path d="m9 18 6-6-6-6"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', down: '<path d="m6 9 6 6 6-6"/>',
+  up: '<path d="m18 15-6-6-6 6"/>', vol: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
+  frame: '<path d="M22 6H2M22 18H2M6 2v20M18 2v20"/>', zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+  home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2ZM12 15v7"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  bubble: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5.1"/>',
+  plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  grip: '<path d="M4 9h16M4 15h16"/>',
+};
+const ic = (n, cls = 'w-5 h-5', fill = false) => `<span class="${cls} inline-block shrink-0"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg></span>`;
+const SYLLIE = '../Syll/Resources/Assets.xcassets/LaunchSyllieV2.imageset/LaunchSyllieV2@2x.png';
+const MARK = { everyday: '#2F9BF4', ielts: '#F0458A', business: '#14B8A6', toeic: '#FF8A1F' };
+const n = x => x.toLocaleString('vi-VN');
+
+const status = () => `<div class="status"><span>9:41</span><span class="w-6 h-3 rounded-[4px] border-2 border-current"></span></div>`;
+const tabbar = () => `<nav class="tabbar">${[['home', 'Trang chủ'], ['book', 'Từ của tôi'], ['trophy', 'Xếp hạng'], ['user', 'Hồ sơ']].map(([i, t], k) =>
+  `<span class="tab ${k === 0 ? 'on' : ''}">${ic(i, 'w-[26px] h-[26px]', k === 0)}${t}</span>`).join('')}</nav>`;
+const sectionTitle = (t, right = '') => `<div class="flex items-baseline justify-between mb-4"><h3 class="text-[19px] font-bold tracking-tight">${t}</h3>${right}</div>`;
+const obRadio = on => on ? `<span class="w-6 h-6 rounded-full bg-blue-500 text-white grid place-items-center shrink-0">${ic('check', 'w-3.5 h-3.5')}</span>` : '<span class="block w-6 h-6 rounded-full border-2 border-ink-300 shrink-0"></span>';
+/* total: segments of the setup bar (4 in the app today, 3 with this proposal). */
+const obHeader = (step, total = 4) => `<div class="flex items-center gap-4 px-6 pt-2 h-12 shrink-0"><span class="icon-btn">${ic('back', 'w-4 h-4')}</span>
+  <div class="flex-1 flex gap-1">${Array.from({ length: total }, (_, k) => k + 1).map(i => `<i class="flex-1 h-1.5 rounded-full ${i <= step ? 'bg-blue-500' : 'bg-ink-100'}"></i>`).join('')}</div></div>`;
+const obTitle = (t, sub) => `<h1 class="text-[28px] font-extrabold tracking-[-0.8px] leading-[1.15] mt-6">${t}</h1>${sub ? `<p class="mt-2 text-[15px] text-ink-600 leading-snug">${sub}</p>` : ''}`;
+
+function frame(id, label, body, notes = [], tag = 'new') {
+  return `<div class="shrink-0 w-[390px]">
+    <div class="frame-label">${ic('frame', 'w-3.5 h-3.5')}<span class="font-bold text-ink-700">${id}</span>${label}<span class="ml-auto ${tag === 'now' ? 'tag-now' : 'tag-new'}">${tag === 'now' ? 'Hiện tại' : 'Đề xuất'}</span></div>
+    <div class="frame">${body}<span class="home-ind"></span></div>
+    ${notes.length ? `<div class="note"><b>${tag === 'now' ? 'Vấn đề' : 'Thay đổi'}</b><ul>${notes.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}
+  </div>`;
+}
+const go = t => `<div class="shrink-0 w-[96px] self-start mt-[420px] flex flex-col items-center gap-1 text-center text-[12px] font-semibold text-blue-700">${ic('arrow', 'w-7 h-7')}<span>${t}</span></div>`;
+const spacer = () => `<div class="shrink-0 w-[48px]"></div>`;
+function flow(title, sub, items) {
+  return `<section><h2 class="text-[22px] font-extrabold tracking-tight">${title}</h2><p class="mt-1 mb-8 text-[14px] text-ink-600 max-w-[960px] leading-relaxed">${sub}</p>
+    <div class="flex gap-6 items-start">${items.join('')}</div></section>`;
+}
+const textCard = (title, html) => `<div class="shrink-0 w-[420px] bg-white rounded-xl p-6 text-[14px] leading-relaxed self-start"><div class="eyebrow mb-3">${title}</div>${html}</div>`;
+
+
+/* ---------- sample data ---------- */
+/* Everyday's old topics: only the current app (frames marked "Hiện tại") still shows them. */
+const EVERYDAY_TOPICS = [['bubble', 'Daily conversation', 420], ['cart', 'Shopping', 310], ['plane', 'Travel', 360], ['utensils', 'Food', 290], ['heart', 'Health', 340], ['home', 'Home', 270], ['zap', 'Sports', 220], ['user', 'Family', 180], ['globe', 'Nature', 300], ['book', 'School', 260], ['clock', 'Time', 150], ['key', 'Work', 380]];
+const IELTS_TOPICS = [['globe', 'Environment & climate change', 1240], ['key', 'Technology & the internet', 980], ['book', 'Education', 860], ['heart', 'Health & medicine', 910], ['user', 'Society', 720], ['cart', 'Economy & business', 1050], ['plane', 'Tourism', 430], ['home', 'Urban planning', 390], ['utensils', 'Food & agriculture', 510], ['zap', 'Sports & leisure', 340], ['bubble', 'Media & advertising', 620], ['clock', 'History', 450], ['globe', 'Science', 880], ['key', 'Crime & law', 560], ['user', 'Family & generations', 300], ['book', 'Art & culture', 470], ['heart', 'Psychology', 410], ['cart', 'Consumerism', 280], ['globe', 'Space', 190]];
+const TOEIC_TOPICS = [['key', 'Office', 320], ['plane', 'Travel', 260], ['user', 'Recruitment', 180], ['cart', 'Shopping', 150], ['bubble', 'Meetings', 240], ['clock', 'Finance', 210], ['utensils', 'Dining', 170], ['home', 'Housing', 160], ['heart', 'Health', 200]];
+const BUSINESS_TOPICS = [['zap', 'Marketing', 260], ['clock', 'Finance', 250], ['user', 'HR', 220], ['cart', 'Sales', 240], ['bubble', 'Meetings', 230], ['book', 'Email', 210], ['key', 'Negotiation', 190], ['globe', 'Reports', 320]];
+const sum = ts => ts.reduce((s, t) => s + t[2], 0);
+/* kind: 'level' (backend organizedBy: "level") or 'topic'. range: the level span, level collections only. */
+const COLLECTIONS = [
+  { name: 'Everyday', kind: 'level', range: 'A1–C2', desc: 'Từ dùng hằng ngày. Hợp với người mới bắt đầu.', topics: EVERYDAY_TOPICS, color: MARK.everyday },
+  { name: 'IELTS', kind: 'topic', desc: 'Từ học thuật cho bài thi IELTS. Cần có nền tảng.', topics: IELTS_TOPICS, color: MARK.ielts },
+  { name: 'TOEIC', kind: 'topic', desc: 'Từ công sở thường gặp trong đề TOEIC. Cần có nền tảng.', topics: TOEIC_TOPICS, color: MARK.toeic },
+  { name: 'Business', kind: 'topic', desc: 'Họp, email, đàm phán, báo cáo. Cần có nền tảng.', topics: BUSINESS_TOPICS, color: MARK.business },
+];
+const [EVERYDAY, IELTS] = COLLECTIONS;
+/* "Theo trình độ · A1–C2 · 3.480 từ" / "Theo chủ đề · 19 chủ đề · 11.950 từ": the one line that says how a collection is organized. */
+const kindLine = c => `<b class="font-bold text-ink-800">${c.kind === 'level' ? 'Theo trình độ' : 'Theo chủ đề'}</b> · ${c.kind === 'level' ? c.range : `${c.topics.length} chủ đề`} · ${n(sum(c.topics))} từ`;
+
+/* ---------- levels ---------- */
+/* Each level: name, its main topics (at most 3, at most 2 lines with the "và N chủ đề khác" tail: fewer names if longer), and how many more topics have words at that level.
+   Main = the most distinctive topics of the level (largest share there compared with the other levels), so levels differ. */
+const LEVELS = [['A1', 'Mới bắt đầu', ['Family', 'Time', 'Home'], 5], ['A2', 'Sơ cấp', ['Shopping', 'Travel', 'Food'], 8], ['B1', 'Trung cấp', ['Work', 'Health'], 10], ['B2', 'Trung cao cấp', ['School', 'Nature', 'Sports'], 9], ['C1', 'Cao cấp', ['Nature', 'School', 'Work'], 6], ['C2', 'Thành thạo', ['Nature', 'Health'], 0]];
+/* "và N chủ đề khác": says what N counts. A bare "+N" doesn't. */
+const others = k => `và ${k} chủ đề khác`;
+const topicsLine = ([, , ts, more]) => `${ts.join(', ')}${more ? ` <span class="whitespace-nowrap">${others(more)}</span>` : ''}`;
+const CODES = LEVELS.map(l => l[0]);
+const levelName = code => LEVELS.find(l => l[0] === code)[1];
+/* Everyday's words per level [learned, total] for a B1 learner: B1 and up first, closest first. Totals = 3.480. */
+const LV_B1 = { A1: [0, 420], A2: [0, 610], B1: [312, 980], B2: [64, 820], C1: [0, 450], C2: [0, 200] };
+const LV_NEW = { A1: [0, 420], A2: [0, 610], B1: [0, 980], B2: [0, 820], C1: [0, 450], C2: [0, 200] };
+/* A much larger level collection, a C1 learner after a year and a half. */
+const LV_BIG = { A1: [0, 1510], A2: [0, 2200], B1: [410, 3530], B2: [2952, 2952], C1: [1204, 1620], C2: [0, 720] };
+/* Everyday's topics at B1 [icon, name, learned, total]: sums to LV_B1.B1 (312 / 980). Order: priority, then most recent new words, then size. */
+const B1_TOPICS = [['key', 'Work', 51, 120], ['utensils', 'Food', 62, 96], ['heart', 'Health', 38, 104], ['plane', 'Travel', 40, 110], ['bubble', 'Daily conversation', 44, 92], ['book', 'School', 30, 88], ['globe', 'Nature', 5, 72], ['cart', 'Shopping', 22, 70], ['home', 'Home', 10, 64], ['user', 'Family', 8, 58], ['zap', 'Sports', 2, 56], ['clock', 'Time', 0, 50]];
+const LEVEL_SENTENCE = 'Syll đưa từ ở mức này trở lên trước, rồi mới đến từ dễ hơn.';
+/* CEFR pill of one meaning: neutral Ink, the same for every level (no colour says "too easy" or "too hard"). */
+const cefrPill = l => `<span class="pill bg-ink-100 text-ink-700 tabular-nums" aria-label="Mức ${l}">${l}</span>`;
+const levelBadge = (code, on = false) => `<span class="w-11 h-9 rounded-lg grid place-items-center text-[15px] font-extrabold shrink-0 ${on ? 'bg-blue-500 text-white' : 'bg-ink-100 text-ink-700'}">${code}</span>`;
+const testCard = () => `<div class="card flex items-center gap-3 p-4"><span class="ico bg-blue-50 text-blue-600">${ic('target')}</span>
+  <div class="flex-1"><div class="font-bold">Chưa chắc? Làm bài kiểm tra</div><div class="text-[13px] text-ink-500">Syll chấm và chọn trình độ cho bạn</div></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>`;
+/* The A1–C2 list, shared by onboarding and the Level page. near: picked; saved: the stored one (marked "· hiện tại" once another is picked). */
+const levelList = (near, saved = null) => `<div class="card overflow-hidden">${LEVELS.map(lv => { const [code, name] = lv; const on = code === near; return `<div class="row py-2 ${on ? 'bg-blue-50' : ''}">
+  ${levelBadge(code, on)}
+  <div class="flex-1 min-w-0"><div class="font-bold text-[15px] ${on ? 'text-blue-800' : ''}">${name}${saved && code === saved && near !== saved ? ' <span class="text-[12px] font-semibold text-ink-500">· hiện tại</span>' : ''}</div><div class="text-[13px] leading-snug text-ink-500">${topicsLine(lv)}</div></div>${obRadio(on)}</div>`; }).join('')}</div>`;
+
+/* ---------- onboarding: collection ---------- */
+/* v2: the kind line. pick: index of the selected collection. */
+function collectionStep(v2, pick = 0) {
+  return `${status()}${obHeader(v2 ? 1 : 2, v2 ? 3 : 4)}
+  <div class="flex-1 overflow-hidden px-6">${obTitle('Bạn muốn học bộ từ nào?', 'Chọn một bộ. Đổi lại được bất cứ lúc nào.')}
+    <div class="mt-6 card overflow-hidden">${COLLECTIONS.map((c, i) => { const on = i === pick; return `<div class="row py-4 items-start ${on ? 'bg-blue-50' : ''}"><i class="mt-2 w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color}"></i>
+      <div class="flex-1 min-w-0"><div class="font-bold ${on ? 'text-blue-800' : ''}">${c.name}</div><div class="text-[13px] text-ink-500 leading-snug">${v2 ? c.desc : c.desc.split('.')[0]}</div>
+        <div class="mt-1 text-[12px] font-semibold text-ink-500 tabular-nums">${v2 ? kindLine(c) : `${c.topics.length} chủ đề`}</div></div><div class="mt-1">${obRadio(on)}</div></div>`; }).join('')}</div>
+  </div><div class="px-6 pt-4 pb-safe"><button class="btn btn-ink">Tiếp tục</button></div>`;
+}
+
+/* ---------- onboarding: level (level collections) ---------- */
+function levelStep(near = 'A2') {
+  return `${status()}${obHeader(2, 3)}
+  <div class="flex-1 overflow-hidden px-6 relative">${obTitle('Vốn từ của bạn ở mức nào?', LEVEL_SENTENCE)}
+    <div class="mt-6">${testCard()}</div>
+    <div class="mt-6 eyebrow mb-2">Hoặc tự chọn</div>
+    ${levelList(near)}
+    <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white"></div>
+  </div><div class="px-6 pt-4 pb-safe"><button class="btn ${near ? 'btn-ink' : 'btn-off'}">Tiếp tục</button></div>`;
+}
+
+/* ---------- onboarding: topics (topic collections) ---------- */
+/* current: the app today (Everyday, 4-step bar, no counts). Otherwise a topic collection: nothing picked at first. */
+function topicStep({ c = IELTS, picked = [], current = false } = {}) {
+  const ts = c.topics;
+  const isOn = k => picked.includes(k);
+  const sel = ts.filter((_, k) => isOn(k));
+  const chips = ts.map(([i, t, w], k) => `<span class="chip ${isOn(k) ? 'on' : ''}">${ic(i, 'w-4 h-4')}${t}${current ? '' : `<span class="cnt">${n(w)}</span>`}</span>`).join('');
+  if (current) return `${status()}${obHeader(3)}
+  <div class="flex-1 overflow-hidden px-6">${obTitle('Bạn quan tâm chủ đề nào?', 'Từ mới lấy từ các chủ đề bạn chọn.')}
+    <div class="mt-6 flex items-center justify-between mb-3"><span class="eyebrow">${c.name} · ${sel.length}/${ts.length} chủ đề</span><span class="link text-[14px]">Chọn tất cả</span></div>
+    <div class="flex flex-wrap gap-2">${chips}</div>
+  </div><div class="px-6 pt-4 pb-safe"><button class="btn btn-ink">Tiếp tục</button></div>`;
+  const all = sel.length === ts.length;
+  const summary = sel.length === 0 ? 'Chọn ít nhất một chủ đề'
+    : `${all ? `Tất cả ${ts.length}` : sel.length} chủ đề · <b class="text-ink-900">${n(sum(sel))} từ</b>`;
+  return `${status()}${obHeader(2, 3)}
+  <div class="flex-1 overflow-hidden px-6 relative">${obTitle('Bạn cần ôn chủ đề nào?', 'Chọn chủ đề bạn cần ôn. Thêm bớt được bất cứ lúc nào.')}
+    <div class="mt-6 flex items-center justify-between mb-3"><span class="eyebrow">${c.name} · ${n(ts.length)} chủ đề</span><span class="link text-[14px]">${all ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}</span></div>
+    <div class="flex flex-wrap gap-2">${chips}</div>
+    <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white"></div>
+  </div>
+  <div class="px-6 pt-3 pb-safe border-t-[1.5px] border-ink-100">
+    <p class="text-center text-[14px] font-semibold text-ink-500 tabular-nums mb-3">${summary}</p>
+    <button class="btn ${sel.length ? 'btn-ink' : 'btn-off'}">Tiếp tục</button></div>`;
+}
+
+/* ---------- onboarding: ready ---------- */
+function readyStep({ c = EVERYDAY, level = 'B1', picked = [] } = {}) {
+  const r = (k, v) => `<div class="row"><span class="flex-1 text-ink-600">${k}</span><span class="font-bold text-right">${v}</span></div>`;
+  const isLevel = c.kind === 'level';
+  const words = isLevel ? sum(c.topics) : sum(c.topics.filter((_, k) => picked.includes(k)));
+  return `${status()}
+  <div class="flex-1 overflow-hidden px-6">
+    <div class="text-center pt-8"><img src="${SYLLIE}" alt="" class="w-28 mx-auto">
+      <h1 class="mt-6 h-display">Kế hoạch đã sẵn sàng</h1>
+      <p class="mt-2 text-[15px] text-ink-600">Bài đầu tiên khoảng 10 phút.</p></div>
+    <div class="mt-8 card">
+      <div class="row"><span class="text-ink-600">Bộ từ</span><span class="flex-1 flex items-center justify-end gap-2 font-bold"><i class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color}"></i>${c.name}${isLevel ? '' : ` · ${picked.length} chủ đề`}</span></div>
+      ${isLevel ? r('Trình độ từ vựng', `${level} · ${levelName(level)}`) : ''}
+      ${r('Từ để học', n(words) + ' từ')}
+      ${r('Mỗi buổi', 'Khoảng 10 phút')}${r('Ngày học', 'T2 – T6')}${r('Nhắc học', '20:00')}
+    </div>
+    <p class="mt-3 text-[13px] text-ink-500 text-center">Đổi lại được trong Hồ sơ.</p>
+  </div><div class="px-6 pt-4 pb-safe"><button class="btn btn-blue">Học bài đầu tiên</button></div>`;
+}
+
+/* Placement result: says what the level does. */
+function placementResult() {
+  return `${status()}
+  <div class="flex-1 flex flex-col items-center justify-center px-8 text-center">
+    <img src="${SYLLIE}" alt="" class="w-24">
+    <div class="mt-6 text-[17px] font-semibold text-ink-500">Trình độ từ vựng của bạn</div>
+    <div class="mt-1 text-[96px] font-black tracking-[-4px] leading-none">B1</div>
+    <div class="mt-2 text-[20px] font-bold">Trung cấp</div>
+    <p class="mt-2 text-[15px] text-ink-600">${topicsLine(LEVELS[2])}</p>
+    <span class="mt-6 pill h-8 px-4 text-[14px] bg-ink-100 text-ink-700 tabular-nums">Đúng 14/20 câu</span>
+    <p class="mt-6 text-[15px] text-ink-700 leading-snug">Từ mới sẽ bắt đầu gần mức B1.</p>
+  </div>
+  <div class="px-6 pt-4 pb-safe space-y-3"><button class="btn btn-ink">Dùng trình độ này</button><button class="btn btn-line">Tự chọn trình độ khác</button></div>`;
+}
+
+/* ---------- Home: "Đang học" ---------- */
+const dailyCard = () => `<div class="card p-4">
+  <div class="flex items-center gap-1"><span class="eyebrow">Bài học hôm nay</span><span class="text-ink-400">${ic('info', 'w-4 h-4')}</span><span class="ml-auto text-[13px] text-ink-500">Khoảng 10 phút</span></div>
+  <div class="mt-4 grid grid-cols-3 gap-2 text-center">${[[10, 'từ ôn'], [5, 'từ mới'], [2, 'nghĩa mới']].map(([v, t]) => `<div><div class="w-14 h-14 mx-auto rounded-2xl bg-ink-50"></div><div class="mt-2 text-[20px] font-extrabold leading-none">${v}</div><div class="mt-1 text-[13px] text-ink-500">${t}</div></div>`).join('')}</div>
+  <button class="btn btn-blue mt-4">Bắt đầu</button></div>`;
+const cardHead = (c, line, learned, total, raw = false) => `<div class="p-4">
+  <div class="flex items-center gap-2 min-w-0"><i class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color}"></i><span class="font-bold text-[17px] flex-1 min-w-0 truncate">${c.name}</span></div>
+  ${raw ? line : line ? `<div class="mt-1 ml-[18px] text-[14px] text-ink-500">${line}</div>` : ''}
+  <div class="mt-3 h-2.5 rounded-full bg-ink-100 overflow-hidden"><div class="h-full rounded-full" style="background:${c.color};width:${Math.max(learned / total * 100, learned ? 1 : 0)}%"></div></div>
+  <div class="mt-2 text-[14px] text-ink-500 tabular-nums">${n(learned)} / ${n(total)} từ</div></div>`;
+const progressRow = (lead, name, a, b, c) => `<div class="flex items-center gap-3 px-4 py-4 border-t-[1.5px] border-ink-100">
+  ${lead}<div class="flex-1 min-w-0"><div class="font-semibold text-[15px] truncate">${name}</div><div class="mt-2 h-1.5 rounded-full bg-ink-100 overflow-hidden"><div class="h-full rounded-full" style="background:${a === b ? '#2BC86A' : c.color};width:${Math.max(a / b * 100, a ? 2 : 0)}%"></div></div></div>
+  <span class="text-[13px] text-ink-500 tabular-nums w-[84px] text-right">${n(a)}/${n(b)}</span></div>`;
+const moreRow = k => `<div class="h-11 border-t-[1.5px] border-ink-100 flex items-center justify-center gap-1 text-[15px] font-semibold text-blue-600">Xem tất cả (${k})${ic('down', 'w-4 h-4')}</div>`;
+const topicIcon = i => `<span class="ico w-9 h-9 bg-ink-50 text-ink-700">${ic(i, 'w-[18px] h-[18px]')}</span>`;
+
+/* Topic collection: rows [icon, name, learned, total]; at most 3 then "Xem tất cả (N)". */
+function learningCard({ c = IELTS, rows, learned, total, more = 0, line = '' }) {
+  return `<div class="card">${cardHead(c, line, learned, total)}
+    ${rows.map(([i, t, a, b]) => progressRow(topicIcon(i), t, a, b, c)).join('')}
+    ${more ? moreRow(more) : ''}</div>`;
+}
+/* Level collection: the read-only level line, then progress per level: the three levels from the learner's (the last three at C1, C2).
+   open: a level shown open with its first three topics; priority: names of priority topics with words left. */
+function levelCard({ c = EVERYDAY, level = 'B1', data = LV_B1, open = null, priority = [] } = {}) {
+  const start = Math.min(CODES.indexOf(level), 3);
+  const learned = CODES.reduce((s, k) => s + data[k][0], 0), total = CODES.reduce((s, k) => s + data[k][1], 0);
+  const line = `<div class="mt-1 ml-[18px] text-[14px] text-ink-500">Trình độ từ vựng ${level}</div>${priority.length ? `<div class="ml-[18px] flex min-w-0 text-[14px] text-ink-500"><span class="truncate">Ưu tiên ${priority[0]}</span>${priority.length > 1 ? `<span class="shrink-0 ml-1">${others(priority.length - 1)}</span>` : ''}</div>` : ''}`;
+  const levelRow = k => { const [a, b] = data[k], isOpen = k === open;
+    return `<div class="flex items-center gap-3 px-4 py-4 border-t-[1.5px] border-ink-100">
+      ${levelBadge(k)}<div class="flex-1 min-w-0"><div class="font-semibold text-[15px] truncate">${levelName(k)}</div><div class="mt-2 h-1.5 rounded-full bg-ink-100 overflow-hidden"><div class="h-full rounded-full" style="background:${a === b ? '#2BC86A' : c.color};width:${Math.max(a / b * 100, a ? 2 : 0)}%"></div></div></div>
+      <span class="text-[13px] text-ink-500 tabular-nums w-[76px] text-right">${n(a)}/${n(b)}</span>${ic(isOpen ? 'up' : 'down', 'w-4 h-4 text-ink-400')}</div>
+      ${isOpen ? `${B1_TOPICS.slice(0, 3).map(([i, t, ta, tb]) => `<div class="flex items-center gap-3 pl-[72px] pr-4 py-3">
+        <div class="flex-1 min-w-0"><div class="text-[14px] font-semibold text-ink-700 truncate">${t}</div><div class="mt-1.5 h-1 rounded-full bg-ink-100 overflow-hidden"><div class="h-full rounded-full" style="background:${c.color};width:${Math.max(ta / tb * 100, ta ? 2 : 0)}%"></div></div></div>
+        <span class="text-[13px] text-ink-500 tabular-nums w-[76px] text-right">${n(ta)}/${n(tb)}</span><span class="w-4"></span></div>`).join('')}
+        <div class="pl-[72px] pr-4 pb-3 flex items-center gap-1 text-[14px] font-semibold text-blue-600">Xem cả ${B1_TOPICS.length} chủ đề của ${k}${ic('chev', 'w-4 h-4')}</div>` : ''}`; };
+  return `<div class="card">${cardHead(c, line, learned, total, true)}
+    ${CODES.slice(start, start + 3).map(levelRow).join('')}
+    ${moreRow(6)}</div>`;
+}
+/* Sheet listing every topic that has words at one level: view only. */
+function levelTopicsSheet() {
+  const [a, b] = LV_B1.B1;
+  return `${status()}<div class="scrim"></div><div class="sheet"><div class="grabber"></div>
+    <div class="flex justify-end px-6 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 overflow-hidden px-6 relative">
+      <div class="flex items-center gap-3">${levelBadge('B1')}<h2 class="h-sheet">Trung cấp</h2></div>
+      <p class="mt-2 text-[14px] text-ink-500 tabular-nums">Everyday · ${B1_TOPICS.length} chủ đề · ${n(a)} / ${n(b)} từ</p>
+      <div class="mt-6 card overflow-hidden">${B1_TOPICS.map(([i, t, ta, tb], k) => `<div class="flex items-center gap-3 px-4 py-3 ${k ? 'border-t-[1.5px] border-ink-100' : ''}">${topicIcon(i)}
+        <div class="flex-1 min-w-0"><div class="font-semibold text-[15px] truncate">${t}</div><div class="mt-1.5 h-1.5 rounded-full bg-ink-100 overflow-hidden"><div class="h-full rounded-full" style="background:${ta === tb ? '#2BC86A' : EVERYDAY.color};width:${Math.max(ta / tb * 100, ta ? 2 : 0)}%"></div></div></div>
+        <span class="text-[13px] text-ink-500 tabular-nums w-[64px] text-right">${n(ta)}/${n(tb)}</span></div>`).join('')}</div>
+      <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white"></div>
+    </div><div class="h-[34px]"></div></div>`;
+}
+function homeShell(card, { daily = dailyCard(), toast = '' } = {}) {
+  return `${status()}
+  ${toast ? `<div class="absolute top-[54px] inset-x-6 z-30 h-12 rounded-full bg-ink-900 text-white text-[15px] font-semibold flex items-center gap-2 px-4">${ic('check', 'w-4 h-4 text-green-500')}${toast}</div>` : ''}
+  <div class="flex-1 overflow-hidden px-6">
+    <div class="flex items-center justify-between pt-2"><img src="${SYLLIE}" alt="" class="w-[104px]"><span class="pill h-8 px-3 text-[14px] bg-sun-50 text-sun-800">${ic('zap', 'w-4 h-4 text-sun-500', true)}1.240</span></div>
+    <div class="mt-6">${daily}</div>
+    <div class="mt-8">${sectionTitle('Đang học', '<span class="link">Đổi</span>')}${card}</div>
+  </div>${tabbar()}`;
+}
+const noticeDaily = text => dailyCard().replace('<div class="mt-4 grid', `<div class="mt-3 flex items-start gap-2 rounded-xl bg-green-50 px-3 py-2 text-[14px] font-semibold text-green-800 leading-snug">${ic('check', 'w-4 h-4 mt-[2px]')}<span>${text}</span></div><div class="mt-4 grid`);
+/* The app today: Everyday with topic rows. */
+const homeNow = () => homeShell(learningCard({ c: EVERYDAY, rows: [['bubble', 'Daily conversation', 46, 420], ['key', 'Work', 31, 380], ['plane', 'Travel', 22, 360]], learned: 128, total: sum(EVERYDAY_TOPICS), more: 12 }));
+const caseBlock = (t, html) => `<div><div class="mb-2 text-[12px] font-semibold text-ink-500">${t}</div>${html}</div>`;
+const casesFrame = blocks => `${status()}<div class="flex-1 overflow-hidden px-6 pt-3 space-y-6">${blocks.join('')}</div>`;
+
+/* ---------- Focus sheet ---------- */
+/* The app today: Everyday's topics, free-plan topic limit. */
+function focusSheetNow() {
+  const ts = EVERYDAY_TOPICS, picked = [0, 1, 2];
+  const chips = ts.map(([i, t], k) => `<span class="chip ${picked.includes(k) ? 'on' : 'opacity-40'}">${ic(i, 'w-4 h-4')}${t}</span>`).join('');
+  return `${status()}<div class="scrim"></div><div class="sheet"><div class="grabber"></div>
+    <div class="flex justify-end px-6 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 overflow-hidden px-6"><h2 class="h-sheet">Trọng tâm của bạn</h2>
+      <div class="mt-6 eyebrow mb-3">Bộ từ vựng</div>
+      <div class="flex flex-wrap gap-2">${COLLECTIONS.map((c, i) => `<span class="chip ${i === 0 ? 'on' : 'opacity-40'}"><i class="w-2.5 h-2.5 rounded-full" style="background:${c.color}"></i>${c.name}</span>`).join('')}</div>
+      <div class="mt-6 flex items-center justify-between mb-3"><span class="eyebrow">Everyday · 3/3 chủ đề miễn phí</span><span class="link text-[14px]">Bỏ chọn tất cả</span></div>
+      <div class="flex flex-wrap gap-2">${chips}</div>
+    </div>
+    <div class="px-6 pt-4 pb-safe border-t-[1.5px] border-ink-100"><p class="text-center text-[13px] font-semibold text-ink-500 mb-2">Đã chọn 3 chủ đề</p><button class="btn btn-ink">Lưu thay đổi</button></div></div>`;
+}
+/* Shared top of the sheet: collection chips and the picked collection's kind line. */
+const focusTop = c => `<h2 class="h-sheet">Trọng tâm của bạn</h2>
+  <div class="mt-6 eyebrow mb-3">Bộ từ vựng</div>
+  <div class="flex flex-wrap gap-2">${COLLECTIONS.map(x => `<span class="chip ${x === c ? 'on' : ''}"><i class="w-2.5 h-2.5 rounded-full" style="background:${x.color}"></i>${x.name}</span>`).join('')}</div>
+  <p class="mt-3 text-[13px] text-ink-500 leading-snug tabular-nums">${kindLine(c)}</p>`;
+const sheetShell = (inner, foot) => `${status()}<div class="scrim"></div><div class="sheet"><div class="grabber"></div>
+  <div class="flex justify-end px-6 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+  <div class="flex-1 overflow-hidden px-6 relative">${inner}<div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white"></div></div>
+  <div class="px-6 pt-4 pb-safe border-t-[1.5px] border-ink-100">${foot}</div></div>`;
+
+/* Level collection: the level row (pushes the Level page), then "Ưu tiên chủ đề".
+   level null: switched here from a topic collection, no level yet. priority: picked topic names; done: those already learned. */
+function focusLevel({ level = 'B1', priority = [], done = [] } = {}) {
+  const row = `<div class="card flex items-center gap-3 px-4 min-h-[56px]"><span class="ico w-9 h-9 bg-blue-50 text-blue-600">${ic('target', 'w-[18px] h-[18px]')}</span>
+    <span class="flex-1 font-semibold text-[15px] ${level ? '' : 'text-blue-600'}">${level ? 'Trình độ từ vựng' : 'Chọn trình độ'}</span>${level ? `<span class="font-extrabold text-[16px]">${level}</span>` : ''}${ic('chev', 'w-5 h-5 text-ink-400')}</div>`;
+  const chips = EVERYDAY_TOPICS.map(([i, t, w]) => { const on = priority.includes(t), fin = done.includes(t);
+    return `<span class="chip ${on ? 'on' : ''}">${fin ? `<span class="w-4 h-4 rounded-full bg-green-500 text-white grid place-items-center">${ic('check', 'w-2.5 h-2.5')}</span>` : ic(i, 'w-4 h-4')}${t}<span class="cnt">${fin ? 'đã học hết' : n(w)}</span></span>`; }).join('');
+  const all = priority.length === EVERYDAY_TOPICS.length;
+  const foot = !level ? 'Chọn trình độ để lưu' : all ? `Ưu tiên cả ${priority.length} chủ đề: thứ tự như không ưu tiên` : `Everyday · ${n(sum(EVERYDAY_TOPICS))} từ${priority.length ? ` · ưu tiên ${priority.length} chủ đề` : ''}`;
+  return sheetShell(`${focusTop(EVERYDAY)}
+    <div class="mt-6 eyebrow mb-3">Trình độ</div>${row}
+    <div class="mt-6 flex items-center justify-between mb-1"><span class="eyebrow">Ưu tiên chủ đề</span>${priority.length ? '<span class="link text-[14px]">Bỏ ưu tiên</span>' : ''}</div>
+    <p class="mb-3 text-[13px] text-ink-500 leading-snug">Không bắt buộc. Chủ đề bạn chọn đến trước, rồi đến các từ khác.</p>
+    <div class="flex flex-wrap gap-2">${chips}</div>`,
+    `<p class="text-center text-[13px] font-semibold text-ink-500 mb-2 tabular-nums">${foot}</p><button class="btn ${level ? 'btn-ink' : 'btn-off'}">Lưu thay đổi</button>`);
+}
+
+/* Topic collection: topic chips, then "Học lần lượt" from two topics.
+   order: picked topic indexes in learning order; done: finished ones (no number); seq: the toggle. */
+function focusTopic({ c = IELTS, order = [0, 1, 3], done = [], seq = false } = {}) {
+  const ts = c.topics;
+  const live = order.filter(k => !done.includes(k));
+  const chips = ts.map(([i, t, w], k) => { const on = order.includes(k), pos = live.indexOf(k);
+    return `<span class="chip ${on ? 'on' : ''}">${seq && pos >= 0 ? orderBadge(pos + 1) : ic(i, 'w-4 h-4')}${t}<span class="cnt">${n(w)}</span></span>`; }).join('');
+  const seqCard = order.length >= 2 ? `<div class="mb-4 card">
+      <div class="row"><div class="flex-1 min-w-0"><div class="font-bold text-[15px]">Học lần lượt</div>
+        <div class="text-[13px] text-ink-500 leading-snug">${seq ? 'Học hết từng chủ đề theo thứ tự bạn đặt.' : 'Đang tắt: từ mới lấy xen kẽ các chủ đề, từ thông dụng trước.'}</div></div>${iosSwitch(seq)}</div>
+      ${seq ? `<div class="row"><span class="flex-1 font-semibold text-[15px]">Thứ tự học</span><span class="text-[14px] text-ink-500 truncate max-w-[170px]">${live.map(k => ts[k][1]).join(', ')}</span>${ic('chev', 'w-5 h-5 text-ink-400')}</div>` : ''}
+    </div>` : '';
+  const sel = ts.filter((_, k) => order.includes(k));
+  return sheetShell(`${focusTop(c)}
+    <div class="mt-6 flex items-center justify-between mb-3"><span class="eyebrow">Chủ đề</span><span class="link text-[14px]">Chọn tất cả</span></div>
+    ${seqCard}<div class="flex flex-wrap gap-2">${chips}</div>`,
+    `<p class="text-center text-[13px] font-semibold text-ink-500 mb-2 tabular-nums">${sel.length ? `${sel.length} chủ đề · ${n(sum(sel))} từ` : 'Chọn ít nhất một chủ đề'}</p><button class="btn ${sel.length ? 'btn-ink' : 'btn-off'}">Lưu thay đổi</button>`);
+}
+
+/* Level page pushed inside the Focus sheet (back button); Profile opens the same page. */
+function levelPage({ near = 'B2', saved = 'B1' } = {}) {
+  return `${status()}<div class="scrim"></div><div class="sheet"><div class="grabber"></div>
+    <div class="flex items-center justify-between px-6 pt-1"><span class="icon-btn">${ic('back', 'w-4 h-4')}</span><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 overflow-hidden px-6 relative"><h2 class="h-sheet">Trình độ từ vựng</h2>
+      <p class="mt-3 text-[14px] text-ink-600 leading-snug">${LEVEL_SENTENCE}</p>
+      <div class="mt-4">${testCard()}</div>
+      <div class="mt-6 eyebrow mb-2">Hoặc tự chọn</div>
+      ${levelList(near, saved)}
+      <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white"></div>
+    </div>
+    <div class="px-6 pt-4 pb-safe border-t-[1.5px] border-ink-100"><button class="btn ${near === saved ? 'btn-off' : 'btn-ink'}">Lưu thay đổi</button></div></div>`;
+}
+
+/* ---------- learn card, word detail ---------- */
+const practiceHeader = pct => `<div class="h-10 shrink-0 px-4 flex items-center gap-4"><span class="w-6 shrink-0 text-ink-400">${ic('x', 'w-6 h-6')}</span>
+  <div class="flex-1 h-2 rounded-full bg-ink-100 overflow-hidden"><div class="h-full rounded-full bg-blue-500" style="width:${pct}%"></div></div></div>`;
+const speaker = `<span class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 grid place-items-center">${ic('vol', 'w-5 h-5')}</span>`;
+
+/* Learn card (1.10) with the meaning's CEFR level at the top right of the meaning block (level collections only). */
+function learnCard(withLevel, { expansion = false } = {}) {
+  return `${status()}${practiceHeader(6)}
+  <div class="flex-1 overflow-hidden px-4">
+    <div class="text-center pt-4">
+      <div class="text-[44px] font-extrabold tracking-[-1.6px] leading-none">resilient</div>
+      <div class="mt-2 text-[15px] italic text-ink-500">tính từ</div>
+      <div class="mt-3 flex items-center justify-center gap-3 text-[17px] text-ink-600">/rɪˈzɪliənt/${speaker}</div>
+    </div>
+    <div class="mt-6 card">
+      <div class="p-4">
+        <div class="flex items-start gap-3 mb-2"><span class="eyebrow !text-blue-700 flex-1 min-w-0 leading-[1.5]">${expansion ? 'Nghĩa mới của từ đã biết' : 'Từ mới'}</span>${withLevel ? cefrPill(expansion ? 'C1' : 'B2') : ''}</div>
+        <div class="text-[26px] font-extrabold tracking-tight leading-tight">kiên cường, mau phục hồi</div>
+      </div>
+      <div class="mx-4 pt-4 pb-4 border-t-[1.5px] border-ink-100">
+        <p class="text-[16px] leading-snug text-ink-700">Children are often more <mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">resilient</mark> than adults.</p>
+        <p class="mt-2 text-[14px] text-ink-500">Trẻ em thường kiên cường hơn người lớn.</p>
+      </div>
+      <div class="mx-4 border-t-[1.5px] border-ink-100 h-12 flex items-center text-[15px] font-semibold text-ink-500">Xem chi tiết${ic('down', 'w-4 h-4')}</div>
+    </div>
+    <div class="mt-2 h-11 flex items-center gap-2 text-[15px] font-semibold text-blue-600">${ic('book', 'w-5 h-5')}Nghĩa khác<span class="pill bg-blue-50 text-blue-700">2</span><span class="ml-auto">${ic('chev', 'w-4 h-4')}</span></div>
+  </div>
+  <div class="px-4 pt-4 pb-[34px]"><button class="btn btn-ink">Tiếp tục</button>
+    <button class="h-11 w-full mt-3 grid place-items-center text-[16px] font-bold">Tôi biết nghĩa này</button></div>`;
+}
+
+/* Word detail (3.x): every meaning row carries its level, in every collection. */
+function wordDetailLevels() {
+  const row = (m, l, learned) => `<div class="mt-3 card"><div class="flex items-center gap-3 px-4 min-h-[56px] py-3"><span class="font-bold text-[16px] flex-1 min-w-0">${m}</span>${cefrPill(l)}
+    ${learned ? `<span class="pill bg-green-50 text-green-800">${ic('check', 'w-3 h-3')}Đã học</span>` : '<span class="pill bg-ink-100 text-ink-600">Chưa học</span>'}${ic('down', 'w-4 h-4 text-ink-400')}</div></div>`;
+  return `${status()}<div class="scrim"></div><div class="sheet"><div class="grabber"></div>
+    <div class="flex justify-end px-6 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 overflow-hidden px-6">
+      <div class="text-center"><div class="text-[38px] font-extrabold tracking-[-1.2px]">resilient</div><div class="mt-2 flex items-center justify-center gap-3 text-[19px] text-ink-600">/rɪˈzɪliənt/${speaker}</div></div>
+      <div class="mt-8 flex items-baseline justify-between"><h3 class="text-[19px] font-bold">Các nghĩa</h3><span class="text-[14px] text-ink-500 font-semibold">Đã học 1 / 3</span></div>
+      <div class="mt-3 eyebrow">tính từ</div>
+      ${row('kiên cường, mau phục hồi', 'B2', true)}${row('bền, đàn hồi (vật liệu)', 'C1', false)}${row('lạc quan, không nản lòng', 'C2', false)}
+    </div></div>`;
+}
+
+/* ---------- Sequential topics ("Học lần lượt"), topic collections only ---------- */
+/* Picked IELTS topics in learning order: [icon, name, learned, total]; Health & medicine is finished. */
+const SEQ = [['globe', 'Environment & climate change', 46, 1240], ['key', 'Technology & the internet', 0, 980], ['book', 'Education', 0, 860]];
+const SEQ_DONE = [['heart', 'Health & medicine', 910, 910]];
+const iosSwitch = on => `<span class="w-[51px] h-[31px] rounded-full p-[2px] flex shrink-0 ${on ? 'bg-green-500 justify-end' : 'bg-ink-200 justify-start'}"><span class="w-[27px] h-[27px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,.15)]"></span></span>`;
+const orderBadge = k => `<span class="w-5 h-5 rounded-full bg-blue-500 text-white text-[11px] font-extrabold grid place-items-center tabular-nums shrink-0">${k}</span>`;
+
+/* "Thứ tự học" page, pushed inside the Focus sheet. drag: index of the row being dragged and where it hovers. */
+function orderPage({ rows = SEQ, drag = null, changed = false } = {}) {
+  const showCurrent = !drag;
+  const row = ([i, t, a, b], k, opts = {}) => `<div class="flex items-center gap-3 px-4 min-h-[60px] ${opts.lifted ? 'bg-white rounded-[16px] shadow-[0_10px_30px_rgba(19,18,23,.18)] scale-[1.03] relative z-10' : ''} ${k > 0 && !opts.lifted ? 'border-t-[1.5px] border-ink-100' : ''}">
+      ${orderBadge(k + 1)}${topicIcon(i)}
+      <div class="flex-1 min-w-0"><div class="flex items-center gap-2"><span class="font-semibold text-[15px] truncate">${t}</span>${k === 0 && showCurrent ? '<span class="pill bg-blue-50 text-blue-700 shrink-0">Đang học</span>' : ''}</div>
+        <div class="mt-1 text-[13px] text-ink-500 tabular-nums">${n(a)} / ${n(b)} từ</div></div>
+      <span class="text-ink-400 w-6 grid place-items-center">${ic('grip', 'w-5 h-5')}</span></div>`;
+  let list;
+  if (drag) {
+    const [from, to] = drag;
+    const rest = rows.filter((_, k) => k !== from);
+    const items = rest.map((r, k) => row(r, k >= to ? k + 1 : k));
+    items.splice(to, 0, `<div class="h-[60px] border-t-[1.5px] border-ink-100 bg-blue-50/60"></div>`);
+    list = `<div class="relative"><div class="card overflow-hidden">${items.join('')}</div>
+      <div class="absolute inset-x-[-4px] top-[${to * 60 - 22}px]">${row(rows[from], to, { lifted: true })}</div></div>`;
+  } else list = `<div class="card overflow-hidden">${rows.map((r, k) => row(r, k)).join('')}</div>`;
+  const done = SEQ_DONE.map(([i, t, a, b]) => `<div class="flex items-center gap-3 px-4 min-h-[56px]"><span class="w-5 h-5 rounded-full bg-green-500 text-white grid place-items-center shrink-0">${ic('check', 'w-3 h-3')}</span>
+      <span class="ico w-9 h-9 bg-ink-50 text-ink-400">${ic(i, 'w-[18px] h-[18px]')}</span><span class="flex-1 min-w-0 truncate font-semibold text-[15px] text-ink-500">${t}</span><span class="text-[13px] text-ink-500 tabular-nums">${n(a)} / ${n(b)} từ</span></div>`).join('');
+  return `${status()}<div class="scrim"></div><div class="sheet"><div class="grabber"></div>
+    <div class="flex items-center justify-between px-6 pt-1"><span class="icon-btn">${ic('back', 'w-4 h-4')}</span><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 overflow-hidden px-6"><h2 class="h-sheet">Thứ tự học</h2>
+      <p class="mt-2 text-[14px] text-ink-600 leading-snug">Học hết từng chủ đề từ trên xuống. Kéo ${ic('grip', 'w-4 h-4 inline-block align-[-3px]')} để đổi thứ tự.</p>
+      <div class="mt-6">${list}</div>
+      <div class="mt-6 eyebrow mb-2">Đã học hết</div>
+      <div class="card overflow-hidden">${done}</div>
+    </div>
+    <div class="px-6 pt-4 pb-safe border-t-[1.5px] border-ink-100"><button class="btn ${changed ? 'btn-ink' : 'btn-off'}">Lưu thay đổi</button></div></div>`;
+}
+
+/* Home with sequential topics: the card says which topic is current and which comes next. */
+function homeSeq({ rows = SEQ, done = 910, notice = false } = {}) {
+  const [cur, next] = rows;
+  const learned = rows.reduce((s, r) => s + r[2], 0) + done, total = rows.reduce((s, r) => s + r[3], 0) + done;
+  const card = `<div class="card">${cardHead(IELTS, `Đang học ${cur[1]}${next ? ` · tiếp theo ${next[1]}` : ''}`, learned, total)}
+    ${rows.map(([i, t, a, b], k) => progressRow(orderBadge(k + 1) + topicIcon(i), t, a, b, IELTS)).join('')}</div>`;
+  const daily = notice ? dailyCard().replace('<div class="mt-4 grid', `<div class="mt-3 flex items-start gap-2 rounded-xl bg-green-50 px-3 py-2 text-[14px] font-semibold text-green-800 leading-snug">${ic('check', 'w-4 h-4 mt-[2px]')}<span>Đã học hết Environment & climate change. Giờ sang Technology & the internet.</span></div><div class="mt-4 grid`) : dailyCard();
+  return homeShell(card, { daily });
+}
+
+/* ---------- board ---------- */
+document.getElementById('flows').innerHTML = [
+  flow('A · Onboarding: bộ theo trình độ', 'Thứ tự mới: Chào → <b>Bộ từ</b> → <b>Trình độ</b> hoặc <b>Chủ đề</b> (theo loại bộ) → Lịch học → Sẵn sàng → Tạo tài khoản. Thanh bước còn 3 đoạn. Không ai bị hỏi thứ không có tác dụng với bộ mình chọn. Màn hiện tại đặt bên trái để so.', [
+    frame('0b.4', 'Bộ từ', collectionStep(false), ['Chỉ ghi "12 chủ đề": không thấy mỗi bộ lớn cỡ nào, và không biết bộ nào học theo trình độ.', 'Trình độ đã được hỏi ở bước trước, kể cả khi người học sắp chọn IELTS.'], 'now'),
+    frame('0b.5', 'Chủ đề', topicStep({ c: EVERYDAY, picked: [0, 1, 2], current: true }), [
+      'Bắt người học tự chọn từ con số 0, khi họ chưa biết chủ đề nào hợp.',
+      'Ở Everyday, chủ đề không đổi gì: planner không xét chủ đề, từ các chủ đề đến xen kẽ.',
+    ], 'now'),
+    spacer(),
+    frame('0b.4 v2', 'Bộ từ · nói rõ cách chia', collectionStep(true), [
+      'Bước đầu tiên của thiết lập. Mỗi dòng có một nhãn, chỉ hai loại: <b>"Theo trình độ"</b> hoặc <b>"Theo chủ đề"</b> (backend <code>organizedBy</code>). TOEIC (tình huống) và Business (lĩnh vực) cũng là "Theo chủ đề": app chạy giống nhau.',
+      'Bộ theo trình độ ghi khoảng mức ("A1–C2"), bộ theo chủ đề ghi số chủ đề. Cả hai có tổng số từ. Không có chữ "CEFR".',
+      'Mô tả (backend <code>description</code>) nói bộ dành cho ai: "Hợp với người mới bắt đầu" / "Cần có nền tảng". Đây là chỗ duy nhất báo cho người mới rằng IELTS khó, nên phải viết rõ.',
+      'Bộ theo trình độ đứng đầu và được chọn sẵn.',
+    ]),
+    go('Everyday → Tiếp tục'),
+    frame('0b.3 v2', 'Trình độ', levelStep(), [
+      'Chỉ có ở bộ theo trình độ. Tiêu đề hỏi về vốn từ, không về "trình độ tiếng Anh": app chỉ đo từ vựng.',
+      'Phụ đề nói trình độ dùng để làm gì: "Syll đưa từ ở mức này trở lên trước, rồi mới đến từ dễ hơn."',
+      'Bài kiểm tra ở đầu, rồi A1–C2, mỗi mức có tên và <b>vài chủ đề chính, rồi "và N chủ đề khác"</b>: "Shopping, Travel, Food và 8 chủ đề khác". Không dùng "+8": người học không biết 8 cái gì.',
+      'Chủ đề chính = chủ đề <b>đặc trưng nhất</b> của mức (chiếm phần lớn hơn ở mức đó so với các mức khác), không phải nhiều từ nhất: nhiều từ nhất thì mức nào cũng ra Work, Travel, nên các mức trông như nhau. Backend chọn sẵn.',
+      'Tối đa 3 tên, tối đa 2 dòng kể cả phần "và N chủ đề khác": dài hơn thì bớt tên, N tăng (B1: "Work, Health và 10 chủ đề khác"); không cắt giữa chữ. Phần "và N chủ đề khác" không bị tách giữa hai dòng. Mức có ít chủ đề thì không có phần này (C2). Chuỗi có dạng số nhiều ở mọi ngôn ngữ.',
+      'Trang cuộn; lớp mờ ở mép dưới báo còn nội dung.',
+    ]),
+    go('Làm bài kiểm tra'),
+    frame('0b.3b v2', 'Kết quả kiểm tra', placementResult(), [
+      'Tên kết quả là "Trình độ từ vựng của bạn": bài kiểm tra chỉ hỏi nghĩa của từ.',
+      'Một câu nói kết quả dùng để làm gì: "Từ mới sẽ bắt đầu gần mức B1."',
+    ]),
+    go('Dùng trình độ này → Lịch học (không đổi)'),
+    frame('0b.7 v2', 'Sẵn sàng · bộ theo trình độ', readyStep(), [
+      'Dòng Bộ từ chỉ ghi tên bộ: chủ đề không phải bước phải chọn.',
+      '"Trình độ từ vựng: B1 · Trung cấp" và "Từ để học: 3.480 từ": người học thấy kế hoạch lớn cỡ nào trước khi tạo tài khoản.',
+    ]),
+  ]),
+
+  flow('A2 · Onboarding: bộ theo chủ đề', 'Cùng bước Bộ từ; chọn IELTS thì bước thứ hai là Chủ đề, không hỏi trình độ.', [
+    frame('0b.4 v2b', 'Bộ từ · chọn IELTS', collectionStep(true, 1), [
+      'Người mới chọn IELTS: app chưa biết trình độ của họ, nên không có cảnh báo. Mô tả "Cần có nền tảng" là lời báo trước.',
+    ]),
+    go('Tiếp tục'),
+    frame('0b.5 v2', 'Chủ đề · chưa chọn', topicStep(), [
+      '<b>Không chọn sẵn</b>: người ôn thi thường đã biết mình cần chủ đề nào. Tiêu đề "Bạn cần ôn chủ đề nào?".',
+      'Mỗi chip có số từ (Ink 400, chip đang chọn Blue 500).',
+      'Chưa chọn gì: dòng dưới là lời nhắc Ink 500 (không phải lỗi Coral, vì người học chưa làm gì sai), nút Tiếp tục bị khoá.',
+      'Không còn giới hạn chủ đề ở gói miễn phí.',
+    ]),
+    frame('0b.5 v2b', 'Chủ đề · đã chọn 3, bộ lớn', topicStep({ picked: [0, 1, 3] }), [
+      'Danh sách chip cuộn. Lớp mờ ở mép dưới báo còn nội dung, thanh dưới luôn hiện.',
+      'Tên dài và số 4 chữ số nằm trên cùng một chip. Chip quá rộng thì xuống dòng nguyên chip, không cắt chữ.',
+      'Dòng tổng: "3 chủ đề · 3.130 từ"; có thể tới 5 chữ số và vẫn vừa một dòng.',
+    ]),
+    go('Tiếp tục → Lịch học (không đổi)'),
+    frame('0b.7 v2b', 'Sẵn sàng · bộ theo chủ đề', readyStep({ c: IELTS, picked: [0, 1, 3] }), [
+      'Không có dòng Trình độ. Dòng Bộ từ ghi số chủ đề: "IELTS · 3 chủ đề".',
+    ]),
+  ]),
+
+  flow('B · Trang chủ và Trọng tâm', 'Card Đang học và sheet Trọng tâm theo loại bộ. Đổi bộ thì phần dưới đổi theo, và dòng nhãn dưới chip bộ từ nói vì sao. Ở bộ theo trình độ, chủ đề nằm bên trong từng mức: mở một mức để xem, và "Ưu tiên chủ đề" (tuỳ chọn) để chúng đến trước.', [
+    frame('1.1', 'Trang chủ · Đang học', homeNow(), ['Everyday có các hàng chủ đề, nhưng chủ đề không đổi gì ở bộ này. Trình độ không hiện ở đâu.'], 'now'),
+    frame('1.1 v2', 'Đang học · bộ theo trình độ', homeShell(levelCard()), [
+      'Dòng chỉ để đọc dưới tên bộ: "Trình độ từ vựng B1". "Đổi" ở tiêu đề mở sheet Trọng tâm.',
+      'Tiến độ theo mức thay cho chủ đề: ba mức bắt đầu từ trình độ của người học (B1, B2, C1), rồi "Xem tất cả (6)" mở cả sáu mức theo thứ tự A1 → C2.',
+      'Badge mức trung tính (Ink 100), như pill mức ở Chi tiết từ. Không có chữ "hoàn thành", không phần trăm lên cấp.',
+      'Mỗi hàng mức có mũi tên: chạm để mở các chủ đề của mức đó.',
+    ]),
+    go('Chạm hàng B1'),
+    frame('1.1 v2d', 'Mở mức B1', homeShell(levelCard({ open: 'B1' })), [
+      'Ba chủ đề của B1, mỗi chủ đề "đã học / tổng" ở mức B1, thụt vào thẳng với tên mức. Ba chủ đề đầu: chủ đề ưu tiên, rồi chủ đề vừa có từ mới gần nhất, rồi chủ đề nhiều từ nhất.',
+      '"Xem cả 12 chủ đề của B1" mở sheet: trang chỉ hiện phần giới hạn, cả danh sách nằm trong sheet.',
+      'Chỉ một mức mở một lúc; mở mức khác thì mức này đóng.',
+    ]),
+    go('Xem cả 12 chủ đề'),
+    frame('4.t', 'Chủ đề của B1', levelTopicsSheet(), [
+      'Mọi chủ đề có từ ở mức B1, cùng thứ tự như card. Mỗi hàng: icon, tên (cắt "…"), thanh, "đã học / tổng" ở B1. Chủ đề học hết: thanh Green.',
+      'Chỉ để xem: không có nút học hay chọn. Muốn chủ đề nào đến trước thì dùng "Ưu tiên chủ đề" trong Trọng tâm.',
+      'Danh sách cuộn; bộ lớn có thể 19+ chủ đề ở một mức.',
+    ]),
+    frame('1.1 v2b', 'Bộ theo trình độ · các trường hợp', casesFrame([
+      caseBlock('A1, chưa học từ nào', levelCard({ level: 'A1', data: LV_NEW })),
+      caseBlock('C1, bộ lớn (số 4–5 chữ số), B2 đã học hết', levelCard({ level: 'C1', data: LV_BIG })),
+    ]), [
+      'Mới bắt đầu: các thanh rỗng, đúng như thực tế.',
+      'Ở C1, C2 hiện ba mức cuối (B2, C1, C2). Mức học hết: thanh Green.',
+      'Cột số rộng 84pt để "2.952/2.952" vừa một dòng.',
+    ]),
+    frame('1.1 v2c', 'Bộ theo chủ đề · các trường hợp', casesFrame([
+      caseBlock('IELTS, tên dài, số 4–5 chữ số', learningCard({ rows: [['globe', 'Environment & climate change', 1012, 1240], ['key', 'Technology & the internet', 640, 980], ['cart', 'Economy & business', 1050, 1050]], learned: 8420, total: sum(IELTS_TOPICS), more: 19 })),
+      caseBlock('TOEIC, chỉ chọn 2 chủ đề: không có "Xem tất cả"', learningCard({ c: COLLECTIONS[2], rows: [['key', 'Office', 120, 320], ['plane', 'Travel', 54, 260]], learned: 174, total: 580 })),
+    ]), [
+      'Không có dòng trình độ. Giữ cấu trúc hiện tại: tối đa 3 chủ đề rồi "Xem tất cả (N)"; ba chủ đề đầu là ba chủ đề vừa có từ mới gần nhất.',
+      'Tên dài bị cắt bằng "…".',
+    ]),
+    spacer(),
+    frame('4.x', 'Trọng tâm · gói miễn phí', focusSheetNow(), ['Còn giới hạn 3 chủ đề và các chip mờ: đã lỗi thời.', 'Trình độ không có ở đây, chỉ ở Hồ sơ.'], 'now'),
+    frame('4.x v2', 'Trọng tâm · bộ theo trình độ', focusLevel(), [
+      'Dưới chip bộ từ, một dòng nhãn của bộ đang chọn: "<b>Theo trình độ</b> · A1–C2 · 3.480 từ". Đổi bộ thì dòng này đổi cùng phần bên dưới.',
+      'Phần "Trình độ": một hàng "Trình độ từ vựng · B1", chạm đẩy sang trang Trình độ trong sheet.',
+      'Phần "Ưu tiên chủ đề" (phần mở rộng): không chip nào chọn sẵn; câu luôn hiện "Không bắt buộc. Chủ đề bạn chọn đến trước, rồi đến các từ khác." Chip có số từ của chủ đề trong cả bộ.',
+      'Bộ từ khác vẫn khoá với gói miễn phí (<code>FREE_COLLECTION_LOCKED</code>), không đổi.',
+    ]),
+    go('Chạm Trình độ từ vựng'),
+    frame('4.y', 'Trình độ từ vựng', levelPage(), [
+      'Nút quay lại (về Trọng tâm) và ✕. Hồ sơ mở cùng trang này; ở bộ theo chủ đề, Hồ sơ không có hàng Trình độ.',
+      'Câu giải thích và chủ đề chính mỗi mức ("và N chủ đề khác") như bước onboarding. Việc bỏ nghĩa phụ dễ hơn mức của từ đã biết không ghi ra.',
+      'Trình độ đang lưu ghi "· hiện tại" khi chọn mức khác. Chưa đổi gì thì nút Lưu bị khoá. Lưu xong: toast "Từ mới sẽ gần mức B2 từ buổi sau".',
+      'Không có card bằng chứng, không gợi ý lên/xuống (md 3.6).',
+    ]),
+    frame('4.x v2d', 'Ưu tiên Travel, Food', focusLevel({ priority: ['Travel', 'Food'] }), [
+      '<b>Ưu tiên, không lọc:</b> từ của Travel và Food đến trước, theo thứ tự thường (B1 trở lên trước, rồi dễ hơn); hết thì Syll tiếp tục với các từ khác. Không bao giờ có trạng thái "hết từ" vì ưu tiên.',
+      'Link "Bỏ ưu tiên" ở tiêu đề. Dòng trên nút Lưu: "Everyday · 3.480 từ · ưu tiên 2 chủ đề".',
+      'Lưu xong: toast "Từ buổi sau, Travel và Food đến trước".',
+    ]),
+    frame('4.x v2f', 'Ưu tiên cả 12 chủ đề', focusLevel({ priority: EVERYDAY_TOPICS.map(t => t[1]) }), [
+      'Không giới hạn số chủ đề ưu tiên (sẽ là một ngưỡng ẩn), và không có link "Chọn tất cả": ưu tiên tất cả là không ưu tiên gì.',
+      'Chọn hết thì dòng trên nút Lưu nói thẳng: "Ưu tiên cả 12 chủ đề: thứ tự như không ưu tiên." Vẫn lưu được.',
+    ]),
+    frame('1.1 v2e', 'Trang chủ · có ưu tiên', homeShell(levelCard({ priority: ['Travel', 'Food'] })), [
+      'Dòng riêng dưới "Trình độ từ vựng B1", chỉ có khi bật ưu tiên: tên chủ đề ưu tiên đầu, rồi "và N chủ đề khác": "Ưu tiên Travel và 1 chủ đề khác". Một quy tắc cho mọi số lượng.',
+      'Dòng luôn một hàng: tên dài thì cắt "…", phần "và N chủ đề khác" không bao giờ bị cắt. Danh sách đủ nằm ở Trọng tâm ("Đổi" ngay trên card).',
+      'Không dùng "+1": người học không biết 1 cái gì. Đã cân nhắc chỉ ghi "Ưu tiên 2 chủ đề": ưu tiên một chủ đề thì không biết là chủ đề nào.',
+    ]),
+    frame('1.1 v2g', 'Ưu tiên 8 chủ đề, tên dài', homeShell(levelCard({ priority: ['Daily conversation', 'Travel', 'Food', 'Health', 'Work', 'School', 'Nature', 'Home'] })), [
+      '"Ưu tiên Daily conv… và 7 chủ đề khác": tên cắt "…", phần đuôi giữ nguyên. Card chỉ cao thêm một dòng, dù chọn bao nhiêu.',
+    ]),
+    go('Học hết Travel'),
+    frame('1.1 v2f', 'Chủ đề ưu tiên học hết', homeShell(levelCard({ priority: ['Food'] }), { daily: noticeDaily('Đã học hết Travel. Từ mới giờ đến từ các chủ đề khác.') }), [
+      'Card Bài học hôm nay báo một lần (Green 50) đến khi bắt đầu buổi kế tiếp. Không hỏi, không sheet.',
+      'Dòng ưu tiên trên card Đang học chỉ tính chủ đề còn từ ("Ưu tiên Food"); hết cả thì dòng này mất, chỉ còn "Trình độ từ vựng B1".',
+    ]),
+    frame('4.x v2e', 'Trọng tâm · Travel đã học hết', focusLevel({ priority: ['Travel', 'Food'], done: ['Travel'] }), [
+      'Chip Travel vẫn được chọn, có dấu ✓ và "đã học hết" thay cho số: không tự bỏ chọn, người học thấy vì sao nó không còn đến trước.',
+    ]),
+    spacer(),
+    frame('4.x v2b', 'Trọng tâm · bộ theo chủ đề', focusTopic(), [
+      'Dòng nhãn: "<b>Theo chủ đề</b> · 19 chủ đề · 11.950 từ". Phần dưới là "Chủ đề", không có Trình độ: ở bộ này trình độ không có tác dụng, cả ở backend.',
+      'Chọn từ hai chủ đề thì có card "Học lần lượt" (flow E).',
+      'Dòng trên nút Lưu: "3 chủ đề · 3.130 từ".',
+    ]),
+    frame('4.x v2c', 'Chuyển sang Everyday, chưa có trình độ', focusLevel({ level: null }), [
+      'Người bắt đầu bằng IELTS chưa từng chọn trình độ. Chạm Everyday: hàng ghi "Chọn trình độ" (Blue 600), nút Lưu khoá, dòng trên nút "Chọn trình độ để lưu".',
+      'Chiều ngược lại (Everyday → IELTS): trình độ được giữ cho lần quay lại; chủ đề không chọn sẵn.',
+    ]),
+  ]),
+
+  flow('C · Mức của nghĩa', 'Mức CEFR của từng nghĩa chỉ hiện ở Chi tiết từ, ở mọi bộ. Thẻ học không có pill mức. Trình độ thấy được qua tiến độ theo mức trên card Đang học (flow B), trang chọn mức và màn kết quả bài kiểm tra.', [
+    frame('1.10', 'Thẻ học · giữ nguyên', learnCard(false), [
+      '<b>Không có pill mức</b>, ở mọi bộ. Đã cân nhắc pill ở góc phải hàng nhãn "Từ mới" (rồi chỉ ở bộ theo trình độ) và bỏ:',
+      'Việc của nó (cho thấy trình độ được dùng) đã do tiến độ theo mức trên card Đang học làm: học xong một buổi là số của mức tăng.',
+      'Thẻ giống nhau ở mọi bộ, không có quy tắc phụ. Thẻ học là lúc học nghĩa: "B2" không giúp nhớ nghĩa và là ký hiệu người mới chưa hiểu. Có ưu tiên chủ đề thì thẻ A2 đến với người học B1: pill "A2" đọc thành "từ quá dễ".',
+      'Ai muốn biết mức: "Xem chi tiết" trên thẻ, hoặc Chi tiết từ.',
+    ]),
+    frame('3.x v2', 'Chi tiết từ · mức của từng nghĩa', wordDetailLevels(), [
+      'Ở <b>mọi bộ</b>: mức là thông tin của nghĩa, một từ có thể đến từ nhiều bộ. Đây là chỗ người học hỏi "vì sao nghĩa C2 này chưa được dạy?".',
+      'Pill mức (Ink 100, chữ Ink 700, một màu cho mọi mức, không tô "dễ/khó") đứng trước pill Đã học / Chưa học. Hàng chật: tên nghĩa xuống dòng, hai pill giữ nguyên. Nghĩa không có mức: không có pill, không "?". VoiceOver đọc "Mức B2".',
+    ]),
+  ]),
+
+  flow('D · Hoãn: chế độ "Đúng mức tôi chọn"', 'Bản trước có thiết lập "Từ mới" hai chế độ (Gần trình độ / Đúng mức tôi chọn) và gợi ý mức tiếp theo khi học hết mức. Hoãn lại; bản vẽ cũ còn trong lịch sử git.', [
+    textCard('Vì sao hoãn', `<ul class="list-disc ml-4 space-y-2">
+      <li>Không app từ vựng hằng ngày nào xem xét có chế độ "chỉ học đúng một mức" (md 4.1). Người nâng cao được phục vụ bằng luồng từ khó lên theo mức đã chọn, hoặc bằng một bộ khó hơn.</li>
+      <li>Syll đã có cả hai: chọn mức cao hơn ở bộ theo trình độ, hoặc chọn bộ theo chủ đề.</li>
+      <li>Chế độ này kéo theo trang chọn hai chế độ, tiến độ theo mức trong phạm vi, gợi ý mức tiếp theo, trạng thái hết mức: nhiều thứ phải vẽ và giải thích.</li>
+      <li>Chỉ làm khi số liệu (md 5.2.3) cho thấy nhiều người ở mức cao cần.</li></ul>`),
+  ]),
+
+  flow('E · Học lần lượt theo chủ đề (bộ theo chủ đề)', 'Phần mở rộng, cho người học muốn học hết chủ đề này rồi mới sang chủ đề khác theo thứ tự tự đặt. Chỉ ở bộ theo chủ đề: bộ theo trình độ đã có "Ưu tiên chủ đề" (flow B). Mặc định tắt. Không có trong onboarding.', [
+    frame('4.x v3', 'Trọng tâm · Học lần lượt tắt', focusTopic({ order: [0, 1, 2, 3], done: [3] }), [
+      'Card "Học lần lượt" (công tắc iOS) ngay dưới tiêu đề Chủ đề, trên các chip: bộ có 12–19 chủ đề thì đặt dưới chip sẽ bị đẩy khỏi màn. Chỉ hiện khi chọn từ hai chủ đề trở lên.',
+      'Khi tắt, dòng phụ nói cách mặc định đang chạy: "Từ mới lấy xen kẽ các chủ đề, từ thông dụng trước."',
+    ]),
+    frame('4.x v3b', 'Trọng tâm · Học lần lượt bật', focusTopic({ order: [0, 1, 2, 3], done: [3], seq: true }), [
+      'Bật: chip chủ đề còn từ hiện số thứ tự thay cho icon; chủ đề đã học hết (Health & medicine) không có số.',
+      'Thêm hàng "Thứ tự học" ghi tóm tắt thứ tự (cắt "…" khi dài), chạm đẩy sang trang Thứ tự học.',
+      'Chủ đề mới chọn thêm xuống cuối thứ tự; bỏ chọn thì rời khỏi thứ tự.',
+    ]),
+    go('Chạm Thứ tự học'),
+    frame('4.z', 'Thứ tự học', orderPage(), [
+      'Chỉ các chủ đề đã chọn còn từ (thường 3–5). Mỗi hàng: số thứ tự, icon, tên (cắt "…"), "đã học / tổng", tay nắm ≡.',
+      'Chủ đề đầu là chủ đề đang học (pill "Đang học"). Đổi lúc nào cũng được: có tác dụng từ buổi sau, chủ đề dở giữ tiến độ.',
+      'Chủ đề đã học hết nằm ở nhóm "Đã học hết", không kéo được.',
+      'Chưa đổi gì thì nút Lưu bị khoá. Lưu xong: về Trọng tâm, toast "Từ buổi sau học Education trước".',
+      'VoiceOver: mỗi hàng có hai thao tác "Đưa lên" / "Đưa xuống" thay cho kéo-thả.',
+    ]),
+    frame('4.z b', 'Đang kéo Education lên', orderPage({ drag: [2, 0], changed: true }), [
+      'Kéo theo kiểu sắp xếp danh sách chuẩn của iOS: hàng được nhấc lên có bóng và phóng nhẹ, chỗ sẽ thả hiện ô trống Blue 50, số thứ tự cập nhật ngay.',
+      'Pill "Đang học" ẩn trong lúc kéo: thứ tự mới chỉ có tác dụng sau khi lưu.',
+    ]),
+    spacer(),
+    frame('1.1 v5', 'Trang chủ · học lần lượt', homeSeq(), [
+      'Dòng dưới tên bộ nói đang học gì và tiếp theo là gì: "Đang học Environment & climate change · tiếp theo Technology & the internet" (xuống dòng khi dài).',
+      'Các chủ đề xếp theo thứ tự học, có số. Vẫn tối đa 3 hàng rồi "Xem tất cả"; chủ đề đã học hết nằm cuối khi mở rộng.',
+    ]),
+    go('Học hết Environment'),
+    frame('1.1 v5b', 'Tự sang chủ đề sau', homeSeq({ rows: SEQ.slice(1), done: 2150, notice: true }), [
+      'Tự chuyển, không hỏi: người học đã đặt thứ tự. Card Bài học hôm nay báo một dòng (Green 50) đến khi bắt đầu buổi học kế tiếp; tên dài thì dòng này xuống dòng.',
+      'Hết chủ đề cuối cùng: trạng thái "hết từ" như hiện tại.',
+    ]),
+  ]),
+
+  flow('F · Phần không thấy trên màn hình', 'Phần này để bàn trước khi làm.', [
+    textCard('Backend', `<ul class="list-disc ml-4 space-y-2">
+      <li>Catalog (cả bản công khai cho onboarding) trả <code>organizedBy: "level" | "topic"</code> và <code>totalWords</code> của mỗi bộ. Bộ theo trình độ: khoảng mức (<code>levelRange</code>) và số từ, số đã học theo mức. Bộ theo chủ đề: <code>totalWords</code> của mỗi chủ đề.</li>
+      <li>Bộ theo trình độ: scope là cả bộ, không có <code>topicIds</code>. Chủ đề vẫn là nhãn của từ (<code>sourceTopics</code>, Hành trình học). Trả số từ và số đã học theo từng cặp mức × chủ đề, và ba chủ đề đặc trưng nhất của mỗi mức (kèm số chủ đề còn lại) cho trang chọn mức.</li>
+      <li>Ưu tiên chủ đề: <code>priorityTopicIds</code> trong scope. Planner đưa từ mới của các chủ đề đó lên trước, giữ thứ tự thường bên trong; không lọc. Learn-home báo khi một chủ đề ưu tiên vừa học hết.</li>
+      <li>Bộ theo chủ đề: planner <b>bỏ qua trình độ</b> (không xếp theo độ gần trình độ, không loại nghĩa mở rộng dưới mức, mẫu số "thành thạo" không xét mức). Onboarding chỉ gửi trình độ khi bộ theo trình độ.</li>
+      <li>Chi tiết từ gửi mức CEFR của từng nghĩa (plan không cần: thẻ học không hiện mức).</li>
+      <li>Học lần lượt: <code>scope: {topicIds: [...] (có thứ tự), sequential: true}</code>. Khi bật, planner chỉ lấy từ mới từ chủ đề đầu tiên còn từ. Learn-home trả chủ đề đang học và chủ đề tiếp theo.</li>
+      <li>Ghi số liệu "Tôi biết nghĩa này" và lần ôn đầu theo trình độ để quyết sau (md 5.2). Bỏ <code>FREE_TOPIC_LIMIT</code>.</li></ul>`),
+    textCard('App', `<ul class="list-disc ml-4 space-y-2">
+      <li>Onboarding: Bộ từ → Trình độ hoặc Chủ đề → Lịch học, thanh bước 3 đoạn; <code>PendingOnboarding</code> mang trình độ hoặc chủ đề tuỳ <code>organizedBy</code>.</li>
+      <li>Card Đang học, sheet Trọng tâm, Hồ sơ theo loại bộ; trang Trình độ trong sheet (nội dung <code>EditLevelView</code>).</li>
+      <li>Pill mức chỉ ở Chi tiết từ (mọi bộ); thẻ học không có.</li>
+      <li>Dọn giới hạn chủ đề: <code>TopicPicker(maxTopics:)</code>, <code>toggleTopic(_:limit:)</code>, chip khoá trong <code>EditFocusView</code>, <code>PaywallView(reason: .topics)</code>, <code>LearnerStore.maxTopics</code>.</li>
+      <li>Tài liệu: <code>ui-mockup.html</code> (vẫn theo hướng trước), <code>DESIGN_SYSTEM.md</code>, CLAUDE.md. Chuỗi mới đủ 11 ngôn ngữ, có dạng số nhiều.</li></ul>`),
+    textCard('Câu hỏi mở', `<ol class="list-decimal ml-4 space-y-2">
+      <li><b>Đếm theo từ hay theo nghĩa:</b> chữ trên màn là "từ", catalog hiện chỉ có <code>totalMeanings</code>.</li>
+      <li><b>Nghĩa chưa có mức</b> ở bộ theo trình độ: vẫn được học nhưng không thuộc hàng mức nào; nếu nhiều, thêm hàng "Chưa có mức" khi mở rộng.</li>
+      <li><b>Khoảng mức của bộ:</b> ngưỡng để vài nghĩa lẻ không kéo "A1–C2" ra.</li>
+      <li><b>IELTS khoảng mức rộng:</b> nếu cần cho cả người mới, tách "IELTS nền tảng" / "IELTS nâng cao" thay vì thêm trình độ vào bộ.</li>
+      <li><b>Ưu tiên lấy cả từ dễ hơn mức?</b> Nếu từ quá dễ đến sớm, giới hạn ưu tiên ở từ từ mức của người học trở lên.</li>
+      <li><b>Tên "Everyday"</b> có đủ rõ với người mới không.</li></ol>`),
+  ]),
+].join('');
+</script>
+</body>
+</html>

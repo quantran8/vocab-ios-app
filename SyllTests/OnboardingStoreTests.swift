@@ -19,30 +19,51 @@ final class OnboardingStoreTests: XCTestCase {
         return (OnboardingStore(plan: plan, haptics: NoOpFeedback()), plan)
     }
 
-    func testWalksForwardAndBack() async {
+    func testWalksForwardAndBackByLevel() async {
         let (store, _) = makeStore()
         XCTAssertEqual(store.step, .welcome)
         store.begin()
-        XCTAssertEqual(store.step, .level)
-        store.selectLevel(.b1)
-        await store.continueToCollection()
         XCTAssertEqual(store.step, .collection)
-        store.continueToTopics()
-        XCTAssertEqual(store.step, .topics)
+        await store.loadCatalog()
+        XCTAssertTrue(store.canContinueFromCollection)
+        // Everyday is divided by level: a level question follows, never topics.
+        store.continueFromCollection()
+        XCTAssertEqual(store.step, .level)
+        XCTAssertFalse(store.canContinueFromLevel)
+        store.selectLevel(.b1)
+        store.continueFromLevel()
+        XCTAssertEqual(store.step, .routine)
+        store.back()
+        XCTAssertEqual(store.step, .level)
+        store.back()
+        XCTAssertEqual(store.step, .collection)
+        store.back()
+        XCTAssertEqual(store.step, .welcome)
+    }
+
+    func testWalksForwardAndBackByTopic() async {
+        let (store, _) = makeStore()
+        store.begin()
+        await store.loadCatalog()
+        store.selectCollection("toeic")
+        store.continueFromCollection()
+        XCTAssertEqual(store.step, .topics, "A topic collection has no level")
+        XCTAssertFalse(store.asksLevel)
+        store.toggleTopic("toeic-office")
         store.continueToRoutine()
         XCTAssertEqual(store.step, .routine)
         store.back()
         XCTAssertEqual(store.step, .topics)
         store.back()
         XCTAssertEqual(store.step, .collection)
-        store.back()
-        XCTAssertEqual(store.step, .level)
-        store.back()
-        XCTAssertEqual(store.step, .welcome)
     }
 
     private func makeStore(api: StubVocabAPI) -> OnboardingStore {
-        api.catalogCollections = [CatalogCollection(id: "c", slug: "c", title: "C", description: nil, topics: [])]
+        api.catalogCollections = [CatalogCollection(
+            id: "c", slug: "c", title: "C", description: nil,
+            topics: [CatalogTopic(id: "ct", slug: "ct", title: "CT", description: nil)],
+            organizedBy: "level"
+        )]
         return OnboardingStore(plan: LearningPlanStore(storage: InMemoryPreferencesStore(), reminders: NoReminders()), api: api, haptics: NoOpFeedback())
     }
 
@@ -52,30 +73,47 @@ final class OnboardingStoreTests: XCTestCase {
         let api = StubVocabAPI()
         let store = makeStore(api: api)
         store.begin()
+        await store.loadCatalog()
         store.openPlacementTest()
         XCTAssertEqual(store.step, .placement)
         await store.acceptPlacement(placed)
-        XCTAssertEqual(store.step, .collection)
+        XCTAssertEqual(store.step, .routine)
         XCTAssertEqual(store.level, .b1)
         XCTAssertEqual(api.levelUpdates, [])
         XCTAssertEqual(api.publicCatalogLocales, [AppLanguage.active.uiLocale])
     }
 
-    func testTheFreeTopicCapComesFromThePublicCatalog() async {
-        let api = StubVocabAPI()
-        api.freeLimits = .init(maxTopics: 3)
-        let store = makeStore(api: api)
-        store.begin()
-        store.selectLevel(.a2)
-        await store.continueToCollection()
-        XCTAssertEqual(store.freeMaxTopics, 3)
-    }
-
-    func testBackFromCollectionSkipsThePlacementTest() async {
+    func testTheCatalogLoadsWhenTheCollectionStepOpens() async {
         let store = makeStore(api: StubVocabAPI())
         store.begin()
+        XCTAssertFalse(store.isCatalogReady, "Only the backend's collections can be chosen")
+        XCTAssertFalse(store.canContinueFromCollection)
+        await store.loadCatalog()
+        XCTAssertTrue(store.isCatalogReady)
+        XCTAssertEqual(store.draft.collectionID, "c")
+    }
+
+    func testTheCollectionDecidesWhetherALevelIsAsked() async {
+        let api = StubVocabAPI()
+        api.catalogCollections = [
+            CatalogCollection(id: "topics", slug: "ielts", title: "IELTS", description: nil, topics: [CatalogTopic(id: "t", slug: "t", title: "T", description: nil)]),
+            CatalogCollection(id: "levels", slug: "plain", title: "Plain", description: nil, topics: [CatalogTopic(id: "l", slug: "l", title: "L", description: nil)], organizedBy: "level"),
+        ]
+        let store = OnboardingStore(plan: LearningPlanStore(storage: InMemoryPreferencesStore(), reminders: NoReminders()), api: api, haptics: NoOpFeedback())
+        await store.loadCatalog()
+        XCTAssertEqual(store.draft.collectionID, "levels", "The level collection leads and starts chosen")
+        XCTAssertTrue(store.asksLevel)
+        XCTAssertEqual(store.draft.topicIDs, ["l"], "A level collection is learned whole")
+        store.selectCollection("topics")
+        XCTAssertFalse(store.asksLevel)
+        XCTAssertTrue(store.draft.topicIDs.isEmpty, "Topics start unchosen")
+    }
+
+    func testBackFromTheLevelStepAfterTheTestReturnsToLevel() async {
+        let store = makeStore(api: StubVocabAPI())
+        store.begin()
+        await store.loadCatalog()
         store.openPlacementTest()
-        await store.acceptPlacement(placed)
         store.back()
         XCTAssertEqual(store.step, .level)
     }
@@ -92,14 +130,6 @@ final class OnboardingStoreTests: XCTestCase {
         XCTAssertFalse(store.isMovingBack)
     }
 
-    func testLeavingThePlacementTestReturnsToLevel() {
-        let store = makeStore(api: StubVocabAPI())
-        store.begin()
-        store.openPlacementTest()
-        store.back()
-        XCTAssertEqual(store.step, .level)
-    }
-
     func testDisagreeingWithAPlacementKeepsTheNewLevel() {
         let store = makeStore(api: StubVocabAPI())
         store.begin()
@@ -111,13 +141,13 @@ final class OnboardingStoreTests: XCTestCase {
         XCTAssertEqual(store.level, .c1)
     }
 
-    /// Level, catalog, topics and routine on the default (offline) catalog.
+    /// Collection, level and routine on the default (offline) catalog, whose Everyday is divided by level.
     private func walkToRoutine(_ store: OnboardingStore) async {
         store.begin()
+        await store.loadCatalog()
+        store.continueFromCollection()
         store.selectLevel(.b2)
-        await store.continueToCollection()
-        store.continueToTopics()
-        store.continueToRoutine()
+        store.continueFromLevel()
         store.toggleDay(1)
     }
 
@@ -142,6 +172,21 @@ final class OnboardingStoreTests: XCTestCase {
         XCTAssertNil(storage.preferences, "Saving the plan schedules reminders, which waits for the account")
     }
 
+    func testATopicCollectionSendsNoLevel() async {
+        let api = StubVocabAPI()
+        let storage = InMemoryPreferencesStore()
+        var topics = LearningPreferences.default
+        topics.selectCollection("toeic")
+        topics.toggleTopic("toeic-office")
+        storage.pendingOnboarding = PendingOnboarding(level: nil, preferences: topics)
+        let plan = LearningPlanStore(storage: storage, reminders: NoReminders())
+        let store = OnboardingStore(plan: plan, api: api, haptics: NoOpFeedback())
+        let sent = await store.submitPlan()
+        XCTAssertTrue(sent)
+        XCTAssertEqual(api.levelUpdates, [])
+        XCTAssertEqual(api.scopeUpdates.map(\.collectionId), ["toeic"])
+    }
+
     func testSubmittingSendsLevelScopeAndSettingsThenClearsThePendingPlan() async {
         let api = StubVocabAPI()
         let storage = InMemoryPreferencesStore()
@@ -155,18 +200,6 @@ final class OnboardingStoreTests: XCTestCase {
         XCTAssertNil(plan.pendingOnboarding)
         XCTAssertNil(storage.pendingOnboarding)
         XCTAssertEqual(storage.preferences, .default)
-    }
-
-    func testAFreeTopicLimitReturnsToTopicsAndKeepsThePendingPlan() async {
-        let api = StubVocabAPI()
-        api.scopeError = .server(status: 403, code: "FREE_TOPIC_LIMIT", message: "", retryable: false, requestID: nil)
-        let (store, plan) = pendingStore(api: api)
-        let sent = await store.submitPlan()
-        XCTAssertFalse(sent)
-        XCTAssertEqual(store.step, .topics)
-        XCTAssertNotNil(store.errorMessage)
-        XCTAssertNotNil(plan.pendingOnboarding)
-        XCTAssertEqual(api.settingsUpdates, [])
     }
 
     func testAPendingPlanResumesAtTheAccountStep() {
@@ -192,23 +225,43 @@ final class OnboardingStoreTests: XCTestCase {
         XCTAssertTrue(plan.hasCompletedOnboarding)
     }
 
+    func testCannotLeaveCollectionBeforeTheCatalogLoads() {
+        let (store, _) = makeStore()
+        store.begin()
+        store.continueFromCollection()
+        XCTAssertEqual(store.step, .collection)
+    }
+
     func testCannotLeaveLevelWithoutAChoice() async {
         let (store, _) = makeStore()
         store.begin()
-        await store.continueToCollection()
+        await store.loadCatalog()
+        store.continueFromCollection()
+        store.continueFromLevel()
         XCTAssertEqual(store.step, .level)
     }
 
     func testCannotLeaveTopicsWithoutASelection() async {
         let (store, _) = makeStore()
         store.begin()
-        store.selectLevel(.a2)
-        await store.continueToCollection()
-        store.continueToTopics()
-        for id in store.draft.topicIDs { store.toggleTopic(id) }
+        await store.loadCatalog()
+        store.selectCollection("business")
+        store.continueFromCollection()
+        XCTAssertEqual(store.step, .topics)
         XCTAssertFalse(store.canContinueFromTopics)
         store.continueToRoutine()
         XCTAssertEqual(store.step, .topics)
+    }
+
+    func testPriorityTopicsOrderTheLevelCollectionAndNeverFilterIt() {
+        var preferences = LearningPreferences.default
+        preferences.togglePriorityTopic("travel")
+        XCTAssertEqual(preferences.priorityTopicIDs, ["travel"])
+        preferences.togglePriorityTopic("travel")
+        XCTAssertTrue(preferences.priorityTopicIDs.isEmpty)
+        preferences.selectCollection("business")
+        preferences.togglePriorityTopic("finance")
+        XCTAssertTrue(preferences.priorityTopicIDs.isEmpty, "Only a level collection has priorities")
     }
 
     func testWordsPerDayIsClamped() {

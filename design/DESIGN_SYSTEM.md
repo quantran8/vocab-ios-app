@@ -228,7 +228,7 @@ Dùng bo góc liên tục (continuous corner).
 | Bề mặt                                     | Cạnh dày                                                          |
 | ------------------------------------------ | ----------------------------------------------------------------- |
 | Nút Ink, Blue, Green, Coral                | 4pt, màu bậc 700 của dải (Ink dùng 950)                           |
-| Nút viền trong luyện tập ("Bỏ qua")        | 3pt ink-200 ("Tôi biết từ này" là nút chữ, không viền, không cạnh dày) |
+| Nút viền trong luyện tập ("Bỏ qua")        | 3pt ink-200 ("Tôi biết nghĩa này" là nút chữ, không viền, không cạnh dày) |
 | Thẻ đáp án lúc bình thường                 | 3pt ink-200                                                       |
 | Thẻ đáp án đang chọn / đúng / sai          | 3pt blue-200 / green-200 / coral-200                              |
 | Card, dòng danh sách, ô thống kê, nền icon | Không có                                                          |
@@ -329,7 +329,7 @@ Mặt nút Ink dùng ink-800 trên cạnh ink-950 (đổi từ ink-700 ngày 14/
 
 **Thứ tự nút ở đáy màn:**
 
-- **Hành động phụ luôn nằm dưới nút chính, không bao giờ đứng trước.** "Tiếp tục" rồi "Tôi biết từ này" (nút chữ cao 44, cách nút chính 8, dưới nó chỉ còn vùng an toàn); trong panel chấm điểm là "Thử lại" rồi "Tiếp tục" hoặc "Bỏ qua" (nút viền cao 50).
+- **Hành động phụ luôn nằm dưới nút chính, không bao giờ đứng trước.** "Tiếp tục" rồi "Tôi biết nghĩa này" (nút chữ cao 44, cách nút chính 8, dưới nó chỉ còn vùng an toàn); trong panel chấm điểm là "Thử lại" rồi "Tiếp tục" hoặc "Bỏ qua" (nút viền cao 50).
 - **Trợ giúp cho bài đang làm nằm trên nút chính**, vì nó phục vụ câu trả lời chứ không phải lối đi khác: "Xem đáp án", "Hiện gợi ý 1/2". Hàng chữ cao 44, cách nút 8. "Xem đáp án" căn phải theo mép nút.
 - Không có hành động phụ thì nút chính ở sát đáy (8pt trên vùng an toàn), cùng một độ cao ở màn mở đầu và bài tập.
 - Hai nút cạnh nhau (sheet xác nhận, Bỏ qua / Tiếp của bài kiểm tra trình độ) chia 2 + 2 cột, khe 16.
@@ -337,7 +337,7 @@ Mặt nút Ink dùng ink-800 trên cạnh ink-950 (đổi từ ink-700 ngày 14/
 | Màn         | Trợ giúp (trên) | Nút chính | Hành động phụ (dưới) |
 | ----------- | --------------- | --------- | -------------------- |
 | Mở đầu phần | không có        | Bắt đầu   | không có             |
-| Thẻ từ      | không có        | Tiếp tục  | Tôi biết từ này      |
+| Thẻ từ      | không có        | Tiếp tục  | Tôi biết nghĩa này   |
 | Bài tập     | Xem đáp án      | Kiểm tra  | không có             |
 
 ### 5.2 Card và danh sách
@@ -365,6 +365,8 @@ Mặt nút Ink dùng ink-800 trên cạnh ink-950 (đổi từ ink-700 ngày 14/
 | Chip Topic                                            | Viên thuốc có icon; đang chọn thì viền 2pt blue-500 và nền blue-50              |
 | Ô nhập                                                | Viền 2pt ink-200, bo 16; khi focus thì viền blue-500 kèm vòng blue-100          |
 | Pill trạng thái                                       | Cao 24, chữ 12 bold, nền bậc 50 hoặc 100, chữ bậc 700 hoặc 800                  |
+| Pill mức CEFR của nghĩa                               | Như pill trạng thái, luôn Ink 100 / chữ Ink 700 cho mọi mức: không tô "dễ" hay "khó" so với trình độ. Nghĩa không có mức thì không có pill (không "?"). Chỉ ở Chi tiết từ (mọi bộ), không bao giờ trên thẻ học. Badge mức trên card Đang học cùng màu. VoiceOver: "Mức B2" |
+| Số thứ tự trên chip / hàng                            | Tròn 20pt Blue 500, số 11 ExtraBold trắng; thay icon của chip khi chủ đề có thứ tự học (5.9) |
 
 ### 5.5 Thẻ đáp án
 
@@ -422,6 +424,17 @@ Một dòng xác nhận việc người học vừa làm đã xong (`Toast.swift
 - Một toast mỗi lúc: toast mới thay toast cũ, không xếp chồng. Không có ✕: tự ẩn sau 2 s + 0,04 s mỗi ký tự (tối đa 6 s, thêm 3 s khi VoiceOver bật), vuốt lên để ẩn sớm. Thành công kèm haptic success, lỗi kèm haptic error; VoiceOver đọc ngay khi hiện.
 - Host đặt ở gốc app nên toast còn khi màn đổi bên dưới; một view có thể nằm trong sheet (báo lỗi nội dung từ Chi tiết từ) có host riêng, vì sheet che host gốc.
 
+### 5.9 Danh sách sắp xếp được (kéo-thả)
+
+Chỉ dùng khi người học tự đặt thứ tự và thứ tự đó đổi kết quả (hiện có một chỗ: Thứ tự học của bộ theo chủ đề, 4b.10 trong `ui-mockup.html`; chưa có trong app).
+
+- Một card, mỗi hàng: số thứ tự (5.4), icon, tên và một dòng phụ, tay nắm ≡ Ink 400 ở mép phải (vùng chạm 44pt). Chỉ kéo bằng tay nắm; chạm phần còn lại của hàng không làm gì.
+- Kéo theo kiểu sắp xếp danh sách của iOS: hàng nhấc lên có bóng mềm và phóng nhẹ (đây là chỗ thứ hai, sau toast, được có bóng), chỗ sẽ thả là ô Blue 50, các hàng khác dịch chỗ, số thứ tự cập nhật ngay. Reduce Motion: hàng không phóng, các hàng đổi chỗ không trượt.
+- Danh sách ngắn (chỉ những gì người học đã chọn), không bao giờ cả kho. Mục đã xong nằm ở nhóm riêng phía dưới, không kéo được.
+- Thứ tự chỉ có tác dụng sau "Lưu thay đổi" (chưa đổi gì thì nút mờ); nhãn trạng thái của hàng ("Đang học") ẩn trong lúc kéo.
+- VoiceOver: mỗi hàng có hai thao tác "Đưa lên" / "Đưa xuống" (accessibility actions), đọc vị trí mới sau mỗi lần.
+- Không dùng swipe hay context menu để sắp xếp, như mọi chỗ khác trong app.
+
 ---
 
 ## 6. Vùng luyện tập
@@ -435,7 +448,7 @@ Một dòng xác nhận việc người học vừa làm đã xong (`Toast.swift
 5. Đang lưu tiến độ (với buổi chỉ có từ ôn, bước lưu diễn ra trước khi sang từ mới).
 6. Ăn mừng, rồi Tổng kết.
 
-**Màn mở đầu phần** (`PartOpeningView`). Phần nào có trong buổi thì luôn có màn của phần đó, không ngưỡng, kể cả phần chỉ có 1 mục hay người học đã bấm "Tôi biết từ này" cho mọi từ mới. Ba màn cùng khung, từ trên xuống:
+**Màn mở đầu phần** (`PartOpeningView`). Phần nào có trong buổi thì luôn có màn của phần đó, không ngưỡng, kể cả phần chỉ có 1 mục hay người học đã bấm "Tôi biết nghĩa này" cho mọi từ mới. Ba màn cùng khung, từ trên xuống:
 
 | Khối       | Ôn                                             | Từ mới              | Nghĩa mới                                                       |
 | ---------- | ---------------------------------------------- | ------------------- | --------------------------------------------------------------- |
@@ -446,7 +459,7 @@ Một dòng xác nhận việc người học vừa làm đã xong (`Toast.swift
 | Ô từ       | Từ + Topic                                     | Chỉ có từ           | Chỉ có từ (không ghi "+1": luôn là 1, câu trên đã nói)          |
 
 - Dòng "đã xong" cao 24 và giữ chỗ khi trống, nên tiêu đề không nhảy vị trí. Buổi không có phần trước đó thì để trống.
-- **Không có Syllie, không hiện nghĩa.** Nghĩa học ở thẻ ngay sau đó; đọc trước vài giây dễ tưởng mình đã biết và bấm "Tôi biết từ này".
+- **Không có Syllie, không hiện nghĩa.** Nghĩa học ở thẻ ngay sau đó; đọc trước vài giây dễ tưởng mình đã biết và bấm "Tôi biết nghĩa này".
 - **Chuyển động:** chỉ các ô từ, giống nhau ở cả ba màn. Màn trượt vào xong (360ms) thì từng ô nảy nhẹ vào chỗ theo thứ tự đọc: mờ thành rõ, lên 8pt, phóng từ 0,85. Mỗi ô cách nhau 60ms, ô cuối bắt đầu không quá 500ms sau ô đầu, nên 20 từ không lâu hơn 9 từ. Ô giữ sẵn chỗ, bố cục không nhảy; tiêu đề, câu, hình và nút đứng yên. Reduce Motion: hiện ngay.
 - Một nút "Bắt đầu", bấm được ngay. ✕ là lối thoát duy nhất: chưa có gì chưa lưu thì thoát luôn, có rồi thì hỏi như mọi lúc trong buổi học.
 - Danh sách dài thì cuộn, mép dưới mờ dần trên nút ghim.
@@ -481,12 +494,12 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 
 - Từ lớn ở giữa; ngay dưới là loại từ (chữ nghiêng 15, ink-500: loại từ thuộc về từ, không phải tiêu đề của nghĩa), rồi IPA kèm nút loa tròn blue-50.
 - **Chuyển động:** chỉ từ lớn, theo một trong các kiểu hiện chữ (`IntroMotionHost`), mỗi từ luôn một kiểu; chạm vào từ để bỏ qua hoặc xem lại. Nghĩa, ví dụ và nút đứng yên để đọc được ngay. Reduce Motion: từ hiện ngay.
-- **Một card duy nhất, gọn:** nhãn loại thẻ (eyebrow Blue 700: "Từ mới" hoặc "Nghĩa mới của từ đã biết"; nhãn dài thì xuống dòng), Nghĩa (thông tin chính, 26 Heavy), đường kẻ, câu ví dụ kèm bản dịch. Trong câu ví dụ, từ đang học được tô nền blue-100.
+- **Một card duy nhất, gọn:** nhãn loại thẻ (eyebrow Blue 700: "Từ mới" hoặc "Nghĩa mới của từ đã biết"; nhãn dài thì xuống dòng) (không có pill mức CEFR: trình độ đã thấy qua tiến độ theo mức trên card Đang học, và "B2" không giúp nhớ nghĩa; mức của nghĩa ở Chi tiết từ), Nghĩa (thông tin chính, 26 Heavy), đường kẻ, câu ví dụ kèm bản dịch. Trong câu ví dụ, từ đang học được tô nền blue-100.
 - Định nghĩa tiếng Anh ẩn sau hàng "Xem chi tiết ⌄" (ink-500) ở đáy card; chạm thì card mở rộng tại chỗ, hiện khối Định nghĩa (có eyebrow), hàng đổi thành "Thu gọn ⌃". Chỉ là trình bày, không đổi tiến độ buổi học.
 - Buổi học thật: cờ báo lỗi ở mép phải hàng đáy card, cùng hàng với "Xem chi tiết" (chữ và chevron dồn trái, cờ một vùng chạm 44pt riêng). Luôn thấy, không phải mở chi tiết; không đặt cạnh nghĩa (quá nổi) và không lơ lửng ở góc màn. Thẻ không có định nghĩa: hàng đáy chỉ có cờ.
 - Link "Nghĩa khác (N)" nằm **ngoài** card, ngay dưới: card là nghĩa đang học, còn nghĩa khác chỉ để tham khảo, không thuộc bài học. Chỉ hiện khi từ có nghĩa khác. Pill luôn là số đếm thường (Blue), kể cả khi đã học vài nghĩa.
-- Hai nút: "Tiếp tục" (Ink), rồi "Tôi biết từ này" bên dưới (nút chữ ink, không nền, không viền; nghĩa mới là "Tôi biết nghĩa này"; 5.1). Buổi học hằng ngày luôn có bước kiểm tra đã biết, nên đây là màn giới thiệu từ duy nhất.
-- **Nghĩa mới** (`newItemKind: "expansion"`, nghĩa chưa học của từ đã biết): cùng màn, cùng card với từ mới; khác nhãn trên card và nút "Tôi biết nghĩa này". Không liệt kê nghĩa đã biết: số nghĩa tăng mãi theo thời gian. Muốn xem thì mở "Nghĩa khác".
+- Hai nút: "Tiếp tục" (Ink), rồi "Tôi biết nghĩa này" bên dưới (nút chữ ink, không nền, không viền; 5.1). Một nhãn cho cả từ mới và nghĩa mới: bấm chỉ ghi nhận nghĩa trên thẻ, các nghĩa khác của từ vẫn đến sau. Buổi học hằng ngày luôn có bước kiểm tra đã biết, nên đây là màn giới thiệu từ duy nhất.
+- **Nghĩa mới** (`newItemKind: "expansion"`, nghĩa chưa học của từ đã biết): cùng màn, cùng card với từ mới; khác nhãn trên card. Không liệt kê nghĩa đã biết: số nghĩa tăng mãi theo thời gian. Muốn xem thì mở "Nghĩa khác".
 - **Không có nhãn "thành thạo" cho từ** (đã cân nhắc và bỏ): nhãn khẳng định quá mức (vài tuần nhớ chắc chưa phải thành thạo) và cần giải thích mới hiểu. `masteredWords` / `mastered` của backend không hiện ở đâu. "Thành thạo" chỉ dùng cho phát âm, luôn kèm chữ "Nói".
 - **Từ mới và nghĩa mới** (mọi nơi liệt kê cả hai): trong danh sách (Tổng kết), nhận diện bằng chỗ nhấn và ngữ cảnh, không bằng màu hay nghĩa đã biết. Trong buổi học thì luôn có nhãn (màn mở đầu phần và nhãn trên thẻ). Từ mới nhấn vào *từ* (từ đậm, nghĩa Ink 500). Nghĩa mới nhấn vào *nghĩa* (nghĩa đậm Ink 950, từ Semibold Ink 600). Ngữ cảnh: tiêu đề nhóm ("2 nghĩa mới của từ đã biết"); nơi không có nhóm theo loại thì thêm chữ "· nghĩa mới" sau nghĩa.
 - **Từ ngữ:** "từ" luôn là Word, "nghĩa" luôn là Meaning. Một con số đếm cả hai thì dùng nhãn trung tính ("Học mới"), không gọi là "từ mới".
@@ -546,14 +559,19 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - Lỗi hiện ngay dưới ô nhập (viền Coral, chữ coral-700 kèm icon), không dùng alert.
   - Tạo tài khoản và đặt lại mật khẩu là trang con có nút quay lại của iOS. Quy tắc mật khẩu hiện trực tiếp (tick Green khi đạt). Ô mã dùng chữ số đơn cách và tự điền mã của iOS.
   - Màn "Kiểm tra email của bạn": Scene phong bì đang bay (4.7), email in đậm.
-- **Onboarding** (sau lần đăng nhập đầu): Chào → Trình độ (có thể qua bài kiểm tra) → Bộ từ → Chủ đề → Lịch học → Sẵn sàng.
+- **Onboarding** (sau lần đăng nhập đầu): Chào → Trình độ (có thể qua bài kiểm tra) → Bộ từ → Chủ đề → Lịch học → Sẵn sàng. Đã thiết kế, chưa có trong app: Chào → **Bộ từ** → **Trình độ** (bộ theo trình độ) hoặc **Chủ đề** (bộ theo chủ đề) → Lịch học → Sẵn sàng, thanh 3 đoạn: không ai bị hỏi thứ không có tác dụng với bộ mình chọn.
   - Mỗi màn một câu hỏi, một hành động chính; nút vô hiệu tới khi đã chọn.
-  - Bốn bước giữa có header chung: nút quay lại tròn và thanh 4 đoạn blue-500, không có chữ "Bước n/4".
+  - Các bước giữa có header chung: nút quay lại tròn và thanh đoạn blue-500 (4 đoạn trong app, 3 theo thiết kế mới), không có chữ "Bước n/4".
   - Lựa chọn một (ngôn ngữ, trình độ, bộ từ) là các dòng trong một card với dấu tick tròn; chủ đề là chip có icon.
+  - **Mỗi bộ từ có một cách chia** (backend `organizedBy`, chưa có trong app): dòng bộ từ có mô tả nói bộ dành cho ai ("Hợp với người mới bắt đầu" / "Cần có nền tảng") và đúng một nhãn, chỉ hai loại: "**Theo trình độ** · A1–C2 · 3.480 từ" hoặc "**Theo chủ đề** · 19 chủ đề · 11.950 từ" (TOEIC, Business cũng là theo chủ đề). Không bao giờ viết "CEFR". Bộ theo trình độ đứng đầu, chọn sẵn.
+  - Số luôn là **số từ** (Word, không phải nghĩa), không bao giờ "khoảng". Chip chủ đề có số (Ink 400, Blue 500 khi chọn); thanh dưới bước Chủ đề có dòng tổng ("3 chủ đề · 3.130 từ").
+  - Bước Chủ đề chỉ ở bộ theo chủ đề: không chọn sẵn, tiêu đề "Bạn cần ôn chủ đề nào?". Chưa chọn gì: nút vô hiệu, dòng trên nút là lời nhắc Ink 500 (không phải lỗi). Gói miễn phí không giới hạn số chủ đề.
+  - Onboarding chỉ có phần cốt lõi: không có "Ưu tiên chủ đề" hay "Học lần lượt" (chỉ ở sheet Trọng tâm).
   - Lịch học hỏi **thời lượng**, không hỏi số từ: "Mỗi buổi bạn muốn học khoảng bao lâu?" với ba ô lớn 5 / 10 / 15 phút (nhãn Nhẹ nhàng / Vừa sức / Chăm chỉ; chọn: viền 2pt Blue 500, nền Blue 50), dòng phụ "Syll tự chia thời gian cho từ ôn và từ mới." Không hỏi toggle nghĩa mở rộng.
   - Lịch học: dưới ô thời lượng là card Toggle "Luyện nói" (mặc định tắt). ⓘ cạnh nhãn mở popover "Đọc to từ trong các bài học. Đúng hay sai đều không ảnh hưởng tiến độ học của bạn." Câu này luôn phải có: luyện nói chỉ để tập phát âm. Ở Hồ sơ, "Luyện nói" là dòng Toggle (cùng ⓘ) ngay trong card "Lịch học của bạn", trên "Học thêm nghĩa mới": bật/tắt là lưu ngay, không mở sheet Lịch học, và sheet không có mục này.
-  - Trình độ: card "Chưa chắc? Làm bài kiểm tra" đứng đầu, rồi 6 trình độ, mỗi dòng có tên tiếng Việt và một ví dụ làm được gì. Bài kiểm tra là vùng luyện tập (thẻ đáp án có cạnh dày, "Bỏ qua" + "Tiếp").
-  - Sẵn sàng: Syllie, tóm tắt là các dòng nhãn / giá trị trong một card, nút Blue "Học bài đầu tiên".
+  - Trình độ: card "Chưa chắc? Làm bài kiểm tra" đứng đầu, rồi 6 trình độ, mỗi dòng có tên tiếng Việt và một ví dụ làm được gì. Thiết kế mới (chưa có trong app, chỉ ở bộ theo trình độ): tiêu đề "Vốn từ của bạn ở mức nào?", phụ đề "Syll đưa từ ở mức này trở lên trước, rồi mới đến từ dễ hơn."; dòng dưới tên mức là vài chủ đề chính của mức rồi "và N chủ đề khác" (không bao giờ "+N": không nói N cái gì). Chủ đề chính là chủ đề đặc trưng nhất của mức (backend chọn), tối đa 3 tên và 2 dòng kể cả phần đuôi; dài hơn thì bớt tên, phần đuôi không tách giữa hai dòng. Bài kiểm tra là vùng luyện tập (thẻ đáp án có cạnh dày, "Bỏ qua" + "Tiếp"). Kết quả ghi "Trình độ từ vựng của bạn" và một câu nói nó dùng để làm gì: "Từ mới sẽ bắt đầu gần mức B1."
+  - **"Trình độ từ vựng"** ở mọi nơi (Sẵn sàng, Trang chủ, Hồ sơ), không phải "Trình độ" hay "Trình độ tiếng Anh": app chỉ đo từ vựng. Không bao giờ viết "Bạn đạt B1".
+  - Sẵn sàng: Syllie, tóm tắt là các dòng nhãn / giá trị trong một card (bộ theo trình độ: "Bộ từ · Everyday", "Trình độ từ vựng · B1 · Trung cấp"; bộ theo chủ đề: "Bộ từ · IELTS · 3 chủ đề", không có dòng trình độ; "Từ để học · 3.480 từ"), nút Blue "Học bài đầu tiên".
 - **Trang chủ:**
   - Lời chào tách hai dòng: "Chào buổi sáng" (17pt Semibold, ink-500) và tên (26pt Heavy, ink-950) trên một dòng. Tên dài tự thu nhỏ tới 80% rồi cắt "…". Syllie rộng khoảng 88pt bên phải, không có bóng.
   - Card "Bài học hôm nay" chỉ nói buổi học kế tiếp có gì ("10 từ ôn · 5 từ mới") và nút Blue "Bắt đầu". Phần nào bằng 0 thì bỏ, không ghi "0 từ ôn": chỉ "5 từ mới" hoặc "10 từ ôn"; cả hai bằng 0 thì ẩn dòng. Không có thanh tiến độ.
@@ -577,7 +595,10 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
     - Hết mạng ở lần chơi đầu (10.8a): sheet vừa khít (`FittedSheet`) mở ngay trên câu cuối, sau khi đáp án đúng đã hiện: Syllie phản ứng 120pt, tiêu đề, một dòng nói chơi lại chặng nào, nút quảng cáo rồi "Để sau" bên dưới. Không đếm ngược, không ép; vuốt xuống là "Để sau" → kết quả (10.14a), vẫn còn lời mời. Màn kết quả không có mảnh (10.14a–c): Syllie 120pt trên tiêu đề, `oopsSquish` khi hết mạng, `oopsSlip` khi thua cược, chạy một lần rồi về idle.
   - Khi số từ chờ ôn vượt ngưỡng, card Bài học hôm nay có thêm một dòng dưới đường kẻ: "Còn N từ khác chờ ôn" / "Ôn riêng 10 từ, không có từ mới" (N = số từ đến hạn trừ phần bài học đã lấy). Chạm để bắt đầu buổi chỉ ôn. Không đặt thành card riêng tên "Ôn thêm": tách khỏi bài học thì không đọc được mục đích.
   - **Đã học hết Collection:** card Bài học hôm nay nói thẳng trạng thái (icon cúp nền sun-50, "Bạn đã học hết …", một dòng hướng dẫn), nút Blue "Ôn N từ" (không có từ đến hạn thì "Luyện tập") và nút viền "Chọn bộ từ khác". Không hiện "Ôn thêm". Khối Đang học: dòng dưới thanh tiến độ đổi thành pill "Hoàn thành" kèm tổng số từ. Chỉ hết các Topic đang chọn thì nút viền là "Chọn thêm chủ đề".
-  - Khối "Đang học": tiến độ Collection và các Topic (tối đa 3, rồi "Xem tất cả (N)" mở tại chỗ); mọi thanh tiến độ dùng màu dấu của Collection. Dòng tên Collection chỉ có chấm màu và tên (tên dài thu nhỏ tới 80% rồi cắt "…"); số từ "128 / 600 từ" nằm dưới thanh.
+  - Khối "Đang học": tiến độ Collection, rồi tối đa 3 hàng ("Xem tất cả (N)" mở tại chỗ; "Xem tất cả" luôn là dòng cuối, không hàng nào đứng sau nó); mọi thanh tiến độ dùng màu dấu của Collection. Bộ theo chủ đề: các Topic. Bộ theo trình độ (chưa có trong app): các **mức**, ba mức bắt đầu từ trình độ của người học (ở C1, C2: ba mức cuối), mở rộng là cả sáu A1 → C2; hàng mức có badge mức trung tính (Ink 100), tên, thanh, "đã học / tổng" và mũi tên. Chạm một mức mở ba chủ đề của mức đó (thụt vào thẳng với tên mức) và "Xem cả N chủ đề của B1 ›" mở sheet chỉ để xem; một mức mở một lúc. Dòng tên Collection chỉ có chấm màu và tên (tên dài thu nhỏ tới 80% rồi cắt "…"); số từ "128 / 600 từ" nằm dưới thanh.
+  - Dưới tên Collection là dòng chỉ để đọc (14pt Ink 500, chưa có trong app). Bộ theo trình độ: "Trình độ từ vựng B1"; có ưu tiên chủ đề thì thêm một dòng "Ưu tiên Travel và 1 chủ đề khác", luôn một hàng (tên cắt "…", phần đuôi không bị cắt), chỉ tính chủ đề còn từ. Bộ theo chủ đề không có dòng trình độ; học lần lượt thì "Đang học Environment & climate change · tiếp theo Technology & the internet" (xuống dòng khi dài; Topic có số thứ tự, chủ đề đang học đứng đầu). Không có hàng bấm riêng: "Đổi" ở tiêu đề mở sheet Trọng tâm. Ba Topic hiện trước là ba Topic vừa có từ mới gần nhất.
+  - **Chủ đề ưu tiên học hết** (4b.6b) và **tự sang chủ đề sau** (học lần lượt, 4b.11a): không hỏi, không sheet; card Bài học hôm nay có một dòng Green 50 ("Đã học hết Travel. Từ mới giờ đến từ các chủ đề khác." / "Đã học hết … Giờ sang …") đến khi bắt đầu buổi kế tiếp.
+  - "N cái khác" luôn viết bằng chữ ("và 7 chủ đề khác", "và 21 từ khác"), không bao giờ "+N" trơ: người học phải biết N đếm cái gì.
   - Khối "Hành trình của bạn" (sau Đang học, chỉ là lịch sử): link "Xem chi tiết" bên phải tiêu đề (cả card cũng bấm được), không có dấu ›. Trên: "+24 Từ mới tuần này" và một dòng các từ mới nhất ("resilient, meticulous, ambiguous và 21 từ khác", tối đa 2 dòng). Dưới đường kẻ: "2/3 Ngày học tuần này" với thẻ tem ngay bên dưới: số ô = số ngày học người học chọn (không phải 7 ngày, nên ngày nghỉ theo kế hoạch không bao giờ trông như bị bỏ lỡ), mỗi ngày có học một tem cùng nét với illustration `stamps-small` (giấy Blue 200, viền là một đường bao liền có lỗ tròn khoét vào, răng đều nhau và mỗi góc là một răng đủ; khung tranh Blue 700 với một nhành lá một màu Blue 200), thứ của ngày đó chữ trắng dưới nhành lá, không có dấu ✓, đặt thẳng, không phong cảnh (mặt trời trên đồi trông trẻ con và giống icon ảnh trống); tem vẽ bằng code vì mang dữ liệu; ô trống là chỗ dán răng cưa Ink 100 như trang sổ tem (`stampbook`), không viền đứt; tem vượt mục tiêu cùng tranh, màu Green (giấy Green 200, khung Green 700); đủ mục tiêu thì dấu bưu điện tròn Green "ĐÃ ĐẠT" (hai vòng, một dải ngang mang chữ, SYLL ở trên, nhành lá ở dưới, bốn vạch sóng về phía tem, nghiêng 12°; không đè lên tem). Mục tiêu đếm ngày học, không đếm buổi. Chưa học bao giờ: "Hành trình bắt đầu từ một từ". Lỗi chỉ là một dòng "Chưa tải được hành trình · Thử lại", không hiện số 0 giả và không chặn Bài học hôm nay.
 - **Từ của tôi:**
   - Card thống kê có thứ bậc: "Từ đã học" là số chính (30pt) bên trái; "Cần luyện thêm" và "Nói thành thạo" là tập con của nó nên nhỏ hơn (19pt), xếp chồng bên phải, số thẳng cột. Cột trái chỉ rộng vừa nội dung, phần còn lại cho cột phải; nhãn dài thì xuống dòng, không cắt "…".
@@ -586,7 +607,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - Danh sách từ: từ đậm, IPA ở dòng dưới (chỉ khi mọi nghĩa của từ, kể cả nghĩa chưa học, đọc giống nhau), chấm xanh lá cho số nghĩa đã học.
   - **Từ bạn đã thêm** (sheet): mỗi từ một dòng, các nghĩa đã thêm nối bằng "; ". Chạm dòng mở Chi tiết từ; nút ⋯ với từ một nghĩa mở thẳng Menu gốc của iOS (Sửa, Khôi phục bản gốc, Xóa); với từ nhiều nghĩa mở sheet hành động: một card, mỗi nghĩa là một dòng (pill "Đã sửa" nếu đã sửa) với nút ⋯ là Menu đó, dưới card là link Coral "Xóa tất cả nghĩa". Xóa hỏi bằng ConfirmSheet: "Xóa tất cả nghĩa của “…”?" khi xóa hết, "Xóa nghĩa này?" khi từ còn nghĩa khác, "Xóa từ này?" khi là nghĩa cuối.
 - **Chi tiết từ:** mỗi nghĩa là một card mở/đóng, mở được nhiều card cùng lúc (loa dưới từ theo card vừa mở gần nhất). Card mở có hai phần, chia bằng `CardDivider`: nội dung của từ (Định nghĩa, Ví dụ kèm bản dịch, link báo lỗi) rồi tiến độ của bạn (Trí nhớ, Phát âm, ngày học).
-  - Hàng đầu mỗi nghĩa có đúng một pill trạng thái: Chưa học (ink) · Đã học (green, ✓) · Cần luyện lại (coral, trả lời sai lần gần nhất, định nghĩa của Từ yếu). Pill thấy được cả khi card đóng; chỉ là chữ, không bấm được, không có dòng giải thích (không chen vào nội dung từ). Không đặt "Cần luyện lại" trong khối Trí nhớ: nó đo thứ khác độ nhớ.
+  - Hàng đầu mỗi nghĩa có đúng một pill trạng thái: Chưa học (ink) · Đã học (green, ✓) · Cần luyện lại (coral, trả lời sai lần gần nhất, định nghĩa của Từ yếu). Pill thấy được cả khi card đóng; chỉ là chữ, không bấm được, không có dòng giải thích (không chen vào nội dung từ). Không đặt "Cần luyện lại" trong khối Trí nhớ: nó đo thứ khác độ nhớ. Pill mức CEFR của nghĩa (5.4) đứng trước pill trạng thái, ở mọi bộ, để người học thấy vì sao nghĩa C2 chưa được dạy; hàng chật thì tên nghĩa xuống dòng, hai pill giữ nguyên (chưa có trong app).
   - IPA và audio thuộc từng nghĩa. Mọi nghĩa đọc giống nhau thì IPA và loa nằm dưới từ, một lần.
   - Các nghĩa đọc khác nhau (lead /liːd/, /led/) thì dưới từ không có IPA hay loa. Mỗi card có IPA và loa tròn blue-50 ngay dưới nghĩa, hiện cả khi thu gọn. Loa là nút riêng, chạm vào không mở/đóng card.
   - Nghĩa chưa học của một từ đã biết: card mở có nút viền nhỏ "+ Học nghĩa này" (cả chiều ngang card). Chạm thì pill thành "Buổi tới" (đồng hồ, Blue 50 / Blue 700), nút biến mất, không toast.
@@ -603,6 +624,12 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - Lịch học: "Mỗi buổi học · Khoảng 10 phút" (Theo thời gian) hoặc "· 10 từ mới" (Theo số từ); "Từ ôn / buổi" và "Tự cân bằng ôn và từ mới" chỉ ở Theo số từ. Toggle "Học thêm nghĩa mới" (lưu ngay, ⓘ) ở cả hai.
   - Sheet Sửa lịch học: segmented "Theo thời gian / Theo số từ" (không trộn "Tự động" vào hàng số). Theo thời gian: ba ô 5 / 10 / 15 phút. Theo số từ: stepper từ mới mỗi buổi, rồi "Từ ôn / buổi". Không có toggle "Học thêm nghĩa mới" trong sheet: như "Luyện nói", nó chỉ là dòng Toggle trên card Hồ sơ, lưu ngay.
   - Các sheet Trình độ / Trọng tâm / Lịch học: "Lưu thay đổi" thành "Đang lưu…" (không vuốt đóng được) cho tới khi có kết quả. Thành công: sheet đóng, toast thành công (5.8). Lỗi: sheet ở lại, lỗi Coral ngay trên nút, giữ nguyên những gì đã chọn.
+  - Khối "Trọng tâm của bạn" (thay "Trình độ của bạn" và các chip chủ đề; chưa có trong app): dòng bộ từ kèm nhãn loại bộ; bộ theo trình độ thêm hàng "Trình độ từ vựng · B1 ›" (mở trang Trình độ) và, khi có, "Ưu tiên Travel và 1 chủ đề khác"; bộ theo chủ đề không có hàng trình độ. "Sửa" mở sheet Trọng tâm.
+- **Phạm vi học và trình độ từ vựng** (Luồng 4b trong `ui-mockup.html`, đặc tả `docs/scope-and-level-proposal.md`; chưa có trong app). Mỗi bộ từ có **một cách chia**, ghi trên dòng của bộ: **theo trình độ** (Everyday: chọn trình độ, học cả bộ; chủ đề nằm bên trong từng mức) hoặc **theo chủ đề** (IELTS, TOEIC, Business: chọn chủ đề; trình độ không có tác dụng, cả ở backend, nên không hiện ở đâu). Phần mở rộng ("Ưu tiên chủ đề", "Học lần lượt") chỉ nằm trong sheet Trọng tâm, mặc định tắt, không có trong onboarding. Chế độ "Đúng mức tôi chọn" hoãn lại.
+  - **Sheet Trọng tâm:** chip bộ từ, dưới chip một dòng nhãn của bộ đang chọn ("**Theo trình độ** · A1–C2 · 3.480 từ"); đổi bộ thì dòng này đổi cùng phần bên dưới. Bộ theo trình độ: phần "Trình độ" (một hàng "Trình độ từ vựng · B1 ›", đẩy sang trang Trình độ trong sheet) rồi "Ưu tiên chủ đề". Bộ theo chủ đề: phần "Chủ đề" (chip có số từ, không chọn sẵn) và "Học lần lượt". Chuyển sang bộ theo trình độ khi chưa từng có trình độ: hàng "Chọn trình độ" (Blue 600), nút Lưu khoá, dòng trên nút "Chọn trình độ để lưu".
+  - **Trang Trình độ:** câu "Syll đưa từ ở mức này trở lên trước, rồi mới đến từ dễ hơn.", bài kiểm tra, A1–C2 chọn một (dòng chủ đề chính như onboarding). Không card bằng chứng, không gợi ý đổi trình độ. Lưu xong: toast "Từ mới sẽ gần mức B2 từ buổi sau".
+  - **Ưu tiên chủ đề** (bộ theo trình độ): chip chủ đề, không chip nào chọn sẵn, câu luôn hiện "Không bắt buộc. Chủ đề bạn chọn đến trước, rồi đến các từ khác." Ưu tiên, không lọc: không bao giờ có trạng thái hết từ vì ưu tiên. Không giới hạn số chủ đề, không link "Chọn tất cả"; chọn hết thì dòng trên nút "Ưu tiên cả 12 chủ đề: thứ tự như không ưu tiên." Chủ đề ưu tiên đã học hết: chip vẫn chọn, có ✓ và "đã học hết" thay số.
+  - **Học lần lượt** (bộ theo chủ đề): card Toggle ngay dưới tiêu đề nhóm chủ đề, trên các chip (dưới chip sẽ bị đẩy khỏi màn), chỉ khi chọn từ hai chủ đề. Tắt: dòng phụ nói cách mặc định "Đang tắt: từ mới lấy xen kẽ các chủ đề, từ thông dụng trước." Bật: chip có số thứ tự, hàng "Thứ tự học ›" mở danh sách kéo-thả (5.9). Tự chuyển chủ đề, không hỏi.
 - **Cài đặt:** nhóm thành card; chỉ giữ dòng phụ có nghĩa; bỏ dòng không chọn được.
 - **Xếp hạng:**
   - Segmented control của iOS.
@@ -624,8 +651,8 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - Không bịa nội dung marketing: không "Phổ biến nhất", không khuyến mãi giả, không đếm ngược. Pill chỉ hiện khi có mức tiết kiệm thật.
   - Paywall tự đóng khi server xác nhận Premium. Lỗi hiện dưới nội dung, không dùng alert.
   - Lượt miễn phí đếm theo **từ**; nghĩa mới của từ đã biết không tốn lượt. Hết lượt: card Bài học hôm nay vẫn có ôn và nghĩa mới ("10 từ ôn · 2 nghĩa mới · khoảng 7 phút", nút Blue "Bắt đầu"), chỉ từ mới bị khóa.
-  - Giới hạn hiện ở nơi người học gặp nó, không chặn trước: chạm chủ đề vượt giới hạn mở paywall; nhãn chủ đề đếm "3/3 chủ đề miễn phí" và không có "Chọn tất cả".
-  - **Chip bị khóa** (`TopicChip.isLocked`): khi đã đủ giới hạn, chip chưa chọn mờ 40% như control bị vô hiệu nhưng vẫn chạm được, chạm mở paywall với giới hạn đó đứng đầu. Dùng cho chủ đề (đủ 3 chủ đề) và bộ từ vựng: gói miễn phí giữ bộ lưu đầu tiên, sheet Trọng tâm khóa các bộ khác (Onboarding không khóa). Bảng so sánh gộp hai giới hạn này thành một dòng "Mọi bộ từ vựng và chủ đề" (Miễn phí: 1 bộ, 3 chủ đề); chạm chip bị khóa nào cũng đưa dòng này lên đầu nhóm ✕. Hết từ miễn phí: card Bài học hôm nay như khi học hết Collection, nhưng icon là vương miện Grape 600 nền Grape 50, chữ "Premium" trong câu tô gradient; nút Blue ôn tập và nút Premium "Dùng Premium".
+  - Giới hạn hiện ở nơi người học gặp nó, không chặn trước. Gói miễn phí không giới hạn số chủ đề (đã chốt; app và backend còn giới hạn, xem `docs/scope-and-level-proposal.md` 5.1).
+  - **Chip bị khóa** (`TopicChip.isLocked`): khi đã đủ giới hạn, chip chưa chọn mờ 40% như control bị vô hiệu nhưng vẫn chạm được, chạm mở paywall với giới hạn đó đứng đầu. Chỉ dùng cho bộ từ vựng: gói miễn phí giữ bộ lưu đầu tiên, sheet Trọng tâm khóa các bộ khác (Onboarding không khóa). Bảng so sánh có dòng "Mọi bộ từ vựng" (Miễn phí: 1 bộ); chạm bộ bị khóa đưa dòng này lên đầu nhóm ✕. Hết từ miễn phí: card Bài học hôm nay như khi học hết Collection, nhưng icon là vương miện Grape 600 nền Grape 50, chữ "Premium" trong câu tô gradient; nút Blue ôn tập và nút Premium "Dùng Premium".
   - Bản ghi chấm trên máy giữ kết quả đúng/sai, thêm link Grape "Nhận điểm phát âm với Premium" dưới micro. Luyện nói vẫn không ảnh hưởng tiến độ.
   - Premium hết thời lượng chấm phát âm (6.5a): chấm trên máy như gói miễn phí nhưng không có link Premium; dưới micro là dòng trạng thái thường "Bạn đã dùng hết thời lượng chấm phát âm đến <ngày>. Lượt đọc này được kiểm tra trên máy." Không chặn, không mở paywall.
   - Xem chủ động: sheet "Gói của bạn" (6.6b) có card "Chấm phát âm" dưới card thông tin, gồm "Còn n/m phút", thanh Grape 500 trên rãnh Ink 100 theo phần còn lại và dòng "Đặt lại <ngày>"; hết phút (6.6c) thì dòng phụ nói lượt đọc được kiểm tra trên máy đến ngày đó.

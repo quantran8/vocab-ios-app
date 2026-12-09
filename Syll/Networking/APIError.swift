@@ -70,8 +70,6 @@ enum APIError: Error, Equatable {
                 String(localized: "The leaderboard isn’t open yet.", bundle: .appLanguage)
             case "FREE_COLLECTION_LOCKED":
                 String(localized: "The free plan keeps the first collection you chose. Upgrade to Premium to switch.", bundle: .appLanguage)
-            case "FREE_TOPIC_LIMIT":
-                String(localized: "The free plan has a limit on topics. Upgrade to Premium to choose more.", bundle: .appLanguage)
             case "RATE_LIMITED":
                 String(localized: "Too many tries. Please wait a minute and try again.", bundle: .appLanguage)
             case "PREMIUM_REQUIRED":

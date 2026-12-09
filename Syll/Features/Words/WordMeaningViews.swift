@@ -437,6 +437,7 @@ struct WordDetailSheet: View {
                         .foregroundStyle(Color.ink)
                         .multilineTextAlignment(.leading)
                     Spacer(minLength: Spacing.xs)
+                    if let level = item.level { LevelPill(level: level) }
                     MeaningStatusPill(item: item, isQueued: queuedIDs.contains(item.meaningId))
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                         .font(.subheadline.weight(.semibold))
@@ -701,5 +702,22 @@ struct ReportMeaningLink: View {
             }
             .accessibilityHint(Text("Tells our editors something in this meaning is wrong"))
         }
+    }
+}
+
+/// The meaning's CEFR level, on the word page only (never on the Learn card). One neutral colour for every level:
+/// it says where the meaning sits, not whether it is easy or hard for this learner.
+struct LevelPill: View {
+    let level: CEFRLevel
+
+    var body: some View {
+        Text(verbatim: level.rawValue)
+            .font(Typography.micro.weight(.bold))
+            .foregroundStyle(Color.ink700)
+            .padding(.horizontal, Spacing.xs)
+            .padding(.vertical, Spacing.xxs)
+            .background(Color.neutralSurface, in: Capsule())
+            .fixedSize()
+            .accessibilityLabel(Text("Level \(level.rawValue)"))
     }
 }

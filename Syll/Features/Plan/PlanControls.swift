@@ -30,6 +30,8 @@ extension CEFRLevel {
 /// The six levels as rows in one card: code, name and an example of what it covers.
 struct LevelList: View {
     let selected: CEFRLevel?
+    /// The level collection being chosen in: its levels name their main topics instead of the generic example.
+    var collection: VocabCollection? = nil
     let onSelect: (CEFRLevel) -> Void
 
     var body: some View {
@@ -50,13 +52,57 @@ struct LevelList: View {
                     Text(level.title)
                         .font(Typography.secondary.weight(.bold))
                         .foregroundStyle(isSelected ? Color.selectedInk : Color.ink)
-                    Text(level.example)
-                        .font(Typography.micro)
-                        .foregroundStyle(Color.mutedInk)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if let featured = collection?.levelSummary(level)?.featuredLine {
+                        Text(verbatim: featured)
+                            .font(Typography.micro)
+                            .foregroundStyle(Color.mutedInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(level.example)
+                            .font(Typography.micro)
+                            .foregroundStyle(Color.mutedInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
         }
+    }
+}
+
+extension LevelSummary {
+    /// "Shopping, Travel, Food and 8 other topics": the level's characteristic topics, then how many more.
+    /// Nil without any (an older backend), so the row falls back to its example.
+    var featuredLine: String? {
+        let names = featuredTopics
+        guard !names.isEmpty else { return nil }
+        let separator = AppLanguage.active == .arabic ? "، " : ", "
+        let list = names.joined(separator: separator)
+        guard otherTopicCount > 0 else { return list }
+        let others = String(localized: "\(otherTopicCount) other topics", bundle: .appLanguage)
+        return String(localized: "\(list) and \(others)", bundle: .appLanguage)
+    }
+}
+
+extension VocabCollection {
+    /// "By level" or "By topic": the one way this collection is divided, in words the learner uses.
+    var organizationLabel: String {
+        isByLevel ? String(localized: "By level", bundle: .appLanguage) : String(localized: "By topic", bundle: .appLanguage)
+    }
+
+    /// "By level · A1–C2 · 3,480 words" or "By topic · 19 topics · 11,950 words". Counts the backend didn't send are left out.
+    var factsLine: String {
+        var parts = [organizationLabel]
+        if isByLevel {
+            if let range = levelRange { parts.append(range) }
+        } else {
+            parts.append(String(localized: "\(topics.count) topics", bundle: .appLanguage))
+        }
+        if let totalWords { parts.append(Self.wordsText(totalWords)) }
+        return parts.joined(separator: " · ")
+    }
+
+    static func wordsText(_ count: Int) -> String {
+        String(localized: "\(count.formatted(.number.locale(AppLanguage.active.locale))) words", bundle: .appLanguage)
     }
 }
 
@@ -66,7 +112,8 @@ struct CollectionList: View {
     let onSelect: (String) -> Void
 
     var body: some View {
-        ChoiceCard(items: TopicCatalog.collections) { collection in
+        // The level-organised collection leads: it is where someone new starts.
+        ChoiceCard(items: TopicCatalog.collections.filter(\.isByLevel) + TopicCatalog.collections.filter { !$0.isByLevel }) { collection in
             let isSelected = collection.id == selectedID
             ChoiceRow(isSelected: isSelected, alignment: .top) {
                 onSelect(collection.id)
@@ -83,7 +130,7 @@ struct CollectionList: View {
                             .foregroundStyle(Color.mutedInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text("\(collection.topics.count) topics")
+                    Text(verbatim: collection.factsLine)
                         .font(Typography.caption.weight(.semibold))
                         .foregroundStyle(Color.mutedInk)
                         .padding(.top, 2)
@@ -151,30 +198,24 @@ struct TopicPicker: View {
     var countsSelection = false
     /// Learned/total on each chip; off for a new account, where every topic reads 0.
     var showsProgress = true
-    /// The free plan's topic limit. When the collection has more topics, "Select all" gives way to the count
-    /// against the limit. Once the limit is reached the unselected chips dim (`TopicChip.isLocked`) but stay
-    /// tappable: the caller offers Premium.
-    var maxTopics: Int? = nil
+    /// Words per topic on each chip.
+    var showsWordCounts = false
+    /// Topic id → position, while learning one by one.
+    var order: [String: Int] = [:]
 
     var body: some View {
         let hasAll = selectedIDs == collection.topicIDs
         let selected = selectedIDs.intersection(collection.topicIDs).count
-        let limit = maxTopics.flatMap { $0 < collection.topics.count ? $0 : nil }
-        let atLimit = maxTopics.map { selectedIDs.count >= $0 } ?? false
         VStack(alignment: .leading, spacing: Spacing.s) {
             HStack(alignment: .firstTextBaseline) {
-                if let limit {
-                    Eyebrow(text: "\(collection.name) · \(selected)/\(limit) free topics")
-                } else if countsSelection {
+                if countsSelection {
                     Eyebrow(text: "\(collection.name) · \(selected)/\(collection.topics.count) topics")
                 } else {
                     Eyebrow(text: LocalizedStringKey(collection.name))
                 }
                 Spacer()
-                if limit == nil || selected > 0 {
-                    TextLink(title: hasAll || limit != nil ? "Clear all" : "Select all", action: onToggleAll)
-                        .padding(.vertical, -Spacing.s)
-                }
+                TextLink(title: hasAll ? "Clear all" : "Select all", action: onToggleAll)
+                    .padding(.vertical, -Spacing.s)
             }
             .staticLabelRow()
 
@@ -186,8 +227,9 @@ struct TopicPicker: View {
                         systemImage: topic.systemImage,
                         isSelected: selectedIDs.contains(topic.id),
                         progress: showsProgress ? topic.total.map { (learned: topic.learned ?? 0, total: $0) } : nil,
-                        isFinished: showsProgress && topic.isFinished,
-                        isLocked: atLimit && !selectedIDs.contains(topic.id)
+                        wordCount: showsWordCounts ? topic.totalWords : nil,
+                        number: order[topic.id],
+                        isFinished: showsProgress && topic.isFinished
                     ) {
                         onToggleTopic(topic.id)
                     }

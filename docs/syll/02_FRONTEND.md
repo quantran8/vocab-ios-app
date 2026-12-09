@@ -140,10 +140,10 @@ Từ, loại từ, IPA, nghĩa, định nghĩa tiếng Anh, ví dụ kèm bản 
 
 Từ mới chia nhóm tối đa 3 nghĩa. Mỗi nhóm: các thẻ Learn liên tiếp, rồi 5 vòng xen kẽ giữa các nghĩa trong nhóm: Select nghĩa → Select từ → Recall (gõ hoặc xếp chữ, **bắt buộc** submit ít nhất một lần) → Recording (chỉ khi bật Daily speaking) → Select nghĩa lần nữa. Từ tự thêm luôn học trước từ của topic; từ mới trước, mở rộng sau.
 
-**"Tôi biết từ này"** (luôn bật, không có cài đặt):
-- Plan daily gửi `knownCheck: true`; trước mỗi thẻ Learn có một task `known_check`. App **không bao giờ hiện task đó**: bước check hiện thẻ Learn của từ (`knownCheckOffer`), dưới nút Continue có nút "I know this word" (nghĩa mở rộng: "I know this meaning").
+**"Tôi biết nghĩa này"** (luôn bật, không có cài đặt):
+- Plan daily gửi `knownCheck: true`; trước mỗi thẻ Learn có một task `known_check`. App **không bao giờ hiện task đó**: bước check hiện thẻ Learn của từ (`knownCheckOffer`), dưới nút Continue có nút "I know this meaning" (một nhãn cho cả từ mới và nghĩa mở rộng).
 - **Continue** (`declineKnownCheck`): bỏ task check, tính thẻ là đã học.
-- **I know this word** (`markKnown`): bỏ check, thẻ và các task trong `skippableTaskIds`; gửi id learn step trong `knownLearnSteps`. Không có LP cho từ này.
+- **I know this meaning** (`markKnown`): bỏ check, thẻ và các task trong `skippableTaskIds`; gửi id learn step trong `knownLearnSteps`. Không có LP cho từ này.
 - Task bị bỏ và learn step "đã biết" không có trong commit body (lệch là `422`). Task nối cặp có từ khác vẫn phải làm.
 
 ### 5.5. Bảy template bài tập (`Features/Practice/Tasks/`)
@@ -446,7 +446,7 @@ Mỗi task có một `TaskAttempt` (struct, không phụ thuộc UI) giữ statu
 ### 19.3. Commit
 
 - Body (`learnStepsCompleted`, `knownLearnSteps`, `taskResults`) được **encode một lần** và giữ lại, nên mọi lần retry gửi đúng từng byte; backend coi commit lặp cùng body là idempotent.
-- Body không chứa task known check đã bỏ, task được bỏ nhờ "I know this word", và learn step của từ đã biết.
+- Body không chứa task known check đã bỏ, task được bỏ nhờ "I know this meaning", và learn step của từ đã biết.
 - Lỗi `retryable` → `failed(.commit)`, retry gửi lại cùng body. `409 SESSION_PAYLOAD_CONFLICT` → gọi `commit-status`.
 - `SESSION_STALE`, `SESSION_EXPIRED`, `SESSION_NOT_OWNED`, `TASK_DATA_INVALID` → `failed(.sessionLost)`.
 - Commit response mang `summary` (nhóm kết quả, `speaking`), `lp`, `tier`, `scopeEvents`. Màn kết quả cộng LP của cả hai commit daily (`SessionEffort`).

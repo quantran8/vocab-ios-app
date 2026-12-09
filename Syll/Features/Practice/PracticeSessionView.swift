@@ -317,7 +317,7 @@ private struct LearnCardStep: View {
                         PrimaryButton(title: "Continue") {
                             motion.perform(MotionTokens.transition) { store.declineKnownCheck() }
                         }
-                        SecondaryButton(title: card.isExpansion ? "I know this meaning" : "I know this word", kind: .plain) {
+                        SecondaryButton(title: "I know this meaning", kind: .plain) {
                             motion.perform(MotionTokens.transition) { store.markKnown() }
                         }
                         .accessibilityHint(card.isExpansion ? Text("Skips learning this meaning") : Text("Skips learning this word"))

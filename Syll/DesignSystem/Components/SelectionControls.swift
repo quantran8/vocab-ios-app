@@ -102,6 +102,10 @@ struct TopicChip: View {
     var mark: Color? = nil
     /// Learning progress such as "45/120"; nil hides it.
     var progress: (learned: Int, total: Int)? = nil
+    /// How many words the topic holds, after the title; nil hides it. Ignored while `progress` shows.
+    var wordCount: Int? = nil
+    /// Position in the learning order ("learn one by one"); replaces the icon.
+    var number: Int? = nil
     /// Every word learned: labelled, still selectable.
     var isFinished = false
     /// Fill when selected; `.surface` on a Blue 50 panel.
@@ -118,6 +122,10 @@ struct TopicChip: View {
                     Image(systemName: "checkmark.seal")
                         .font(.footnote.weight(.semibold))
                         .accessibilityHidden(true)
+                } else if let number {
+                    Text(verbatim: "\(number)")
+                        .font(Typography.micro.weight(.heavy).monospacedDigit())
+                        .accessibilityLabel(Text("Number \(number) in the learning order"))
                 } else if let mark {
                     CollectionMarkDot(color: mark)
                 } else if let systemImage {
@@ -137,6 +145,11 @@ struct TopicChip: View {
                         .font(Typography.micro.monospacedDigit())
                         .foregroundStyle(Color.mutedInk)
                         .accessibilityLabel(Text("\(progress.learned) of \(progress.total) words learned"))
+                } else if let wordCount {
+                    Text(wordCount.formatted(.number.locale(AppLanguage.active.locale)))
+                        .font(Typography.micro.monospacedDigit())
+                        .foregroundStyle(Color.mutedInk)
+                        .accessibilityLabel(Text("\(wordCount) words"))
                 }
             }
             .chipSurface(isSelected: isSelected, selectedFill: selectedFill)

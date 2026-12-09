@@ -9,13 +9,37 @@ struct Topic: Identifiable, Hashable {
     /// Distinct meanings learned and in total; nil until the backend's catalog arrives.
     var learned: Int? = nil
     var total: Int? = nil
+    /// Distinct words, the unit the screens count in; nil until the backend sends it.
+    var totalWords: Int? = nil
 
     /// Every meaning learned. Computed live, so a topic that gains content stops being finished.
     var isFinished: Bool { (total ?? 0) > 0 && learned == total }
 }
 
-/// A vocabulary track such as Everyday or IELTS. Learners pick one, then any of its topics.
+/// One CEFR level of a level-organised collection (`CatalogLevel`, as the screens use it).
+struct LevelSummary: Hashable {
+    let level: CEFRLevel
+    var totalWords: Int? = nil
+    var learnedWords: Int? = nil
+    var featuredTopics: [String] = []
+    var otherTopicCount: Int = 0
+    var topics: [LevelTopicProgress] = []
+}
+
+/// A topic's words at one level.
+struct LevelTopicProgress: Hashable {
+    let topicID: String
+    var totalWords: Int = 0
+    var learnedWords: Int = 0
+}
+
+/// A vocabulary track such as Everyday or IELTS. Each is divided one way only: by level (the learner states a
+/// vocabulary level, topics sit inside each level) or by topic (the learner picks topics, there is no level).
 struct VocabCollection: Identifiable, Hashable {
+    enum Organization: Hashable {
+        case level, topic
+    }
+
     let id: String
     let name: String
     let summary: String
@@ -27,8 +51,18 @@ struct VocabCollection: Identifiable, Hashable {
     var slug: String? = nil
     /// The backend's mark colour as `0xRRGGBB`; nil means `CollectionMarkColor` falls back to the slug.
     var markHex: UInt32? = nil
+    var organization: Organization = .topic
+    var totalWords: Int? = nil
+    var learnedWords: Int? = nil
+    /// Level collections: one entry per level the backend described, in A1 → C2 order.
+    var levels: [LevelSummary] = []
+    /// "A1–C2" as the server computed it (a level with very few words doesn't stretch it); nil from an older backend.
+    var levelRange: String? = nil
 
     var topicIDs: Set<String> { Set(topics.map(\.id)) }
+    var isByLevel: Bool { organization == .level }
+
+    func levelSummary(_ level: CEFRLevel) -> LevelSummary? { levels.first { $0.level == level } }
     var isFinished: Bool { (total ?? 0) > 0 && learned == total }
 }
 
@@ -60,13 +94,33 @@ enum TopicCatalog {
                 topics: collection.topics.map { topic in
                     Topic(id: topic.id, name: topic.title,
                           systemImage: symbol(topic.iosIcon) ?? icon(slug: topic.slug, fallback: "tag"),
-                          learned: topic.learnedMeanings, total: topic.totalMeanings)
+                          learned: topic.learnedMeanings, total: topic.totalMeanings, totalWords: topic.totalWords)
                 },
                 learned: collection.learnedMeanings,
                 total: collection.totalMeanings,
                 slug: collection.slug,
-                markHex: hex(collection.color)
+                markHex: hex(collection.color),
+                organization: organization(of: collection),
+                totalWords: collection.totalWords,
+                learnedWords: collection.learnedWords,
+                levels: (collection.levels ?? []).sorted { $0.level.rawValue < $1.level.rawValue }.map { level in
+                    // The server sends ids; the names come from the collection's own topics.
+                    let featured = (level.featuredTopicIds ?? []).compactMap { id in collection.topics.first { $0.id == id }?.title }
+                    return LevelSummary(level: level.level, totalWords: level.totalWords, learnedWords: level.learnedWords,
+                                 featuredTopics: featured, otherTopicCount: max((level.topicCount ?? 0) - featured.count, 0),
+                                 topics: (level.topics ?? []).map { LevelTopicProgress(topicID: $0.topicId, totalWords: $0.totalWords ?? 0, learnedWords: $0.learnedWords ?? 0) })
+                },
+                levelRange: collection.levelRange.map { $0.from == $0.to ? $0.from.rawValue : "\($0.from.rawValue)–\($0.to.rawValue)" }
             )
+        }
+    }
+
+    /// The backend's `organizedBy`; an older backend sends none, and Everyday is the one collection divided by level.
+    private static func organization(of collection: CatalogCollection) -> VocabCollection.Organization {
+        switch collection.organizedBy {
+        case "level": .level
+        case "topic": .topic
+        default: collection.slug == "everyday" ? .level : .topic
         }
     }
 
@@ -116,7 +170,8 @@ enum TopicCatalog {
                 Topic(id: "home", name: String(localized: "Home", bundle: .appLanguage), systemImage: "house"),
                 Topic(id: "sports", name: String(localized: "Sports", bundle: .appLanguage), systemImage: "figure.run"),
                 Topic(id: "art-music", name: String(localized: "Art & Music", bundle: .appLanguage), systemImage: "music.note"),
-            ]
+            ],
+            organization: .level
         ),
         VocabCollection(
             id: "ielts",

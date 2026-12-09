@@ -15,7 +15,6 @@ struct PremiumPlan: Decodable, Equatable {
 
     /// What the free tier still allows. Nil whenever nothing limits the learner.
     struct Limits: Decodable, Equatable {
-        let maxTopics: Int
         let maxNewWords: Int
         let newWordsUsed: Int
 

@@ -308,7 +308,7 @@ enum PinnedBarInset {
 #Preview {
     VStack(spacing: Spacing.m) {
         PrimaryButton(title: "Check", kind: .practice) {}
-        SecondaryButton(title: "I know this word", kind: .outline3D) {}
+        SecondaryButton(title: "I know this meaning", kind: .outline3D) {}
         PrimaryButton(title: "Continue", kind: .success) {}
         PrimaryButton(title: "Try again", kind: .retry) {}
         PrimaryButton(title: "Save", kind: .app) {}

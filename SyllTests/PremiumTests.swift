@@ -16,7 +16,7 @@ final class PremiumTests: XCTestCase {
          "settings":{"explanationLocale":"vi-VN","uiLocale":"vi-VN","timeZone":"Asia/Ho_Chi_Minh","dailyNewWordGoal":5},
          "scope":null,
          "plan":{"tier":"free","premiumUntil":null,"source":null,"productId":null,"autoRenew":null,
-                 "limits":{"maxTopics":3,"maxNewWords":150,"newWordsUsed":140}},
+                 "limits":{"maxNewWords":150,"newWordsUsed":140}},
          "features":{"freemiumEnabled":true,"redeemEnabled":false}}
         """#
         let profile = try APIClient.decoder.decode(UserProfile.self, from: Data(json.utf8))
@@ -109,28 +109,49 @@ final class PremiumTests: XCTestCase {
         XCTAssertEqual(try APIClient.decoder.decode(NewWordReason.self, from: Data(#""free_limit""#.utf8)), .freeLimit)
     }
 
-    // MARK: Topic limit
+    // MARK: No topic limit
 
-    func testTopicLimitRefusesToAddButAlwaysRemoves() {
+    func testAnyNumberOfTopicsCanBeChosen() {
         var preferences = LearningPreferences.default
         preferences.selectCollection("business")
-        let ids = Array(TopicCatalog.collection(id: "business")!.topicIDs).sorted()
-        XCTAssertTrue(preferences.toggleTopic(ids[0], limit: 2))
-        XCTAssertTrue(preferences.toggleTopic(ids[1], limit: 2))
-        XCTAssertFalse(preferences.toggleTopic(ids[2], limit: 2))
-        XCTAssertEqual(preferences.topicIDs.count, 2)
-        XCTAssertTrue(preferences.toggleTopic(ids[0], limit: 2))
-        XCTAssertEqual(preferences.topicIDs.count, 1)
+        for id in TopicCatalog.collection(id: "business")!.topicIDs { preferences.toggleTopic(id) }
+        XCTAssertTrue(preferences.hasAllTopics)
+        preferences.toggleAllTopics()
+        XCTAssertTrue(preferences.topicIDs.isEmpty)
     }
 
-    func testSelectAllOnlyClearsUnderALimitTheCollectionExceeds() {
+    func testAnOlderPlanWithATopicCapStillDecodes() throws {
+        let plan = try APIClient.decoder.decode(PremiumPlan.self, from: Data(#"{"tier":"free","limits":{"maxTopics":3,"maxNewWords":150,"newWordsUsed":1}}"#.utf8))
+        XCTAssertEqual(plan.limits?.maxNewWords, 150)
+    }
+
+    func testLearningOneByOneKeepsTheOrderAndNeedsTwoTopics() {
         var preferences = LearningPreferences.default
         preferences.selectCollection("business")
-        XCTAssertTrue(preferences.limitsTopics(3))
-        preferences.toggleAllTopics(limit: 3)
-        XCTAssertTrue(preferences.topicIDs.isEmpty)
-        preferences.toggleAllTopics(limit: 50)
-        XCTAssertTrue(preferences.hasAllTopics)
+        preferences.toggleTopic("finance")
+        XCTAssertFalse(preferences.canLearnSequentially)
+        preferences.toggleTopic("marketing")
+        XCTAssertTrue(preferences.canLearnSequentially)
+        preferences.sequentialTopics = true
+        preferences.topicOrder = preferences.orderedTopicIDs
+        preferences.moveTopic(from: IndexSet(integer: 1), to: 0)
+        XCTAssertEqual(preferences.orderedTopicIDs, ["marketing", "finance"])
+        preferences.toggleTopic("interviews")
+        XCTAssertEqual(preferences.orderedTopicIDs.last, "interviews", "A new topic comes last")
+        preferences.toggleTopic("marketing")
+        XCTAssertEqual(preferences.orderedTopicIDs, ["finance", "interviews"])
+        preferences.toggleTopic("interviews")
+        XCTAssertFalse(preferences.sequentialTopics, "One topic has nothing to order")
+    }
+
+    func testTheScopeSendsTopicsInLearningOrder() {
+        var preferences = LearningPreferences.default
+        preferences.selectCollection("business")
+        preferences.toggleTopic("finance")
+        preferences.toggleTopic("marketing")
+        preferences.sequentialTopics = true
+        preferences.topicOrder = ["marketing", "finance"]
+        XCTAssertEqual(preferences.scopeTopicIDs, ["marketing", "finance"])
     }
 
     // MARK: Home card
@@ -260,7 +281,7 @@ final class PremiumTests: XCTestCase {
             id: "0193f0a0-0000-7000-8000-000000000001", proficiencyLevel: .b1, learningLevel: nil,
             settings: UserSettings(explanationLocale: "vi-VN", uiLocale: "vi-VN", timeZone: TimeZone.current.identifier, dailyNewWordGoal: 5),
             scope: nil,
-            plan: PremiumPlan(tier: .free, limits: .init(maxTopics: 3, maxNewWords: 150, newWordsUsed: 0)),
+            plan: PremiumPlan(tier: .free, limits: .init(maxNewWords: 150, newWordsUsed: 0)),
             limitOffer: limitOffer
         )
         let plan = LearningPlanStore(storage: InMemoryPreferencesStore(preferences: .default, hasCompletedOnboarding: true), reminders: NoReminders())
@@ -304,7 +325,7 @@ final class AdStoreTests: XCTestCase {
             id: "u1", proficiencyLevel: .b1, learningLevel: nil,
             settings: UserSettings(explanationLocale: "vi-VN", uiLocale: "vi-VN", timeZone: TimeZone.current.identifier, dailyNewWordGoal: 5),
             scope: nil,
-            plan: free ? PremiumPlan(tier: .free, limits: .init(maxTopics: 3, maxNewWords: 150, newWordsUsed: 0)) : PremiumPlan(tier: .premium),
+            plan: free ? PremiumPlan(tier: .free, limits: .init(maxNewWords: 150, newWordsUsed: 0)) : PremiumPlan(tier: .premium),
             features: AppFeatures(freemiumEnabled: true, redeemEnabled: false, adEverySessions: every)
         )
         let plan = LearningPlanStore(storage: InMemoryPreferencesStore(preferences: .default, hasCompletedOnboarding: true), reminders: NoReminders())

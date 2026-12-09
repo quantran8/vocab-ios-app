@@ -16,7 +16,8 @@ struct WordIntroContent: View {
     var isPlayingAudio = false
     var animatesWord = true
     var style: Style = .flat
-    /// Card style: what the card teaches, above the meaning.
+    /// Card style: what the card teaches, above the meaning. No CEFR level here: the Learning card shows the level in
+    /// use, and the word page shows each meaning's (docs/scope-and-level-proposal.md 3.4).
     var kindLabel: LocalizedStringKey?
     @Environment(SpeechPlayer.self) private var speech
     @Environment(\.motion) private var motion

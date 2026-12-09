@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Welcome → Level (optionally through the placement test) → Collection → Topics → Routine → Ready → Account
-/// (design/ui-design-mockup/ui-mockup.html, flow 0b). It runs before sign-up: nothing is saved until the account step.
-/// Welcome, the test, Account and Ready are whole screens; the four questions share `SetupFlowView`'s frame.
+/// Welcome → Collection → Level (optionally through the placement test) or Topics → Routine → Ready → Account
+/// (docs/scope-and-level-proposal.md 3.2, 3.3). A collection is divided by level or by topic, so only one of the two
+/// follows it. It runs before sign-up: nothing is saved until the account step.
+/// Welcome, the test, Account and Ready are whole screens; the questions share `SetupFlowView`'s frame.
 struct OnboardingView: View {
     private enum Screen {
         case welcome, setup, placement, account, ready
@@ -64,7 +65,7 @@ private struct WelcomeScreen: View {
                     .multilineTextAlignment(.center)
                     .padding(.top, Spacing.xl)
 
-                Text("Answer four quick questions and I’ll put together a daily lesson that suits you.")
+                Text("Answer a few quick questions and I’ll put together a daily lesson that suits you.")
                     .font(Typography.body)
                     .foregroundStyle(Color.bodyInk)
                     .multilineTextAlignment(.center)
@@ -133,10 +134,10 @@ struct OnboardingTitle: View {
 
 // MARK: - Setup flow
 
-/// Steps counted by the header: Level, Collection, Topics, Routine.
-private let setupStepCount = 4
+/// Steps counted by the header: Collection, then Level or Topics (whichever the collection is divided by), Routine.
+private let setupStepCount = 3
 
-/// One persistent frame for the four questions. The header and pinned action stay mounted;
+/// One persistent frame for the questions. The header and pinned action stay mounted;
 /// only the step's content slides, forward on next and backward on back.
 private struct SetupFlowView: View {
     @Environment(OnboardingStore.self) private var store
@@ -155,27 +156,24 @@ private struct SetupFlowView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .clipped()
 
-            PinnedActionBar {
-                PrimaryButton(title: actionTitle, isEnabled: canAct, action: act)
-            }
+            bottomBar
         }
     }
 
     @ViewBuilder
     private var content: some View {
         switch store.step {
-        case .collection: CollectionStep()
+        case .level: LevelStep()
         case .topics: TopicsStep()
         case .routine: RoutineStep()
-        default: LevelStep()
+        default: CollectionStep()
         }
     }
 
     private var stepNumber: Int {
         switch store.step {
-        case .collection: 2
-        case .topics: 3
-        case .routine: 4
+        case .level, .topics: 2
+        case .routine: 3
         default: 1
         }
     }
@@ -186,8 +184,8 @@ private struct SetupFlowView: View {
 
     private var canAct: Bool {
         switch store.step {
-        case .level: store.level != nil && !store.isSaving
         case .collection: store.canContinueFromCollection
+        case .level: store.canContinueFromLevel
         case .topics: store.canContinueFromTopics
         case .routine: store.draft.isComplete && !store.isSaving
         default: false
@@ -196,12 +194,52 @@ private struct SetupFlowView: View {
 
     private func act() {
         switch store.step {
-        case .level: Task { await store.continueToCollection() }
-        case .collection: store.continueToTopics()
+        case .collection: store.continueFromCollection()
+        case .level: store.continueFromLevel()
         case .topics: store.continueToRoutine()
         case .routine: Task { await store.createFlow(isSignedIn: auth.phase == .signedIn) }
         default: break
         }
+    }
+
+    /// The topics step says what the choice adds up to, and what's missing while nothing is chosen.
+    private var bottomBar: some View {
+        PinnedActionBar {
+            VStack(spacing: Spacing.s) {
+                if store.step == .topics, let total = TopicSelectionTotal.text(for: store.draft, words: store.chosenWordCount) {
+                    Text(verbatim: total)
+                        .font(Typography.micro.weight(.semibold))
+                        .foregroundStyle(Color.mutedInk)
+                        .contentTransition(.numericText())
+                }
+                PrimaryButton(
+                    title: actionTitle,
+                    requirement: store.step == .topics ? "Choose at least one topic" : nil,
+                    isEnabled: canAct,
+                    action: act
+                )
+            }
+        }
+    }
+}
+
+/// "3 topics · 3,030 words" for the topics chosen so far; nil while none is chosen.
+enum TopicSelectionTotal {
+    /// `words` is the server's count of distinct words, when it has answered.
+    static func text(for preferences: LearningPreferences, words: Int? = nil) -> String? {
+        let chosen = TopicCatalog.topics(ids: preferences.topicIDs)
+        guard !chosen.isEmpty else { return nil }
+        var parts = [String(localized: "\(chosen.count) topics", bundle: .appLanguage)]
+        // A word can sit in several topics, so a sum is only shown when it is the whole collection's own total
+        // or the backend sent every count (docs/scope-and-level-proposal.md 5.1.2).
+        if let words {
+            parts.append(VocabCollection.wordsText(words))
+        } else if preferences.hasAllTopics, let total = preferences.collection?.totalWords {
+            parts.append(VocabCollection.wordsText(total))
+        } else if chosen.allSatisfy({ $0.totalWords != nil }) {
+            parts.append(VocabCollection.wordsText(chosen.reduce(0) { $0 + ($1.totalWords ?? 0) }))
+        }
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -276,7 +314,10 @@ private struct LevelStep: View {
 
     var body: some View {
         StepPage {
-            OnboardingTitle(title: "What’s your English level?")
+            OnboardingTitle(
+                title: "How strong is your vocabulary?",
+                subtitle: "Syll brings words at this level and above first, then easier ones."
+            )
 
             PlacementTestCard {
                 placement.start(savesLevel: false)
@@ -288,7 +329,7 @@ private struct LevelStep: View {
                 .padding(.top, Spacing.l)
                 .padding(.bottom, Spacing.xs)
 
-            LevelList(selected: store.level) { level in
+            LevelList(selected: store.level, collection: store.draft.collection) { level in
                 motion.perform(MotionTokens.snap) { store.selectLevel(level) }
             }
 
@@ -331,55 +372,80 @@ private struct CollectionStep: View {
                 subtitle: "Pick one. You can change it any time."
             )
 
-            CollectionList(selectedID: store.draft.collectionID) { id in
-                motion.perform(MotionTokens.snap) { store.selectCollection(id) }
+            Group {
+                if store.isCatalogReady {
+                    CollectionList(selectedID: store.draft.collectionID) { id in
+                        motion.perform(MotionTokens.snap) { store.selectCollection(id) }
+                    }
+                } else if store.catalogFailed {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        SaveErrorText(message: store.errorMessage)
+                        TextLink(title: "Try again", systemImage: "arrow.clockwise") {
+                            Task { await store.loadCatalog() }
+                        }
+                    }
+                } else {
+                    CollectionListSkeleton()
+                }
             }
             .padding(.top, Spacing.l)
         }
+        .task {
+            if !store.isCatalogReady { await store.loadCatalog() }
+        }
+    }
+}
+
+/// Three rows the size of a collection row: name, one line of description, one of facts.
+private struct CollectionListSkeleton: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(0..<3, id: \.self) { index in
+                if index > 0 { CardDivider() }
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    SkeletonLine(font: Typography.emphasis, width: 120)
+                    SkeletonLine(font: Typography.micro)
+                    SkeletonLine(font: Typography.caption, width: 180)
+                }
+                .padding(Spacing.m)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .skeletonSweep()
+        .cardSurface()
+        .skeletonAccessibility()
     }
 }
 
 // MARK: - Topics
 
+/// Only for a collection divided by topic: nothing is chosen yet, and every chip says how many words it holds.
 private struct TopicsStep: View {
     @Environment(OnboardingStore.self) private var store
-    @Environment(LearnerStore.self) private var learner
-    @State private var paywallReason: PaywallReason?
 
     var body: some View {
         StepPage {
             OnboardingTitle(
-                title: "Which topics interest you?",
-                subtitle: "New words come from the topics you choose."
+                title: "Which topics do you need to review?",
+                subtitle: "Choose the topics you need to review."
             )
 
             if let collection = store.draft.collection {
                 TopicPicker(
                     collection: collection,
                     selectedIDs: store.draft.topicIDs,
-                    onToggleTopic: { id in
-                        if !store.toggleTopic(id, limit: maxTopics), let max = maxTopics {
-                            paywallReason = .topics(max: max)
-                        }
-                    },
-                    onToggleAll: { store.toggleAllTopics(limit: maxTopics) },
+                    onToggleTopic: { store.toggleTopic($0) },
+                    onToggleAll: { store.toggleAllTopics() },
                     countsSelection: true,
                     showsProgress: false,
-                    maxTopics: maxTopics
+                    showsWordCounts: true
                 )
                 .padding(.top, Spacing.l)
             }
 
             SaveErrorText(message: store.errorMessage)
         }
-        .sheet(item: $paywallReason) { reason in
-            PaywallView(reason: reason)
-        }
-    }
-
-    /// The account's own cap once there is one (a Premium learner has none), else the free plan's.
-    private var maxTopics: Int? {
-        learner.profile == nil ? store.freeMaxTopics : learner.maxTopics
+        .task(id: store.draft.topicIDs) { await store.refreshWordCount() }
     }
 }
 
@@ -481,18 +547,26 @@ private struct ReadyScreen: View {
 
     private var summary: some View {
         VStack(spacing: 0) {
-            if let level = store.level {
-                row("Level") { Text(verbatim: level.rawValue) }
+            if let level = store.level, store.asksLevel {
+                row("Vocabulary level") { Text(verbatim: level.rawValue) }
                 CardDivider()
             }
             if let collection = store.draft.collection {
                 row("Collection") {
                     HStack(spacing: Spacing.xs) {
                         CollectionMarkDot(color: CollectionMarkColor.color(for: collection))
-                        Text("\(collection.name) · \(store.draft.topicIDs.count) topics")
+                        if collection.isByLevel {
+                            Text(verbatim: collection.name)
+                        } else {
+                            Text("\(collection.name) · \(store.draft.topicIDs.count) topics")
+                        }
                     }
                 }
                 CardDivider()
+                if let words = learnableWords(collection) {
+                    row("Words to learn") { Text(verbatim: VocabCollection.wordsText(words)) }
+                    CardDivider()
+                }
             }
             row("Each session") { SessionSizeText(preferences: store.draft) }
             CardDivider()
@@ -501,6 +575,14 @@ private struct ReadyScreen: View {
             row("Reminder") { reminderText }
         }
         .cardSurface()
+    }
+
+    /// The whole collection, or for a topic collection the chosen topics' words (nil when a count is missing).
+    private func learnableWords(_ collection: VocabCollection) -> Int? {
+        if collection.isByLevel || store.draft.hasAllTopics { return collection.totalWords }
+        let chosen = TopicCatalog.topics(ids: store.draft.topicIDs)
+        guard !chosen.isEmpty, chosen.allSatisfy({ $0.totalWords != nil }) else { return nil }
+        return chosen.reduce(0) { $0 + ($1.totalWords ?? 0) }
     }
 
     private func row<Value: View>(_ label: LocalizedStringKey, @ViewBuilder value: () -> Value) -> some View {

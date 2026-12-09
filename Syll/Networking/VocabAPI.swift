@@ -50,9 +50,49 @@ struct UserSettings: Decodable, Equatable {
     var dailySpeaking: Bool? = nil
 }
 
+/// The scope as `GET /me` returns it and as `PUT /me/scope` takes it (FRONTEND_FLOW §3.2). A level collection
+/// sends only `priorityTopicIds`; a topic collection sends `topicIds` (in learning order) and `sequential`.
+/// Nil fields are left out of the body, since the endpoint is strict.
 struct LearningScope: Codable, Equatable {
     let collectionId: String
-    let topicIds: [String]
+    /// `level` or `topic`. Read only; nil from an older backend.
+    var organizedBy: String? = nil
+    /// Topic collections: the chosen topics in learning order. A level collection's server value is `[]`.
+    var topicIds: [String]? = nil
+    var priorityTopicIds: [String]? = nil
+    var sequential: Bool? = nil
+
+    /// What the app sends for a plan.
+    init(plan preferences: LearningPreferences) {
+        collectionId = preferences.collectionID
+        if preferences.isByLevel {
+            priorityTopicIds = preferences.priorityTopicIDs.sorted()
+        } else {
+            topicIds = preferences.scopeTopicIDs
+            sequential = preferences.sequentialTopics
+        }
+    }
+
+    init(collectionId: String, organizedBy: String? = nil, topicIds: [String]? = nil, priorityTopicIds: [String]? = nil, sequential: Bool? = nil) {
+        self.collectionId = collectionId
+        self.organizedBy = organizedBy
+        self.topicIds = topicIds
+        self.priorityTopicIds = priorityTopicIds
+        self.sequential = sequential
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case collectionId, organizedBy, topicIds, priorityTopicIds, sequential
+    }
+
+    /// Never sends `organizedBy`: the server decides it.
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(collectionId, forKey: .collectionId)
+        try container.encodeIfPresent(topicIds, forKey: .topicIds)
+        try container.encodeIfPresent(priorityTopicIds, forKey: .priorityTopicIds)
+        try container.encodeIfPresent(sequential, forKey: .sequential)
+    }
 }
 
 struct UserProfile: Decodable, Equatable {
@@ -76,7 +116,8 @@ struct UserProfile: Decodable, Equatable {
     var speechAllowance: SpeechAllowance? = nil
     var features: AppFeatures? = nil
 
-    var hasFinishedOnboarding: Bool { proficiencyLevel != nil && scope != nil }
+    /// A topic-organised collection has no level, so the scope alone settles it.
+    var hasFinishedOnboarding: Bool { scope != nil }
 }
 
 /// `PUT /me/settings` is strict: nil fields are omitted from the body.
@@ -173,6 +214,28 @@ struct CatalogTopic: Decodable, Equatable {
     var iosIcon: String? = nil
     /// The topic's own `#RRGGBB`; nil when unset or from an older backend. Not used by the catalog yet.
     var color: String? = nil
+    /// Distinct words (not meanings) in the topic; nil from a backend that predates scope-and-level.
+    var totalWords: Int? = nil
+}
+
+/// One CEFR level of a level-organised collection: its size and the topics that set it apart.
+/// All optional on decode; nil from a backend that predates scope-and-level (docs/scope-and-level-proposal.md §6).
+struct CatalogLevel: Decodable, Equatable {
+    let level: CEFRLevel
+    var totalWords: Int? = nil
+    var learnedWords: Int? = nil
+    /// How many topics have words at this level.
+    var topicCount: Int? = nil
+    /// The topics that characterise this level (at most three), by id; the catalog's topics name them.
+    var featuredTopicIds: [String]? = nil
+    /// Words and progress per topic at this level; every topic that has words here.
+    var topics: [CatalogLevelTopic]? = nil
+}
+
+struct CatalogLevelTopic: Decodable, Equatable {
+    let topicId: String
+    var totalWords: Int? = nil
+    var learnedWords: Int? = nil
 }
 
 struct CatalogCollection: Decodable, Equatable {
@@ -185,6 +248,18 @@ struct CatalogCollection: Decodable, Equatable {
     var totalMeanings: Int? = nil
     /// `#RRGGBB` set by an admin; nil when unset or from an older backend.
     var color: String? = nil
+    /// `level` or `topic`: how the collection is divided. Nil from an older backend (see `VocabCollection.Organization`).
+    var organizedBy: String? = nil
+    var totalWords: Int? = nil
+    var learnedWords: Int? = nil
+    /// Level-organised collections only.
+    var levels: [CatalogLevel]? = nil
+    var levelRange: LevelRange? = nil
+
+    struct LevelRange: Decodable, Equatable {
+        let from: CEFRLevel
+        let to: CEFRLevel
+    }
 }
 
 /// The catalog served before sign-up (FRONTEND_FLOW §3.1): no progress counts.
@@ -274,6 +349,19 @@ struct ScopeState: Decodable, Equatable {
     let pendingCustomMeanings: Int
     let sessionsLeftEstimate: Int?
     let topics: [TopicRemaining]
+    /// Nil from a backend that predates scope-and-level.
+    var organizedBy: String? = nil
+    var priorityTopicIds: [String]? = nil
+    var sequential: Bool? = nil
+    /// "Learn one by one": the topic being learned and the next one; nil otherwise.
+    var sequence: Sequence? = nil
+    /// Priority (or sequential) topics the latest Daily finished; stays until the next Daily is planned.
+    var justCompletedTopicIds: [String]? = nil
+
+    struct Sequence: Decodable, Equatable {
+        let currentTopicId: String?
+        let nextTopicId: String?
+    }
 }
 
 /// Why a daily session has fewer new words than the goal (`newWordReason` and `withheldReason`).
@@ -358,6 +446,8 @@ struct WordMeaning: Decodable, Equatable {
         var definition: String?
         var audio: AudioClip?
         var examples: [LearnCard.Example]?
+        /// A string, so a level this build doesn't know never fails the word.
+        var cefrLevel: String? = nil
     }
 
     let meaningId: String
@@ -409,6 +499,8 @@ struct WordDetail: Decodable, Equatable {
         var needsPractice: Bool? = nil
         /// Shows the learner's own edit, which can't be reported. Nil from an older backend.
         var edited: Bool? = nil
+        /// The meaning's CEFR level; nil when the data has none.
+        var level: CEFRLevel? { meaning.cefrLevel.flatMap(CEFRLevel.init(rawValue:)) }
     }
 
     let wordId: String
@@ -473,6 +565,9 @@ protocol VocabAPI: Sendable {
     func publicPlacementTest() async throws -> [PlacementQuestion]
     func scorePlacementTest(_ answers: [PlacementAnswer]) async throws -> PlacementResult
     func publicCatalog(locale: String) async throws -> PublicCatalog
+    /// The distinct words of the chosen topics (a word can sit in several, so chip counts can add up to more).
+    /// Nil when this API can't count them.
+    func publicWordCount(collectionID: String, topicIDs: [String], locale: String) async throws -> Int?
 
     func learnHome() async throws -> LearnHome
     /// Records that the review-load choice was shown, so other devices don't ask again.
@@ -716,6 +811,14 @@ struct LiveVocabAPI: VocabAPI {
         var request = get("public/catalog/collections", requiresAuth: false)
         request.query = [URLQueryItem(name: "locale", value: locale)]
         return try await client.send(request)
+    }
+
+    func publicWordCount(collectionID: String, topicIDs: [String], locale: String) async throws -> Int? {
+        struct Response: Decodable { let totalWords: Int }
+        var request = get("public/catalog/collections/\(collectionID)/word-count", requiresAuth: false)
+        request.query = [URLQueryItem(name: "topicIds", value: topicIDs.joined(separator: ",")), URLQueryItem(name: "locale", value: locale)]
+        let response: Response = try await client.send(request)
+        return response.totalWords
     }
 
     func learnHome() async throws -> LearnHome {
@@ -1156,4 +1259,8 @@ struct OfflineVocabAPI: VocabAPI {
     func commitChallengeRun(runID: String, body: Data) async throws -> ChallengeCommitResponse { throw APIError.transport }
     func challengeRunStatus(runID: String) async throws -> ChallengeRunStatus { throw APIError.transport }
     func quitChallengeRun(runID: String) async throws {}
+}
+
+extension VocabAPI {
+    func publicWordCount(collectionID: String, topicIDs: [String], locale: String) async throws -> Int? { nil }
 }

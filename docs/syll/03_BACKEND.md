@@ -250,7 +250,7 @@ Tất cả hoặc không, trong một transaction:
 - Một Meaning mới đã được học ở session khác → `409 SESSION_STALE`.
 - **`scopeEvents {completedTopicIds, scopeExhausted, collectionCompleted}`:** tính trong cùng câu ghi commit, từ snapshot trước khi ghi, và lưu trong `commit_response`, nên retry trả đúng sự kiện cũ.
 - **Sau khi ghi:** nếu B ≤ 10 thì kết thúc override `until_backlog_clear` và xóa `lastPromptedBacklog`.
-- **Known check / "Tôi biết từ này":** check sai thì không tạo tín hiệu nhớ. Check qua (đúng ngay, không gợi ý) hoặc learn step nằm trong `knownLearnSteps` thì từ được học với stability đầu 7 ngày (`knownInitialDays`), không được LP. Làm sai một task match có từ đó trong cùng session thì tính như học bình thường.
+- **Known check / "Tôi biết nghĩa này":** check sai thì không tạo tín hiệu nhớ. Check qua (đúng ngay, không gợi ý) hoặc learn step nằm trong `knownLearnSteps` thì từ được học với stability đầu 7 ngày (`knownInitialDays`), không được LP. Làm sai một task match có từ đó trong cùng session thì tính như học bình thường.
 - Ghi `learnedViaTopicId` cho nghĩa học lần đầu.
 
 ## 7. Trí nhớ và lịch ôn (`memory-srs`)
@@ -281,7 +281,7 @@ Mỗi Meaning có tối đa một quan sát mỗi session, lấy tín hiệu n�
 
 - Một `applyReview` cho **mọi mode**: ôn sớm được cộng rất ít vì retrievability còn cao, nên Random / Weak / Checkpoint không còn luật riêng. Match Madness không chạm FSRS.
 - `desiredRetention` 0.9; lần ôn tới kẹp trong [12 h, 90 ngày].
-- Lần học đầu: stability khởi tạo theo điểm của session học (thành công yếu nằm giữa Hard và điểm của nó). Từ qua "Tôi biết từ này": stability 7 ngày.
+- Lần học đầu: stability khởi tạo theo điểm của session học (thành công yếu nằm giữa Hard và điểm của nó). Từ qua "Tôi biết nghĩa này": stability 7 ngày.
 - Trọng số FSRS là mặc định của open-spaced-repetition (`POLICY.fsrs.w`). Các số trên đều là giá trị thử nghiệm.
 
 ## 8. Nói: chấm phát âm và tiến độ nói (`speech`, `speaking`)
@@ -364,7 +364,7 @@ Contract: `FRONTEND_FLOW.md` §16. Server quyết định ai là Premium; client
 - **Premium** = có `user_entitlements` `active` hoặc `grace` còn hạn, từ App Store, Google Play hoặc redeem code.
 - **Giới hạn free:**
   - Scope: giữ collection chọn đầu tiên (`403 FREE_COLLECTION_LOCKED`), tối đa `FREE_MAX_TOPICS` topic (`403 FREE_TOPIC_LIMIT`). Scope lưu lúc còn Premium được giữ khi hết hạn.
-  - Từ mới: tối đa `FREE_MAX_NEW_WORDS` **Word** có tiến trình (gồm custom word và "Tôi biết từ này"). Daily chỉ cắt phần từ mới; mở rộng (kể cả "Học nghĩa này") không tốn lượt. `withheldReason = free_limit` chỉ khi free thật sự giữ lại từ mới. Ôn tập không bị giới hạn.
+  - Từ mới: tối đa `FREE_MAX_NEW_WORDS` **Word** có tiến trình (gồm custom word và "Tôi biết nghĩa này"). Daily chỉ cắt phần từ mới; mở rộng (kể cả "Học nghĩa này") không tốn lượt. `withheldReason = free_limit` chỉ khi free thật sự giữ lại từ mới. Ôn tập không bị giới hạn.
   - Phát âm: `recording-assess` trả `403 PREMIUM_REQUIRED`; app chấm trên máy hoặc gửi `unavailable`.
   - Mặc định trong code: 5 topic, 90 từ.
 - **App Store:** `POST /me/subscriptions/appstore {signedTransaction}`; JWS kiểm tại chỗ (chuỗi x5c tới Apple Root CA G3 theo fingerprint, chữ ký ES256). Gói thuộc tài khoản đầu tiên đồng bộ nó (`409 APPSTORE_TRANSACTION_OWNED` cho tài khoản khác). Notification V2 ở `POST /appstore/notifications`, lưu một lần theo `notificationUUID`. Sandbox được chấp nhận ở production.

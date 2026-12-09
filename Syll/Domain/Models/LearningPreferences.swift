@@ -15,7 +15,17 @@ struct LearningPreferences: Codable, Equatable {
 
     /// One collection at a time; `topicIDs` always belong to it.
     var collectionID: String
+    /// Topic-organised collections: the topics the learner chose. Level-organised ones learn the whole collection,
+    /// so this holds every topic and the learner never edits it.
     var topicIDs: Set<String>
+    /// Level-organised collections only: topics whose new words come first, then the rest. Optional and empty by
+    /// default; it orders, it never filters, so the collection can't run dry. Device-only until the backend takes it.
+    var priorityTopicIDs: Set<String> = []
+    /// Topic collections only: finish one chosen topic before the next, in `topicOrder`. Off by default, when new
+    /// words come from every chosen topic at once.
+    var sequentialTopics = false
+    /// The order for `sequentialTopics`. May hold stale or missing ids; read it through `orderedTopicIDs`.
+    var topicOrder: [String] = []
     /// New words per session in fixed mode. Kept while in auto mode so switching back restores it.
     var wordsPerDay: Int
     /// Auto mode's session length; nil means fixed mode (`wordsPerDay` new words, kept exactly).
@@ -32,7 +42,7 @@ struct LearningPreferences: Codable, Equatable {
     var reminderMinute: Int
 
     private enum CodingKeys: String, CodingKey {
-        case collectionID, topicIDs, wordsPerDay, sessionMinutes, expandKnownWords, reviewsPerSession, dailySpeaking, learningDays, reminderEnabled, reminderHour, reminderMinute
+        case collectionID, topicIDs, priorityTopicIDs, sequentialTopics, topicOrder, wordsPerDay, sessionMinutes, expandKnownWords, reviewsPerSession, dailySpeaking, learningDays, reminderEnabled, reminderHour, reminderMinute
     }
 
     static let `default` = LearningPreferences(
@@ -50,6 +60,8 @@ struct LearningPreferences: Codable, Equatable {
     )
 
     var collection: VocabCollection? { TopicCatalog.collection(id: collectionID) }
+
+    var isByLevel: Bool { collection?.isByLevel == true }
 
     var isComplete: Bool {
         collection != nil && !topicIDs.isEmpty && !learningDays.isEmpty && Self.wordsPerDayRange.contains(wordsPerDay)
@@ -84,28 +96,56 @@ struct LearningPreferences: Codable, Equatable {
     mutating func selectCollection(_ id: String) {
         guard id != collectionID, TopicCatalog.collection(id: id) != nil else { return }
         collectionID = id
-        topicIDs = []
+        sequentialTopics = false
+        topicOrder = []
+        // A level collection is learned whole; a topic collection starts with nothing chosen.
+        topicIDs = TopicCatalog.collection(id: id).flatMap { $0.isByLevel ? $0.topicIDs : nil } ?? []
+        priorityTopicIDs = []
     }
 
-    /// Adds or removes a topic. With a `limit` (the free plan's `maxTopics`) it won't add past it and returns false,
-    /// so the caller can offer Premium. Removing always works, even above the limit (a lapsed Premium scope).
-    @discardableResult
-    mutating func toggleTopic(_ id: String, limit: Int? = nil) -> Bool {
-        guard collection?.topicIDs.contains(id) == true else { return true }
+    /// Adds or removes a priority topic. Never limited: a cap would be a hidden threshold.
+    mutating func togglePriorityTopic(_ id: String) {
+        guard isByLevel, collection?.topicIDs.contains(id) == true else { return }
+        if priorityTopicIDs.contains(id) { priorityTopicIDs.remove(id) } else { priorityTopicIDs.insert(id) }
+    }
+
+    /// The chosen topics in learning order: `topicOrder` first, then any chosen topic it lacks in catalog order.
+    var orderedTopicIDs: [String] {
+        let chosen = collection?.topics.map(\.id).filter { topicIDs.contains($0) } ?? []
+        let ordered = topicOrder.filter { chosen.contains($0) }
+        return ordered + chosen.filter { !ordered.contains($0) }
+    }
+
+    /// What is sent as the scope's topics: in learning order when learning one by one.
+    var scopeTopicIDs: [String] {
+        sequentialTopics ? orderedTopicIDs : Array(topicIDs)
+    }
+
+    /// Learning one by one needs two topics to order, and only a topic collection has them to choose.
+    var canLearnSequentially: Bool { !isByLevel && topicIDs.count >= 2 }
+
+    mutating func moveTopic(from offsets: IndexSet, to destination: Int) {
+        var order = orderedTopicIDs
+        order.move(fromOffsets: offsets, toOffset: destination)
+        topicOrder = order
+    }
+
+    /// Priority topics in catalog order.
+    var priorityTopics: [Topic] {
+        collection?.topics.filter { priorityTopicIDs.contains($0.id) } ?? []
+    }
+
+    /// Adds or removes a topic. Never limited: the free plan limits new words, not topics.
+    mutating func toggleTopic(_ id: String) {
+        guard collection?.topicIDs.contains(id) == true else { return }
         if topicIDs.contains(id) {
             topicIDs.remove(id)
-        } else if let limit, topicIDs.count >= limit {
-            return false
         } else {
             topicIDs.insert(id)
+            // A newly chosen topic comes last in the order.
+            if sequentialTopics { topicOrder = orderedTopicIDs.filter { $0 != id } + [id] }
         }
-        return true
-    }
-
-    /// The free plan can't hold every topic of this collection, so "Select all" isn't offered.
-    func limitsTopics(_ limit: Int?) -> Bool {
-        guard let limit, let collection else { return false }
-        return limit < collection.topicIDs.count
+        if topicIDs.count < 2 { sequentialTopics = false }
     }
 
     var hasAllTopics: Bool {
@@ -114,13 +154,9 @@ struct LearningPreferences: Codable, Equatable {
     }
 
     /// "Select all" when some topics are missing, "Clear all" when all are selected.
-    /// Under a topic limit that the collection exceeds, it only clears.
-    mutating func toggleAllTopics(limit: Int? = nil) {
-        if limitsTopics(limit) {
-            topicIDs = []
-            return
-        }
+    mutating func toggleAllTopics() {
         topicIDs = hasAllTopics ? [] : collection?.topicIDs ?? []
+        if topicIDs.count < 2 { sequentialTopics = false }
     }
 
     mutating func toggleDay(_ weekday: Int) {
@@ -148,6 +184,9 @@ extension LearningPreferences {
             self.collectionID = collection?.id ?? Self.default.collectionID
             self.topicIDs = topicIDs.intersection(collection?.topicIDs ?? [])
         }
+        sequentialTopics = try container.decodeIfPresent(Bool.self, forKey: .sequentialTopics) ?? false
+        topicOrder = try container.decodeIfPresent([String].self, forKey: .topicOrder) ?? []
+        priorityTopicIDs = (try container.decodeIfPresent(Set<String>.self, forKey: .priorityTopicIDs) ?? []).intersection(self.topicIDs)
         wordsPerDay = min(try container.decode(Int.self, forKey: .wordsPerDay), Self.wordsPerDayRange.upperBound)
         // A plan saved before auto mode existed was a fixed goal.
         sessionMinutes = try container.decodeIfPresent(Int.self, forKey: .sessionMinutes)

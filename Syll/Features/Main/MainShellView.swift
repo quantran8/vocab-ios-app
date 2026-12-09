@@ -222,14 +222,15 @@ struct MainShellView: View {
     private func planEditor(_ sheet: PlanSheet) -> some View {
         switch sheet {
         case .level:
-            EditLevelView(initial: learner.profile?.proficiencyLevel) { level in
+            EditLevelView(initial: learner.profile?.proficiencyLevel, collection: plan.current.collection) { level in
                 try await learner.updateLevel(level)
                 saved(String(localized: "Level updated", bundle: .appLanguage))
             } onPlaced: {
                 saved(String(localized: "Level updated", bundle: .appLanguage))
             }
         case .focus:
-            EditFocusView(initial: plan.current) { preferences in
+            EditFocusView(initial: plan.current, initialLevel: learner.profile?.proficiencyLevel) { preferences, level in
+                if let level { try await learner.updateLevel(level) }
                 try await learner.savePlan(preferences)
                 saved(String(localized: "Focus updated", bundle: .appLanguage))
             }

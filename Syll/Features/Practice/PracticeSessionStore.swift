@@ -169,7 +169,7 @@ final class PracticeSessionStore {
         return attempts[task.id]
     }
 
-    /// The check step is never answered: it shows its word's Learn card, offering "I know this word".
+    /// The check step is never answered: it shows its word's Learn card, offering "I know this meaning".
     var knownCheckOffer: LearnCard? {
         guard case .practice(.knownCheck, let task)? = currentStep,
               let learnID = knownChecks[task.id]?.learnStepID else { return nil }
@@ -331,7 +331,7 @@ final class PracticeSessionStore {
         moveForward()
     }
 
-    /// "I know this word": no recall; the word goes out in `knownLearnSteps`, its card and own tasks are skipped.
+    /// "I know this meaning": no recall; the learn step goes out in `knownLearnSteps`, its card and own tasks are skipped.
     func markKnown() {
         guard stage == .running, case .practice(.knownCheck, let task)? = currentStep,
               let check = knownChecks[task.id] else { return }

@@ -179,7 +179,7 @@ final class LearnerStore {
 
     /// Scope and goal go to the server first, so a failed save leaves the local plan unchanged.
     func savePlan(_ preferences: LearningPreferences) async throws {
-        try await api.updateScope(LearningScope(collectionId: preferences.collectionID, topicIds: Array(preferences.topicIDs)))
+        try await api.updateScope(LearningScope(plan: preferences))
         var update = SettingsUpdate.sessionSize(preferences)
         // Sent only when changed, so a backend without the field never sees it.
         if preferences.reviewsPerSession != profile?.settings.reviewsPerSession {
@@ -299,8 +299,6 @@ final class LearnerStore {
         guard freeLimits != nil, let offer = profile?.limitOffer, offer.isOpen(at: now) else { return nil }
         return offer
     }
-    /// The most topics the learner may choose; nil means no limit.
-    var maxTopics: Int? { freeLimits?.maxTopics }
     /// The collection a limited learner is kept on: the backend answers `FREE_COLLECTION_LOCKED` to any other.
     /// Nil when nothing limits the learner. Onboarding doesn't ask: the first save picks freely.
     func lockedCollectionID(saved: String) -> String? { freeLimits == nil ? nil : saved }

@@ -6,7 +6,7 @@ import Observation
 final class OnboardingStore {
     /// `account` follows Ready for a learner not signed in yet, and is skipped otherwise (FRONTEND_FLOW §3.1).
     enum Step: Int, CaseIterable {
-        case welcome, level, placement, collection, topics, routine, ready, account
+        case welcome, collection, level, placement, topics, routine, ready, account
     }
 
     private(set) var step: Step = .welcome {
@@ -17,8 +17,9 @@ final class OnboardingStore {
     @ObservationIgnored private(set) var isMovingBack = false
     var draft: LearningPreferences
     private(set) var level: CEFRLevel?
-    /// The free plan's topic cap from the public catalog, for a learner without an account yet.
-    private(set) var freeMaxTopics: Int?
+    /// The public catalog is loading or failed; the collection step shows a skeleton or a retry.
+    private(set) var isLoadingCatalog = false
+    private(set) var catalogFailed = false
     /// Welcome's "I already have an account": the log-in screen replaces onboarding until it goes back.
     private(set) var isSigningIn = false
     /// A request is in flight; the step's action stays disabled until it answers.
@@ -38,13 +39,39 @@ final class OnboardingStore {
         resumePending()
     }
 
-    var canContinueFromCollection: Bool { draft.collection != nil }
+    /// The backend's collections are in (the bundled ones carry other ids, so they can't be chosen).
+    private var hasLoadedCatalog = false
+    var isCatalogReady: Bool { hasLoadedCatalog && !TopicCatalog.collections.isEmpty }
+
+    var canContinueFromCollection: Bool { isCatalogReady && draft.collection != nil }
+
+    /// The chosen collection is divided by level: a level question follows, never a topic one.
+    var asksLevel: Bool { draft.isByLevel }
+
+    var canContinueFromLevel: Bool { level != nil && !isSaving }
 
     var canContinueFromTopics: Bool { !draft.topicIDs.isEmpty }
 
     // MARK: Navigation
 
-    func begin() { step = .level }
+    /// Words in the topics chosen, counted once each by the server; nil until it answers (or when it can't).
+    private(set) var chosenWordCount: Int?
+
+    /// Asks for the distinct words of the chosen topics, so the total never double-counts a shared word.
+    /// A stale or failed answer leaves the client's own sum on screen.
+    func refreshWordCount() async {
+        let ids = draft.topicIDs.sorted()
+        chosenWordCount = nil
+        guard !ids.isEmpty, !draft.hasAllTopics else { return }
+        let collectionID = draft.collectionID
+        let count = try? await api.publicWordCount(collectionID: collectionID, topicIDs: ids, locale: AppLanguage.active.uiLocale)
+        // The learner may have chosen again while this was in flight.
+        guard !Task.isCancelled, draft.collectionID == collectionID, draft.topicIDs.sorted() == ids else { return }
+        chosenWordCount = count ?? nil
+    }
+
+    /// The collection step loads the catalog when it appears (`loadCatalog()`).
+    func begin() { step = .collection }
 
     func openSignIn() { isSigningIn = true }
 
@@ -56,7 +83,6 @@ final class OnboardingStore {
         step = .welcome
         isSigningIn = false
         level = nil
-        freeMaxTopics = nil
         errorMessage = nil
         draft = plan.current
     }
@@ -70,15 +96,20 @@ final class OnboardingStore {
     }
 
     func back() {
-        // The placement test is a detour off the level step, not a stop on the way back.
-        if step == .collection {
-            step = .level
+        // Topics and level are alternatives after the collection; the routine follows whichever was asked.
+        switch step {
+        case .topics:
+            step = .collection
             return
-        }
-        // Resumed after a relaunch, the catalog isn't loaded; the level step's Continue loads it.
-        if step == .account, draft.collection == nil {
-            step = .level
+        case .routine:
+            step = asksLevel ? .level : .topics
             return
+        // Resumed after a relaunch, the catalog isn't loaded; the collection step loads it.
+        case .account where draft.collection == nil:
+            step = .collection
+            return
+        default:
+            break
         }
         guard let previous = Step(rawValue: step.rawValue - 1) else { return }
         step = previous
@@ -92,7 +123,7 @@ final class OnboardingStore {
 
     func acceptPlacement(_ result: PlacementResult) async {
         adoptPlacement(result)
-        await continueToCollection()
+        continueToRoutine()
     }
 
     /// Back to the level grid: the test had no content or failed, or the learner disagrees with its result.
@@ -107,24 +138,37 @@ final class OnboardingStore {
     }
 
     /// Loads the catalog from the public route, which works with or without an account. Nothing is saved yet.
-    func continueToCollection() async {
-        guard level != nil else { return }
-        await save {
-            let catalog = try await self.api.publicCatalog(locale: AppLanguage.active.uiLocale)
+    func loadCatalog() async {
+        guard !isLoadingCatalog else { return }
+        isLoadingCatalog = true
+        catalogFailed = false
+        defer { isLoadingCatalog = false }
+        do {
+            let catalog = try await api.publicCatalog(locale: AppLanguage.active.uiLocale)
             guard !catalog.collections.isEmpty else { throw APIError.invalidResponse }
             TopicCatalog.update(with: catalog.collections)
-            self.freeMaxTopics = catalog.freeLimits?.maxTopics
-            if self.draft.collection == nil, let first = TopicCatalog.collections.first {
-                self.draft.collectionID = first.id
-                self.draft.topicIDs = []
+            hasLoadedCatalog = true
+            // The first collection (the one divided by level, when there is one) starts chosen.
+            if draft.collection == nil {
+                let first = TopicCatalog.collections.first { $0.isByLevel } ?? TopicCatalog.collections[0]
+                draft.selectCollection(first.id)
             }
-            self.step = .collection
+        } catch {
+            catalogFailed = true
+            errorMessage = error.asAPIError.userMessage
         }
     }
 
-    func continueToTopics() {
+    /// Collection → level (by-level collections) or topics (by-topic ones).
+    func continueFromCollection() {
         guard canContinueFromCollection else { return }
-        step = .topics
+        errorMessage = nil
+        step = asksLevel ? .level : .topics
+    }
+
+    func continueFromLevel() {
+        guard canContinueFromLevel else { return }
+        continueToRoutine()
     }
 
     func continueToRoutine() {
@@ -135,8 +179,8 @@ final class OnboardingStore {
 
     /// Keeps the choices on the device and shows the summary. Signed in already, the plan is sent first.
     func createFlow(isSignedIn: Bool) async {
-        guard let level, draft.isComplete else { return }
-        plan.savePending(PendingOnboarding(level: level, preferences: draft))
+        guard draft.isComplete, !asksLevel || level != nil else { return }
+        plan.savePending(PendingOnboarding(level: asksLevel ? level : nil, preferences: draft))
         if isSignedIn {
             if await submitPlan() { step = .ready }
         } else {
@@ -154,18 +198,14 @@ final class OnboardingStore {
     /// Sends level, scope and settings in that order, then saves the choices and schedules reminders.
     @discardableResult
     func submitPlan() async -> Bool {
-        guard let level, draft.isComplete else { return false }
+        guard draft.isComplete, !draft.isByLevel || level != nil else { return false }
         let draft = draft
+        let level = draft.isByLevel ? self.level : nil
         var sent = false
         await save {
-            do {
-                try await self.api.updateLevels(level)
-                try await self.api.updateScope(LearningScope(collectionId: draft.collectionID, topicIds: Array(draft.topicIDs)))
-            } catch let error as APIError where error.code == "FREE_TOPIC_LIMIT" {
-                // The cap changed between choosing and sending: the topics need choosing again.
-                self.step = .topics
-                throw error
-            }
+            // A topic-organised collection has no level to send.
+            if let level { try await self.api.updateLevels(level) }
+            try await self.api.updateScope(LearningScope(plan: draft))
             var settings = SettingsUpdate.sessionSize(draft)
             // Left out while it follows the new-word goal, so a backend without the field never sees it.
             if let reviews = draft.reviewsPerSession { settings.reviewsPerSession = .some(reviews) }
@@ -212,16 +252,13 @@ final class OnboardingStore {
         haptics.selectionChanged()
     }
 
-    /// False when the free plan's `limit` stopped the topic being added.
-    @discardableResult
-    func toggleTopic(_ id: String, limit: Int? = nil) -> Bool {
-        guard draft.toggleTopic(id, limit: limit) else { return false }
+    func toggleTopic(_ id: String) {
+        draft.toggleTopic(id)
         haptics.selectionChanged()
-        return true
     }
 
-    func toggleAllTopics(limit: Int? = nil) {
-        draft.toggleAllTopics(limit: limit)
+    func toggleAllTopics() {
+        draft.toggleAllTopics()
         haptics.selectionChanged()
     }
 

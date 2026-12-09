@@ -3,8 +3,6 @@ import SwiftUI
 /// Why the paywall opened; it picks the subtitle, so the learner sees the limit they just met.
 enum PaywallReason: Equatable {
     case general
-    /// Tried to choose more topics than the free plan allows.
-    case topics(max: Int)
     /// Tried to switch collection: the free plan keeps the first one saved (`FREE_COLLECTION_LOCKED`).
     case collection
     /// The free plan's new words are used up.
@@ -291,7 +289,6 @@ private struct PaywallCompareStep: View {
     private var reasonLine: LocalizedStringKey? {
         switch reason {
         case .general: nil
-        case .topics(let max): "The free plan includes \(max) topics. Upgrade to learn from every topic you like."
         case .collection: "The free plan keeps the first collection you chose. Upgrade to switch to any collection."
         case .words(let max): "You’ve learned your \(max) free words. Upgrade to keep learning new words."
         case .speaking: "Upgrade to get a pronunciation score and see how you said each syllable."
@@ -313,9 +310,9 @@ private struct PaywallCompareStep: View {
             Row(id: 0, title: "Daily lessons and reviews", free: true),
             Row(id: 1, title: "Unlimited new words", detail: limits.map { Text("Free: \($0.maxNewWords) words") }, free: false,
                 isReason: { if case .words = reason { true } else { false } }()),
-            // Scope: the free plan keeps one collection and `maxTopics` of its topics.
-            Row(id: 2, title: "Every collection and topic", detail: limits.map { Text("Free: 1 collection, \($0.maxTopics) topics") }, free: false,
-                isReason: { switch reason { case .topics, .collection: true; default: false } }()),
+            // Scope: the free plan keeps the one collection it started with.
+            Row(id: 2, title: "Every collection", detail: limits.map { _ in Text("Free: 1 collection") }, free: false,
+                isReason: reason == .collection),
             Row(id: 3, title: "Pronunciation score", detail: Text("For every syllable"), free: false, isReason: reason == .speaking),
         ]
         if (learner.profile?.features?.adEverySessions ?? 0) > 0 {
@@ -837,7 +834,6 @@ extension PaywallReason: Identifiable {
     var id: String {
         switch self {
         case .general: "general"
-        case .topics: "topics"
         case .collection: "collection"
         case .words: "words"
         case .speaking: "speaking"

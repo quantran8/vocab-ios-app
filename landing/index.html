@@ -16,6 +16,24 @@
 <meta property="og:image:alt" content="Syll: Learn the right words. Make them stick.">
 <meta name="twitter:card" content="summary_large_image">
 
+<script>
+/* Landing config, see docs/landing.md. Edit here, nowhere else.
+   prelaunch: an email waitlist instead of the store buttons (?prelaunch=1 / ?prelaunch=0 previews the other mode).
+   analytics: Plausible; domain = the site's name in Plausible, '' = this page's host; enabled: false sends nothing.
+   stores: the real store links; UTM tags are passed on to them. */
+window.SYLL_LANDING = {
+  prelaunch: true,
+  waitlistUrl: 'https://moneytogether.dpdns.org/service/vocab/v1/public/waitlist',
+  analytics: { enabled: true, domain: '' },
+  stores: { apple: '', appleProviderToken: '', google: '' },
+};
+(() => {
+  const q = new URLSearchParams(location.search).get('prelaunch');
+  if (q === '1' || q === '0') window.SYLL_LANDING.prelaunch = q === '1';
+  document.documentElement.dataset.launch = window.SYLL_LANDING.prelaunch ? 'prelaunch' : 'live';
+})();
+</script>
+
 <script src="https://cdn.tailwindcss.com/3.4.16"></script>
 <script>
 /* Colour ramps from Syll/DesignSystem/Tokens/Colors.swift (same config as design/ui-design-mockup/ui-mockup.html). */
@@ -105,6 +123,18 @@ tailwind.config = {
   .faq summary svg { @apply w-5 h-5 mt-[3px] flex-none text-ink-500 transition-transform; }
   .faq details[open] summary svg { @apply rotate-180; }
   .faq details p { @apply pb-[22px] text-ink-500; }
+
+  .wl-row { @apply flex gap-3 max-sm:flex-col; }
+  .wl-input { @apply h-[50px] min-w-0 flex-1 rounded-full bg-white px-[22px] text-[17px] text-ink-950 outline-none shadow-[inset_0_0_0_2px_theme(colors.ink.200)] placeholder:text-ink-400 focus:shadow-[inset_0_0_0_2px_theme(colors.blue.500)]; }
+  .wl-input[aria-invalid="true"] { @apply shadow-[inset_0_0_0_2px_theme(colors.coral.500)]; }
+  .wl-note { @apply mt-3 text-[15px] text-ink-500; }
+  .wl-msg { @apply mt-2 text-[15px] font-semibold text-coral-600; }
+  .wl-msg:empty { @apply hidden; }
+  .wl-done:not([hidden]) { @apply flex items-start gap-3 rounded-[20px] bg-white p-5 text-start text-ink-950 shadow-[inset_0_0_0_2px_theme(colors.ink.200)]; }
+  .wl-done-icon { @apply flex h-9 w-9 flex-none items-center justify-center rounded-full bg-green-500 text-white; }
+  .wl-done-icon svg { @apply h-5 w-5; }
+  .wl-again { @apply mt-1 text-[15px] font-semibold text-blue-600 underline underline-offset-2; }
+  .wl-dark .wl-msg { @apply text-white; }
 }
 </style>
 
@@ -257,6 +287,9 @@ tailwind.config = {
 .in-view:not(.shown) * { animation-play-state: paused !important; }
 #nav.scrolled { border-color: #E2E2E7; }
 
+/* Launch mode: html[data-launch] is set in <head>; each mode's own blocks carry data-only. */
+html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data-only="prelaunch"] { display: none !important; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 150ms !important; scroll-behavior: auto !important; }
   .in-view { opacity: 1; transform: none; }
@@ -314,7 +347,8 @@ tailwind.config = {
         <svg class="h-4 w-4 flex-none" aria-hidden="true"><use href="#i-globe"/></svg>
         <select id="langSel" class="max-w-[9.5rem] cursor-pointer appearance-none bg-transparent outline-none" data-i18n-aria="lang.label" aria-label="Language"></select>
       </label>
-      <a class="btn mb-[3px] min-h-10 px-[18px] text-[15px] shadow-[0_3px_0_theme(colors.ink.950)] max-sm:hidden" href="#get" data-i18n="nav.cta">Get it free</a>
+      <a class="btn mb-[3px] min-h-10 px-[18px] text-[15px] shadow-[0_3px_0_theme(colors.ink.950)] max-sm:hidden" href="#get" data-i18n="nav.cta" data-only="live" data-track="cta_click">Get it free</a>
+      <a class="btn mb-[3px] min-h-10 px-[18px] text-[15px] shadow-[0_3px_0_theme(colors.ink.950)] max-sm:hidden" href="#get" data-i18n="nav.ctaWait" data-only="prelaunch" data-track="cta_click">Join the waitlist</a>
     </div>
   </div>
 </nav>
@@ -325,12 +359,13 @@ tailwind.config = {
     <div>
       <h1 class="display isolate mb-5 leading-[1.16] text-[clamp(46px,6.4vw,76px)]" data-i18n-html="hero.h1">Learn the right words.<br><span class="hl">Make them stick.</span></h1>
       <p class="lead max-w-[32em] !text-ink-600" data-i18n="hero.lead">English vocabulary in a few minutes a day. The words you need, remembered, and spoken.</p>
-      <!-- TEMP: link App Store / Google Play -->
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a class="store store-apple" href="#" aria-label="App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small data-i18n="store.apple">Download on the</small><b>App Store</b></span></a>
-        <a class="store store-google" href="#" aria-label="Google Play"><svg aria-hidden="true"><use href="#i-gplay"/></svg><span><small data-i18n="store.google">Get it on</small><b>Google Play</b></span></a>
+      <div class="mt-8 flex flex-wrap gap-3" data-only="live">
+        <a class="store store-apple" href="#" aria-label="App Store" data-store="apple" data-place="hero"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small data-i18n="store.apple">Download on the</small><b>App Store</b></span></a>
+        <a class="store store-google" href="#" aria-label="Google Play" data-store="google" data-place="hero"><svg aria-hidden="true"><use href="#i-gplay"/></svg><span><small data-i18n="store.google">Get it on</small><b>Google Play</b></span></a>
       </div>
-      <p class="mt-3.5 flex items-center gap-2 text-[15px] text-ink-500"><i class="h-2 w-2 flex-none rounded-full bg-green-500"></i><span data-i18n="hero.avail">Free on iPhone and Android</span></p>
+      <p class="mt-3.5 flex items-center gap-2 text-[15px] text-ink-500" data-only="live"><i class="h-2 w-2 flex-none rounded-full bg-green-500"></i><span data-i18n="hero.avail">Free on iPhone and Android</span></p>
+      <div class="mt-8 max-w-[520px]" data-only="prelaunch" data-waitlist="hero"></div>
+      <p class="mt-3.5 flex items-center gap-2 text-[15px] text-ink-500" data-only="prelaunch"><i class="h-2 w-2 flex-none rounded-full bg-sun-400"></i><span data-i18n="hero.soon">Coming soon to iPhone and Android</span></p>
     </div>
 
     <div class="relative flex min-w-0 flex-col items-center gap-3.5">
@@ -644,13 +679,15 @@ tailwind.config = {
 <section class="bg-gradient-to-br from-blue-500 to-blue-700 py-24 text-center text-white md:py-[120px]" id="get">
   <div class="wrap in-view">
     <div id="finalPet" class="mx-auto mb-4 aspect-[520/430] w-[200px]"></div>
-    <h2 class="h2" data-i18n="final.h2">Start remembering words today.</h2>
-    <p class="lead mx-auto mb-8 mt-4 max-w-[32em] !text-white/80" data-i18n="final.lead">Free. Your first lesson takes a few minutes.</p>
-    <!-- TEMP: link App Store / Google Play -->
-    <div class="flex flex-wrap justify-center gap-3">
-      <a class="store store-apple" href="#" aria-label="App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small data-i18n="store.apple">Download on the</small><b>App Store</b></span></a>
-      <a class="store store-google" href="#" aria-label="Google Play"><svg aria-hidden="true"><use href="#i-gplay"/></svg><span><small data-i18n="store.google">Get it on</small><b>Google Play</b></span></a>
+    <h2 class="h2" data-i18n="final.h2" data-only="live">Start remembering words today.</h2>
+    <p class="lead mx-auto mb-8 mt-4 max-w-[32em] !text-white/80" data-i18n="final.lead" data-only="live">Free. Your first lesson takes a few minutes.</p>
+    <h2 class="h2" data-i18n="final.h2Wait" data-only="prelaunch">Be the first to learn with Syll.</h2>
+    <p class="lead mx-auto mb-8 mt-4 max-w-[32em] !text-white/80" data-i18n="final.leadWait" data-only="prelaunch">Leave your email and we’ll let you know the day Syll launches. Free.</p>
+    <div class="flex flex-wrap justify-center gap-3" data-only="live">
+      <a class="store store-apple" href="#" aria-label="App Store" data-store="apple" data-place="final"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small data-i18n="store.apple">Download on the</small><b>App Store</b></span></a>
+      <a class="store store-google" href="#" aria-label="Google Play" data-store="google" data-place="final"><svg aria-hidden="true"><use href="#i-gplay"/></svg><span><small data-i18n="store.google">Get it on</small><b>Google Play</b></span></a>
     </div>
+    <div class="wl-dark mx-auto max-w-[520px] text-start" data-only="prelaunch" data-waitlist="final"></div>
   </div>
 </section>
 
@@ -711,6 +748,7 @@ tailwind.config = {
     document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n, { n: n.dataset.n }); });
     document.querySelectorAll('[data-i18n-html]').forEach(n => { n.innerHTML = t(n.dataset.i18nHtml); });
     document.querySelectorAll('[data-i18n-aria]').forEach(n => n.setAttribute('aria-label', t(n.dataset.i18nAria)));
+    document.querySelectorAll('[data-i18n-ph]').forEach(n => { n.placeholder = t(n.dataset.i18nPh); });
     listeners.forEach(f => f());
   }
   const sel = $('#langSel');
@@ -719,6 +757,138 @@ tailwind.config = {
     try { localStorage.setItem('syll-lang', sel.value); } catch (e) { /* storage blocked */ }
     applyLang(sel.value);
   });
+
+  /* =========================================================
+     Attribution, analytics, store links and the pre-launch waitlist. Settings: window.SYLL_LANDING in <head>.
+     ========================================================= */
+  const CFG = window.SYLL_LANDING;
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } },
+  };
+
+  // First touch: the UTM tags and referring site of the visit that brought someone here, kept 30 days.
+  const UTM_KEYS = ['source', 'medium', 'campaign', 'term', 'content'];
+  const ATTR_DAYS = 30;
+  const attribution = (() => {
+    const params = new URLSearchParams(location.search);
+    const utm = {};
+    UTM_KEYS.forEach(k => { const v = params.get(`utm_${k}`); if (v) utm[k] = v.slice(0, 100); });
+    let referrer;
+    try { const host = document.referrer && new URL(document.referrer).hostname; if (host && host !== location.hostname) referrer = host; } catch (e) { /* bad referrer */ }
+    const saved = store.get('syll-attr');
+    if (saved && Date.now() - saved.at < ATTR_DAYS * 864e5) return saved;
+    const fresh = { utm, referrer, at: Date.now() };
+    store.set('syll-attr', fresh);
+    return fresh;
+  })();
+
+  // Analytics: Plausible (cookieless, no consent banner). It reads UTM tags from the URL itself; ignores localhost.
+  const analytics = CFG.analytics || {};
+  if (analytics.enabled) {
+    window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
+    const script = el('script'); script.defer = true; script.src = 'https://plausible.io/js/script.js';
+    script.dataset.domain = analytics.domain || location.hostname;
+    document.head.append(script);
+  }
+  const track = (name, props = {}) => {
+    if (analytics.enabled) window.plausible(name, { props: { ...props, lang, mode: CFG.prelaunch ? 'prelaunch' : 'live' } });
+  };
+  sel.addEventListener('change', () => track('language_change', { to: sel.value }));
+  document.querySelectorAll('[data-track="cta_click"]').forEach(a => a.addEventListener('click', () => track('cta_click', { place: 'nav' })));
+
+  // Store links carry the campaign on: App Store as ct (needs the provider token), Google Play as an install referrer.
+  (function storeLinks() {
+    const s = CFG.stores || {};
+    const utm = attribution.utm;
+    const href = {
+      apple: s.apple && (() => {
+        const u = new URL(s.apple);
+        if (s.appleProviderToken && utm.campaign) { u.searchParams.set('pt', s.appleProviderToken); u.searchParams.set('ct', utm.campaign.slice(0, 40)); u.searchParams.set('mt', '8'); }
+        return u.href;
+      })(),
+      google: s.google && (() => {
+        const u = new URL(s.google);
+        const ref = UTM_KEYS.filter(k => utm[k]).map(k => `utm_${k}=${encodeURIComponent(utm[k])}`).join('&');
+        if (ref) u.searchParams.set('referrer', ref);
+        return u.href;
+      })(),
+    };
+    document.querySelectorAll('[data-store]').forEach(a => {
+      if (href[a.dataset.store]) { a.href = href[a.dataset.store]; a.rel = 'noopener'; }
+      a.addEventListener('click', () => track('store_click', { store: a.dataset.store, place: a.dataset.place }));
+    });
+  })();
+
+  // Waitlist: one form per [data-waitlist] host; a signup turns both into the confirmation.
+  (function waitlist() {
+    const hosts = [...document.querySelectorAll('[data-waitlist]')];
+    if (!hosts.length) return;
+    let joined = store.get('syll-waitlist');
+    const views = hosts.map((host, i) => {
+      const place = host.dataset.waitlist;
+      host.innerHTML = `
+        <form class="wl" novalidate>
+          <div class="wl-row">
+            <input class="wl-input" type="email" name="email" autocomplete="email" inputmode="email" required maxlength="254"
+              id="wl-email-${i}" data-i18n-aria="wl.email" data-i18n-ph="wl.placeholder" aria-describedby="wl-msg-${i}">
+            <button class="btn !mb-0 shrink-0" type="submit" data-i18n="wl.submit"></button>
+          </div>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] h-px w-px opacity-0">
+          <p class="wl-msg" id="wl-msg-${i}" role="alert"></p>
+          <p class="wl-note" data-i18n="wl.note"></p>
+        </form>
+        <div class="wl-done" hidden>
+          <span class="wl-done-icon">${icon('i-check')}</span>
+          <div role="status">
+            <p class="text-[19px] font-bold" data-i18n="wl.doneTitle"></p>
+            <p class="text-ink-600 wl-done-body"></p>
+            <button class="wl-again" type="button" data-i18n="wl.again"></button>
+          </div>
+        </div>`;
+      const form = $('form', host), input = $('input[type=email]', host), button = $('button[type=submit]', host);
+      const msg = $('.wl-msg', host), done = $('.wl-done', host);
+      let started = false, busy = false;
+      const setMsg = key => { msg.textContent = key ? t(key) : ''; msg.dataset.key = key || ''; input.setAttribute('aria-invalid', key === 'wl.invalid' ? 'true' : 'false'); };
+      input.addEventListener('focus', () => { if (!started) { started = true; track('waitlist_start', { place }); } });
+      input.addEventListener('input', () => { if (msg.dataset.key) setMsg(null); });
+      $('.wl-again', host).addEventListener('click', () => { joined = null; store.set('syll-waitlist', null); render(); views[i].input.focus(); });
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (busy) return;
+        const email = input.value.trim();
+        if (!email || !input.checkValidity()) { setMsg('wl.invalid'); input.focus(); return; }
+        busy = true; button.disabled = true; button.textContent = t('wl.sending'); setMsg(null);
+        let reason = 'network';
+        try {
+          const res = await fetch(CFG.waitlistUrl, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, locale: lang, utm: attribution.utm, referrer: attribution.referrer, website: form.website.value || undefined }),
+          });
+          reason = res.ok ? null : res.status === 429 ? 'rate' : res.status === 400 ? 'invalid' : 'network';
+        } catch (err) { /* offline or blocked */ }
+        busy = false; button.disabled = false; button.textContent = t('wl.submit');
+        if (reason) { setMsg(`wl.${reason}`); track('waitlist_error', { place, reason }); return; }
+        joined = email; store.set('syll-waitlist', email);
+        track('waitlist_join', { place });
+        render();
+      });
+      return { form, input, done, msg, body: $('.wl-done-body', host) };
+    });
+    function render() {
+      views.forEach(v => {
+        v.form.hidden = !!joined; v.done.hidden = !joined;
+        if (joined) {
+          // The email is user input: built as text nodes, never as HTML.
+          const [before, after = ''] = t('wl.doneBody').split('{email}');
+          const b = el('b'); b.textContent = joined;
+          v.body.replaceChildren(before, b, after);
+        }
+        if (v.msg.dataset.key) v.msg.textContent = t(v.msg.dataset.key);
+      });
+    }
+    listeners.push(render);
+  })();
 
   /* =========================================================
      Syllie, live from assets/syllie.riv (the file the app ships). Names mirror SyllieView.swift.

@@ -1,6 +1,6 @@
 # Challenge Map / Match Madness: ghi chú phía iOS
 
-*Cập nhật: 30/11/2026. Từ 11/11 tới nay backend không đổi luật Challenge; phía iOS chỉ đổi thư mục `VocabFlow/` → `Syll/`.*
+*Cập nhật: 10/12/2026. Thay đổi luật duy nhất từ 11/11: luật nạp ô `staggered` (05/12/2026, mục "Luật nạp ô" bên dưới).*
 
 Client iOS bám theo **code backend** (`vocab-backend/src/modules/challenge/`) và mục 12 của `vocab-backend/docs/FRONTEND_FLOW.md`. Hai file spec `SYLL_MATCH_MADNESS_FRONTEND_SPEC.md` / `SYLL_MATCH_MADNESS_BACKEND_SPEC.md` chỉ dùng tham khảo: chỗ nào khác code backend thì theo code backend.
 
@@ -9,7 +9,7 @@ Client iOS bám theo **code backend** (`vocab-backend/src/modules/challenge/`) v
 | File | Vai trò |
 |---|---|
 | `Syll/Domain/Challenge/ChallengeMapModels.swift` | Model của `GET /v1/me/challenge-map`, tóm tắt cho thẻ Home |
-| `Syll/Domain/Challenge/ChallengeRunModels.swift` | Plan, body commit, response commit, status, mã lỗi |
+| `Syll/Domain/Challenge/ChallengeRunModels.swift` | Plan (kèm `refill`), body tạo run (`boardRefills`), body commit, response commit, status, mã lỗi |
 | `Syll/Domain/Challenge/MatchMadnessEngine.swift` | Lõi game (pure), phải giống hệt `Board` / `replay` của backend |
 | `Syll/Domain/Challenge/ChallengeBoardOrdering.swift` | Thứ tự cột theo SHA256, dùng chung với backend |
 | `Syll/Domain/Challenge/ChallengeBoardSlots.swift` | Vị trí thẻ trên màn hình (chỉ hiển thị, không ảnh hưởng commit) |
@@ -17,7 +17,7 @@ Client iOS bám theo **code backend** (`vocab-backend/src/modules/challenge/`) v
 | `Syll/Features/Challenge/ChallengeMapStore.swift` | Tải và làm mới map |
 | `Syll/Features/Challenge/ChallengeMapView.swift`, `ChallengeLevelSheet.swift`, `ChallengeHomeCard.swift` | Map, sheet của level, thẻ Home (thẻ hiện không được đặt ở đâu) |
 | `Syll/Features/Challenge/MatchMadnessGameView.swift`, `ChallengeComponents.swift`, `ChallengeResultsView.swift` | Màn Start, màn chơi, thẻ nối cặp, kết quả |
-| `SyllTests/MatchMadnessBackendParityTests.swift` | Fixture sinh từ chính code backend |
+| `SyllTests/MatchMadnessBackendParityTests.swift` | Fixture chép từ `vocab-backend/test/fixtures/match-madness-replay.json` (một run `together`, một run `staggered`) |
 
 ## Các chỗ đã lệch và đã sửa (10/11/2026)
 
@@ -42,18 +42,28 @@ Cách iOS xử lý một số trường hợp:
 - Bấm thoát khi đã hết giờ: gửi `time_up`, không gửi `quit`.
 - POST tạo run, start và quit gửi body `{}`.
 
+## Luật nạp ô: `together` và `staggered` (05/12/2026)
+
+Contract: `vocab-backend/docs/FRONTEND_FLOW.md` §12.2–12.3, `DECISIONS.md` dòng "Board refill".
+
+- Cột từ và cột nghĩa giữ riêng trong engine (`wordPairIDs` / `meaningPairIDs`); chỉ cặp có cả hai thẻ trên bàn (`matchablePairIDs`) mới nối được.
+- **`together`** (luật cũ): sau mỗi cặp đúng, đặt cả hai thẻ của một cặp mới, nên hai thẻ vừa hiện luôn là một cặp và người chơi nối được mà không cần đọc.
+- **`staggered`**: sau mỗi cặp đúng, trước hết đặt nốt thẻ còn thiếu của cặp đang hiện một nửa, rồi mỗi cột còn chỗ nhận một thẻ của một cặp mới **khác nhau**. Hai thẻ vừa hiện không bao giờ là một cặp (trừ bàn đầu và khi bàn trống, nạp như bàn đầu). Chọn thẻ chưa có cặp trên bàn vẫn được, nhưng nối nó là **sai**.
+- iOS gửi `boardRefills: ["together", "staggered"]` (`ChallengeBoardRefill.supported`) khi tạo run. Server chỉ phát `staggered` cho client liệt kê nó và level có `visiblePairs >= 3`; plan thiếu `refill` là `together`. `policyVersion` hiện là `match-madness-trial-v2`.
+- Practice Lab (`startSandbox`) dùng `staggered`. Puzzle Challenge (chặng nối) cũng nạp ô theo `staggered` nhưng chỉ phía client: backend của puzzle chỉ kiểm hai thẻ còn chưa nối (xem `docs/daily-challenge.md`).
+
 ## Bảng trên màn hình khác thứ tự của engine
 
 Sau mỗi lần nối đúng, `MatchMadnessEngine` xếp lại cả hai cột theo `ChallengeBoardOrdering`, đúng như `Board` của backend; `MatchMadnessBackendParityTests` kiểm tra điều này. Màn hình **không** vẽ theo thứ tự đó, vì cả bảng xáo lại sau mỗi cặp làm người chơi mất chỗ nhìn:
 
-- `ChallengeBoardSlots.reconcile` giữ mỗi thẻ ở một ô cố định. Thẻ mới vào ô vừa trống (ưu tiên từ trên xuống). Hết cặp để lấp thì ô để trống, các thẻ bên dưới không dịch lên.
+- `ChallengeBoardSlots.reconcile` giữ mỗi thẻ ở một ô cố định. Thẻ mới vào ô vừa trống (ưu tiên từ trên xuống). Hết cặp để lấp thì ô để trống, các thẻ bên dưới không dịch lên. Với `staggered`, một ô có thể trống tới lần nối kế tiếp.
 - Cặp vừa đúng giữ trạng thái Đúng trong `MotionTokens.matchCorrectHold` (0,3 s, không chạm được), rồi mờ đi (`matchFadeOut`). Cặp mới hiện dần (`matchFadeIn`). Trong lúc đó vẫn nối được cặp khác.
 - An toàn với backend vì event commit chỉ chứa `wordTileId` / `meaningTileId`, không có vị trí. **Không** sửa engine để đổi bố cục: lệch replay là `422`.
 
 ## Kiểm tra lại khi backend đổi
 
 1. So `src/modules/challenge/` (đặc biệt `domain/match-madness.ts`, `services/challenge-run.service.ts`, `domain/challenge-map.ts`) với các file model và `MatchMadnessEngine` phía iOS.
-2. Tạo lại fixture của `MatchMadnessBackendParityTests` bằng cách chạy `Board` / `replay` của backend với `vocab-backend/node_modules/.bin/tsx`. Fixture hiện tại là một plan level 3 (16 lượt, 12 nghĩa, 4 nghĩa lặp) có một lần nối sai; backend chấm đạt 3 sao.
+2. Chép lại `vocab-backend/test/fixtures/match-madness-replay.json` (sinh từ chính code server, có cả hai luật nạp ô: thứ tự cột sau mỗi cặp đúng, events, kết quả) vào fixture của `MatchMadnessBackendParityTests`.
 3. Chạy `MatchMadnessEngineTests`, `MatchMadnessBackendParityTests`, `ChallengeRunStoreTests`.
 
 ## Việc chờ backend đã xong (11/11/2026)

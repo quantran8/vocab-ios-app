@@ -2647,7 +2647,7 @@ function obPlacementResult() {
     <div class="mt-1 text-[96px] font-black tracking-[-4px] leading-none">B1</div>
     <div class="mt-2 text-[20px] font-bold">Trung cấp</div>
     <p class="mt-2 text-[15px] text-ink-600">${lvTopics(LEVELS[2])}</p>
-    <span class="mt-6 pill h-8 px-4 text-[14px] bg-ink-100 text-ink-700 tabular-nums">Đúng 14/20 câu</span>
+    <span class="mt-6 pill h-8 px-4 text-[14px] bg-ink-100 text-ink-700 tabular-nums">Đúng 14/16 câu</span>
     <p class="mt-6 text-[15px] text-ink-700 leading-snug">Từ mới sẽ bắt đầu gần mức B1.</p>
   </div>
   <div class="px-6 pt-4 pb-safe space-y-3"><button class="btn btn-ink">Dùng trình độ này</button><button class="btn btn-line">Tự chọn trình độ khác</button></div>`;
@@ -3759,7 +3759,7 @@ document.getElementById('flows').innerHTML = [
     ]),
     go('Chạm Làm bài kiểm tra'),
     frame('0b.3a', 'Bài kiểm tra trình độ', obPlacementQuestion(), [
-      'Vùng luyện tập: khung ✕ + thanh tiến độ, thẻ đáp án có cạnh dày như bài tập (không có panel đúng/sai, backend chấm cuối bài).',
+      'Vùng luyện tập: khung ✕ + thanh tiến độ, thẻ đáp án có cạnh dày như bài tập (không có panel đúng/sai). App tự chấm và dừng ngay khi người học trượt một level (4 câu mỗi level, sai câu thứ hai), nên bài thường kết thúc trước khi thanh tiến độ đầy.',
       '"Bỏ qua" (viền phẳng, không cạnh dày) và "Tiếp" (Ink) cạnh nhau; câu cuối là "Xem kết quả". Lời nhắc đừng đoán nằm ngay trên hai nút.',
       '✕ mở sheet "Rời bài kiểm tra?" như Rời buổi học (1.11).',
     ]),
@@ -3768,7 +3768,7 @@ document.getElementById('flows').innerHTML = [
       'Mã trình độ lớn + tên tiếng Việt + dòng chủ đề cùng nội dung với 0b.3, để người học biết B1 gồm những gì.',
       'Nhãn "Trình độ từ vựng của bạn" (bài kiểm tra chỉ hỏi nghĩa của từ; không bao giờ viết "Bạn đạt B1"). Một câu nói kết quả dùng để làm gì: "Từ mới sẽ bắt đầu gần mức B1." Chưa có trong app.',
       '"Dùng trình độ này" (Ink) đi tiếp sang Lịch học; "Tự chọn trình độ khác" (viền) về 0b.3 với B1 được chọn sẵn.',
-      'Đang tải / chấm bài: Syllie (hoạt ảnh tải) thay vòng quay. Lỗi tải: "Thử lại" + "Tự chọn trình độ".',
+      'Đang tải / lưu trình độ: Syllie (hoạt ảnh tải) thay vòng quay. Lỗi tải: "Thử lại" + "Tự chọn trình độ".',
     ]),
     spacer(),
     go('Từ 0b.4: chọn IELTS'),

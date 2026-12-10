@@ -158,8 +158,14 @@ struct ReviewPause: Decodable, Equatable {
 
 // MARK: - Placement test
 
-/// Always a text `select`. Unlike a practice task, option ids are UUID strings and there is no answer key:
-/// only the backend scores it. Questions and options keep the backend's order.
+/// The app grades the test itself (FRONTEND_FLOW §3). Questions and options keep the backend's order, easiest level first.
+struct PlacementTest: Decodable, Equatable {
+    /// The share of a level's questions needed to pass it.
+    let minCorrectRatio: Double
+    let questions: [PlacementQuestion]
+}
+
+/// Always a text `select`. Unlike a practice task, option ids are UUID strings.
 struct PlacementQuestion: Decodable, Equatable, Identifiable {
     struct Prompt: Decodable, Equatable {
         let text: String
@@ -173,28 +179,13 @@ struct PlacementQuestion: Decodable, Equatable, Identifiable {
     let id: String
     let prompt: Prompt
     let question: String?
+    let level: CEFRLevel
+    let correctOptionId: String
     let options: [Option]
 }
 
-struct PlacementAnswer: Encodable, Equatable {
-    let questionId: String
-    /// Nil means the learner skipped it because they don't know.
-    let optionId: String?
-
-    private enum CodingKeys: String, CodingKey {
-        case questionId, optionId
-    }
-
-    /// Spelled out because synthesized encoding would omit nil, and the contract sends an explicit null.
-    func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(questionId, forKey: .questionId)
-        try container.encode(optionId, forKey: .optionId)
-    }
-}
-
-/// From `me/placement-test` the backend has already saved this level; from the public scoring route it hasn't.
-struct PlacementResult: Decodable, Equatable {
+/// The counts cover the questions asked, which stop at the first level failed.
+struct PlacementResult: Equatable {
     let proficiencyLevel: CEFRLevel
     let correctCount: Int
     let totalCount: Int
@@ -555,15 +546,13 @@ protocol VocabAPI: Sendable {
     func profile() async throws -> UserProfile
     func updateLevels(_ level: CEFRLevel) async throws
     /// Empty when there isn't enough content yet; the learner then picks a level by hand.
-    func placementTest() async throws -> [PlacementQuestion]
-    func submitPlacementTest(_ answers: [PlacementAnswer]) async throws -> PlacementResult
+    func placementTest() async throws -> PlacementTest
     func updateSettings(_ settings: SettingsUpdate) async throws
     func updateScope(_ scope: LearningScope) async throws
     func catalog() async throws -> [CatalogCollection]
 
     // Onboarding before sign-up (FRONTEND_FLOW §3.1): no token, nothing saved.
-    func publicPlacementTest() async throws -> [PlacementQuestion]
-    func scorePlacementTest(_ answers: [PlacementAnswer]) async throws -> PlacementResult
+    func publicPlacementTest() async throws -> PlacementTest
     func publicCatalog(locale: String) async throws -> PublicCatalog
     /// The distinct words of the chosen topics (a word can sit in several, so chip counts can add up to more).
     /// Nil when this API can't count them.
@@ -772,13 +761,8 @@ struct LiveVocabAPI: VocabAPI {
         _ = try await client.sendRaw(request)
     }
 
-    func placementTest() async throws -> [PlacementQuestion] {
-        let response: PlacementTestResponse = try await client.send(get("me/placement-test"))
-        return response.questions
-    }
-
-    func submitPlacementTest(_ answers: [PlacementAnswer]) async throws -> PlacementResult {
-        try await client.send(try post("me/placement-test", PlacementSubmission(answers: answers)))
+    func placementTest() async throws -> PlacementTest {
+        try await client.send(get("me/placement-test"))
     }
 
     func updateSettings(_ settings: SettingsUpdate) async throws {
@@ -798,13 +782,8 @@ struct LiveVocabAPI: VocabAPI {
         return response.collections
     }
 
-    func publicPlacementTest() async throws -> [PlacementQuestion] {
-        let response: PlacementTestResponse = try await client.send(get("public/placement-test", requiresAuth: false))
-        return response.questions
-    }
-
-    func scorePlacementTest(_ answers: [PlacementAnswer]) async throws -> PlacementResult {
-        try await client.send(try post("public/placement-test/score", PlacementSubmission(answers: answers), requiresAuth: false))
+    func publicPlacementTest() async throws -> PlacementTest {
+        try await client.send(get("public/placement-test", requiresAuth: false))
     }
 
     func publicCatalog(locale: String) async throws -> PublicCatalog {
@@ -1140,14 +1119,6 @@ struct LiveVocabAPI: VocabAPI {
         let proficiencyLevel: CEFRLevel
     }
 
-    private struct PlacementTestResponse: Decodable {
-        let questions: [PlacementQuestion]
-    }
-
-    private struct PlacementSubmission: Encodable {
-        let answers: [PlacementAnswer]
-    }
-
     private struct CatalogResponse: Decodable {
         let collections: [CatalogCollection]
     }
@@ -1209,10 +1180,8 @@ struct OfflineVocabAPI: VocabAPI {
 
     func profile() async throws -> UserProfile { throw APIError.transport }
     func updateLevels(_ level: CEFRLevel) async throws {}
-    func placementTest() async throws -> [PlacementQuestion] { [] }
-    func submitPlacementTest(_ answers: [PlacementAnswer]) async throws -> PlacementResult { throw APIError.transport }
-    func publicPlacementTest() async throws -> [PlacementQuestion] { [] }
-    func scorePlacementTest(_ answers: [PlacementAnswer]) async throws -> PlacementResult { throw APIError.transport }
+    func placementTest() async throws -> PlacementTest { PlacementTest(minCorrectRatio: 1, questions: []) }
+    func publicPlacementTest() async throws -> PlacementTest { PlacementTest(minCorrectRatio: 1, questions: []) }
     func publicCatalog(locale: String) async throws -> PublicCatalog { PublicCatalog(collections: try await catalog()) }
     func updateSettings(_ settings: SettingsUpdate) async throws {}
     func updateScope(_ scope: LearningScope) async throws {}

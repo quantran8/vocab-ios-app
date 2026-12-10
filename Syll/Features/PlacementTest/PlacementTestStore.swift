@@ -1,9 +1,8 @@
 import Foundation
 import Observation
 
-/// Runs one placement test. Nothing is scored here and nothing is shown as right or wrong:
-/// the answers go up together at the end and the backend works out the level. It saves that level,
-/// except in onboarding, which runs before the account exists (`savesLevel: false`).
+/// Runs one placement test, graded here and never shown as right or wrong. It stops at the first level failed
+/// and saves the result, except in onboarding, which runs before the account exists (`savesLevel: false`).
 @Observable
 @MainActor
 final class PlacementTestStore {
@@ -14,8 +13,8 @@ final class PlacementTestStore {
         case noContent
         case loadFailed(String)
         case answering
-        case submitting
-        case submitFailed(String, canRetry: Bool)
+        case saving
+        case saveFailed(String, canRetry: Bool)
         case finished(PlacementResult)
     }
 
@@ -27,7 +26,11 @@ final class PlacementTestStore {
     var onPlaced: (() async -> Void)?
     private var savesLevel = true
 
-    private var answers: [PlacementAnswer] = []
+    private var minCorrectRatio = 1.0
+    private var passedLevel = CEFRLevel.a1
+    private var correctCount = 0
+    private var wrongInLevel = 0
+    private var result: PlacementResult?
     /// Bumped by every start and cancel, so an answer for an abandoned test is ignored.
     private var generation = 0
     private let api: VocabAPI
@@ -48,15 +51,19 @@ final class PlacementTestStore {
         generation += 1
         let generation = generation
         questions = []
-        answers = []
+        passedLevel = .a1
+        correctCount = 0
+        wrongInLevel = 0
+        result = nil
         index = 0
         selectedOptionID = nil
         stage = .loading
         return Task {
             do {
-                let questions = try await savesLevel ? api.placementTest() : api.publicPlacementTest()
+                let test = try await savesLevel ? api.placementTest() : api.publicPlacementTest()
                 guard generation == self.generation else { return }
-                self.questions = questions
+                questions = test.questions
+                minCorrectRatio = test.minCorrectRatio
                 stage = questions.isEmpty ? .noContent : .answering
             } catch {
                 guard generation == self.generation else { return }
@@ -82,7 +89,7 @@ final class PlacementTestStore {
         await record(optionID: selectedOptionID)
     }
 
-    /// Goes up as "don't know", which keeps a guess from placing the learner too high.
+    /// Counts as wrong, which keeps a guess from placing the learner too high.
     func skipQuestion() async {
         haptics.selectionChanged()
         await record(optionID: nil)
@@ -90,33 +97,46 @@ final class PlacementTestStore {
 
     private func record(optionID: String?) async {
         guard stage == .answering, let question = currentQuestion else { return }
-        answers.append(PlacementAnswer(questionId: question.id, optionId: optionID))
         selectedOptionID = nil
-        if isOnLastQuestion {
-            await submit()
+        if optionID == question.correctOptionId {
+            correctCount += 1
+        } else {
+            wrongInLevel += 1
+        }
+        let levelSize = questions.filter { $0.level == question.level }.count
+        let hasFailed = Double(levelSize - wrongInLevel) / Double(levelSize) < minCorrectRatio
+        if !hasFailed, isOnLastQuestion || questions[index + 1].level != question.level {
+            passedLevel = question.level
+            wrongInLevel = 0
+        }
+        if hasFailed || isOnLastQuestion {
+            await finish(PlacementResult(proficiencyLevel: passedLevel, correctCount: correctCount, totalCount: index + 1))
         } else {
             index += 1
         }
     }
 
-    func retrySubmit() async {
-        guard case .submitFailed(_, canRetry: true) = stage else { return }
-        await submit()
+    func retrySave() async {
+        guard case .saveFailed(_, canRetry: true) = stage, let result else { return }
+        await finish(result)
     }
 
-    private func submit() async {
+    private func finish(_ result: PlacementResult) async {
+        self.result = result
         let generation = generation
-        stage = .submitting
         do {
-            let result = try await savesLevel ? api.submitPlacementTest(answers) : api.scorePlacementTest(answers)
-            guard generation == self.generation else { return }
+            if savesLevel {
+                stage = .saving
+                try await api.updateLevels(result.proficiencyLevel)
+                guard generation == self.generation else { return }
+            }
             stage = .finished(result)
             haptics.success()
             if savesLevel { await onPlaced?() }
         } catch {
             guard generation == self.generation else { return }
             let failure = error.asAPIError
-            stage = .submitFailed(failure.userMessage, canRetry: failure.isRetryable)
+            stage = .saveFailed(failure.userMessage, canRetry: failure.isRetryable)
         }
     }
 }

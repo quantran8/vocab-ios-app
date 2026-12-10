@@ -4,63 +4,63 @@ import XCTest
 @MainActor
 final class PlacementTestStoreTests: XCTestCase {
     private let api = StubVocabAPI()
-    private let result = PlacementResult(proficiencyLevel: .b1, correctCount: 1, totalCount: 2)
 
-    private func question(_ id: String) -> PlacementQuestion {
+    /// Option "a" is the right one.
+    private func question(_ id: String, _ level: CEFRLevel) -> PlacementQuestion {
         PlacementQuestion(
             id: id,
             prompt: .init(text: "word-\(id)"),
             question: "?",
+            level: level,
+            correctOptionId: "\(id)-a",
             options: [.init(id: "\(id)-a", text: "a"), .init(id: "\(id)-b", text: "b")]
         )
+    }
+
+    private func level(_ level: CEFRLevel) -> [PlacementQuestion] {
+        (1...4).map { question("\(level.rawValue)-\($0)", level) }
     }
 
     private func makeStore() -> PlacementTestStore {
         PlacementTestStore(api: api, haptics: NoOpFeedback())
     }
 
-    private func answerAll(_ store: PlacementTestStore) async {
-        store.select("q1-b")
-        await store.confirmAnswer()
-        await store.skipQuestion()
-    }
-
-    private func startedStore() async -> PlacementTestStore {
-        api.placementQuestions = .success([question("q1"), question("q2")])
+    private func startedStore(savesLevel: Bool = true, levels: [CEFRLevel] = [.a1, .a2, .b1]) async -> PlacementTestStore {
+        api.placementQuestions = .success(levels.flatMap(level))
         let store = makeStore()
-        await store.start().value
+        await store.start(savesLevel: savesLevel).value
         return store
     }
 
-    func testDecodesQuestionsWithStringOptionIDsAndNoAnswerKey() throws {
-        let json = """
-        {"id":"q1","template":"select","variant":"gloss","prompt":{"type":"text","text":"clarify"},
-         "question":"Từ này có nghĩa là gì?","options":[{"id":"0190-a","text":"làm rõ"},{"id":"0190-b","text":"x"}]}
-        """
-        let question = try APIClient.decoder.decode(PlacementQuestion.self, from: Data(json.utf8))
-        XCTAssertEqual(question.prompt.text, "clarify")
-        XCTAssertEqual(question.options.map(\.id), ["0190-a", "0190-b"])
+    private func answer(_ store: PlacementTestStore, _ answers: [Bool]) async {
+        for isRight in answers {
+            guard let question = store.currentQuestion else { return }
+            store.select(isRight ? question.correctOptionId : "\(question.id)-b")
+            await store.confirmAnswer()
+        }
     }
 
-    func testASkippedQuestionIsSentAsAnExplicitNull() throws {
-        let answer = try PracticeFixtures.json(PlacementAnswer(questionId: "q1", optionId: nil)) as? [String: Any]
-        XCTAssertEqual(answer?["questionId"] as? String, "q1")
-        XCTAssertTrue(answer?["optionId"] is NSNull)
+    private func finished(_ level: CEFRLevel, _ correct: Int, of total: Int) -> PlacementTestStore.Stage {
+        .finished(PlacementResult(proficiencyLevel: level, correctCount: correct, totalCount: total))
+    }
+
+    func testDecodesTheTestWithItsAnswerKey() throws {
+        let json = """
+        {"minCorrectRatio":0.75,"questions":[{"id":"q1","template":"select","variant":"gloss",
+         "prompt":{"type":"text","text":"clarify"},"question":"Từ này có nghĩa là gì?","level":"B2",
+         "correctOptionId":"0190-a","options":[{"id":"0190-a","text":"làm rõ"},{"id":"0190-b","text":"x"}]}]}
+        """
+        let test = try APIClient.decoder.decode(PlacementTest.self, from: Data(json.utf8))
+        XCTAssertEqual(test.minCorrectRatio, 0.75)
+        XCTAssertEqual(test.questions.first?.level, .b2)
+        XCTAssertEqual(test.questions.first?.correctOptionId, "0190-a")
+        XCTAssertEqual(test.questions.first?.options.map(\.id), ["0190-a", "0190-b"])
     }
 
     func testStartShowsLoadingRightAway() {
         let store = makeStore()
         store.start()
         XCTAssertEqual(store.stage, .loading)
-    }
-
-    func testKeepsQuestionOrder() async {
-        api.placementQuestions = .success([question("q2"), question("q1")])
-        let store = makeStore()
-        await store.start().value
-        XCTAssertEqual(store.stage, .answering)
-        XCTAssertEqual(store.questions.map(\.id), ["q2", "q1"])
-        XCTAssertEqual(store.currentQuestion?.id, "q2")
     }
 
     func testNoQuestionsMeansNoContent() async {
@@ -85,81 +85,85 @@ final class PlacementTestStoreTests: XCTestCase {
 
     func testASecondConfirmDoesNotAnswerTheNextQuestion() async {
         let store = await startedStore()
-        store.select("q1-a")
+        store.select("A1-1-a")
         await store.confirmAnswer()
         await store.confirmAnswer()
         XCTAssertEqual(store.index, 1)
         XCTAssertNil(store.selectedOptionID)
     }
 
-    func testSkippingDiscardsTheSelection() async {
-        api.placementResults = [.success(result)]
+    func testTheSecondMissInALevelEndsTheTest() async {
         let store = await startedStore()
-        store.select("q1-a")
-        await store.skipQuestion()
-        XCTAssertEqual(store.index, 1)
-        XCTAssertNil(store.selectedOptionID)
-        await store.skipQuestion()
-        XCTAssertEqual(api.placementSubmissions.first, [
-            PlacementAnswer(questionId: "q1", optionId: nil),
-            PlacementAnswer(questionId: "q2", optionId: nil),
-        ])
+        await answer(store, [true, true, true, true])
+        await answer(store, [false])
+        XCTAssertEqual(store.stage, .answering)
+        await answer(store, [false])
+        XCTAssertEqual(store.stage, finished(.a1, 4, of: 6))
     }
 
-    func testSubmitsEveryQuestionInOrderOnce() async {
-        api.placementResults = [.success(result)]
+    func testOneMissStillPassesALevel() async {
         let store = await startedStore()
-        await answerAll(store)
-        XCTAssertEqual(api.placementSubmissions, [[
-            PlacementAnswer(questionId: "q1", optionId: "q1-b"),
-            PlacementAnswer(questionId: "q2", optionId: nil),
-        ]])
-        XCTAssertEqual(store.stage, .finished(result))
+        await answer(store, [true, true, true, false])
+        await answer(store, [false, false])
+        XCTAssertEqual(store.stage, finished(.a1, 3, of: 6))
+    }
+
+    func testSkippingCountsAsAMiss() async {
+        let store = await startedStore()
+        store.select("A1-1-a")
+        await store.skipQuestion()
+        XCTAssertNil(store.selectedOptionID)
+        await store.skipQuestion()
+        XCTAssertEqual(store.stage, finished(.a1, 0, of: 2))
+    }
+
+    func testPassingEveryLevelGivesTheTopOne() async {
+        let store = await startedStore()
+        await answer(store, Array(repeating: true, count: 12))
+        XCTAssertEqual(store.stage, finished(.b1, 12, of: 12))
+        XCTAssertEqual(api.levelUpdates, [.b1])
     }
 
     func testFinishingTellsTheAppALevelWasSaved() async {
-        api.placementResults = [.success(result)]
         let store = await startedStore()
         var notified = false
         store.onPlaced = { notified = true }
-        await answerAll(store)
+        await answer(store, [false, false])
         XCTAssertTrue(notified)
     }
 
-    func testARetriedSubmitResendsTheSameAnswers() async {
-        api.placementResults = [.failure(.transport), .success(result)]
+    func testAFailedSaveCanBeRetried() async {
+        api.levelError = .transport
         let store = await startedStore()
-        await answerAll(store)
-        XCTAssertEqual(store.stage, .submitFailed(APIError.transport.userMessage, canRetry: true))
-        await store.retrySubmit()
-        XCTAssertEqual(store.stage, .finished(result))
-        XCTAssertEqual(api.placementSubmissions.count, 2)
-        XCTAssertEqual(api.placementSubmissions[0], api.placementSubmissions[1])
+        await answer(store, [false, false])
+        XCTAssertEqual(store.stage, .saveFailed(APIError.transport.userMessage, canRetry: true))
+        api.levelError = nil
+        await store.retrySave()
+        XCTAssertEqual(store.stage, finished(.a1, 0, of: 2))
+        XCTAssertEqual(api.levelUpdates, [.a1])
     }
 
-    func testARejectedSubmitCannotBeRetried() async {
-        let rejected = APIError.server(status: 400, code: "VALIDATION_FAILED", message: "No valid question", retryable: false, requestID: nil)
-        api.placementResults = [.failure(rejected)]
+    func testARejectedSaveCannotBeRetried() async {
+        api.levelError = .server(status: 400, code: "VALIDATION_FAILED", message: "No", retryable: false, requestID: nil)
         let store = await startedStore()
-        await answerAll(store)
-        XCTAssertEqual(store.stage, .submitFailed("No valid question", canRetry: false))
-        await store.retrySubmit()
-        XCTAssertEqual(api.placementSubmissions.count, 1)
+        await answer(store, [false, false])
+        XCTAssertEqual(store.stage, .saveFailed("No", canRetry: false))
+        api.levelError = nil
+        await store.retrySave()
+        XCTAssertTrue(api.levelUpdates.isEmpty)
     }
 
     func testRetakingStartsFresh() async {
-        api.placementResults = [.success(result), .success(result)]
         let store = await startedStore()
-        await answerAll(store)
+        await answer(store, [true, true, true, true, false, false])
         await store.start().value
-        XCTAssertEqual(store.stage, .answering)
         XCTAssertEqual(store.index, 0)
-        await answerAll(store)
-        XCTAssertEqual(api.placementSubmissions[1].count, 2, "The first run's answers are gone")
+        await answer(store, [false, false])
+        XCTAssertEqual(store.stage, finished(.a1, 0, of: 2))
     }
 
     func testAnAnswerForACancelledTestIsIgnored() async {
-        api.placementQuestions = .success([question("q1")])
+        api.placementQuestions = .success(level(.a1))
         let store = makeStore()
         let release = AsyncStream<Void>.makeStream()
         api.onPlacementTest = {
@@ -173,18 +177,14 @@ final class PlacementTestStoreTests: XCTestCase {
         XCTAssertTrue(store.questions.isEmpty)
     }
 
-    func testOnboardingRunsOnThePublicRoutesAndSavesNothing() async {
-        api.placementQuestions = .success([question("q1"), question("q2")])
-        api.placementResults = [.success(result)]
-        let store = makeStore()
+    func testOnboardingRunsOnThePublicRouteAndSavesNothing() async {
         var placed = false
+        let store = await startedStore(savesLevel: false)
         store.onPlaced = { placed = true }
-        await store.start(savesLevel: false).value
-        await answerAll(store)
-        XCTAssertEqual(store.stage, .finished(result))
+        await answer(store, [false, false])
+        XCTAssertEqual(store.stage, finished(.a1, 0, of: 2))
         XCTAssertEqual(api.publicPlacementCalls, 1)
-        XCTAssertEqual(api.scoredSubmissions.count, 1)
-        XCTAssertTrue(api.placementSubmissions.isEmpty)
+        XCTAssertTrue(api.levelUpdates.isEmpty)
         XCTAssertFalse(placed, "Nothing was saved, so nothing has to catch up")
     }
 }

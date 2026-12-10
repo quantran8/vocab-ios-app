@@ -72,9 +72,8 @@ final class StubVocabAPI: VocabAPI, @unchecked Sendable {
     private(set) var commitBodies: [Data] = []
     private(set) var planRequests: [PlanRequest] = []
     var placementQuestions: Result<[PlacementQuestion], APIError> = .success([])
-    var placementResults: [Result<PlacementResult, APIError>] = []
+    var levelError: APIError?
     var onPlacementTest: (() async -> Void)?
-    private(set) var placementSubmissions: [[PlacementAnswer]] = []
     var catalogCollections: [CatalogCollection] = []
     var storedProfile: UserProfile?
     /// Answers `journey(historyLimit:before:)`, keyed by `before` (nil for the first page).
@@ -113,14 +112,13 @@ final class StubVocabAPI: VocabAPI, @unchecked Sendable {
         guard let storedProfile else { throw APIError.transport }
         return storedProfile
     }
-    func updateLevels(_ level: CEFRLevel) async throws { levelUpdates.append(level) }
-    func placementTest() async throws -> [PlacementQuestion] {
-        await onPlacementTest?()
-        return try placementQuestions.get()
+    func updateLevels(_ level: CEFRLevel) async throws {
+        if let levelError { throw levelError }
+        levelUpdates.append(level)
     }
-    func submitPlacementTest(_ answers: [PlacementAnswer]) async throws -> PlacementResult {
-        placementSubmissions.append(answers)
-        return try placementResults.removeFirst().get()
+    func placementTest() async throws -> PlacementTest {
+        await onPlacementTest?()
+        return PlacementTest(minCorrectRatio: 0.75, questions: try placementQuestions.get())
     }
     private(set) var settingsUpdates: [SettingsUpdate] = []
     func updateSettings(_ settings: SettingsUpdate) async throws { settingsUpdates.append(settings) }
@@ -134,15 +132,10 @@ final class StubVocabAPI: VocabAPI, @unchecked Sendable {
     var freeLimits: PublicCatalog.FreeLimits?
     private(set) var publicCatalogLocales: [String] = []
     private(set) var publicPlacementCalls = 0
-    private(set) var scoredSubmissions: [[PlacementAnswer]] = []
-    func publicPlacementTest() async throws -> [PlacementQuestion] {
+    func publicPlacementTest() async throws -> PlacementTest {
         publicPlacementCalls += 1
         await onPlacementTest?()
-        return try placementQuestions.get()
-    }
-    func scorePlacementTest(_ answers: [PlacementAnswer]) async throws -> PlacementResult {
-        scoredSubmissions.append(answers)
-        return try placementResults.removeFirst().get()
+        return PlacementTest(minCorrectRatio: 0.75, questions: try placementQuestions.get())
     }
     func publicCatalog(locale: String) async throws -> PublicCatalog {
         publicCatalogLocales.append(locale)

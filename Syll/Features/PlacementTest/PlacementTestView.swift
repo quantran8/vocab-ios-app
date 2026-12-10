@@ -43,13 +43,13 @@ struct PlacementTestView: View {
             if let question = store.currentQuestion {
                 PlacementQuestionScreen(question: question, onLeave: leave)
             }
-        case .submitting:
+        case .saving:
             StatusScreen(title: "Working out your level", isBusy: true, showsFlyingSyllie: true)
-        case .submitFailed(let message, let canRetry):
+        case .saveFailed(let message, let canRetry):
             StatusScreen(title: "Couldn’t get your result", message: Text(verbatim: message), art: .crashedPlane) {
                 if canRetry {
                     PrimaryButton(title: "Try again") {
-                        Task { await store.retrySubmit() }
+                        Task { await store.retrySave() }
                     }
                 }
                 SecondaryButton(title: "Choose my level") { onChooseLevel(nil) }

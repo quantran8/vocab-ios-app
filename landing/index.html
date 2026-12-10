@@ -103,6 +103,13 @@ tailwind.config = {
   .opt-ok { @apply border-green-500 bg-green-50 text-green-800 shadow-[0_3px_0_theme(colors.green.200)]; }
   .opt-off { @apply border-ink-200 bg-white text-ink-400 shadow-[0_3px_0_theme(colors.ink.200)]; }
 
+  /* Hero demo (heroDemo below): the app's tiles and the labels under the phone */
+  .cap { @apply grid gap-1.5 text-start; }
+  .cap-seg { @apply block h-1.5 overflow-hidden rounded-full bg-ink-200; }
+  .cap-seg i { @apply block h-full w-full origin-left bg-blue-500 rtl:origin-right; transform: scaleX(0); }
+  .cap-name { @apply truncate text-[13px] font-bold text-ink-400 transition-colors; }
+  .cap.on .cap-name { @apply text-ink-950; }
+
   /* Floating notes beside the phone (wide screens only) */
   .float { @apply absolute z-[2] hidden xl:flex items-center gap-2.5 whitespace-nowrap rounded-2xl bg-white py-2 ps-2 pe-3.5 text-[15px] font-bold shadow-[0_18px_40px_-16px_rgba(19,18,23,.35),0_0_0_1px_rgba(19,18,23,.05)] animate-bob; }
   .float i { @apply grid place-items-center w-8 h-8 rounded-[10px] text-white; }
@@ -125,7 +132,7 @@ tailwind.config = {
   .faq details p { @apply pb-[22px] text-ink-500; }
 
   .wl-row { @apply flex gap-3 max-sm:flex-col; }
-  .wl-input { @apply h-[50px] min-w-0 flex-1 rounded-full bg-white px-[22px] text-[17px] text-ink-950 outline-none shadow-[inset_0_0_0_2px_theme(colors.ink.200)] placeholder:text-ink-400 focus:shadow-[inset_0_0_0_2px_theme(colors.blue.500)]; }
+  .wl-input { @apply h-[50px] min-w-0 flex-1 max-sm:flex-none rounded-full bg-white px-[22px] text-[17px] text-ink-950 outline-none shadow-[inset_0_0_0_2px_theme(colors.ink.200)] placeholder:text-ink-400 focus:shadow-[inset_0_0_0_2px_theme(colors.blue.500)]; }
   .wl-input[aria-invalid="true"] { @apply shadow-[inset_0_0_0_2px_theme(colors.coral.500)]; }
   .wl-note { @apply mt-3 text-[15px] text-ink-500; }
   .wl-msg { @apply mt-2 text-[15px] font-semibold text-coral-600; }
@@ -135,6 +142,7 @@ tailwind.config = {
   .wl-done-icon svg { @apply h-5 w-5; }
   .wl-again { @apply mt-1 text-[15px] font-semibold text-blue-600 underline underline-offset-2; }
   .wl-dark .wl-msg { @apply text-white; }
+  .wl-dark .wl-note { @apply text-white/80; }
 }
 </style>
 
@@ -224,55 +232,33 @@ tailwind.config = {
 @keyframes pzFlipIn { to { transform: scaleX(1); } }
 @keyframes pzRing { 25% { opacity: 1; } to { opacity: 0; } }
 
-/* Year in Review story (yearStory below): pages swap in place; entrances replay each time a page opens (.ys-run). */
-.ys-page { opacity: 0; transition: opacity 250ms ease; }
-.ys-page.on { opacity: 1; z-index: 1; }
+/* Hero demo scenes: one at a time, cross-faded; tiles recolour like the app's (TILE in ui-mockup.html). */
+.scene { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; transition: opacity 300ms ease; }
+.scene.on { opacity: 1; z-index: 1; }
+.tile { display: grid; place-items: center; text-align: center; border: 2px solid #E2E2E7; border-radius: 16px; background: #fff; box-shadow: 0 3px 0 #E2E2E7; }
+.tile.sel { border-color: #3E68DB; background: #EEF3FD; color: #28449E; box-shadow: 0 3px 0 #BACCF6; }
+.tile.ok { border-color: #2BC86A; background: #EAFBF1; color: #12673A; box-shadow: 0 3px 0 #A0EABE; }
+.tile.off { color: #A3A3AE; }
+.tile.gone { opacity: 0; }
+.tile.hole { border-color: transparent; background: #EFEFF2; box-shadow: none; color: transparent; }
+.tile, .key-btn { transition: background-color 150ms, border-color 150ms, color 150ms, opacity 250ms, box-shadow 120ms ease-out, transform 120ms ease-out; }
+/* A tap (MotionTokens.press): the face sinks onto its depth edge. */
+.tile.down { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
+.key-btn.down { transform: translateY(4px); box-shadow: 0 0 0 transparent !important; }
+.spk.down { transform: translateY(5px); }
+/* Speaker playing: waves 1 → 2 → 3 → 1 … (280 ms a step, SpeakerWaveIcon / MotionTokens.speakerWaveStep); at rest all three show. */
+@keyframes wave2 { 0%, 33.3% { opacity: 0; transform: scale(.7); } 33.4%, 100% { opacity: 1; transform: none; } }
+@keyframes wave3 { 0%, 66.6% { opacity: 0; transform: scale(.7); } 66.7%, 100% { opacity: 1; transform: none; } }
+.spk path { transform-origin: 11px 12px; }
+.spk.playing .w2 { animation: wave2 .84s infinite; }
+.spk.playing .w3 { animation: wave3 .84s infinite; }
+.cel-pop { opacity: 0; transform: translateY(10px) scale(.96); transition: opacity 350ms ease, transform 350ms cubic-bezier(.2,.8,.2,1); }
+.show .cel-pop { opacity: 1; transform: none; }
+
+/* Year in Review stamp set (yearStamps below) */
 .yr-card { position: relative; width: 252px; height: 448px; padding: 16px; border-radius: 16px; overflow: hidden; background: #F5F0E6 repeating-linear-gradient(0deg, transparent 0 27px, rgba(60,45,20,.05) 27px 28px); box-shadow: 0 12px 30px -6px rgba(60,45,20,.45); }
 .yr-stamp { position: relative; filter: drop-shadow(0 1px 1.5px rgba(60,45,20,.3)); }
 .yr-stamp svg { position: absolute; inset: 0; }
-.ys-cb-page { background: #EAFBF1; }
-.ys-cb-face { background: #EAFBF1; border-color: #2BC86A; box-shadow: 0 5px 0 #A0EABE; color: #12673A; }
-.ys-ring { stroke-dashoffset: var(--off); }
-#ysList.live .ys-c { cursor: pointer; transition: opacity 300ms ease; }
-#ysList.live .ys-c:not(.on) { opacity: .45; }
-.ys-run .ys-rise { animation: ysRise 550ms cubic-bezier(.2,.8,.2,1) var(--d, 0ms) both; }
-.ys-run .ys-pop { animation: ysPop 500ms cubic-bezier(.3,.7,.4,1) var(--d, 0ms) both; }
-.ys-run .ys-fade { animation: ysFade 600ms ease var(--d, 0ms) both; }
-.ys-run .ys-grow { transform-origin: bottom; animation: ysGrow 700ms cubic-bezier(.2,.8,.2,1) var(--d, 0ms) both; }
-.ys-run .ys-strike { animation: ysStrike 450ms cubic-bezier(.3,.7,.4,1) var(--d, 0ms) both; }
-.ys-run .ys-slam { animation: ysSlam 600ms cubic-bezier(.3,.7,.4,1) var(--d, 0ms) both; }
-.ys-run .ys-ring { animation: ysRing 1.3s cubic-bezier(.2,.8,.2,1) 1.9s both; }
-.ys-float { animation: ysFloat var(--t, 6s) ease-in-out infinite; }
-.ys-pulse { animation: ysPulse 2s ease-out infinite; }
-/* Comeback word: four misses shake the Coral tile, the last answer flips it Green and the page follows (YearComebackPage). */
-.ys-run.ys-cb-page { animation: ysCbPage 4s linear both; }
-.ys-run .ys-cb-tile { animation: ysShake 450ms ease 900ms, ysShake 450ms ease 1600ms, ysShake 450ms ease 2300ms, ysShake 450ms ease 3000ms, ysFlip 600ms ease 3550ms; }
-.ys-run .ys-cb-face { animation: ysCbFace 3.85s linear both; }
-/* Page bars fill by transform, on the compositor: a width transition relaid out the whole scaled screen every frame. */
-.ys-bar { will-change: transform; }
-@keyframes ysBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ys-run .ys-fly { animation: ysFly 2.4s cubic-bezier(.65,0,.35,1) 900ms both; }
-.ys-run .ys-trail { transform-origin: left; animation: ysTrail 2.4s cubic-bezier(.65,0,.35,1) 900ms both; }
-.ys-run .ys-tilt { animation: ysTilt 2.4s ease-in-out 900ms both; }
-[dir=rtl] .ys-route { transform: scaleX(-1); }
-.ys-run .ys-hang { transform-origin: 50% 0; animation: ysHang 1.1s cubic-bezier(.3,.7,.4,1) var(--d, 0ms) both; }
-@keyframes ysFly { from { left: -10px; } }
-@keyframes ysTrail { from { transform: scaleX(0); } }
-@keyframes ysTilt { 0% { transform: rotate(-14deg); } 15% { transform: rotate(-5deg) translateY(-3px); } 45% { transform: rotate(1deg) translateY(1px); } 70% { transform: rotate(-1deg) translateY(-2px); } 92% { transform: rotate(6deg); } 100% { transform: none; } }
-@keyframes ysHang { from { opacity: 0; transform: translateY(-140px) rotate(-14deg); } 70% { opacity: 1; transform: rotate(4deg); } }
-@keyframes ysRise { from { opacity: 0; transform: translateY(14px); } }
-@keyframes ysPop { from { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.06); } }
-@keyframes ysFade { from { opacity: 0; } }
-@keyframes ysGrow { from { transform: scaleY(0); } }
-@keyframes ysStrike { from { opacity: 0; transform: scale(1.9) rotate(-14deg); } }
-@keyframes ysSlam { 0% { opacity: 0; transform: scale(1.7); } 55% { opacity: 1; transform: scale(.94); } }
-@keyframes ysRing { from { stroke-dashoffset: var(--len); } }
-@keyframes ysFloat { 50% { transform: translateY(-10px); } }
-@keyframes ysPulse { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(1.7); opacity: 0; } }
-@keyframes ysShake { 20% { transform: translateX(-9px) rotate(-2deg); } 40% { transform: translateX(8px) rotate(2deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
-@keyframes ysFlip { 50% { transform: rotateY(90deg); } }
-@keyframes ysCbPage { 0%, 80% { background: #FFF1EE; } 100% { background: #EAFBF1; } }
-@keyframes ysCbFace { 0%, 97% { background: #FFF1EE; border-color: #FF5A3C; box-shadow: 0 5px 0 #FFBFB1; color: #8C2A1D; } 100% { background: #EAFBF1; border-color: #2BC86A; box-shadow: 0 5px 0 #A0EABE; color: #12673A; } }
 
 /* Rive host: canvas over a PNG fallback */
 .rive { position: relative; }
@@ -312,11 +298,9 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></g></symbol>
   <symbol id="t-select" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.3 1.3L7 5" stroke-linejoin="round"/><circle cx="5" cy="12" r="1.3"/><circle cx="5" cy="18" r="1.3"/></g></symbol>
-  <symbol id="t-cloze" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 15h4M17 15h4M9.5 17h5"/><path d="M12 5v8M10 5h4M10 13h4"/></g></symbol>
   <symbol id="t-typing" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8"/></g></symbol>
   <symbol id="t-reorder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="4" width="8" height="8" rx="2"/><rect x="13.5" y="12" width="8" height="8" rx="2"/><path d="M14 7h4.5l-1.5-1.5M10 17H5.5L7 18.5" stroke-linecap="round"/></g></symbol>
   <symbol id="t-match" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/></g></symbol>
-  <symbol id="t-surgery" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M10.5 12h.01M13.5 12h.01M12 10.5h.01M12 13.5h.01" stroke-linecap="round" stroke-width="2.4"/></g></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></symbol>
   <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 1-1h11l-2 4 2 4H5"/></g></symbol>
@@ -345,10 +329,10 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
     <div class="flex items-center gap-2.5">
       <label class="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-ink-700 shadow-[inset_0_0_0_2px_theme(colors.ink.200)]">
         <svg class="h-4 w-4 flex-none" aria-hidden="true"><use href="#i-globe"/></svg>
-        <select id="langSel" class="max-w-[9.5rem] cursor-pointer appearance-none bg-transparent outline-none" data-i18n-aria="lang.label" aria-label="Language"></select>
+        <select id="langSel" class="max-w-[9.5rem] cursor-pointer max-sm:max-w-[5.5rem] appearance-none bg-transparent outline-none" data-i18n-aria="lang.label" aria-label="Language"></select>
       </label>
-      <a class="btn mb-[3px] min-h-10 px-[18px] text-[15px] shadow-[0_3px_0_theme(colors.ink.950)] max-sm:hidden" href="#get" data-i18n="nav.cta" data-only="live" data-track="cta_click">Get it free</a>
-      <a class="btn mb-[3px] min-h-10 px-[18px] text-[15px] shadow-[0_3px_0_theme(colors.ink.950)] max-sm:hidden" href="#get" data-i18n="nav.ctaWait" data-only="prelaunch" data-track="cta_click">Join the waitlist</a>
+      <a class="btn mb-[3px] min-h-10 px-[18px] text-[15px] shadow-[0_3px_0_theme(colors.ink.950)] max-sm:px-3.5" href="#get" data-only="live" data-track="cta_click"><span class="max-sm:hidden" data-i18n="nav.cta">Get it free</span><span class="sm:hidden" data-i18n="nav.ctaShort">Get the app</span></a>
+      <a class="btn mb-[3px] min-h-10 px-[18px] text-[15px] shadow-[0_3px_0_theme(colors.ink.950)] max-sm:px-3.5" href="#get" data-only="prelaunch" data-track="cta_click"><span class="max-sm:hidden" data-i18n="nav.ctaWait">Join the waitlist</span><span class="sm:hidden" data-i18n="nav.ctaWaitShort">Join</span></a>
     </div>
   </div>
 </nav>
@@ -358,7 +342,7 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
   <div class="wrap grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
     <div>
       <h1 class="display isolate mb-5 leading-[1.16] text-[clamp(46px,6.4vw,76px)]" data-i18n-html="hero.h1">Learn the right words.<br><span class="hl">Make them stick.</span></h1>
-      <p class="lead max-w-[32em] !text-ink-600" data-i18n="hero.lead">English vocabulary in a few minutes a day. The words you need, remembered, and spoken.</p>
+      <p class="lead max-w-[32em] !text-ink-600" data-i18n="hero.lead">English words through short, lively exercises, each one back right before you’d forget it. A few minutes a day.</p>
       <div class="mt-8 flex flex-wrap gap-3" data-only="live">
         <a class="store store-apple" href="#" aria-label="App Store" data-store="apple" data-place="hero"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small data-i18n="store.apple">Download on the</small><b>App Store</b></span></a>
         <a class="store store-google" href="#" aria-label="Google Play" data-store="google" data-place="hero"><svg aria-hidden="true"><use href="#i-gplay"/></svg><span><small data-i18n="store.google">Get it on</small><b>Google Play</b></span></a>
@@ -370,39 +354,18 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
 
     <div class="relative flex min-w-0 flex-col items-center gap-3.5">
       <div class="w-[340px] max-w-full rounded-[52px] bg-ink-950 p-2.5 shadow-[0_40px_80px_-40px_rgba(23,23,23,.45)]">
-        <!-- A still of the select task right after a correct answer, drawn at the app's 390×844 pt and scaled to fit.
-             Sizes follow TaskScaffold, ChoiceTaskView, FeedbackActionPanel and FlowHeader (design/ui-design-mockup/ui-mockup.html, selectTask('ok')). -->
+        <!-- The demo: Match → Spell → Listen → the end of a lesson (heroDemo below), each drawn at the app's 390×844 pt and
+             scaled to fit. Sizes follow TaskScaffold, MatchTaskView, ReorderTaskView, ChoiceTaskView, FeedbackActionPanel and
+             SessionCelebrationView (design/ui-design-mockup/ui-mockup.html). -->
         <div id="appShot" class="relative aspect-[390/844] overflow-hidden rounded-[42px] bg-white" role="img" data-i18n-aria="shot.alt" aria-label="A lesson in Syll">
-          <div id="appScreen" class="absolute left-0 top-0 flex h-[844px] w-[390px] origin-top-left flex-col bg-white text-ink-950" aria-hidden="true">
-            <div class="relative flex h-[54px] flex-none items-end justify-between px-8 pb-2.5 text-[16px] font-semibold" dir="ltr">
-              <span>9:41</span>
-              <span class="absolute left-1/2 top-[11px] h-[37px] w-[126px] -translate-x-1/2 rounded-full bg-black"></span>
-              <span class="flex items-center gap-1.5"><svg class="h-[13px] w-[18px]" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg class="h-[13px] w-[17px]" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 2.6c2.3 0 4.4.9 6 2.4l1.2-1.2A10.1 10.1 0 0 0 8.5.9C5.7.9 3.1 2 1.3 3.8L2.5 5c1.6-1.5 3.7-2.4 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2a6.8 6.8 0 0 0-9.6 0l1.2 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.3c-.5 0-1 .2-1.3.5L8.5 11l1.3-1.2c-.3-.3-.8-.5-1.3-.5z"/></svg><span class="relative h-[13px] w-[27px] rounded-[4px] border-[1.5px] border-current opacity-90 after:absolute after:inset-[1.5px] after:rounded-[2px] after:bg-current"></span></span>
-            </div>
-            <div class="flex flex-none items-center gap-4 px-5 pb-3 pt-1">
-              <svg class="h-6 w-6 flex-none text-ink-400"><use href="#i-x"/></svg>
-              <div class="h-2.5 flex-1 overflow-hidden rounded-full bg-ink-100"><i class="block h-full w-[36%] rounded-full bg-blue-500"></i></div>
-              <span class="w-6 flex-none"></span>
-            </div>
-            <div class="flex min-h-0 flex-1 flex-col gap-6 px-6 pt-4">
-              <div class="flex items-start gap-2">
-                <div class="flex-1 text-[22px] font-bold leading-tight tracking-[-.4px]" data-i18n="scr.q">What does this word mean?</div>
-                <svg class="mt-0.5 h-5 w-5 flex-none text-ink-400"><use href="#i-flag"/></svg>
-              </div>
-              <div class="grid min-h-[96px] place-items-center text-center text-[36px] font-extrabold tracking-[-1.2px]" lang="en" dir="ltr">unforgettable</div>
-              <div class="grid gap-3" id="scrOpts"></div>
-            </div>
-            <div class="flex-none rounded-t-[24px] bg-green-50 px-6 pb-[38px] pt-5">
-              <div class="flex items-center gap-2.5"><span class="grid h-7 w-7 place-items-center rounded-full bg-green-500 text-white"><svg class="h-3.5 w-3.5"><use href="#i-check"/></svg></span><b class="text-[19px] font-extrabold text-green-800" data-i18n="scr.correct">Correct!</b></div>
-              <p class="mt-1.5 text-[15px] text-green-800" id="scrMsg"></p>
-              <div class="mt-4 flex items-end gap-2">
-                <div class="-me-3 -ms-[7px] flex h-[83px] w-[100px] flex-none items-end justify-center"><img class="w-[72px]" src="assets/syllie.png" alt=""></div>
-                <div class="grid h-[50px] flex-1 place-items-center rounded-full bg-green-600 text-[16px] font-bold text-white shadow-[0_4px_0_theme(colors.green.800)]" data-i18n="scr.continue">Continue</div>
-              </div>
-            </div>
-            <span class="absolute bottom-2 left-1/2 h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-ink-950"></span>
-          </div>
+          <div id="appScreen" class="absolute left-0 top-0 h-[844px] w-[390px] origin-top-left bg-white text-ink-950" aria-hidden="true"></div>
         </div>
+      </div>
+      <div class="grid w-[300px] max-w-full grid-cols-4 gap-2" id="demoCap" aria-hidden="true">
+        <button class="cap" type="button" tabindex="-1"><span class="cap-seg"><i></i></span><span class="cap-name" data-i18n="t.match">Match</span></button>
+        <button class="cap" type="button" tabindex="-1"><span class="cap-seg"><i></i></span><span class="cap-name" data-i18n="t.reorder">Spell</span></button>
+        <button class="cap" type="button" tabindex="-1"><span class="cap-seg"><i></i></span><span class="cap-name" data-i18n="t.listen">Listen</span></button>
+        <button class="cap" type="button" tabindex="-1"><span class="cap-seg"><i></i></span><span class="cap-name" data-i18n="demo.done">Done</span></button>
       </div>
       <div class="float start-[-150px] top-[110px]" aria-hidden="true"><i class="bg-green-500"><svg><use href="#i-plus"/></svg></i><span data-i18n="float.new">+4 new words</span></div>
       <div class="float start-[-196px] top-[300px] [animation-delay:-1.7s]" aria-hidden="true"><i class="bg-blue-500"><svg><use href="#i-repeat"/></svg></i><span data-i18n="float.due">12 words to review</span></div>
@@ -415,9 +378,19 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
   <div class="wrap grid md:grid-cols-3">
     <div class="py-5 md:py-7 md:pe-6"><b class="block text-[26px] font-extrabold tracking-[-.8px] text-blue-500" data-i18n="strip.1b">5–15 min</b><span class="text-[15px] text-ink-500" data-i18n="strip.1s">per lesson</span></div>
     <div class="border-t-[1.5px] border-ink-100 py-5 md:border-s md:border-t-0 md:border-ink-200 md:px-6 md:py-7"><b class="block text-[26px] font-extrabold tracking-[-.8px] text-sun-700" dir="ltr">A1 → C2</b><span class="text-[15px] text-ink-500" data-i18n="strip.2s">start at your level</span></div>
-    <div class="border-t-[1.5px] border-ink-100 py-5 md:border-s md:border-t-0 md:border-ink-200 md:px-6 md:py-7"><b class="block text-[26px] font-extrabold tracking-[-.8px] text-green-600" data-i18n="strip.3b">IELTS · TOEIC · Work</b><span class="text-[15px] text-ink-500" data-i18n="strip.3s">the right words for your goal</span></div>
+    <div class="border-t-[1.5px] border-ink-100 py-5 md:border-s md:border-t-0 md:border-ink-200 md:px-6 md:py-7"><b class="block text-[26px] font-extrabold tracking-[-.8px] text-green-600" dir="ltr" data-i18n="strip.3b">10+</b><span class="text-[15px] text-ink-500" data-i18n="strip.3s">kinds of practice, from listening to speaking</span></div>
   </div>
 </div>
+
+<!-- ============ COLLECTIONS ============ -->
+<!-- Names and topics come from the backend's catalogs (CATALOG in index-i18n.js); "+N" counts the collection's other topics. -->
+<section class="py-20 md:py-28" id="collections">
+  <div class="wrap">
+    <h2 class="h2 in-view mx-auto mb-4 text-center" data-i18n="col.h2">The words you need.</h2>
+    <p class="lead in-view mx-auto mb-10 max-w-[30em] text-center md:mb-14" data-i18n="col.lead">Whatever you’re learning English for, start with the words that matter to you.</p>
+    <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3" id="colGrid"></div>
+  </div>
+</section>
 
 <!-- ============ HOW IT WORKS ============ -->
 <section class="bg-blue-500 py-20 text-white md:py-28" id="how">
@@ -430,21 +403,18 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
           <div class="how-art bg-blue-50"><span>1</span><img src="assets/illustrations/planner.svg" alt=""></div>
           <h3 class="mb-1.5 mt-5 text-[22px] font-extrabold leading-tight tracking-[-.6px]" data-i18n="how.1h">Pick your goal and level</h3>
           <p class="text-[15px] text-ink-500" data-i18n="how.1p">Not sure of your level? Take a quick test.</p>
-          <div class="mt-auto pt-[22px]"><div class="flex flex-wrap gap-2 border-t-[1.5px] border-ink-100 pt-5">
-            <span class="chip chip-on"><i class="h-2.5 w-2.5 rounded-full bg-mark-ielts"></i>IELTS</span>
-            <span class="chip"><i class="h-2.5 w-2.5 rounded-full bg-mark-toeic"></i>TOEIC</span>
-            <span class="chip"><i class="h-2.5 w-2.5 rounded-full bg-mark-business"></i><span data-i18n="col.business">Business</span></span>
-            <span class="chip"><i class="h-2.5 w-2.5 rounded-full bg-mark-everyday"></i><span data-i18n="col.everyday">Everyday</span></span>
+          <div class="mt-auto pt-[22px]"><div class="flex flex-wrap gap-2 border-t-[1.5px] border-ink-100 pt-5" dir="ltr">
+            <span class="chip">A1</span><span class="chip">A2</span><span class="chip chip-on">B1</span><span class="chip">B2</span><span class="chip">C1</span><span class="chip">C2</span>
           </div></div>
         </div>
       </div>
       <div class="in-view flex flex-col gap-3 rounded-3xl bg-white/[.22] p-3.5">
-        <div class="flex items-center gap-2 px-2 pt-1 text-[13px] font-bold uppercase tracking-[1px]"><svg class="h-4 w-4" aria-hidden="true"><use href="#i-repeat"/></svg><span data-i18n="how.daily">Every day, 5–15 min</span></div>
+        <div class="flex items-center gap-2 px-2 pt-1 text-[13px] font-bold uppercase tracking-[1px]"><svg class="h-4 w-4" aria-hidden="true"><use href="#i-repeat"/></svg><span data-i18n="how.daily">Every day</span></div>
         <div class="grid flex-1 gap-3 sm:grid-cols-2">
           <div class="card flex flex-col p-5 text-ink-950 shadow-none">
             <div class="how-art bg-green-50"><span>2</span><img src="assets/illustrations/ringcards-spot.svg" alt=""></div>
             <h3 class="mb-1.5 mt-5 text-[22px] font-extrabold leading-tight tracking-[-.6px]" data-i18n="how.2h">Review before you forget</h3>
-            <p class="text-[15px] text-ink-500" data-i18n="how.2p">Words come back right on time.</p>
+            <p class="text-[15px] text-ink-500" data-i18n="how.2p">Each lesson starts with the words you’re about to lose.</p>
             <div class="mt-auto pt-[22px]"><div class="grid gap-2 border-t-[1.5px] border-ink-100 pt-5 text-[15px]">
               <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2.5"><b lang="en">memory</b><span class="text-[13px] font-bold text-coral-600" data-i18n="due.forget">Fading</span></div>
               <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2.5"><b lang="en">mistake</b><span class="text-[13px] font-bold text-coral-600" data-i18n="due.miss">Often missed</span></div>
@@ -457,11 +427,10 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
             <p class="text-[15px] text-ink-500" data-i18n="how.3p">Meaning, sound, example, then practice until it sticks.</p>
             <div class="mt-auto pt-[22px]"><div class="flex flex-wrap gap-2 border-t-[1.5px] border-ink-100 pt-5">
               <span class="chip"><svg><use href="#t-select"/></svg><span data-i18n="t.select">Choose</span></span>
-              <span class="chip"><svg><use href="#t-cloze"/></svg><span data-i18n="t.cloze">Fill in</span></span>
+              <span class="chip"><svg><use href="#i-vol"/></svg><span data-i18n="t.listen">Listen</span></span>
               <span class="chip"><svg><use href="#t-typing"/></svg><span data-i18n="t.typing">Type</span></span>
               <span class="chip"><svg><use href="#t-reorder"/></svg><span data-i18n="t.reorder">Spell</span></span>
               <span class="chip"><svg><use href="#t-match"/></svg><span data-i18n="t.match">Match</span></span>
-              <span class="chip"><svg><use href="#t-surgery"/></svg><span data-i18n="t.surgery">Fix</span></span>
               <span class="chip"><svg><use href="#i-mic"/></svg><span data-i18n="t.speak">Say it</span></span>
             </div></div>
           </div>
@@ -504,6 +473,16 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
       </div>
     </div>
 
+    <div class="in-view mt-24 rounded-[32px] bg-blue-500 px-6 py-10 text-center text-white sm:px-10 sm:py-12 lg:mt-32">
+      <h3 class="h3 mb-6" data-i18n="mid.h" data-only="live">Try your first lesson on your next break.</h3>
+      <div class="flex flex-wrap justify-center gap-3" data-only="live">
+        <a class="store store-apple" href="#" aria-label="App Store" data-store="apple" data-place="mid"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small data-i18n="store.apple">Download on the</small><b>App Store</b></span></a>
+        <a class="store store-google" href="#" aria-label="Google Play" data-store="google" data-place="mid"><svg aria-hidden="true"><use href="#i-gplay"/></svg><span><small data-i18n="store.google">Get it on</small><b>Google Play</b></span></a>
+      </div>
+      <h3 class="h3 mb-6" data-i18n="mid.hWait" data-only="prelaunch">Want Syll on launch day?</h3>
+      <div class="wl-dark mx-auto max-w-[520px] text-start" data-only="prelaunch" data-waitlist="mid"></div>
+    </div>
+
     <div class="mt-24 grid items-center gap-9 lg:mt-32 lg:grid-cols-2 lg:gap-[72px]">
       <div class="in-view lg:order-2">
         <h3 class="h3 mb-3.5" data-i18n="b2.h">Say what you’ve learned, with confidence.</h3>
@@ -534,11 +513,11 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
 
     <div class="mt-24 grid items-center gap-9 lg:mt-32 lg:grid-cols-2 lg:gap-[72px]">
       <div class="in-view">
-        <h3 class="h3 mb-3.5" data-i18n="b3.h">Keep going, even on busy days.</h3>
-        <p class="lead" data-i18n="b3.p">5, 10 or 15 minutes. Your call.</p>
+        <h3 class="h3 mb-3.5" data-i18n="b3.h">Make it a daily habit.</h3>
+        <p class="lead" data-i18n="b3.p">Small steps every day, and you can see them add up.</p>
         <ul class="mt-6 grid gap-3">
           <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b3.c1">Reminders at the time you pick</span></li>
-          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b3.c2">Busy for a few days? Pick up where you left off, no cramming</span></li>
+          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b3.c2">A stamp for every day you study</span></li>
           <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b3.c3">Watch your vocabulary grow every week</span></li>
         </ul>
       </div>
@@ -586,25 +565,21 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
       </div>
     </div>
 
-    <!-- Year in Review (docs/year-in-review.md): six of the app's story pages (YearReviewPages.swift, flow 11 of the mockup) with
-         its full2027 sample, playing on by themselves in a phone while the block is on screen; the list line of the page shown lights up.
-         The last page is the share image, the 2027 stamp set (YearStampSetCard, story format). -->
+
+    <!-- Year in Review (docs/year-in-review.md): the year's stamp set, the share image of the app's story (YearStampSetCard,
+         story format 252 × 448) with its full2027 sample, drawn by yearStamps below. A still: the story itself plays in the app. -->
     <div class="mt-24 grid items-center gap-9 lg:mt-32 lg:grid-cols-2 lg:gap-[72px]">
       <div class="in-view">
         <h3 class="h3 mb-3.5" data-i18n="b5.h">Look back on a whole year of words.</h3>
         <p class="lead" data-i18n="b5.p">Every December, relive your year in a few quick pages.</p>
-        <ul class="mt-6 grid gap-3" id="ysList">
-          <li class="check ys-c" data-pages="1,2,3,5,6,7,8"><svg><use href="#i-check"/></svg><span data-i18n="b5.c1">Every word, topic, study day and win, all counted up</span></li>
-          <li class="check ys-c" data-pages="4"><svg><use href="#i-check"/></svg><span data-i18n="b5.c2">The word you kept forgetting, and finally got</span></li>
-          <li class="check ys-c" data-pages="9"><svg><use href="#i-check"/></svg><span data-i18n="b5.c3">A stamp set made from your own words, ready to share</span></li>
+        <ul class="mt-6 grid gap-3">
+          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b5.c1">Every word, topic, study day and win, all counted up</span></li>
+          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b5.c2">The word you kept forgetting, and finally got</span></li>
+          <li class="check"><svg><use href="#i-check"/></svg><span data-i18n="b5.c3">A stamp set made from your own words, ready to share</span></li>
         </ul>
       </div>
-      <div class="in-view flex justify-center rounded-[32px] bg-blue-50 p-6 sm:p-9" role="img" data-i18n-aria="yr.aria" aria-label="Example: a 2027 stamp set made from the words one learner studied that year">
-        <div class="w-[300px] max-w-full rounded-[46px] bg-ink-950 p-2 shadow-[0_40px_80px_-40px_rgba(23,23,23,.45)]">
-          <div class="relative aspect-[390/844] cursor-pointer overflow-hidden rounded-[38px] bg-white" id="ysShot">
-            <div class="absolute left-0 top-0 h-[844px] w-[390px] origin-top-left" id="ysScreen" aria-hidden="true"></div>
-          </div>
-        </div>
+      <div class="in-view flex justify-center rounded-[32px] bg-blue-50 px-6 py-9 sm:p-9" role="img" data-i18n-aria="yr.aria" aria-label="Example: a 2027 stamp set made from the words one learner studied that year">
+        <div class="rotate-[-2deg] shadow-[0_30px_60px_-30px_rgba(23,23,23,.45)]" id="yrCard" aria-hidden="true"></div>
       </div>
     </div>
   </div>
@@ -615,19 +590,6 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
   <div class="wrap">
     <h2 class="h2 in-view mb-10 text-center md:mb-14" data-i18n="diff.h2">Learn it your way.</h2>
     <div class="grid gap-5 md:grid-cols-2">
-      <div class="dcard in-view">
-        <span class="dic bg-sun-400 !text-ink-950"><svg><use href="#i-clock"/></svg></span>
-        <h3 data-i18n="d1.h">Lessons that take 5–15 minutes</h3>
-        <p data-i18n="d1.p">Waiting for coffee, on the bus, before bed.</p>
-        <div class="ex" aria-hidden="true">
-          <div class="grid grid-cols-3 gap-2 text-[15px] font-bold">
-            <span class="grid min-h-11 place-items-center rounded-[14px] shadow-[inset_0_0_0_2px_rgba(255,255,255,.14)]" data-i18n="min" data-n="5">5 min</span>
-            <span class="grid min-h-11 place-items-center rounded-[14px] bg-blue-500 text-white" data-i18n="min" data-n="10">10 min</span>
-            <span class="grid min-h-11 place-items-center rounded-[14px] shadow-[inset_0_0_0_2px_rgba(255,255,255,.14)]" data-i18n="min" data-n="15">15 min</span>
-          </div>
-          <div class="ex-row"><span data-i18n="float.time">About 10 min</span><b class="whitespace-nowrap tabular-nums" data-i18n="d1.val">12 reviews · 4 new</b></div>
-        </div>
-      </div>
       <div class="dcard in-view">
         <span class="dic bg-blue-500"><svg><use href="#i-layers"/></svg></span>
         <h3 data-i18n="d2.h">Learn the meaning you need</h3>
@@ -646,15 +608,6 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
           <div class="ex-row"><span data-i18n="d3.wait">Words waiting for review</span><b class="tabular-nums">86</b></div>
           <div class="h-2 overflow-hidden rounded-full bg-white/[.14]"><i class="block h-full w-[23%] rounded-full bg-blue-500"></i></div>
           <div class="ex-row"><span data-i18n="d3.today">Today’s lesson</span><b class="whitespace-nowrap tabular-nums" data-i18n="d3.val">20 words</b></div>
-        </div>
-      </div>
-      <div class="dcard in-view">
-        <span class="dic bg-green-500"><svg><use href="#i-plus"/></svg></span>
-        <h3 data-i18n="d4.h">Add words you come across</h3>
-        <p data-i18n="d4.p">Meaning, sound and example instantly, then into your reviews.</p>
-        <div class="ex" aria-hidden="true">
-          <div class="flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-[17px] font-bold text-white shadow-[inset_0_0_0_2px_theme(colors.blue.500)]"><span lang="en">serendipity</span><span class="tag bg-sun-50 text-sun-800" data-i18n="tag.mine">Your word</span></div>
-          <div class="ex-row"><span><span lang="en" dir="ltr">/ˌserənˈdɪpəti/</span> · <span data-i18n="d4.m">a happy accident</span></span></div>
         </div>
       </div>
     </div>
@@ -718,7 +671,7 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
      Language: ?lang= → saved choice → browser languages → English.
      Strings live in index-i18n.js; English is the base every language falls back to.
      ========================================================= */
-  const { LANGS, STRINGS, SCREEN } = window.SYLL_I18N;
+  const { LANGS, STRINGS, DEMO, CATALOG } = window.SYLL_I18N;
   const codes = LANGS.map(l => l.code);
   function match(tag) {
     if (!tag) return null;
@@ -820,7 +773,7 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
     });
   })();
 
-  // Waitlist: one form per [data-waitlist] host; a signup turns both into the confirmation.
+  // Waitlist: one form per [data-waitlist] host; a signup turns every one into the confirmation.
   (function waitlist() {
     const hosts = [...document.querySelectorAll('[data-waitlist]')];
     if (!hosts.length) return;
@@ -938,16 +891,271 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('shown'); io.unobserve(e.target); } }), { threshold: .12 });
   document.querySelectorAll('.in-view').forEach(n => io.observe(n));
 
-  /* Hero screen: a still of the app at 390 pt wide, scaled to the phone frame; options and meaning follow the page language. */
-  (function heroScreen() {
-    const shot = $('#appShot'), screen = $('#appScreen'), opts = $('#scrOpts'), msg = $('#scrMsg');
-    new ResizeObserver(() => { screen.style.transform = `scale(${shot.clientWidth / 390})`; }).observe(shot);
-    listeners.push(() => {
-      const { opts: list, msg: meaning } = SCREEN[lang] || SCREEN.en;
-      // The first option is the answer: correct face; the rest are disabled (ChoiceOptionFace).
-      opts.innerHTML = list.map((o, i) => `<div class="opt ${i === 0 ? 'opt-ok' : 'opt-off'}">${o}</div>`).join('');
-      msg.textContent = meaning;
-    });
+  /* Collections: names and topics from CATALOG (the backend's catalogs) in the page language. Phones show two topics a card. */
+  (function collections() {
+    const grid = $('#colGrid');
+    const narrow = matchMedia('(max-width: 639px)');
+    const ICON = {
+      ess: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+      ielts: '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.2c0 1.3 2.5 2.8 5.5 2.8s5.5-1.5 5.5-2.8v-4.2M21.5 9.5v5"/>',
+      toeic: '<path d="M12 3l2.3 1.6 2.8-.1.9 2.6 2.2 1.7-.8 2.7.8 2.7-2.2 1.7-.9 2.6-2.8-.1L12 21l-2.3-1.6-2.8.1-.9-2.6-2.2-1.7.8-2.7-.8-2.7 2.2-1.7.9-2.6 2.8.1z"/><path d="M8.5 12.2l2.4 2.3 4.6-4.8"/>',
+      biz: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18"/>',
+      adv: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+      own: '<path d="M12 5v14M5 12h14"/>',
+    };
+    // Mark colours as in the app (CollectionMarkColor); Advanced has none there and falls back to Blue 500.
+    const COLS = [
+      { key: 'ess', mark: '#2F9BF4', level: 'A1–B2', total: 25 },
+      { key: 'ielts', mark: '#F0458A' },
+      { key: 'toeic', mark: '#FF8A1F' },
+      { key: 'biz', mark: '#14B8A6', level: 'B1–C1', total: 10 },
+      { key: 'adv', mark: '#3E68DB', level: 'C1–C2', total: 24 },
+    ];
+    const glyph = k => `<svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+    const pill = (text, cls) => `<span class="inline-flex min-h-8 items-center rounded-full px-3 text-[13px] font-semibold ${cls}">${text}</span>`;
+    const head = (k, bg, fg, name, level) => `<div class="flex items-center gap-3.5">
+        <span class="grid h-11 w-11 flex-none place-items-center rounded-[14px] ${fg}" style="background:${bg}">${glyph(k)}</span>
+        <h3 class="flex-1 text-[22px] font-extrabold leading-tight tracking-[-.6px]">${name}</h3>
+        ${level ? `<span class="inline-flex min-h-8 flex-none items-center rounded-full bg-ink-50 px-3 text-[13px] font-bold text-ink-700" dir="ltr">${level}</span>` : ''}
+      </div>`;
+    function render() {
+      const cat = CATALOG[lang] || CATALOG.en, shown = narrow.matches ? 2 : 3;
+      grid.innerHTML = COLS.map(c => {
+        const { name, topics } = cat[c.key];
+        const more = (c.total || topics.length) - Math.min(shown, topics.length);
+        return `<div class="card in-view shown flex flex-col p-6">
+          ${head(c.key, c.mark, 'text-white', name, c.level)}
+          <p class="mt-3 text-[15px] text-ink-500">${t(`col.${c.key}`)}</p>
+          <div class="mt-auto pt-5"><div class="flex flex-wrap gap-2 border-t-[1.5px] border-ink-100 pt-5">
+            ${topics.slice(0, shown).map(x => pill(x, 'shadow-[inset_0_0_0_2px_theme(colors.ink.200)]')).join('')}
+            ${more > 0 ? pill(t('col.more', { n: more }), 'text-ink-500') : ''}
+          </div></div>
+        </div>`;
+      }).join('') + `<div class="flex flex-col rounded-[20px] bg-sun-50 p-6 shadow-[inset_0_0_0_2px_theme(colors.sun.200)]">
+          ${head('own', '#FFB800', 'text-ink-950', t('col.own'))}
+          <p class="mt-3 text-[15px] text-ink-600">${t('d4.p')}</p>
+          <div class="mt-auto pt-5"><div class="flex items-center justify-between gap-2.5 rounded-xl bg-white px-3.5 py-3 shadow-[inset_0_0_0_2px_theme(colors.sun.300)]">
+            <span class="min-w-0"><b class="block text-[17px]" lang="en">serendipity</b><span class="block text-[13px] text-ink-500"><span dir="ltr">/ˌserənˈdɪpəti/</span> · ${t('d4.m')}</span></span>
+            <span class="tag bg-sun-100 text-sun-800">${t('tag.mine')}</span>
+          </div></div>
+        </div>`;
+    }
+    narrow.addEventListener('change', render);
+    listeners.push(render);
+  })();
+
+  /* Hero demo: Match → Spell → Listen → the end of a lesson, at 390 pt wide and scaled to the phone. Plays while the phone
+     is on screen; the labels under it show which exercise this is and jump to it. Reduced motion: Match, one pair made.
+     Taps press like the app's (MotionTokens.press: the face sinks onto its depth edge); a letter flies to the row with
+     MotionTokens.snap, leaving its grey slot in the bank (ReorderTaskView). */
+  (function heroDemo() {
+    const shot = $('#appShot'), screen = $('#appScreen');
+    const caps = [...document.querySelectorAll('#demoCap .cap')], bars = caps.map(c => $('i', c));
+    const scale = () => shot.clientWidth / 390;
+    new ResizeObserver(() => { screen.style.transform = `scale(${scale()})`; }).observe(shot);
+
+    const status = `<div class="relative flex h-[54px] flex-none items-end justify-between px-8 pb-2.5 text-[16px] font-semibold" dir="ltr"><span>9:41</span><span class="absolute left-1/2 top-[11px] h-[37px] w-[126px] -translate-x-1/2 rounded-full bg-black"></span><span class="flex items-center gap-1.5"><svg class="h-[13px] w-[18px]" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><span class="h-[13px] w-[26px] rounded-[4px] border-2 border-current p-[1px]"><i class="block h-full w-[70%] rounded-[1px] bg-current"></i></span></span></div>`;
+    const header = pct => `<div class="flex flex-none items-center gap-4 px-4 pb-3 pt-1"><svg class="h-6 w-6 flex-none text-ink-400"><use href="#i-x"/></svg><div class="h-2.5 flex-1 overflow-hidden rounded-full bg-ink-100"><i class="block h-full rounded-full bg-blue-500" style="width:${pct}%"></i></div></div>`;
+    const question = q => `<div class="flex items-start gap-2"><div class="flex-1 text-[22px] font-bold leading-tight tracking-[-.4px]">${q}</div><svg class="mt-0.5 h-5 w-5 flex-none text-ink-400"><use href="#i-flag"/></svg></div>`;
+    // The panels keep Syllie's place; he is one live Rive overlay (mascot below) shared by every exercise scene.
+    const syllie = '<div class="-me-3 -ms-[7px] h-[83px] w-[100px] flex-none"></div>';
+    const checkPanel = () => `<div class="flex-none px-4 pb-[38px] pt-4" data-panel="answer"><div class="flex items-end gap-2">${syllie}<div class="key-btn grid h-[50px] flex-1 place-items-center rounded-full bg-ink-100 text-[16px] font-bold text-ink-400" data-check>${t('demo.check')}</div></div></div>`;
+    const okPanel = msg => `<div class="hidden flex-none rounded-t-[24px] bg-green-50 px-4 pb-[38px] pt-5" data-panel="ok"><div class="flex items-center gap-2.5"><span class="grid h-7 w-7 place-items-center rounded-full bg-green-500 text-white"><svg class="h-3.5 w-3.5"><use href="#i-check"/></svg></span><b class="text-[19px] font-extrabold text-green-800">${t('demo.correct')}</b></div><p class="mt-1.5 text-[15px] text-green-800">${msg}</p><div class="mt-4 flex items-end gap-2">${syllie}<div class="key-btn grid h-[50px] flex-1 place-items-center rounded-full bg-green-600 text-[16px] font-bold text-white shadow-[0_4px_0_theme(colors.green.800)]" data-continue>${t('demo.continue')}</div></div></div>`;
+    const tile = (title, num, cap, tint, path) => `<div class="card min-w-0 flex-1 p-4 text-start"><div class="flex items-start gap-1 text-[13px] font-semibold leading-tight text-ink-500"><svg class="mt-px h-4 w-4 flex-none ${tint}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${path}</svg><span class="min-w-0">${title}</span></div><div class="mt-1 text-[30px] font-extrabold tabular-nums tracking-tight" dir="ltr">${num}</div><div class="-mt-0.5 text-[13px] leading-tight text-ink-500">${cap}</div></div>`;
+
+    const WORDS = ['appreciate', 'consider', 'accept', 'borrow'];
+    const RIGHT = [1, 3, 0, 2]; // meanings column order, by word index
+    const PAIRS = [0, 1, 3, 2]; // the words matched, in order
+    const BANK = ['v', 'a', 'r', 'b', 'e'], SPELL = [3, 2, 1, 0, 4];
+    const LISTEN = [1, 0, 3, 2]; // shown order of the meanings; 0 is right
+    const letter = (l, attr = '') => `<span class="tile h-[54px] w-[54px] rounded-xl font-mono text-[22px] font-bold" ${attr}>${l}</span>`;
+
+    const scenes = {
+      match: d => `${status}${header(48)}<div class="flex min-h-0 flex-1 flex-col px-4 pt-4">
+          <div class="text-center text-[22px] font-bold tracking-[-.4px]">${t('demo.qMatch')}</div>
+          <div class="mt-8 grid grid-cols-2 gap-4">
+            <div class="grid gap-3">${WORDS.map((w, i) => `<div class="tile min-h-[84px] px-3 text-[18px]" data-l="${i}" lang="en">${w}</div>`).join('')}</div>
+            <div class="grid gap-3">${RIGHT.map(i => `<div class="tile min-h-[84px] px-3 text-[18px]" data-r="${i}">${d.match[i]}</div>`).join('')}</div>
+          </div></div>
+        <div class="flex-none px-4 pb-[38px] pt-4" data-panel="answer"><div class="flex items-end gap-2">${syllie}<div class="grid h-[50px] flex-1 place-items-center text-[15px] font-semibold text-ink-500" data-count></div></div></div>${okPanel(t('demo.allMatched'))}`,
+      spell: d => `${status}${header(62)}<div class="flex min-h-0 flex-1 flex-col px-4 pt-4">
+          ${question(t('demo.qSpell'))}
+          <div class="mb-2 mt-6 grid min-h-[96px] place-items-center text-center text-[30px] font-extrabold leading-tight tracking-[-1px]">${d.spell}</div>
+          <div class="mt-4 flex h-[70px] items-end gap-1.5 border-b-2 border-ink-200 pb-2" dir="ltr" data-answer></div>
+          <div class="mt-8 flex justify-center gap-1.5" dir="ltr">${BANK.map((l, i) => letter(l, `data-b="${i}"`)).join('')}</div>
+        </div>${checkPanel()}${okPanel('<span lang="en">brave</span>')}`,
+      listen: d => `${status}${header(76)}<div class="flex min-h-0 flex-1 flex-col px-4 pt-4">
+          ${question(t('demo.qListen'))}
+          <div class="mt-3 grid place-items-center"><span class="key-btn spk grid h-32 w-32 place-items-center rounded-full bg-blue-500 text-white shadow-[0_5px_0_#28449E]" data-speaker><svg class="h-[52px] w-[52px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor"/><path class="w1" d="M14.5 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M17 7a7 7 0 0 1 0 10"/><path class="w3" d="M19.5 4.5a10.5 10.5 0 0 1 0 15"/></svg></span></div>
+          <div class="mt-2 grid gap-3">${LISTEN.map(i => `<div class="tile min-h-[60px] px-4 text-[22px] leading-tight" data-o="${i}">${d.listen[i]}</div>`).join('')}</div>
+        </div>${checkPanel()}${okPanel(`<span lang="en">journey</span> · ${d.listen[0]}`)}`,
+      done: () => `<canvas class="absolute inset-0 h-full w-full" width="780" height="1688" data-cel></canvas>
+        <img class="absolute left-1/2 top-[110px] w-[200px] -translate-x-1/2" src="assets/syllie.png" alt="" data-cel-fallback>
+        ${status}
+        <div class="relative flex-1 px-6 text-center">
+          <div class="h-[276px]"></div>
+          <div class="cel-pop text-[34px] font-extrabold tracking-[-1px]">${t('demo.title')}</div>
+          <div class="cel-pop mt-6" style="transition-delay:150ms"><span class="inline-flex h-11 items-center gap-1 rounded-full bg-sun-50 px-4 text-[22px] font-extrabold tabular-nums tracking-tight text-sun-800" dir="ltr"><svg class="h-6 w-6 text-sun-500" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>+45 LP</span></div>
+          <div class="cel-pop mt-6 flex gap-3" style="transition-delay:300ms">
+            ${tile(t('demo.review'), '7/9', t('demo.remembered'), 'text-green-600', '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>')}
+            ${tile(t('demo.new'), '2/4', t('demo.pickedUp'), 'text-sun-600', '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>')}
+            ${tile(t('demo.speaking'), '2/3', t('demo.saidRight'), 'text-blue-600', '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>')}
+          </div>
+          <div class="cel-pop mt-3 flex h-11 items-center justify-center gap-1 text-[15px] font-semibold text-blue-600" style="transition-delay:400ms">${t('demo.details')}<svg class="h-4 w-4 -rotate-90 rtl:rotate-90"><use href="#i-chev"/></svg></div>
+        </div>
+        <div class="cel-pop relative px-6 pb-[38px] pt-4" style="transition-delay:500ms"><div class="key-btn grid h-[50px] place-items-center rounded-full bg-ink-800 text-[16px] font-bold text-white shadow-[0_4px_0_theme(colors.ink.950)]" data-continue>${t('demo.done')}</div></div>`,
+    };
+    const ORDER = ['match', 'spell', 'listen', 'done'];
+    // Each scene's length, the last tap (Continue / Done) included; the label bar under the phone runs for exactly this long.
+    const LENGTH = { match: 7400, spell: 4800, listen: 5100, done: 6400 };
+    const TAP_OUT = 450; // the Continue press before the next scene
+    // Syllie lands 3 s into the fireworks variant (VARIANTS.v2 in ui-mockup.html); the copy comes in then.
+    const FIREWORKS_LANDING = 3000;
+
+    let run = 0, visible = false, current = 0, celebrate = null;
+
+    /* Syllie beside the action (TaskScaffold): a thinking loop while answering, a happy one-shot once solved, then idle.
+       Moods, their lengths and the settle delay are SyllieMood / MotionTokens.answerFeedbackSettle. */
+    const mascotHost = el('div', 'pointer-events-none absolute bottom-[38px] start-[9px] z-[3] h-[83px] w-[100px] transition-opacity duration-300');
+    mascotHost.style.position = 'absolute'; // .rive would make it relative
+    const mascot = Syllie(mascotHost);
+    const THINKING = ['thinking', 'deepThought'];
+    const HAPPY = { happy: 950, happyPop: 950, happyWiggle: 1000, happyPuff: 1000, happyFloat: 1100 };
+    const pick = list => list[Math.floor(Math.random() * list.length)];
+    function mood(v) { if (mascot.value === v) mascot.fire('react'); else mascot.set(v); }
+    async function think(id) {
+      const m = pick(THINKING); mood(m);
+      if (m === 'deepThought') { await wait(2200, id); if (mascot.value === 'deepThought') mood('deepThoughtHold'); }
+    }
+    async function cheer(id) {
+      await wait(100, id); const m = pick(Object.keys(HAPPY)); mood(m);
+      await wait(HAPPY[m], id); mood('idle');
+    }
+    const wait = (ms, id) => new Promise((res, rej) => setTimeout(() => (id === run ? res() : rej()), ms));
+    const q = (sel, root) => root.querySelector(sel);
+    const setTile = (n, cls) => { n.classList.remove('sel', 'ok', 'off', 'gone', 'hole'); if (cls) n.classList.add(cls); };
+    const matched = n => (n === 1 ? t('demo.matchedOne') : t('demo.matched', { n }));
+    const enableCheck = b => { b.classList.remove('bg-ink-100', 'text-ink-400'); b.classList.add('bg-ink-800', 'text-white', 'shadow-[0_4px_0_theme(colors.ink.950)]'); };
+    const solved = (s, id) => { q('[data-panel="answer"]', s).classList.add('hidden'); q('[data-panel="ok"]', s).classList.remove('hidden'); cheer(id).catch(() => {}); };
+    async function tap(n, id) { n.classList.add('down'); await wait(130, id); n.classList.remove('down'); }
+
+    // The tile leaves its bank slot (grey from then on) and springs onto the row, where its place was held open.
+    function fly(s, from, id) {
+      const row = q('[data-answer]', s), k = scale();
+      row.insertAdjacentHTML('beforeend', letter(from.textContent));
+      const dest = row.lastElementChild; dest.style.visibility = 'hidden';
+      const a = from.getBoundingClientRect(), b = dest.getBoundingClientRect(), box = s.getBoundingClientRect();
+      const ghost = el('span', from.className.replace(/\b(down|hole)\b/g, ''), from.textContent);
+      Object.assign(ghost.style, { position: 'absolute', zIndex: 5, left: `${(a.left - box.left) / k}px`, top: `${(a.top - box.top) / k}px`, transition: 'none' });
+      s.append(ghost); setTile(from, 'hole');
+      ghost.getBoundingClientRect();
+      ghost.style.transition = 'transform 400ms cubic-bezier(.3,1.25,.5,1)';
+      ghost.style.transform = `translate(${(b.left - a.left) / k}px, ${(b.top - a.top) / k}px)`;
+      return wait(400, id).then(() => { dest.style.visibility = ''; ghost.remove(); }, () => ghost.remove());
+    }
+
+    function build() {
+      const d = DEMO[lang] || DEMO.en;
+      screen.innerHTML = ORDER.map(k => `<div class="scene" data-scene="${k}">${scenes[k](d)}</div>`).join('');
+      screen.append(mascotHost);
+      celebrate?.cleanup?.(); celebrate = null;
+      const canvas = q('[data-cel]', screen);
+      if (reduce || !RIVE) return;
+      loadRiv().then(buf => {
+        if (!buf || !canvas.isConnected) return;
+        const r = new RIVE.Rive({
+          buffer: buf.slice(0), canvas, artboard: 'CelebrateV2', stateMachines: 'CelebrateV2', autoplay: true, autoBind: true,
+          layout: new RIVE.Layout({ fit: RIVE.Fit.Contain, alignment: RIVE.Alignment.TopCenter }),
+          onLoad: () => {
+            const vm = r.viewModelInstance;
+            if (!vm) return;
+            // Values are set before the first play: the entry transitions read them (SessionCelebrationView).
+            vm.enum('variant').value = 'fireworks'; vm.enum('kind').value = 'session'; vm.boolean('perfect').value = false;
+            r.resizeDrawingSurfaceToCanvas();
+            canvas._rive = r; onScreen.observe(canvas);
+            q('[data-cel-fallback]', screen)?.remove();
+            celebrate = r;
+          },
+        });
+      });
+    }
+
+    const play = {
+      async match(s, id) {
+        q('[data-count]', s).textContent = matched(0);
+        for (const [n, w] of PAIRS.entries()) {
+          const a = q(`[data-l="${w}"]`, s), b = q(`[data-r="${w}"]`, s);
+          await wait(n ? 250 : 500, id); await tap(a, id); setTile(a, 'sel');
+          await wait(380, id); await tap(b, id); setTile(a, 'ok'); setTile(b, 'ok'); q('[data-count]', s).textContent = matched(n + 1);
+          await wait(450, id); setTile(a, 'gone'); setTile(b, 'gone');
+        }
+        await wait(250, id); solved(s, id);
+      },
+      async spell(s, id) {
+        let landed;
+        for (const i of SPELL) { await wait(260, id); const b = q(`[data-b="${i}"]`, s); await tap(b, id); landed = fly(s, b, id); }
+        await landed; enableCheck(q('[data-check]', s));
+        await wait(350, id); await tap(q('[data-check]', s), id);
+        q('[data-answer]', s).querySelectorAll('.tile').forEach(n => setTile(n, 'ok')); solved(s, id);
+      },
+      async listen(s, id) {
+        // Two whole wave cycles (3 × 280 ms each), so the icon comes back to rest with all three waves.
+        const spk = q('.spk', s);
+        await wait(400, id); await tap(spk, id); spk.classList.add('playing');
+        await wait(1680, id); spk.classList.remove('playing');
+        await wait(300, id); const o = q('[data-o="0"]', s); await tap(o, id); setTile(o, 'sel'); enableCheck(q('[data-check]', s));
+        await wait(450, id); await tap(q('[data-check]', s), id);
+        s.querySelectorAll('[data-o]').forEach(n => setTile(n, n.dataset.o === '0' ? 'ok' : 'off')); solved(s, id);
+      },
+      async done(s, id) {
+        if (celebrate) celebrate.viewModelInstance?.trigger('play')?.trigger();
+        await wait(celebrate ? FIREWORKS_LANDING : 500, id); s.classList.add('show');
+      },
+    };
+
+    // The label bars: one linear transform per scene, so the compositor runs them smoothly.
+    function barsAt(n, ms) {
+      bars.forEach((b, i) => { b.style.transition = 'none'; b.style.transform = `scaleX(${i < n ? 1 : 0})`; });
+      const b = bars[n]; b.getBoundingClientRect();
+      b.style.transition = `transform ${ms}ms linear`; b.style.transform = 'scaleX(1)';
+    }
+    function freezeBar() {
+      const b = bars[current], m = getComputedStyle(b).transform;
+      b.style.transition = 'none'; b.style.transform = m === 'none' ? 'scaleX(0)' : m;
+    }
+    async function loop(from) {
+      const id = ++run;
+      try {
+        for (let n = from; ; n = (n + 1) % ORDER.length) {
+          current = n;
+          const k = ORDER[n], s = q(`[data-scene="${k}"]`, screen);
+          // A scene starts afresh each time; the last one keeps its canvas, so Syllie isn't loaded again.
+          if (k === 'done') s.classList.remove('show'); else s.innerHTML = scenes[k](DEMO[lang] || DEMO.en);
+          screen.querySelectorAll('.scene').forEach(x => x.classList.toggle('on', x === s));
+          caps.forEach((c, i) => c.classList.toggle('on', i === n));
+          mascotHost.style.opacity = k === 'done' ? '0' : '1';
+          if (k !== 'done') think(id).catch(() => {});
+          barsAt(n, LENGTH[k]);
+          await Promise.all([play[k](s, id), wait(LENGTH[k] - TAP_OUT, id)]);
+          const out = [...s.querySelectorAll('[data-continue]')].find(x => x.offsetParent);
+          if (out) await tap(out, id);
+          await wait(TAP_OUT - (out ? 130 : 0), id);
+        }
+      } catch (e) { /* stopped: another run took over */ }
+    }
+    function still() {
+      run++;
+      const s = q('[data-scene="match"]', screen);
+      s.classList.add('on'); caps[0].classList.add('on'); bars[0].style.transform = 'scaleX(1)';
+      setTile(q('[data-l="0"]', s), 'ok'); setTile(q('[data-r="0"]', s), 'ok');
+      q('[data-count]', s).textContent = matched(1);
+    }
+    const start = from => { if (reduce) still(); else if (visible && !document.hidden) loop(from); };
+    const stop = () => { run++; freezeBar(); };
+    caps.forEach((c, i) => c.addEventListener('click', () => { if (!reduce) { visible = true; loop(i); } }));
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(current); else stop(); }, { threshold: .35 }).observe(shot);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start(current)));
+    listeners.push(() => { stop(); build(); start(current); if (!visible && !reduce) { q('[data-scene="match"]', screen).classList.add('on'); caps[0].classList.add('on'); } });
   })();
 
   /* Stamps: one per study day (StampCard), labelled with the weekday in the page's language. */
@@ -960,29 +1168,18 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
     });
   })();
 
-  /* Year in Review: six pages of the app's story (YearReviewPages.swift) with its full2027 sample, at 390 pt and scaled to
-     the phone. Pages play on by themselves while the block is on screen and loop; a tap goes to the next page, a list line
-     to its page. The last page is the share image, the 2027 stamp set (YearStampSet.swift, story format 252 × 448). */
-  (function yearStory() {
-    const shot = $('#ysShot'), screen = $('#ysScreen'), list = $('#ysList');
+  /* Year in Review: the 2027 stamp set (YearStampSetCard, story format 252 × 448) with the app's full2027 sample.
+     Stamps and postmark follow YearStampSet.swift; the words on the big stamp are the year's lemmas. */
+  (function yearStamps() {
+    const host = $('#yrCard');
     const LEMMAS = ['itinerary', 'layover', 'customs', 'souvenir', 'deadline', 'salary', 'recipe', 'harvest', 'resilient', 'ambiguous', 'commute', 'invoice', 'fragile', 'thrive', 'meticulous', 'genuine', 'remedy', 'sincere', 'venture', 'abundant', 'compromise', 'curious', 'diligent', 'embrace', 'frugal', 'gratitude', 'hesitate', 'journey', 'landmark', 'negotiate', 'outcome', 'patience', 'quarrel', 'rehearse', 'scenery', 'tolerate', 'urgent', 'vivid', 'wander', 'yearn'];
     const FIRST = 'itinerary', COMEBACK = 'meticulous';
-    const MONTHS = [null, null, 62, 148, 131, 96, 170, 188, 121, 140, 112, 80], PEAK = 7;
-    const MISSES = [[3, 4], [18, 6], [2, 7], [9, 9]], REMEMBERED = [2, 11];
-    /* Seconds per page, a little shorter than YearReviewPage.playDuration: a landing visitor reads less. */
-    const DUR = [4, 5, 5.5, 5.5, 6.5, 5.5, 5, 5, 5, 6.5];
     const ICONS = {
       plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
       mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
       puzzle: '<path d="M19.44 7.85c-.05.32.06.65.29.88l1.57 1.57c.47.47.7 1.09.7 1.7s-.23 1.23-.7 1.7l-1.61 1.61a.98.98 0 0 1-.84.28c-.47-.07-.8-.48-.97-.93a2.5 2.5 0 1 0-3.21 3.21c.45.17.86.5.93.97a.98.98 0 0 1-.28.84l-1.61 1.61a2.4 2.4 0 0 1-3.4 0l-1.57-1.57a1.03 1.03 0 0 0-.88-.29c-.49.07-.84.5-1.02.97a2.5 2.5 0 1 1-3.24-3.24c.46-.18.9-.53.97-1.02a1.03 1.03 0 0 0-.29-.88L2.7 13.7a2.4 2.4 0 0 1 0-3.4l1.53-1.53c.24-.24.58-.35.92-.3.51.08.88.53 1.07 1.01a2.5 2.5 0 1 0 3.26-3.26c-.48-.2-.93-.56-1.01-1.07-.05-.34.06-.68.3-.92L10.3 2.7a2.4 2.4 0 0 1 3.4 0l1.57 1.57c.23.23.56.34.88.29.49-.07.84-.5 1.02-.97a2.5 2.5 0 1 1 3.24 3.24c-.46.18-.9.53-.97 1.02Z"/>',
       rotate: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
-      share: '<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
-      x: '<path d="M6 6l12 12M18 6L6 18"/>',
-      check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-      chev: '<path d="M9 6l6 6-6 6"/>',
-      calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     };
-    const ic = (name, cls, sw = 2.4) => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
     const leaf = ([y, l, a, g]) => `<path transform="translate(28 ${y}) rotate(${a})" d="M0 0C${-g} ${-l * .35} ${-g * .8} ${-l * .75} 0 ${-l}C${g * .8} ${-l * .75} ${g} ${-l * .35} 0 0Z"/>`;
     const SPRIG = '<rect x="27.25" y="17.25" width="1.5" height="24.5" rx=".75"/>'
       + [[21, 11, 0, 3.6], [28, 11, -48, 3.4], [28, 11, 48, 3.4], [36, 12.5, -56, 3.6], [36, 12.5, 56, 3.6]].map(leaf).join('');
@@ -996,9 +1193,8 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
       return `M0 0${side(w, 'h', 1, 2 * r, 0)}${side(h, 'v', 1, 0, 2 * r)}${side(w, 'h', -1, -2 * r, 0)}${side(h, 'v', -1, 0, -2 * r)}Z`;
     };
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    let rtl = false, num = n => String(n), day = (d, m) => `${d}/${m}`;
+    let rtl = false, num = n => String(n);
 
-    /* ---------- Stamps and postmark ---------- */
     function bigStamp(w) {
       const h = w * 230 / 196, m = w * .04, fs = w * .043, lh = w * .056, rows = Math.floor(h / lh) + 1;
       const lines = Array.from({ length: rows }, (_, row) => {
@@ -1058,251 +1254,25 @@ html[data-launch="prelaunch"] [data-only="live"], html[data-launch="live"] [data
           <g transform="translate(${cx - 14} 45.5) scale(.5)">${SPRIG}</g></g></svg>`;
     }
 
-    /* YearWeekStamp: Blue 700 panel on Blue 200 perforated paper, the sprig in the middle. */
-    const weekStamp = w => { const u = w / 56, h = w * 66 / 56;
-      return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="block"><path d="${perf(w, h, w * .045)}" fill="#BACCF6"/><rect x="${6 * u}" y="${6 * u}" width="${w - 12 * u}" height="${h - 12 * u}" fill="#28449E"/><g transform="translate(0 ${7.5 * u}) scale(${u})" fill="#BACCF6">${SPRIG}</g></svg>`; };
-
-    /* ---------- Pages ---------- */
-    const rise = (d, html, cls = '') => `<div class="ys-rise ${cls}" style="--d:${d}ms">${html}</div>`;
-    const eyebrow = (key, cls = 'text-ink-500') => rise(0, `<div class="text-[12px] font-bold uppercase tracking-[1.2px] ${cls}">${esc(t(key))}</div>`);
-    const hero = (n, cls, d = 300, size = 88) => `<span class="block font-extrabold leading-none tabular-nums ${cls}" dir="ltr" style="font-size:${size}px;letter-spacing:-3px" data-count="${n}" data-delay="${d}">${num(n)}</span>`;
-    const glass = html => `<span class="grid h-11 w-11 flex-none place-items-center rounded-full text-ink-950 backdrop-blur-md" style="background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 1px 3px rgba(19,18,23,.12)">${html}</span>`;
-    const page = (bg, light, body, extra = '') => `<div class="ys-page absolute inset-0 flex flex-col ${bg} ${light ? 'text-white' : 'text-ink-950'}" ${extra}>
-      <div class="h-[54px] flex-none"></div>
-      <div class="flex h-11 flex-none items-center gap-3 px-4">${glass(ic('x', 'h-5 w-5'))}
-        <div class="flex flex-1 gap-1">${DUR.map(() => `<i class="relative h-[3px] flex-1 overflow-hidden rounded-full ${light ? 'bg-white/35' : 'bg-ink-950/15'}"><b class="ys-bar absolute inset-0 origin-left rtl:origin-right ${light ? 'bg-white' : 'bg-ink-800'}"></b></i>`).join('')}</div>
-        ${glass('<svg class="h-5 w-5"><use href="#i-vol"/></svg>')}</div>
-      <div class="relative flex flex-1 flex-col px-6 pb-[46px] pt-8">${body}</div></div>`;
-
-    function cover() {
-      const FLOAT = [['itinerary', 4, 0, 7], ['resilient', 222, 18, 8], ['deadline', 20, 104, 8.5], ['souvenir', 244, 112, 7], ['meticulous', 0, 540, 6.5], ['layover', 252, 552, 7.5], ['recipe', 128, 584, 6.8]];
-      const tiles = FLOAT.map(([w, x, y, s], k) => `<span class="ys-fade absolute" style="left:${x}px;top:${y}px;--d:${200 + k * 120}ms"><span class="ys-float inline-flex h-10 items-center rounded-xl border-2 border-white/20 bg-white/10 px-3 text-[15px] font-bold text-white/70" style="--t:${s}s;animation-delay:${k * -700}ms">${w}</span></span>`).join('');
-      return page('bg-blue-500', true, `<div class="pointer-events-none absolute inset-0" dir="ltr">${tiles}</div>
-        <div class="relative flex flex-1 flex-col items-center justify-center text-center">
-          <div class="ys-pop" style="--d:100ms"><img class="w-[170px]" src="assets/syllie.png" alt=""></div>
-          ${rise(500, `<div class="mt-6 text-[12px] font-bold uppercase tracking-[1.2px] text-white/80">${esc(t('ys.cover'))}</div>`)}
-          <div class="mt-2 text-[112px] font-extrabold leading-none tracking-[-6px]" dir="ltr">${'2027'.split('').map((c, k) => `<span class="ys-rise inline-block" style="--d:${700 + k * 110}ms">${c}</span>`).join('')}</div>
-          ${rise(1300, `<p class="mt-4 max-w-[300px] text-[17px] leading-snug text-white/90">${esc(t('ys.from', { s: day(14, 3) }))}</p>`)}
-        </div>
-        ${rise(2000, `<div class="flex h-11 items-center justify-center gap-1 text-[15px] font-semibold text-white/80">${esc(t('ys.tap'))}${ic('chev', 'h-4 w-4 rtl:-scale-x-100')}</div>`)}`);
-    }
-
-    function words() {
-      const max = Math.max(...MONTHS.filter(Boolean));
-      const cols = MONTHS.map((v, k) => v == null ? '<div class="flex-1"></div>'
-        : `<div class="flex h-full flex-1 flex-col items-center justify-end">${k === PEAK ? `<span class="ys-fade mb-1 text-[11px] font-extrabold tabular-nums text-blue-700" style="--d:${1200 + k * 70}ms">${num(v)}</span>` : ''}
-            <i class="ys-grow block w-full rounded-[6px] ${k === PEAK ? 'bg-blue-500' : 'bg-blue-300'}" style="height:${Math.round(160 * v / max)}px;--d:${700 + k * 70}ms"></i></div>`).join('');
-      const month = new Intl.DateTimeFormat(lang, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, PEAK, 1)));
-      return page('bg-blue-50', false, `${eyebrow('ys.vocab', 'text-blue-700')}
-        ${rise(150, `<div class="mt-6 text-[22px] font-bold">${esc(t('ys.newYear'))}</div>`)}
-        ${rise(300, `<div class="mt-2">${hero(1248, 'text-blue-700')}</div>`)}
-        ${rise(500, `<div class="text-[13px] font-bold text-ink-500">${esc(t('ys.perMonth'))}</div>
-          <div class="mt-3 flex h-[180px] items-end gap-1" dir="ltr">${cols}</div>
-          <div class="mt-2 flex gap-1" dir="ltr">${MONTHS.map((v, k) => `<span class="flex-1 text-center text-[11px] font-semibold tabular-nums ${v == null ? 'text-ink-300' : 'text-ink-500'}">${k + 1}</span>`).join('')}</div>
-          ${rise(1900, `<p class="mt-3 text-[14px] text-ink-600">${esc(t('ys.busiest', { s: month }))}</p>`)}`, 'card mt-auto bg-white p-4')}`);
-    }
-
-    function comeback() {
-      const marks = [...MISSES, REMEMBERED].map(([d, m], k) => { const ok = k === MISSES.length;
-        return `<div class="ys-pop flex flex-col items-center gap-1" style="--d:${900 + k * 700}ms"><span class="grid h-10 w-10 place-items-center rounded-full text-white ${ok ? 'bg-green-500' : 'bg-coral-500'}">${ic(ok ? 'check' : 'x', 'h-5 w-5', 2.8)}</span><span class="text-[12px] font-semibold tabular-nums text-ink-500">${esc(day(d, m))}</span></div>`; }).join('');
-      return page('ys-cb-page', false, `${eyebrow('ys.comeback')}
-        <div class="flex flex-1 flex-col items-center justify-center text-center">
-          <div class="max-w-full [perspective:600px]"><div class="ys-cb-tile"><div class="ys-cb-face flex flex-col items-center rounded-[20px] border-2 px-8 py-4">
-            <span class="text-[40px] font-extrabold leading-tight tracking-tight" lang="en" dir="ltr">${COMEBACK}</span><span class="text-[17px] font-semibold opacity-80">${esc(t('ys.meaning'))}</span></div></div></div>
-          <div class="mt-8 flex items-start justify-center gap-3" dir="ltr">${marks}</div>
-          ${rise(3000, `<div class="mt-8 text-[30px] font-extrabold leading-tight tracking-tight">${esc(t('ys.forgot', { n: num(4) }))}</div>`)}
-          ${rise(3900, `<div class="text-[30px] font-extrabold leading-tight tracking-tight text-green-700">${esc(t('ys.now'))}</div>`)}
-          ${rise(4300, `<p class="mt-3 max-w-[300px] text-[16px] leading-snug text-ink-600">${esc(t('ys.on', { s: day(...REMEMBERED) }))}</p>`)}
-        </div>`);
-    }
-
-    function rhythm() {
-      const weeks = 38, slam = 600 + weeks * 35 + 300;
-      const busiest = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, 7, 14)));
-      const stamps = Array.from({ length: weeks }, (_, k) => `<span class="ys-pop block" style="--d:${600 + k * 35}ms">${weekStamp(34)}</span>`).join('');
-      return page('bg-white', false, `${eyebrow('ys.rhythm')}
-        ${rise(100, `<div class="mt-6 text-[22px] font-bold">${esc(t('ys.days'))}</div>`)}
-        ${rise(150, `<div class="mt-2">${hero(164, 'text-ink-950', 150)}</div>`)}
-        ${rise(400, `<p class="mt-2 text-[16px] text-ink-600">${esc(t('ys.sessions', { n: num(231) }))} · ${esc(t('ys.goal', { a: num(31), b: num(42) }))}</p>`)}
-        ${rise(500, `<div class="mt-6 text-[13px] font-semibold text-ink-500">${esc(t('ys.eachStamp'))}</div>`)}
-        <div class="relative mt-3 grid w-max grid-cols-[repeat(8,34px)] gap-2">${stamps}
-          <div class="absolute -bottom-8 -end-3"><div class="ys-slam" style="--d:${slam}ms">${postmark(t('ys.weeks', { n: num(31) }), '#1FA857', '#188646')}</div></div></div>
-        ${rise(slam + 400, `<span class="grid h-10 w-10 flex-none place-items-center rounded-xl bg-blue-50 text-blue-600">${ic('calendar', 'h-5 w-5', 2.2)}</span>
-          <div class="min-w-0"><div class="text-[13px] text-ink-500">${esc(t('ys.busiestDay'))}</div><div class="text-[16px] font-bold">${esc(busiest)} · ${esc(t('ys.sessions5', { n: num(5) }))}</div></div>`, 'card mt-auto flex items-center gap-3 bg-white p-4')}`);
-    }
-
-    function speaking() {
-      const R = 26, L = 2 * Math.PI * R;
-      return page('bg-green-50', false, `${eyebrow('ys.speaking', 'text-green-800')}
-        <div class="ys-pop relative mx-auto mt-6 grid h-[140px] w-[140px] place-items-center" style="--d:100ms">
-          <span class="ys-pulse absolute inset-0 rounded-full bg-green-200"></span><span class="ys-pulse absolute inset-0 rounded-full bg-green-200" style="animation-delay:1s"></span>
-          <span class="relative grid h-[124px] w-[124px] place-items-center rounded-full bg-white"><img class="h-[84px] w-[84px]" src="assets/illustrations/mic-spot.svg" alt=""></span></div>
-        ${rise(500, `<div class="mt-6 text-center text-[22px] font-bold">${esc(t('ys.aloud'))}</div>`)}
-        ${rise(600, `<div class="mt-1 text-center">${hero(86, 'text-green-700', 600, 72)}</div>`)}
-        ${rise(1300, `<div class="mt-3 flex justify-center"><span class="inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-[14px] font-semibold text-green-800">${ic('check', 'h-4 w-4', 2.8)}${esc(t('ys.fluent', { n: num(23) }))}</span></div>`)}
-        ${rise(1700, `<div class="relative h-[58px] w-[58px] flex-none"><svg viewBox="0 0 64 64" class="h-full w-full -rotate-90"><circle cx="32" cy="32" r="${R}" fill="none" stroke="#EFEFF2" stroke-width="6"/><circle class="ys-ring" cx="32" cy="32" r="${R}" fill="none" stroke="#2BC86A" stroke-width="6" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)}" style="--len:${L.toFixed(1)};--off:${(L * .03).toFixed(1)}"/></svg>
-            <span class="absolute inset-0 grid place-items-center text-[18px] font-extrabold tabular-nums text-green-700" data-count="97" data-delay="1900">${num(97)}</span></div>
-          <div class="min-w-0 flex-1"><div class="text-[13px] text-ink-500">${esc(t('ys.best'))}</div><div class="truncate text-[20px] font-extrabold tracking-tight" lang="en">comfortable</div></div>`, 'card mt-auto flex items-center gap-4 bg-white p-4')}`);
-    }
-
-    /* 11.3 The year as a ticket: from the first word to the latest; a paper plane flies the route while the distance counts. */
-    function ticket() {
-      const W = 342, TOP = 200, H = 292, r = 20, n = 12;
-      const outline = `M${r} 1H${W - r}A${r - 1} ${r - 1} 0 0 1 ${W - 1} ${r}V${TOP - n}A${n} ${n} 0 0 0 ${W - 1} ${TOP + n}V${H - r}A${r - 1} ${r - 1} 0 0 1 ${W - r} ${H - 1}H${r}A${r - 1} ${r - 1} 0 0 1 1 ${H - r}V${TOP + n}A${n} ${n} 0 0 0 1 ${TOP - n}V${r}A${r - 1} ${r - 1} 0 0 1 ${r} 1Z`;
-      const place = (label, word, meaning, end, d = 0) => `<div class="min-w-0 flex-1 ${end ? 'ys-fade text-end' : ''}" ${end ? `style="--d:${d}ms"` : ''}>
-          <div class="text-[12px] font-bold uppercase tracking-[1.2px] text-ink-500">${esc(label)}</div>
-          <div class="mt-1 truncate text-[28px] font-extrabold leading-tight tracking-[-.5px]" lang="en">${word}</div>
-          <div class="truncate text-[15px] text-ink-500">${esc(meaning)}</div></div>`;
-      // The distance is sized by its final text, like YearWordCount; it scales down rather than cut (minimumScaleFactor 0.6).
-      const stat = (label, html, text, grow) => `<div class="min-w-0" style="flex:${grow}"><div class="text-[12px] font-bold uppercase tracking-[1.2px] text-ink-500">${esc(label)}</div><div class="mt-1 whitespace-nowrap font-extrabold" style="font-size:${Math.max(14.4, Math.min(24, (grow * 56) / (text.length * .55)))}px">${html}</div></div>`;
-      return page('bg-blue-50', false, `${eyebrow('ys.flTitle', 'text-blue-700')}
-        ${rise(100, `<div class="mt-3 text-[22px] font-bold">${esc(t('ys.flSub'))}</div>`)}
-        ${rise(200, `<div class="relative" style="width:${W}px;height:${H}px">
-          <svg class="absolute inset-0" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><path d="${outline}" fill="#fff" stroke="#E2E2E7" stroke-width="2"/><path d="M${n + 4} ${TOP}H${W - n - 4}" stroke="#E2E2E7" stroke-width="2" stroke-dasharray="6 6"/></svg>
-          <div class="absolute inset-x-0 top-0 flex flex-col gap-6 px-6 pt-6" style="height:${TOP}px">
-            <div class="flex justify-between text-[12px] font-extrabold uppercase tracking-[1.4px] text-blue-700"><span>Syll · ${esc(t('ys.ticket'))}</span><span>2027</span></div>
-            <div class="flex items-start gap-4">${place(t('ys.from2', { s: day(14, 3) }), FIRST, t('ys.mFirst'))}${place(t('ys.to', { s: day(6, 12) }), 'resilient', t('ys.mLatest'), true, 3300)}</div>
-          </div>
-          <div class="ys-route absolute inset-x-6 h-14" style="top:${TOP - 74}px" dir="ltr">
-            <i class="absolute left-[10px] right-[10px] top-[27px] border-t-2 border-dashed border-blue-200"></i>
-            <i class="ys-trail absolute left-[10px] top-[26.5px] h-[3px] rounded-full" style="width:calc(100% - 20px);background:linear-gradient(90deg,rgba(146,174,239,0),#6A8DE6)"></i>
-            <i class="absolute left-[4px] top-[22px] h-3 w-3 rounded-full bg-blue-600"></i>
-            <i class="absolute right-[3px] top-[21px] h-[14px] w-[14px] rounded-full border-[3px] border-blue-600 bg-white"></i>
-            <span class="ys-fly absolute top-[12px] block" style="left:calc(100% - 30px)"><img class="ys-tilt block h-8 w-10" src="assets/illustrations/plane-fly.svg" alt=""></span>
-          </div>
-          <div class="absolute inset-x-0 bottom-0 flex gap-4 px-6 py-4" style="height:${H - TOP}px">
-            ${stat(t('ys.distance'), `<span class="text-blue-700" data-count="1248" data-delay="900" data-dur="2400" data-tpl="ys.newN">${esc(t('ys.newN', { n: num(1248) }))}</span>`, t('ys.newN', { n: num(1248) }), 3)}
-            ${stat(t('ys.duration'), esc(t('ys.daysN', { n: num(267) })), t('ys.daysN', { n: num(267) }), 2)}
-          </div></div>`, 'mt-auto mb-auto pt-6')}`);
-    }
-
-    /* 11.4 Topics: one bubble per topic (area = words), six at most, one grey bubble for the rest, a legend row each. */
-    function topics() {
-      const TOPICS = [['ys.travel', 214, '#2F9BF4'], ['ys.tWork', 188, '#14B8A6'], ['ys.tFood', 141, '#FF8A1F'], ['ys.tHealth', 120, '#F0458A'], ['ys.tShop', 96, '#FFB800'], ['ys.tBiz', 88, '#45D17E']];
-      const SLOTS = [[72, 80, 67], [206, 74, 63], [70, 210, 55], [188, 196, 50], [150, 290, 45], [296, 170, 43]], k = 252 / 340, inset = (342 - 342 * k) / 2;
-      const bubble = (x, y, rad, color, text, ink, d) => `<span class="ys-pop absolute grid place-items-center rounded-full font-extrabold tabular-nums" style="left:${inset + x * k - rad * k}px;top:${y * k - rad * k}px;width:${2 * rad * k}px;height:${2 * rad * k}px;background:${color};color:${ink};font-size:${rad > 50 ? 22 : 16}px;--d:${d}ms">${text}</span>`;
-      const bubbles = TOPICS.map(([, w, c], i) => bubble(SLOTS[i][0], SLOTS[i][1], Math.max(30, Math.min(SLOTS[i][2], 67 * Math.sqrt(w / 214))), c, num(w), '#fff', 300 + i * 140)).join('')
-        + bubble(262, 282, 30, '#E2E2E7', `+${num(12)}`, '#4A4A54', 300 + 6 * 140);
-      const row = (color, title, words, d) => rise(d, `<div class="flex h-7 items-center gap-2"><i class="h-3 w-3 flex-none rounded-full" style="background:${color}"></i><span class="flex-1 truncate text-[15px] font-semibold">${esc(title)}</span><span class="text-[13px] font-bold tabular-nums text-ink-600">${num(words)}</span></div>`);
-      const finished = new Intl.ListFormat(lang, { type: 'conjunction' }).format([t('yr.travel'), t('ys.tShop')]);
-      return page('bg-white', false, `${eyebrow('ys.topics')}
-        ${rise(150, `<div class="mt-3 text-[26px] font-extrabold leading-tight tracking-[-.6px]">${esc(t('ys.explored', { n: num(18) }))}</div>`)}
-        <div class="relative mt-2 h-[252px]" dir="ltr">${bubbles}</div>
-        <div class="mt-3">${TOPICS.map(([key, w, c], i) => row(c, t(key === 'ys.travel' ? 'yr.travel' : key), w, 1300 + i * 60)).join('')}
-          ${row('#E2E2E7', t('ys.others', { n: num(12) }), 389, 1700)}${row('#FFB800', t('ys.own'), 12, 1750)}</div>
-        ${rise(1900, `<span class="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-ink-50"><img class="h-9 w-9" src="assets/illustrations/jar-spot.svg" alt=""></span>
-          <div class="min-w-0"><div class="text-[17px] font-bold">${esc(t('ys.finished', { n: num(2) }))}</div><div class="truncate text-[15px] text-ink-600">${esc(finished)}</div></div>`, 'mt-4 flex items-center gap-3')}`);
-    }
-
-    /* 11.10 Effort: LP counts up on Sun, the Tier badge pops, the best weekly rank. */
-    function effort() {
-      const card = (img, caption, value, d) => rise(d, `<span class="grid h-16 w-16 flex-none place-items-center">${img}</span>
-          <div class="min-w-0 flex-1"><div class="text-[13px] text-ink-500">${esc(caption)}</div><div class="text-[20px] font-extrabold leading-tight tracking-tight text-ink-950">${esc(value)}</div></div>`, 'card flex items-center gap-4 bg-white p-4');
-      return page('bg-sun-400', false, `<div class="contents text-sun-900">${eyebrow('ys.effort', 'text-sun-900/70')}
-        ${rise(150, `<div class="mt-6 text-[22px] font-bold text-sun-900">${esc(t('ys.lp'))}</div>`)}
-        ${rise(300, `<div class="mt-2 flex items-baseline gap-2 text-sun-900" dir="ltr">${hero(18240, 'text-sun-900', 300, 84)}<span class="text-[28px] font-extrabold">LP</span></div>`)}
-        ${rise(1000, `<p class="mt-2 text-[16px] text-sun-900/80">${esc(t('ys.bestWeek', { s: day(9, 6), n: num(1020), b: num(1020) }))}</p>`)}
-        <div class="mt-auto grid gap-3">
-          ${card('<img class="ys-pop h-16 w-16" style="--d:1600ms" src="assets/illustrations/tier-4-spot.svg" alt="">', t('ys.newTier'), t('ys.tier4'), 1400)}
-          ${card('<img class="h-14 w-14" src="assets/illustrations/trophy-small.svg" alt="">', t('ys.bestRank', { s: day(9, 6) }), t('ys.rank', { a: num(12), b: num(340) }), 1900)}
-        </div></div>`);
-    }
-
-    /* 11.11 Puzzle: the year's finished pictures hang on the gallery wall one after another, four a row. */
-    function puzzle() {
-      const CROPS = [[0, 0, 1], [.03, .58, .36], [.6, .48, .26], [.34, .68, .32], [.54, .04, .45]];
-      const frame = k => { const [x, y, s] = CROPS[k % CROPS.length], pos = v => s >= 1 ? 0 : v / (1 - s) * 100;
-        return `<div class="ys-hang flex flex-col items-center" style="--d:${400 + k * 120}ms"><i class="mb-1 h-2 w-2 rounded-full bg-ink-700"></i>
-          <div class="p-1 shadow-[0_8px_16px_-4px_rgba(60,45,20,.4)]" style="background:linear-gradient(135deg,#3B3A40,#1E1D22 50%,#121115)"><div class="bg-[#FBF9F4] p-1.5"><div class="h-[56px] w-[56px]" style="background:url(assets/puzzle-koi.jpg) ${pos(x)}% ${pos(y)}%/${100 / s}% no-repeat"></div></div></div></div>`; };
-      return page('bg-[#F5F0E6]', false, `${eyebrow('ys.puzzle')}
-        ${rise(100, `<div class="mt-6 text-[22px] font-bold">${esc(t('ys.pics'))}</div>`)}
-        ${rise(150, hero(12, 'text-ink-950', 150, 72))}
-        ${rise(300, `<p class="text-[17px] text-ink-600">${esc(t('ys.pieces', { n: num(104) }))}</p>`)}
-        <div class="mt-6 grid grid-cols-4 justify-items-center gap-x-3 gap-y-4" dir="ltr">${Array.from({ length: 12 }, (_, k) => frame(k)).join('')}</div>`);
-    }
-
-    /* The share page: the stamp set on its album page (YearSharePage). Four small stamps and the comeback word give the big
-       stamp 200 pt of height (YearStampSetCard.story). */
-    function share() {
+    function draw() {
+      rtl = document.documentElement.dir === 'rtl';
+      const nf = new Intl.NumberFormat(lang); num = n => nf.format(n);
       const smalls = [
         ['#C8C8D0', '#34343C', '#fff', num(164), t('yr.days'), 'sprig'],
         ['#fff', '#2F9BF4', '#fff', t('yr.travel'), t('yr.topic'), 'plane'],
         ['#BACCF6', '#3053C2', '#fff', num(86), t('yr.spoken'), 'mic'],
         ['#FFE88A', '#FFB800', '#5C3E08', num(12), t('yr.pics'), 'puzzle'],
       ];
-      const tilt = [-3, 2, 2, -2, 1], at = k => 900 + k * 200;
-      const strike = (html, d, deg) => `<span class="ys-strike block" style="--d:${d}ms"><span class="block" style="transform:rotate(${deg}deg)">${html}</span></span>`;
-      const card = `<div class="yr-card">
+      const tilt = (html, deg) => `<span class="block" style="transform:rotate(${deg}deg)">${html}</span>`;
+      host.innerHTML = `<div class="yr-card">
         <div class="flex h-7 items-center gap-2"><img class="w-7" src="assets/syllie.png" alt=""><span class="truncate text-[10.5px] font-extrabold uppercase tracking-[1px] text-ink-800">${esc(t('yr.set', { n: '2027' }))}</span></div>
         <div class="mt-3 flex flex-col items-center gap-3">
-          <div class="relative" dir="ltr">${strike(bigStamp(170), 300, -2)}
-            <div class="absolute bottom-[-26px]" style="${rtl ? 'right' : 'left'}:-30px"><div class="ys-slam" style="--d:${at(5) + 250}ms">${postmark('2027', '#34343C', '#34343C')}</div></div></div>
-          <div class="grid grid-cols-[104px_104px] gap-x-3 gap-y-2">${smalls.map((s, k) => strike(smallStamp(104, 52, s), at(k), tilt[k])).join('')}</div>
-          ${strike(smallStamp(216, 44, ['#A0EABE', '#188646', '#fff', COMEBACK, t('yr.comeback'), 'rotate']), at(4), tilt[4])}
+          <div class="relative" dir="ltr">${tilt(bigStamp(170), -2)}
+            <div class="absolute bottom-[-26px]" style="${rtl ? 'right' : 'left'}:-30px">${postmark('2027', '#34343C', '#34343C')}</div></div>
+          <div class="grid grid-cols-[104px_104px] gap-x-3 gap-y-2">${smalls.map((x, k) => tilt(smallStamp(104, 52, x), [-3, 2, 2, -2][k])).join('')}</div>
+          ${tilt(smallStamp(216, 44, ['#A0EABE', '#188646', '#fff', COMEBACK, t('yr.comeback'), 'rotate']), 1)}
         </div></div>`;
-      return page('bg-blue-50', false, `${rise(100, `<div class="-mt-4 text-center text-[22px] font-extrabold tracking-tight">${esc(t('ys.yourSet', { s: '2027' }))}</div>`)}
-        <div class="mt-3 flex justify-center">${card}</div>
-        ${rise(600, `<div class="mx-auto mt-3 grid h-8 w-[220px] grid-cols-2 rounded-lg bg-ink-950/[.07] p-0.5 text-[13px] font-semibold"><span class="grid place-items-center rounded-md bg-white shadow-sm">${esc(t('ys.story'))}</span><span class="grid place-items-center">${esc(t('ys.square'))}</span></div>`)}
-        <div class="mt-auto grid gap-3">
-          ${rise(2200, `<div class="flex h-[50px] items-center justify-center gap-2 rounded-full bg-ink-800 text-[16px] font-bold text-white shadow-[0_4px_0_theme(colors.ink.950)]">${ic('share', 'h-5 w-5', 2.2)}${esc(t('ys.share'))}</div>`)}
-          ${rise(2300, `<div class="flex h-[50px] items-center justify-center rounded-full text-[16px] font-bold shadow-[inset_0_0_0_2px_theme(colors.ink.200)]">${esc(t('ys.save'))}</div>`)}
-        </div>`);
     }
-
-    /* ---------- Player ---------- */
-    let pages = [], index = 0, timer = 0, visible = false, counters = [];
-    function count(node) {
-      const target = +node.dataset.count, start = performance.now() + +(node.dataset.delay || 0), dur = +(node.dataset.dur || 1200);
-      const text = v => node.dataset.tpl ? t(node.dataset.tpl, { n: num(v) }) : num(v);
-      const step = now => {
-        const k = Math.min(1, Math.max(0, (now - start) / dur));
-        node.textContent = text(Math.round(target * (1 - Math.pow(1 - k, 3))));
-        if (k < 1) counters.push(requestAnimationFrame(step));
-      };
-      node.textContent = text(0);
-      counters.push(requestAnimationFrame(step));
-    }
-    function show(i) {
-      index = i;
-      counters.forEach(cancelAnimationFrame); counters = [];
-      pages.forEach((p, k) => {
-        p.classList.toggle('on', k === i);
-        p.classList.remove('ys-run');
-        p.querySelectorAll('.ys-bar').forEach((b, n) => {
-          b.style.animation = 'none';
-          b.style.transform = n < i ? 'none' : 'scaleX(0)';
-        });
-      });
-      const p = pages[i];
-      list.querySelectorAll('.ys-c').forEach(li => li.classList.toggle('on', li.dataset.pages.split(',').includes(String(i))));
-      if (reduce) return;
-      void p.offsetWidth;
-      p.classList.add('ys-run');
-      const bar = p.querySelectorAll('.ys-bar')[i];
-      bar.style.animation = `ysBar ${DUR[i]}s linear forwards`;
-      p.querySelectorAll('[data-count]').forEach(count);
-      clearTimeout(timer);
-      if (visible) timer = setTimeout(() => show((i + 1) % pages.length), DUR[i] * 1000);
-    }
-    function draw() {
-      rtl = document.documentElement.dir === 'rtl';
-      const nf = new Intl.NumberFormat(lang), df = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-      num = n => nf.format(n);
-      day = (d, m) => df.format(new Date(Date.UTC(2027, m - 1, d)));
-      screen.dir = rtl ? 'rtl' : 'ltr';
-      screen.innerHTML = [cover(), words(), ticket(), topics(), comeback(), rhythm(), speaking(), effort(), puzzle(), share()].join('');
-      pages = [...screen.querySelectorAll('.ys-page')];
-      list.classList.toggle('live', true);
-      show(reduce ? 9 : index);
-    }
-    new ResizeObserver(() => { screen.style.transform = `scale(${shot.clientWidth / 390})`; }).observe(shot);
-    shot.addEventListener('click', () => { clearTimeout(timer); show((index + 1) % pages.length); });
-    list.querySelectorAll('.ys-c').forEach(li => li.addEventListener('click', () => { clearTimeout(timer); show(+li.dataset.pages.split(',')[0]); }));
-    new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      clearTimeout(timer);
-      if (visible && pages.length) show(reduce ? index : 0);
-    }, { threshold: .35 }).observe(shot);
     listeners.push(draw);
   })();
 

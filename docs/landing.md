@@ -4,9 +4,15 @@ Static page: `landing/index.html` (+ `landing/index-i18n.js`, 11 languages, Engl
 
 ## Launch modes
 
-- `prelaunch: true`: an email waitlist replaces the store buttons (hero and the last section), the nav reads "Join the waitlist", the hero says "Coming soon". `false`: store buttons.
+- `prelaunch: true`: an email waitlist replaces the store buttons (hero, the blue band after "Forget less", and the last section), the nav reads "Join the waitlist", the hero says "Coming soon". `false`: store buttons.
 - `?prelaunch=1` / `?prelaunch=0` previews the other mode without changing the config.
 - Markup for one mode only carries `data-only="prelaunch"` or `data-only="live"`.
+
+## Content that must match the app
+
+- **Hero demo** (`heroDemo` in the page script): Match → Spell → Listen → the end of a lesson, at the app's 390×844 pt. Only exercises the backend's practice-resolver plans for lessons belong here (select, typing, flyReorder, match, recording); Fill in (cloze) and Fix (surgery) are not lesson exercises. Questions are the resolver's locale strings (`modules/practice-resolver/locale`), buttons and results the app's `Localizable.xcstrings`; meanings per language are `DEMO` in `index-i18n.js`. Syllie plays `CelebrateV2`, variant `fireworks`, from `assets/syllie.riv` (a copy of the app's file); the copy comes in when he lands (3 s).
+- **Collections**: names and topics are `CATALOG` in `index-i18n.js`, copied from the backend's translated catalogs (`content/build/<slug>/translations/*.catalog.json`); "+N" is the collection's topic count (`content-pipeline/collections`). IELTS and TOEIC are not in the pipeline yet: their topics are the seed's until they are.
+- "10+ kinds of practice" counts the resolver's question variants (11).
 
 ## Waitlist
 
@@ -29,8 +35,8 @@ Static page: `landing/index.html` (+ `landing/index-i18n.js`, 11 languages, Engl
 | Event | When | Props |
 |---|---|---|
 | `cta_click` | nav button | `place` |
-| `waitlist_start` | first focus in the email field | `place` (`hero`, `final`) |
+| `waitlist_start` | first focus in the email field | `place` (`hero`, `mid`, `final`) |
 | `waitlist_join` | signup accepted | `place` |
 | `waitlist_error` | signup refused or failed | `place`, `reason` (`invalid`, `rate`, `network`) |
-| `store_click` | a store button | `store`, `place` |
+| `store_click` | a store button | `store`, `place` (`hero`, `mid`, `final`) |
 | `language_change` | language picker | `to` |

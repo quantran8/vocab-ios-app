@@ -8,15 +8,14 @@ struct EditFocusView: View {
     let onSave: @MainActor (LearningPreferences, CEFRLevel?) async throws -> Void
     @Environment(AppSettingsStore.self) private var settings
     @Environment(LearnerStore.self) private var learner
-    @Environment(\.motion) private var motion
+    /// Taken outside the stack: inside a pushed page `dismiss` would only pop it.
+    @Environment(\.dismiss) private var dismissSheet
     @State private var draft: LearningPreferences
     /// The level as the learner has it now; the level page changes it, and the server only hears of it on save.
     @State private var draftLevel: CEFRLevel?
     @State private var savedLevel: CEFRLevel?
     @State private var showsLevelPage = false
     @State private var showsOrderPage = false
-    /// Which way the last page change went, read while the slide runs.
-    @State private var isMovingBack = false
     @State private var paywallReason: PaywallReason?
     private let initial: LearningPreferences
 
@@ -33,19 +32,24 @@ struct EditFocusView: View {
     }
 
     var body: some View {
-        ZStack {
-            if showsLevelPage {
-                levelPage
-                    .transition(motion.stepTransition(isMovingBack: { isMovingBack }))
-            } else if showsOrderPage {
-                orderPage
-                    .transition(motion.stepTransition(isMovingBack: { isMovingBack }))
-            } else {
-                focusPage
-                    .transition(motion.stepTransition(isMovingBack: { isMovingBack }))
-            }
+        NavigationStack {
+            // Every page keeps the bar: hiding it on this one made pushed pages jump down as it appeared.
+            focusPage
+                .sheetPage(onClose: { dismissSheet() })
+                .navigationDestination(isPresented: $showsLevelPage) {
+                    FocusLevelPage(
+                        level: $draftLevel,
+                        savedLevel: $savedLevel,
+                        collection: draft.collection,
+                        onClose: { dismissSheet() }
+                    )
+                    .iconOnlyBackButton()
+                }
+                .navigationDestination(isPresented: $showsOrderPage) {
+                    FocusOrderPage(draft: $draft, onClose: { dismissSheet() })
+                        .iconOnlyBackButton()
+                }
         }
-        .animation(motion.animation(MotionTokens.stepSlide), value: showsLevelPage || showsOrderPage)
     }
 
     // MARK: Pages
@@ -53,13 +57,7 @@ struct EditFocusView: View {
     private var focusPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Spacer()
-                    SheetCloseButton()
-                }
-
                 SheetTitle("Your focus")
-                    .padding(.top, Spacing.xs)
                     .padding(.bottom, Spacing.l)
 
                 VStack(alignment: .leading, spacing: Spacing.l) {
@@ -78,7 +76,7 @@ struct EditFocusView: View {
                             levelRow
                             priorityTopics(collection)
                         } else {
-                            if draft.canLearnSequentially { sequentialControls }
+                            learningOrderSection
                             TopicPicker(
                                 collection: collection,
                                 selectedIDs: draft.topicIDs,
@@ -92,14 +90,13 @@ struct EditFocusView: View {
                                 },
                                 countsSelection: true,
                                 showsWordCounts: true,
-                                order: draft.sequentialTopics ? orderNumbers : [:]
+                                order: draft.canLearnSequentially && draft.sequentialTopics ? orderNumbers : [:]
                             )
                         }
                     }
                 }
             }
             .padding(.horizontal, Spacing.screenGutter)
-            .padding(.top, Spacing.s)
             .padding(.bottom, Spacing.l)
         }
         .safeAreaInset(edge: .bottom) {
@@ -119,188 +116,59 @@ struct EditFocusView: View {
         }
     }
 
-    /// The vocabulary level on its own page, so the sheet's main page stays short.
-    private var levelPage: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    SheetBackButton {
-                        isMovingBack = true
-                        showsLevelPage = false
-                    }
-                    Spacer()
-                    SheetCloseButton()
-                }
-
-                SheetTitle("Vocabulary level")
-                    .padding(.top, Spacing.xs)
-                    .padding(.bottom, Spacing.s)
-
-                LevelChoiceSection(
-                    selected: draftLevel,
-                    collection: draft.collection,
-                    onSelect: { level in
-                        draftLevel = level
-                        settings.feedback.selectionChanged()
-                    },
-                    onPlaced: { level in
-                        // The server saved the tested level already.
-                        savedLevel = level
-                        draftLevel = level
-                        isMovingBack = true
-                        showsLevelPage = false
-                    },
-                    onChooseByHand: { level in
-                        if let level {
-                            savedLevel = level
-                            draftLevel = level
-                        }
-                    }
-                )
-            }
-            .padding(.horizontal, Spacing.screenGutter)
-            .padding(.top, Spacing.s)
-            .padding(.bottom, Spacing.l)
-        }
-    }
-
-    // MARK: Learn one by one
+    // MARK: Learning order
 
     private var orderNumbers: [String: Int] {
         Dictionary(uniqueKeysWithValues: draft.orderedTopicIDs.enumerated().map { ($1, $0 + 1) })
     }
 
-    /// Off: new words come from every chosen topic at once. On: one topic at a time, in the order below.
-    private var sequentialControls: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Toggle(isOn: Binding(
-                get: { draft.sequentialTopics },
-                set: { on in
-                    draft.sequentialTopics = on
-                    if on { draft.topicOrder = draft.orderedTopicIDs }
-                    settings.feedback.selectionChanged()
-                }
-            )) {
-                Text("Learn one by one")
-                    .font(Typography.emphasis)
-                    .foregroundStyle(Color.ink)
-            }
-            Text("Off: new words come from all your topics, common words first. On: you finish one topic before the next.")
-                .font(Typography.micro)
-                .foregroundStyle(Color.mutedInk)
-                .fixedSize(horizontal: false, vertical: true)
-            if draft.sequentialTopics {
-                Button {
-                    isMovingBack = false
-                    showsOrderPage = true
-                } label: {
-                    HStack {
-                        Text("Learning order")
+    /// One row above the chips, so a long topic list never pushes it off screen; dimmed with its reason below two topics.
+    private var learningOrderSection: some View {
+        let canOrder = draft.canLearnSequentially
+        let isSequential = canOrder && draft.sequentialTopics
+        let first = draft.orderedTopicIDs.lazy.compactMap { TopicCatalog.topic(id: $0) }.first { !$0.isFinished }
+        return VStack(alignment: .leading, spacing: Spacing.s) {
+            PlanSectionTitle(text: "Learning order")
+            Button {
+                showsOrderPage = true
+            } label: {
+                HStack(spacing: Spacing.s) {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text(isSequential ? "One topic at a time" : "Mix topics")
                             .font(Typography.emphasis)
                             .foregroundStyle(Color.ink)
-                        Spacer(minLength: Spacing.s)
-                        Image(systemName: "chevron.right")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(Color.ink400)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(Spacing.m)
-                    .cardSurface()
-                    .contentShape(RoundedRectangle(cornerRadius: Radii.card, style: .continuous))
-                }
-                .buttonStyle(PressScaleButtonStyle())
-            }
-        }
-    }
-
-    /// The chosen topics that still have words, drag to reorder; finished ones sit below and don't move.
-    private var orderPage: some View {
-        let ids = draft.orderedTopicIDs
-        let active = ids.filter { !(TopicCatalog.topic(id: $0)?.isFinished ?? false) }
-        let finished = ids.filter { TopicCatalog.topic(id: $0)?.isFinished ?? false }
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                SheetBackButton {
-                    isMovingBack = true
-                    showsOrderPage = false
-                }
-                Spacer()
-                SheetCloseButton()
-            }
-            .padding(.horizontal, Spacing.screenGutter)
-            .padding(.top, Spacing.s)
-
-            SheetTitle("Learning order")
-                .padding(.horizontal, Spacing.screenGutter)
-                .padding(.top, Spacing.xs)
-            Text("Drag to change the order. It takes effect from the next session.")
-                .font(Typography.secondary)
-                .foregroundStyle(Color.bodyInk)
-                .padding(.horizontal, Spacing.screenGutter)
-                .padding(.top, Spacing.xs)
-
-            List {
-                Section {
-                    ForEach(Array(active.enumerated()), id: \.element) { index, id in
-                        orderRow(id, number: index + 1, isCurrent: index == 0)
-                    }
-                    .onMove { source, destination in
-                        // Moves are among the active rows; finished topics keep their place at the end.
-                        var moved = active
-                        moved.move(fromOffsets: source, toOffset: destination)
-                        draft.topicOrder = moved + finished
-                        settings.feedback.selectionChanged()
-                    }
-                }
-                if !finished.isEmpty {
-                    Section {
-                        ForEach(finished, id: \.self) { id in
-                            orderRow(id, number: nil, isCurrent: false)
-                                .moveDisabled(true)
+                        Group {
+                            if !canOrder {
+                                Text("Choose at least 2 topics to set an order")
+                            } else if isSequential, let first {
+                                Text("First: \(first.name)")
+                            } else {
+                                Text("Common words first")
+                            }
                         }
-                    } header: {
-                        Text("Finished topics")
-                    }
-                }
-            }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .environment(\.editMode, .constant(.active))
-        }
-    }
-
-    private func orderRow(_ id: String, number: Int?, isCurrent: Bool) -> some View {
-        let topic = TopicCatalog.topic(id: id)
-        return HStack(spacing: Spacing.s) {
-            if let number {
-                Text(verbatim: "\(number)")
-                    .font(Typography.secondary.weight(.heavy).monospacedDigit())
-                    .foregroundStyle(Color.mutedInk)
-                    .frame(width: Spacing.l)
-            }
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(verbatim: topic?.name ?? id)
-                    .font(Typography.secondary.weight(.semibold))
-                    .foregroundStyle(Color.ink)
-                if let total = topic?.total, total > 0 {
-                    Text(verbatim: "\(topic?.learned ?? 0)/\(total)")
-                        .font(Typography.micro.monospacedDigit())
+                        .font(Typography.micro)
                         .foregroundStyle(Color.mutedInk)
+                        .lineLimit(1)
+                    }
+                    Spacer(minLength: Spacing.s)
+                    Image(systemName: "chevron.right")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.ink400)
+                        .accessibilityHidden(true)
                 }
+                .padding(Spacing.m)
+                .cardSurface()
+                .contentShape(RoundedRectangle(cornerRadius: Radii.card, style: .continuous))
             }
-            Spacer(minLength: Spacing.xs)
-            if isCurrent {
-                StatusPill("Learning now", tone: .accent)
-            }
+            .buttonStyle(PressScaleButtonStyle())
+            .disabled(!canOrder)
         }
-        .frame(minHeight: Spacing.minTouchTarget)
     }
 
     // MARK: By level
 
     private var levelRow: some View {
         Button {
-            isMovingBack = false
             showsLevelPage = true
         } label: {
             HStack(spacing: Spacing.s) {
@@ -442,5 +310,182 @@ struct EditFocusView: View {
                 }
             }
         }
+    }
+}
+
+/// The vocabulary level on its own page, so the sheet's main page stays short. Edits the sheet's draft.
+private struct FocusLevelPage: View {
+    @Binding var level: CEFRLevel?
+    @Binding var savedLevel: CEFRLevel?
+    let collection: VocabCollection?
+    let onClose: () -> Void
+    @Environment(AppSettingsStore.self) private var settings
+    @Environment(\.dismiss) private var pop
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                SheetTitle("Vocabulary level")
+                    .padding(.bottom, Spacing.s)
+
+                LevelChoiceSection(
+                    selected: level,
+                    collection: collection,
+                    onSelect: { choice in
+                        level = choice
+                        settings.feedback.selectionChanged()
+                    },
+                    onPlaced: { placed in
+                        // The server saved the tested level already.
+                        savedLevel = placed
+                        level = placed
+                        pop()
+                    },
+                    onChooseByHand: { tested in
+                        if let tested {
+                            savedLevel = tested
+                            level = tested
+                        }
+                    }
+                )
+            }
+            .padding(.horizontal, Spacing.screenGutter)
+            .padding(.bottom, Spacing.l)
+        }
+        .sheetPage(onClose: onClose)
+    }
+}
+
+/// How new words are drawn from the chosen topics; both are named so neither reads as the default (DESIGN_SYSTEM 3.12).
+private enum LearningOrderMode: CaseIterable, Identifiable {
+    case mix, oneByOne
+
+    var id: Self { self }
+    var isSequential: Bool { self == .oneByOne }
+    var title: LocalizedStringKey { self == .mix ? "Mix topics" : "One topic at a time" }
+    var detail: LocalizedStringKey { self == .mix ? "Common words first" : "Finish one topic before the next" }
+}
+
+/// The way to learn, then (one by one) the chosen topics that still have words, drag to reorder; finished ones sit
+/// below and don't move.
+private struct FocusOrderPage: View {
+    @Binding var draft: LearningPreferences
+    let onClose: () -> Void
+    @Environment(AppSettingsStore.self) private var settings
+
+    var body: some View {
+        let ids = draft.orderedTopicIDs
+        let active = ids.filter { !(TopicCatalog.topic(id: $0)?.isFinished ?? false) }
+        let finished = ids.filter { TopicCatalog.topic(id: $0)?.isFinished ?? false }
+        return VStack(alignment: .leading, spacing: 0) {
+            SheetTitle("Learning order")
+                .padding(.horizontal, Spacing.screenGutter)
+            ChoiceCard(items: LearningOrderMode.allCases) { mode in
+                ChoiceRow(isSelected: mode.isSequential == draft.sequentialTopics, markLeading: true) {
+                    guard mode.isSequential != draft.sequentialTopics else { return }
+                    draft.sequentialTopics = mode.isSequential
+                    if mode.isSequential { draft.topicOrder = draft.orderedTopicIDs }
+                    settings.feedback.selectionChanged()
+                } content: {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text(mode.title)
+                            .font(Typography.secondary.weight(.bold))
+                            .foregroundStyle(Color.ink)
+                        Text(mode.detail)
+                            .font(Typography.micro)
+                            .foregroundStyle(Color.mutedInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .padding(.horizontal, Spacing.screenGutter)
+            .padding(.top, Spacing.m)
+
+            if draft.sequentialTopics {
+                Text("Drag to change the order. It takes effect from the next session.")
+                    .font(Typography.secondary)
+                    .foregroundStyle(Color.bodyInk)
+                    .padding(.horizontal, Spacing.screenGutter)
+                    .padding(.top, Spacing.l)
+                orderList(active: active, finished: finished)
+            } else {
+                Spacer(minLength: 0)
+            }
+        }
+        .sheetPage(onClose: onClose)
+    }
+
+    private func orderList(active: [String], finished: [String]) -> some View {
+        List {
+            Section {
+                ForEach(Array(active.enumerated()), id: \.element) { index, id in
+                    orderRow(id, number: index + 1, isCurrent: index == 0)
+                }
+                .onMove { source, destination in
+                    // Moves are among the active rows; finished topics keep their place at the end.
+                    var moved = active
+                    moved.move(fromOffsets: source, toOffset: destination)
+                    draft.topicOrder = moved + finished
+                    settings.feedback.selectionChanged()
+                }
+            }
+            if !finished.isEmpty {
+                Section {
+                    ForEach(finished, id: \.self) { id in
+                        orderRow(id, number: nil, isCurrent: false)
+                            .moveDisabled(true)
+                    }
+                } header: {
+                    Text("Finished topics")
+                }
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .environment(\.editMode, .constant(.active))
+    }
+
+    private func orderRow(_ id: String, number: Int?, isCurrent: Bool) -> some View {
+        let topic = TopicCatalog.topic(id: id)
+        return HStack(spacing: Spacing.s) {
+            if let number {
+                Text(verbatim: "\(number)")
+                    .font(Typography.secondary.weight(.heavy).monospacedDigit())
+                    .foregroundStyle(Color.mutedInk)
+                    .frame(width: Spacing.l)
+            }
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(verbatim: topic?.name ?? id)
+                    .font(Typography.secondary.weight(.semibold))
+                    .foregroundStyle(Color.ink)
+                if let total = topic?.total, total > 0 {
+                    Text(verbatim: "\(topic?.learned ?? 0)/\(total)")
+                        .font(Typography.micro.monospacedDigit())
+                        .foregroundStyle(Color.mutedInk)
+                }
+            }
+            Spacer(minLength: Spacing.xs)
+            if isCurrent {
+                StatusPill("Learning now", tone: .accent)
+            }
+        }
+        .frame(minHeight: Spacing.minTouchTarget)
+    }
+}
+
+private extension View {
+    /// A page of the focus sheet: the system bar with ✕ closing the whole sheet (and back on pushed pages).
+    func sheetPage(onClose: @escaping () -> Void) -> some View {
+        background(Color.canvas)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onClose) {
+                        Image(systemName: "xmark")
+                    }
+                    .tint(Color.ink)
+                    .accessibilityLabel(Text("Close"))
+                }
+            }
     }
 }

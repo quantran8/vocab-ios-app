@@ -156,14 +156,18 @@ struct OtherMeaningsSheet: View {
                 motion.perform(MotionTokens.snap) { toggle(item.meaningId, isExpanded: isExpanded) }
             } label: {
                 HStack(spacing: Spacing.s) {
-                    Text(verbatim: item.meaning.text)
-                        .font(Typography.tile)
-                        .foregroundStyle(Color.ink)
-                        .multilineTextAlignment(.leading)
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text(verbatim: item.meaning.text)
+                            .font(Typography.tile)
+                            .foregroundStyle(Color.ink)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        MeaningStatusPill(item: item)
+                    }
                     Spacer(minLength: Spacing.xs)
-                    MeaningStatusPill(item: item)
                     ExpandChevron(isExpanded: isExpanded)
                 }
+                .padding(.vertical, Spacing.s)
                 .frame(minHeight: Spacing.minTouchTarget + Spacing.xs)
                 .contentShape(Rectangle())
             }
@@ -413,7 +417,7 @@ struct WordDetailSheet: View {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     PartOfSpeechEyebrow(value: group.partOfSpeech)
                     ForEach(Array(group.items.enumerated()), id: \.element.meaningId) { index, item in
-                        card(item, number: index + 1)
+                        card(item)
                     }
                 }
                 .padding(.top, Spacing.s)
@@ -421,48 +425,48 @@ struct WordDetailSheet: View {
         }
     }
 
-    private func card(_ item: WordDetail.Meaning, number: Int) -> some View {
+    /// Only the chevron sits beside the meaning, so no label length squeezes it (DESIGN_SYSTEM, word detail).
+    private func card(_ item: WordDetail.Meaning) -> some View {
         let isExpanded = expandedIDs.contains(item.meaningId)
+        let toggleCard = { motion.perform(MotionTokens.snap) { toggle(item.meaningId, isExpanded: isExpanded) } }
         return VStack(alignment: .leading, spacing: 0) {
-            Button {
-                motion.perform(MotionTokens.snap) { toggle(item.meaningId, isExpanded: isExpanded) }
-            } label: {
-                HStack(spacing: Spacing.s) {
-                    Text(verbatim: "\(number)")
-                        .font(Typography.body.weight(.bold).monospacedDigit())
-                        .foregroundStyle(Color.ink400)
-                        .frame(width: Spacing.m, alignment: .leading)
+            HStack(spacing: Spacing.s) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text(verbatim: item.meaning.text)
                         .font(Typography.emphasis)
                         .foregroundStyle(Color.ink)
                         .multilineTextAlignment(.leading)
-                    Spacer(minLength: Spacing.xs)
-                    if let level = item.level { LevelPill(level: level) }
-                    MeaningStatusPill(item: item, isQueued: queuedIDs.contains(item.meaningId))
-                    Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.ink400)
-                        .symbolReplace(value: isExpanded)
-                        .accessibilityHidden(true)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityValue(Text(isExpanded ? "Expanded" : "Collapsed"))
+                        .accessibilityAction { toggleCard() }
+                    if pronunciationsDiffer {
+                        WordPronunciation(term: lemma, ipa: item.meaning.ipa,
+                            playAudio: item.meaning.audio.map { clip in { playingMeaningID = item.meaningId; practice.playClip(clip) } },
+                            isPlayingAudio: playingMeaningID == item.meaningId && practice.audio.isPlaying, style: .compact)
+                    }
+                    HStack(spacing: Spacing.xs) {
+                        MeaningStatusPill(item: item, isQueued: queuedIDs.contains(item.meaningId))
+                        if let level = item.level { LevelPill(level: level) }
+                    }
                 }
-                .padding(.horizontal, Spacing.m)
-                .frame(minHeight: Spacing.rowMinHeight)
-                .contentShape(Rectangle())
+                Spacer(minLength: Spacing.xs)
+                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.ink400)
+                    .symbolReplace(value: isExpanded)
+                    .accessibilityHidden(true)
             }
-            .buttonStyle(PressScaleButtonStyle())
-            .accessibilityValue(Text(isExpanded ? "Expanded" : "Collapsed"))
+            .padding(.horizontal, Spacing.m)
+            .padding(.vertical, Spacing.s)
+            .frame(minHeight: Spacing.rowMinHeight)
+            .contentShape(Rectangle())
+            // A tap gesture, not a Button: the speaker inside must keep its own taps.
+            .onTapGesture(perform: toggleCard)
 
-            if pronunciationsDiffer {
-                WordPronunciation(term: lemma, ipa: item.meaning.ipa,
-                    playAudio: item.meaning.audio.map { clip in { playingMeaningID = item.meaningId; practice.playClip(clip) } },
-                    isPlayingAudio: playingMeaningID == item.meaningId && practice.audio.isPlaying, style: .compact)
-                    .padding(.leading, Spacing.xl)
-                    .padding(.bottom, Spacing.xs)
-            }
             if isExpanded {
                 expandedContent(item)
-                    .padding(.leading, Spacing.xl)
-                    .padding(.trailing, Spacing.m)
+                    .padding(.horizontal, Spacing.m)
                     .padding(.bottom, Spacing.m)
                     .transition(.opacity)
             }
@@ -660,7 +664,7 @@ private struct MemoryStrengthRow: View {
 }
 
 /// A meaning's one status pill: Not learned · Learned · Needs practice (latest answer missed, the Weak Words
-/// definition). Sits on the meaning's row so it shows on a closed card too; plain text, not a button.
+/// definition). Sits under the meaning, before the level, so it shows on a closed card too; plain text, not a button.
 struct MeaningStatusPill: View {
     let item: WordDetail.Meaning
     /// Picked with "Learn this meaning": taught in the next Daily.

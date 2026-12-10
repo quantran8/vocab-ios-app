@@ -735,7 +735,7 @@ function wordIntro(expansion = false, v2 = null) {
 /* Other meanings of the word being introduced: reference only, grouped by part of speech; several rows can be open. */
 function otherMeaningsSheet() {
   /* Same meaning card as Chi tiết từ (3.x), with its Đã học / Chưa học pill but without skills. */
-  const meaning = (m, learned, open, def, ex, tr) => `<div class="mt-4 card"><div class="flex items-center gap-3 px-4 h-14"><span class="font-bold text-[16px] flex-1">${m}</span>${learned ? `<span class="pill bg-green-50 text-green-800">${ic('check', 'w-3 h-3')}Đã học</span>` : '<span class="pill bg-ink-100 text-ink-600">Chưa học</span>'}${ic(open ? 'up' : 'down', 'w-4 h-4 text-ink-400')}</div>
+  const meaning = (m, learned, open, def, ex, tr) => `<div class="mt-3 card"><div class="flex items-center gap-3 px-4 py-3"><div class="flex-1 min-w-0"><div class="font-bold text-[16px] leading-snug">${m}</div><div class="mt-2 flex">${learned ? `<span class="pill bg-green-50 text-green-800">${ic('check', 'w-3 h-3')}Đã học</span>` : '<span class="pill bg-ink-100 text-ink-600">Chưa học</span>'}</div></div>${ic(open ? 'up' : 'down', 'w-4 h-4 text-ink-400 shrink-0')}</div>
     ${open ? `<div class="px-4 pb-4 space-y-4"><div><div class="eyebrow mb-2">Định nghĩa</div><p class="text-[15px] leading-snug">${def}</p></div>
       <div><div class="eyebrow mb-2">Trong ngữ cảnh</div><p class="text-[15px] leading-snug">${ex}</p>
         <p class="mt-2 text-[13px] text-ink-500 flex gap-1">${ic('translate', 'w-4 h-4 mt-px')}${tr}</p></div></div>` : ''}</div>`;
@@ -1382,16 +1382,16 @@ const skPlans = () => `${status()}<div class="flex-1 overflow-hidden px-6"><h2 c
     <div class="mt-6 space-y-4">${[0, 1].map(() => `<div class="card sk p-4 flex items-start">${skLines([80, 16], [152, 28], [184, 12])}${skBox(28, 28, 14)}</div>`).join('')}</div></div>`;
 
 /* Word detail. IPA and audio belong to a Meaning: when every meaning sounds the same the hero carries them,
-   otherwise (heteronyms like lead /liːd/ · /led/) each meaning card does, already in its collapsed row. */
+   otherwise (heteronyms like lead /liːd/ · /led/) each meaning card does, under the meaning even when collapsed. */
 const wdHl = w => `<mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">${w}</mark>`;
 /* queued: the learner tapped "Học nghĩa này" (in their roadmap, taught as an expansion in the next Daily). */
-function wdMeaning({ n, m, learned, open, ipa, def, ex, tr, date, edited = false, v2 = true, needs = false, queued = false, learnable = false, cefr = null }) {
+function wdMeaning({ m, learned, open, ipa, def, ex, tr, date, edited = false, v2 = true, needs = false, queued = false, learnable = false, cefr = null }) {
   const pill = v2 && needs ? `<span class="pill bg-coral-50 text-coral-800">Cần luyện lại</span>` : learned ? `<span class="pill bg-green-50 text-green-800">${ic('check', 'w-3 h-3')}Đã học</span>` : queued ? `<span class="pill bg-blue-50 text-blue-700">${ic('clock', 'w-3 h-3')}Buổi tới</span>` : '<span class="pill bg-ink-100 text-ink-600">Chưa học</span>';
-  /* Its own line under the meaning, indented past the number: the pill and chevron stay on the meaning's line. */
-  const sound = ipa ? `<div class="-mt-2 pb-3 pl-[44px] pr-4 flex items-center gap-2 text-[17px] text-ink-600">${ipa}${soundInline('m')}</div>` : '';
-  return `<div class="mt-4 card"><div class="flex items-center gap-3 px-4 h-14"><span class="text-ink-400 font-bold w-4">${n}</span>
-      <span class="font-bold text-[16px] flex-1 min-w-0">${m}</span>${cefr ? cefrPill(cefr) : ''}${pill}${ic(open ? 'up' : 'down', 'w-4 h-4 text-ink-400')}</div>${sound}
-    ${open ? `<div class="px-4 pb-4 pl-[44px] space-y-4"><div><div class="eyebrow mb-2">Định nghĩa</div><p class="text-[15px] leading-snug">${def}</p></div>
+  /* Meaning, then (heteronyms only) IPA + speaker, then status before level. Only the chevron sits on the right. */
+  const sound = ipa ? `<div class="mt-1 flex items-center gap-2 text-[17px] text-ink-600">${ipa}${soundInline('m')}</div>` : '';
+  return `<div class="mt-3 card"><div class="flex items-center gap-3 px-4 py-3"><div class="flex-1 min-w-0">
+      <div class="font-bold text-[16px] leading-snug">${m}</div>${sound}<div class="mt-2 flex flex-wrap items-center gap-2">${pill}${cefr ? cefrPill(cefr) : ''}</div></div>${ic(open ? 'up' : 'down', 'w-4 h-4 text-ink-400 shrink-0')}</div>
+    ${open ? `<div class="px-4 pb-4 space-y-4"><div><div class="eyebrow mb-2">Định nghĩa</div><p class="text-[15px] leading-snug">${def}</p></div>
       <div><div class="eyebrow mb-2">Ví dụ</div><p class="text-[15px] leading-snug">${ex}</p>
         <p class="mt-2 text-[13px] text-ink-500 flex gap-1">${ic('translate', 'w-4 h-4 mt-px')}${tr}</p></div>
       ${v2 && !edited ? `<div class="-mt-1 h-11 -mb-2 flex items-center gap-1 text-[14px] font-semibold text-ink-500">${ic('flag', 'w-4 h-4')}Báo lỗi nội dung</div>` : ''}
@@ -1414,21 +1414,29 @@ const wdSheet = (hero, learned, total, body) => sheetOver(blankUnder, `
     </div>`);
 function wordDetail() {
   return wdSheet(wdHero('resilient', '/rɪˈzɪliənt/'), 2, 3, `<div class="mt-3 eyebrow">tính từ</div>
-      ${wdMeaning({ n: 1, m: 'kiên cường', cefr: 'B2', learned: true, open: true, needs: true, def: 'able to recover quickly from difficult conditions', ex: `Children are often more ${wdHl('resilient')} than adults.`, tr: 'Trẻ em thường kiên cường hơn người lớn.', date: '02/11' })}
-      ${wdMeaning({ n: 2, m: 'bền, đàn hồi (vật liệu)', cefr: 'C1', learned: true })}${wdMeaning({ n: 3, m: 'lạc quan, không nản', cefr: 'C2', learned: false })}`);
+      ${wdMeaning({ m: 'kiên cường', cefr: 'B2', learned: true, open: true, needs: true, def: 'able to recover quickly from difficult conditions', ex: `Children are often more ${wdHl('resilient')} than adults.`, tr: 'Trẻ em thường kiên cường hơn người lớn.', date: '02/11' })}
+      ${wdMeaning({ m: 'bền, đàn hồi (vật liệu)', cefr: 'C1', learned: true })}${wdMeaning({ m: 'lạc quan, không nản', cefr: 'C2', learned: false })}`);
 }
 /* A known word with more to learn: an unlearned meaning offers "Học nghĩa này"; one already picked shows "Buổi tới". */
 function wordDetailExpand() {
   return wdSheet(wdHero('get', '/ɡet/'), 2, 4, `<div class="mt-3 eyebrow">động từ</div>
-      ${wdMeaning({ n: 1, m: 'nhận được', learned: true })}${wdMeaning({ n: 2, m: 'trở nên', learned: true })}
-      ${wdMeaning({ n: 3, m: 'đến, tới (một nơi)', learned: false, open: true, learnable: true, def: 'to arrive at a place', ex: `What time did you ${wdHl('get')} home?`, tr: 'Mấy giờ bạn về đến nhà?' })}
-      ${wdMeaning({ n: 4, m: 'hiểu (ý ai đó)', learned: false, queued: true })}`);
+      ${wdMeaning({ m: 'nhận được', learned: true })}${wdMeaning({ m: 'trở nên', learned: true })}
+      ${wdMeaning({ m: 'đến, tới (một nơi)', learned: false, open: true, learnable: true, def: 'to arrive at a place', ex: `What time did you ${wdHl('get')} home?`, tr: 'Mấy giờ bạn về đến nhà?' })}
+      ${wdMeaning({ m: 'hiểu (ý ai đó)', learned: false, queued: true })}`);
+}
+/* Long meanings, every status, a meaning without a level: the layout must not change with any of them. */
+function wordDetailLong() {
+  return wdSheet(wdHero('secure', '/sɪˈkjʊr/'), 2, 7, `<div class="mt-3 eyebrow">động từ</div>
+      ${wdMeaning({ m: 'giành được, đạt được (sau nhiều nỗ lực)', cefr: 'C2', learned: true })}${wdMeaning({ m: 'bảo đảm an ninh, kiểm soát (để bảo vệ)', cefr: 'C2', learned: true, needs: true })}
+      ${wdMeaning({ m: 'vững chắc, được cố định chắc chắn', cefr: 'B2', learned: false, queued: true })}
+      <div class="mt-6 eyebrow">tính từ</div>
+      ${wdMeaning({ m: 'an toàn', learned: false })}${wdMeaning({ m: 'tự tin, yên tâm', cefr: 'B1', learned: false })}`);
 }
 function wordDetailHeteronym() {
   return wdSheet(wdHero('lead'), 2, 3, `<div class="mt-3 eyebrow">động từ</div>
-      ${wdMeaning({ n: 1, m: 'dẫn đường, dẫn dắt', ipa: '/liːd/', learned: true, open: true, def: 'to show someone the way by going in front of them', ex: `Can you ${wdHl('lead')} the way?`, tr: 'Bạn dẫn đường được không?', date: '05/11' })}
+      ${wdMeaning({ m: 'dẫn đường, dẫn dắt', ipa: '/liːd/', learned: true, open: true, def: 'to show someone the way by going in front of them', ex: `Can you ${wdHl('lead')} the way?`, tr: 'Bạn dẫn đường được không?', date: '05/11' })}
       <div class="mt-6 eyebrow">danh từ</div>
-      ${wdMeaning({ n: 1, m: 'chì (kim loại)', ipa: '/led/', learned: true })}${wdMeaning({ n: 2, m: 'vị trí dẫn đầu', ipa: '/liːd/', learned: false })}`);
+      ${wdMeaning({ m: 'chì (kim loại)', ipa: '/led/', learned: true })}${wdMeaning({ m: 'vị trí dẫn đầu', ipa: '/liːd/', learned: false })}`);
 }
 
 /* Random Practice: the word sources sit on the screen itself (no sheet). Picking a collection unfolds its
@@ -2750,7 +2758,7 @@ const slOrderBadge = k => `<span class="w-5 h-5 rounded-full bg-blue-500 text-wh
 const slToast = t => `<div class="absolute top-[54px] inset-x-6 z-30 h-12 rounded-full bg-ink-900 text-white text-[15px] font-semibold flex items-center gap-2 px-4">${ic('check', 'w-4 h-4 text-green-500')}${t}</div>`;
 const slSheet = (head, body, foot) => `${status()}<div class="scrim"></div><div class="sheet"><div class="grabber"></div>${head}
     <div class="flex-1 overflow-hidden px-6 relative">${body}<div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white"></div></div>
-    <div class="px-6 pt-4 pb-safe border-t-[1.5px] border-ink-100">${foot}</div></div>`;
+    ${foot ? `<div class="px-6 pt-4 pb-safe border-t-[1.5px] border-ink-100">${foot}</div>` : ''}</div>`;
 const slClose = `<div class="flex justify-end px-6 pt-1"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>`;
 const slBackClose = `<div class="flex items-center justify-between px-6 pt-1"><span class="icon-btn">${ic('back', 'w-4 h-4')}</span><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>`;
 const slHead = (name, color, line, learned, total) => `<div class="p-4">
@@ -2809,34 +2817,31 @@ function slFocusLevel({ level = 'B1', priority = [], done = [] } = {}) {
       <div class="flex flex-wrap gap-2">${chips}</div>`,
     `<p class="text-center text-[13px] font-semibold text-ink-500 mb-2 tabular-nums">${foot}</p><button class="btn ${level ? 'btn-ink' : 'btn-off'}">Lưu thay đổi</button>`);
 }
-/* Topic collection (IELTS): topic chips, "Học lần lượt" from two topics. order: picked names in learning order; done:
-   finished ones (no number); seq: the toggle. */
-function slFocusTopic({ order = ['Environment & climate change', 'Technology & the internet', 'Health & medicine'], done = [], seq = false } = {}) {
-  const live = order.filter(t => !done.includes(t));
-  const chips = SL_IELTS.map(([i, t, w]) => { const on = order.includes(t), k = live.indexOf(t);
-    return `<span class="chip ${on ? 'on' : ''}">${seq && k >= 0 ? slOrderBadge(k + 1) : ic(i, 'w-4 h-4')}${t}<span class="ml-1 text-[12px] font-semibold ${on ? 'text-blue-500' : 'text-ink-400'} tabular-nums">${slN(w)}</span></span>`; }).join('');
-  const seqCard = order.length < 2 ? '' : `<div class="mb-4 card">
-        <div class="row"><div class="flex-1 min-w-0"><div class="font-bold text-[15px]">Học lần lượt</div>
-          <div class="text-[13px] text-ink-500 leading-snug">${seq ? 'Học hết từng chủ đề theo thứ tự bạn đặt.' : 'Đang tắt: từ mới lấy xen kẽ các chủ đề, từ thông dụng trước.'}</div></div><span class="switch ${seq ? 'on' : ''}"></span></div>
-        ${seq ? `<div class="row"><span class="flex-1 font-semibold text-[15px]">Thứ tự học</span><span class="text-[14px] text-ink-500 truncate max-w-[170px]">${live.join(', ')}</span>${ic('chev', 'w-5 h-5 text-ink-400')}</div>` : ''}</div>`;
-  const sel = SL_IELTS.filter(t => order.includes(t[1]));
+/* Topic collection (IELTS): one "Thứ tự học" row above the topic chips (dimmed below two topics), pushing 4b.10. */
+function slFocusPlan({ picked = ['Environment & climate change', 'Technology & the internet', 'Education'], seq = false } = {}) {
+  const sel = picked.map(n => SL_IELTS.find(t => t[1] === n)), can = sel.length > 1;
+  const sub = !can ? 'Chọn từ 2 chủ đề để sắp xếp' : seq ? `Trước hết: ${sel[0][1]}` : 'Từ thông dụng trước';
+  const row = `<div class="card flex items-center gap-3 px-4 min-h-[64px] py-3 ${can ? '' : 'opacity-40'}">
+      <div class="flex-1 min-w-0"><div class="font-semibold text-[15px]">${seq && can ? 'Lần lượt từng chủ đề' : 'Xen kẽ các chủ đề'}</div><div class="truncate text-[13px] text-ink-500">${sub}</div></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>`;
+  const chips = SL_IELTS.map(([i, t, w]) => { const k = picked.indexOf(t), on = k >= 0;
+    return `<span class="chip ${on ? 'on' : ''}">${seq && can && on ? slOrderBadge(k + 1) : ic(i, 'w-4 h-4')}${t}<span class="ml-1 text-[12px] font-semibold ${on ? 'text-blue-500' : 'text-ink-400'} tabular-nums">${slN(w)}</span></span>`; }).join('');
   return slSheet(slClose, `${slFocusTop(SL_COLS[1])}
+      <div class="mt-6 eyebrow mb-3">Thứ tự học</div>${row}
       <div class="mt-6 flex items-center justify-between mb-3"><span class="eyebrow">Chủ đề</span><span class="link text-[14px]">Chọn tất cả</span></div>
-      ${seqCard}<div class="flex flex-wrap gap-2">${chips}</div>`,
-    `<p class="text-center text-[13px] font-semibold text-ink-500 mb-2 tabular-nums">${sel.length} chủ đề · ${slN(slSum(sel))} từ</p><button class="btn btn-ink">Lưu thay đổi</button>`);
+      <div class="flex flex-wrap gap-2">${chips}</div>`,
+    `<p class="text-center text-[13px] font-semibold text-ink-500 mb-2 tabular-nums">${sel.length ? `${sel.length} chủ đề · ${slN(slSum(sel))} từ` : 'Chọn ít nhất một chủ đề'}</p><button class="btn ${sel.length ? 'btn-ink' : 'btn-off'}">Lưu thay đổi</button>`);
 }
 /* Level page, pushed inside the Focus sheet; Profile opens the same page. */
-function slLevelPage({ near = 'B2', saved = 'B1' } = {}) {
+function slLevelPage({ near = 'B2' } = {}) {
   const row = lv => { const [code, name] = lv, on = code === near; return `<div class="row py-2 ${on ? 'bg-blue-50' : ''}">
       ${slLevelBadge(code, on)}
-      <div class="flex-1 min-w-0"><div class="font-bold text-[15px] ${on ? 'text-blue-800' : ''}">${name}${code === saved && near !== saved ? ' <span class="text-[12px] font-semibold text-ink-500">· hiện tại</span>' : ''}</div><div class="text-[13px] leading-snug text-ink-500">${lvTopics(lv)}</div></div>${obRadio(on)}</div>`; };
+      <div class="flex-1 min-w-0"><div class="font-bold text-[15px] ${on ? 'text-blue-800' : ''}">${name}</div><div class="text-[13px] leading-snug text-ink-500">${lvTopics(lv)}</div></div>${obRadio(on)}</div>`; };
   return slSheet(slBackClose, `<h2 class="h-sheet">Trình độ từ vựng</h2>
       <p class="mt-3 text-[14px] text-ink-600 leading-snug">${LEVEL_SENTENCE}</p>
       <div class="mt-4 card flex items-center gap-3 p-4"><span class="ico bg-blue-50 text-blue-600">${ic('target')}</span>
         <div class="flex-1"><div class="font-bold">Chưa chắc? Làm bài kiểm tra</div><div class="text-[13px] text-ink-500">Syll chấm và chọn trình độ cho bạn</div></div>${ic('chev', 'w-5 h-5 text-ink-400')}</div>
       <div class="mt-6 eyebrow mb-2">Hoặc tự chọn</div>
-      <div class="card overflow-hidden">${LEVELS.map(row).join('')}</div>`,
-    `<button class="btn ${near === saved ? 'btn-off' : 'btn-ink'}">Lưu thay đổi</button>`);
+      <div class="card overflow-hidden">${LEVELS.map(row).join('')}</div>`);
 }
 /* Every topic with words at one level: view only. */
 function slLevelTopics() {
@@ -2852,9 +2857,9 @@ function slLevelTopics() {
     </div><div class="h-[34px]"></div></div>`;
 }
 
-/* "Thứ tự học" page (IELTS). drag: [from, to] shows a row being dragged. */
+/* "Thứ tự học" page (IELTS), pushed from 4b.7: both ways named, then (one by one) the list. drag: [from, to] shows a row being dragged. */
 const SL_SEQ = [['globe', 'Environment & climate change', 46, 1240], ['key', 'Technology & the internet', 0, 980], ['book', 'Education', 0, 860]];
-function slOrder({ drag = null } = {}) {
+function slOrder({ drag = null, seq = true } = {}) {
   const row = ([i, t, a, b], k, lifted = false) => `<div class="flex items-center gap-3 px-4 min-h-[60px] ${lifted ? 'bg-white rounded-[16px] shadow-[0_10px_30px_rgba(19,18,23,.18)] scale-[1.03] relative z-10' : k > 0 ? 'border-t-[1.5px] border-ink-100' : ''}">
       ${slOrderBadge(k + 1)}<span class="ico w-9 h-9 bg-ink-50 text-ink-700">${ic(i, 'w-[18px] h-[18px]')}</span>
       <div class="flex-1 min-w-0"><div class="flex items-center gap-2"><span class="font-semibold text-[15px] truncate">${t}</span>${k === 0 && !drag ? '<span class="pill bg-blue-50 text-blue-700 shrink-0">Đang học</span>' : ''}</div>
@@ -2869,10 +2874,11 @@ function slOrder({ drag = null } = {}) {
   }
   const done = `<div class="flex items-center gap-3 px-4 min-h-[56px]"><span class="w-5 h-5 rounded-full bg-green-500 text-white grid place-items-center shrink-0">${ic('check', 'w-3 h-3')}</span>
       <span class="ico w-9 h-9 bg-ink-50 text-ink-400">${ic('heart', 'w-[18px] h-[18px]')}</span><span class="flex-1 min-w-0 truncate font-semibold text-[15px] text-ink-500">Health & medicine</span><span class="text-[13px] text-ink-500 tabular-nums">910 / 910 từ</span></div>`;
+  const mode = (on, title, text) => `<div class="flex items-center gap-3 px-4 py-3 ${on ? 'bg-blue-50' : ''}">${obRadio(on)}<div class="flex-1 min-w-0"><div class="font-bold text-[15px]">${title}</div><div class="text-[13px] text-ink-500 leading-snug">${text}</div></div></div>`;
   return slSheet(slBackClose, `<h2 class="h-sheet">Thứ tự học</h2>
-      <p class="mt-2 text-[14px] text-ink-600 leading-snug">Học hết từng chủ đề từ trên xuống. Kéo ${ic('grip', 'w-4 h-4 inline-block align-[-3px]')} để đổi thứ tự.</p>
-      <div class="mt-6">${list}</div><div class="mt-6 eyebrow mb-2">Đã học hết</div><div class="card overflow-hidden">${done}</div>`,
-    `<button class="btn ${drag ? 'btn-ink' : 'btn-off'}">Lưu thay đổi</button>`);
+      <div class="mt-4 card overflow-hidden">${mode(!seq, 'Xen kẽ các chủ đề', 'Từ thông dụng trước')}<div class="border-t-[1.5px] border-ink-100">${mode(seq, 'Lần lượt từng chủ đề', 'Hết chủ đề này mới sang chủ đề sau')}</div></div>
+      ${seq ? `<p class="mt-6 text-[14px] text-ink-600 leading-snug">Kéo ${ic('grip', 'w-4 h-4 inline-block align-[-3px]')} để đổi thứ tự. Có tác dụng từ buổi sau.</p>
+      <div class="mt-3">${list}</div><div class="mt-6 eyebrow mb-2">Đã học hết</div><div class="card overflow-hidden">${done}</div>` : ''}`);
 }
 
 /* ===================== JOURNEY & CONTENT REPORTS ===================== */
@@ -4071,20 +4077,24 @@ document.getElementById('flows').innerHTML = [
     ]),
     go('Chạm một từ'),
     frame('2.2', 'Chi tiết từ (sheet)', wordDetail(), [
-      'Mỗi nghĩa có pill mức CEFR (Ink 100, chữ Ink 700, một màu cho mọi mức, không tô "dễ/khó"; không có mức thì không có pill, không "?"; VoiceOver "Mức B2") đứng trước pill trạng thái: người học thấy vì sao nghĩa C2 chưa được dạy. Ở <b>mọi bộ</b>: mức là thông tin của nghĩa, một từ có thể đến từ nhiều bộ. Hàng chật: tên nghĩa xuống dòng, hai pill giữ nguyên. Chưa có trong app (Luồng 4b).',
+      '<b>Card đóng:</b> tên nghĩa chiếm cả bề ngang (bên phải chỉ có mũi tên, căn giữa phần đầu card), dưới nó một hàng pill: <b>trạng thái trước</b> (thứ người học tìm: đã học, cần luyện lại, chưa học), <b>mức sau</b> (thông tin tra cứu). Không đánh số nghĩa. Một bố cục cho mọi độ dài nghĩa, mọi trạng thái, mọi ngôn ngữ: nhãn trạng thái dài (es "Necesita práctica") không ép nghĩa. Chưa có trong app.',
+      'Pill mức CEFR (Ink 100, chữ Ink 700, một màu cho mọi mức, không tô "dễ/khó"; không có mức thì không có pill, không "?"; VoiceOver "Mức B2"): người học thấy vì sao nghĩa C2 chưa được dạy. Ở <b>mọi bộ</b>: mức là thông tin của nghĩa, một từ có thể đến từ nhiều bộ.',
       'Mỗi nghĩa là card mở/đóng, mở được nhiều card cùng lúc (mở sẵn nghĩa đang xem hoặc nghĩa đã học đầu tiên; loa ở đầu trang theo card vừa mở gần nhất): Định nghĩa, Ví dụ, Trí nhớ, Phát âm đều có nhãn riêng; ví dụ (từ được tô nền) kèm bản dịch. Trạng thái "Cần luyện lại" là pill ở hàng đầu nghĩa (xem dưới). Phát âm là một ô màu theo trạng thái (Chưa thử / Đang luyện / Nói thành thạo, cùng chữ với card thống kê của Từ của tôi), có điểm khi chấm bằng Azure; vắng khi nghĩa không có phát âm. Không còn lưới kỹ năng.',
       'IPA và audio thuộc từng nghĩa. Mọi nghĩa đọc giống nhau thì IPA + loa nằm dưới từ (một lần), card không lặp lại.',
       'Link "Báo lỗi nội dung" (cờ 16pt + chữ 14pt Semibold Ink 500, vùng chạm 44pt) dời lên ngay sau Ví dụ: nằm dưới đúng thứ nó báo (định nghĩa, ví dụ, bản dịch), thấy ngay khi mở card, không phải cuộn qua Trí nhớ và Phát âm.',
       'Một đường chia 1.5pt Ink 100 tách card mở làm hai phần: nội dung của từ (Định nghĩa, Ví dụ, Báo lỗi) và tiến độ của bạn (Trí nhớ, Phát âm, Đã học). Nghĩa chưa học không có phần dưới, nên không có đường chia.',
-      'Card đóng không có cờ (hàng đầu đã có số, nghĩa, pill, chevron, có khi cả IPA): mở card là cách tự nhiên để xem và báo lỗi một nghĩa. Nghĩa người học đã tự sửa: không có link (như 2.2).',
+      'Card đóng không có cờ (đã có nghĩa, hàng pill, chevron, có khi cả IPA): mở card là cách tự nhiên để xem và báo lỗi một nghĩa. Nghĩa người học đã tự sửa: không có link (như 2.2).',
       '<b>Cần luyện lại</b>: pill dời từ cuối khối Trí nhớ lên hàng đầu card, thay pill "Đã học" (một nghĩa chỉ có một pill trạng thái: Chưa học · Đã học · Cần luyện lại). Thấy được cả khi card đóng, nên lướt danh sách nghĩa là biết nghĩa nào yếu. Không còn nằm dưới "87% khả năng còn nhớ" (hai thứ đo khác nhau: độ nhớ ước tính và trả lời sai lần gần nhất) và không còn trông như nhãn của ngày "Ôn tiếp".',
       'Không có dòng giải thích và pill không bấm được: dòng giải thích trong card làm đứt mạch nghĩa → định nghĩa → ví dụ; popover khi chạm pill thì tranh vùng chạm với hàng mở/đóng card (pill chỉ ~24pt) và không ai biết pill bấm được. Nhãn tự đủ nghĩa: người học vừa trả lời sai nghĩa đó, nên "cần luyện lại" không cần giải thích thêm. Pill là chữ tĩnh; VoiceOver đọc "Cần luyện lại" như một phần của hàng.',
       'IPA và loa ở đầu sheet (mọi nghĩa đọc giống nhau) không có cờ riêng: báo qua bất kỳ nghĩa nào với lý do "Âm thanh hoặc phát âm có vấn đề" (8.7).',
     ]),
+    frame('2.2c', 'Chi tiết từ · nghĩa dài', wordDetailLong(), [
+      'Nghĩa dài xuống dòng tự do trên cả bề ngang; hàng pill không đổi chỗ. Đủ bốn trạng thái: Đã học, Cần luyện lại, Buổi tới, Chưa học. "an toàn" không có mức: hàng chỉ còn pill trạng thái.',
+    ], 1010),
     go('Từ có nhiều cách đọc'),
     frame('2.2a', 'Chi tiết từ · nhiều cách đọc', wordDetailHeteronym(), [
       'Các nghĩa đọc khác nhau (lead /liːd/ · /led/): dưới từ không còn IPA và loa, vì không có một cách đọc chung.',
-      'IPA + loa tròn Blue 50 là một dòng riêng dưới nghĩa (thẳng cột với chữ nghĩa), hiện cả khi card thu gọn để so cách đọc không cần mở. Pill và mũi tên giữ thẳng hàng với dòng nghĩa. Loa là nút riêng (vùng chạm 44pt), chạm vào không mở/đóng card.',
+      'IPA + loa tròn Blue 50 là một dòng riêng ngay dưới nghĩa, trên hàng pill: cách đọc là nội dung của nghĩa, pill là tiến độ. Hiện cả khi card thu gọn để so cách đọc không cần mở. Loa là nút riêng (vùng chạm 44pt), chạm vào không mở/đóng card. Chỉ từ đọc khác nhau có dòng này.',
       'Bỏ mục "Phát âm" trong card mở: IPA đã ở dòng đầu card.',
       'Một nghĩa thiếu IPA thì dòng đó chỉ có loa (đọc bằng giọng máy). Mỗi nghĩa hiện một cách đọc, theo accent của người học (MVP: en-US).',
     ], 1010),
@@ -4220,10 +4230,10 @@ document.getElementById('flows').innerHTML = [
     ]),
     go('Chạm Trình độ từ vựng'),
     frame('4b.2', 'Trình độ từ vựng', slLevelPage(), [
-      'Nút quay lại (về Trọng tâm) và ✕. Hồ sơ mở cùng trang này.',
+      'Trang con đẩy bằng navigation thật của iOS: nút back hệ thống hoặc vuốt từ cạnh trái để về Trọng tâm; ✕ đóng cả sheet. Hồ sơ mở sheet Trình độ cùng nội dung (chỉ có ✕, có nút Lưu riêng).',
       'Câu nói đúng điều backend làm: "Syll đưa từ ở mức này trở lên trước, rồi mới đến từ dễ hơn." Việc bỏ nghĩa phụ dễ hơn mức của từ đã biết không ghi ra.',
       'Mỗi mức có chủ đề chính và "và N chủ đề khác", như onboarding 0b.3.',
-      'Trình độ đang lưu ghi "· hiện tại" khi chọn mức khác; chưa đổi gì thì nút Lưu bị khoá. Lưu xong: toast "Từ mới sẽ gần mức B2 từ buổi sau". Không có card bằng chứng, không gợi ý lên/xuống.',
+      'Trang này không có nút Lưu: lựa chọn nằm trong nháp, quay lại Trọng tâm rồi bấm "Lưu thay đổi". Không có card bằng chứng, không gợi ý lên/xuống.',
     ]),
     spacer(),
     frame('4b.3', 'Ưu tiên Travel, Food', slFocusLevel({ priority: ['Travel', 'Food'] }), [
@@ -4269,9 +4279,10 @@ document.getElementById('flows').innerHTML = [
       'Chip Travel vẫn được chọn, có dấu ✓ và "đã học hết" thay cho số: không tự bỏ chọn, người học thấy vì sao nó không còn đến trước.',
     ]),
     spacer(),
-    frame('4b.7', 'Trọng tâm · bộ theo chủ đề', slFocusTopic(), [
+    frame('4b.7', 'Trọng tâm · bộ theo chủ đề', slFocusPlan(), [
       'Dòng nhãn: "<b>Theo chủ đề</b> · 19 chủ đề · 11.950 từ". Phần dưới là "Chủ đề", không có Trình độ: ở bộ này trình độ không có tác dụng, cả ở backend (không xếp theo độ gần trình độ, không bỏ nghĩa phụ dễ hơn mức). Hồ sơ cũng không có hàng Trình độ.',
-      'Chủ đề không chọn sẵn. Chọn từ hai chủ đề thì có card "Học lần lượt" (4b.9). Dòng trên nút Lưu: "3 chủ đề · 3.130 từ".',
+      'Hàng "Thứ tự học" nằm trên các chip (bộ 12–19 chủ đề không đẩy nó khỏi màn), nói cách đang dùng: "Xen kẽ các chủ đề · Từ thông dụng trước" (mặc định). Chạm đẩy sang trang Thứ tự học (4b.10b). Chỉ ở bộ theo chủ đề: bộ theo trình độ đã có "Ưu tiên chủ đề".',
+      'Chủ đề hiện hết dạng chip, không chọn sẵn. Dòng trên nút Lưu: "3 chủ đề · 3.080 từ".',
     ]),
     frame('4b.7a', 'Chuyển sang Everyday, chưa có trình độ', slFocusLevel({ level: null }), [
       'Người bắt đầu bằng IELTS chưa từng chọn trình độ. Chạm Everyday: hàng ghi "Chọn trình độ" (Blue 600), nút Lưu khoá, dòng trên nút "Chọn trình độ để lưu".',
@@ -4284,16 +4295,20 @@ document.getElementById('flows').innerHTML = [
       'Không có dòng trình độ. Tối đa 3 Topic rồi "Xem tất cả (N)"; ba Topic đầu là ba Topic vừa có từ mới gần nhất. Tên dài cắt "…".',
     ]),
     spacer(),
-    frame('4b.9', 'Trọng tâm · Học lần lượt', slFocusTopic({ order: ['Environment & climate change', 'Technology & the internet', 'Education', 'Health & medicine'], done: ['Health & medicine'], seq: true }), [
-      'Chỉ ở bộ theo chủ đề: bộ theo trình độ đã có "Ưu tiên chủ đề". Card "Học lần lượt" (Toggle iOS) ngay dưới tiêu đề Chủ đề, trên các chip (bộ 12–19 chủ đề đặt dưới chip sẽ bị đẩy khỏi màn). Chỉ hiện khi chọn từ hai chủ đề.',
-      'Tắt (mặc định): dòng phụ nói cách mặc định, "Đang tắt: từ mới lấy xen kẽ các chủ đề, từ thông dụng trước."',
-      'Bật: chip chủ đề còn từ hiện số thứ tự thay cho icon; chủ đề đã học hết (Health & medicine) không có số. Hàng "Thứ tự học" tóm tắt thứ tự (cắt "…"), chạm đẩy sang 4b.10. Chủ đề mới chọn thêm xuống cuối; bỏ chọn thì rời khỏi thứ tự.',
+    frame('4b.9', 'Trọng tâm · Học lần lượt', slFocusPlan({ seq: true }), [
+      'Hàng ghi "Lần lượt từng chủ đề · Trước hết: Environment & climate change" (chủ đề đầu còn từ). Chip chủ đề hiện số thứ tự thay cho icon; chủ đề đã học hết không có số. Chủ đề mới chọn thêm xuống cuối; bỏ chọn thì rời khỏi thứ tự.',
+    ]),
+    frame('4b.9a', 'Mới chọn một chủ đề', slFocusPlan({ picked: ['Education'] }), [
+      'Dưới hai chủ đề, hàng vẫn ở chỗ cũ nhưng mờ và không bấm được, ghi lý do "Chọn từ 2 chủ đề để sắp xếp": chọn thêm chủ đề thì chip không bị đẩy đi.',
     ]),
     go('Chạm Thứ tự học'),
-    frame('4b.10', 'Thứ tự học', slOrder(), [
-      'Chỉ các chủ đề đã chọn còn từ (thường 3–5). Mỗi hàng: số thứ tự, icon, tên (cắt "…"), "đã học / tổng", tay nắm ≡ ở mép phải.',
+    frame('4b.10b', 'Thứ tự học · xen kẽ', slOrder({ seq: false }), [
+      'Trang con trong sheet (back hệ thống, vuốt cạnh trái; ✕ đóng cả sheet). Hai cách đều có tên và mô tả, thay cho công tắc "Học lần lượt": không cách nào chỉ được hiểu qua việc thiếu cách kia (DESIGN_SYSTEM 3.12). Không có nút Lưu riêng: lựa chọn nằm trong nháp, lưu ở Trọng tâm.',
+    ]),
+    frame('4b.10', 'Thứ tự học · lần lượt', slOrder(), [
+      'Chọn "Lần lượt từng chủ đề" thì danh sách kéo-thả hiện ngay dưới. Chỉ các chủ đề đã chọn còn từ (thường 3–5). Mỗi hàng: số thứ tự, icon, tên (cắt "…"), "đã học / tổng", tay nắm ≡ ở mép phải.',
       'Chủ đề đầu là chủ đề đang học (pill "Đang học"). Đổi lúc nào cũng được: có tác dụng từ buổi sau, chủ đề đang dở giữ tiến độ. Chủ đề đã học hết ở nhóm "Đã học hết", không kéo được.',
-      'Chưa đổi gì thì nút Lưu bị khoá. Lưu xong: về Trọng tâm, toast "Từ buổi sau học Education trước". VoiceOver: "Đưa lên" / "Đưa xuống" (DESIGN_SYSTEM 5.9).',
+      'VoiceOver: "Đưa lên" / "Đưa xuống" (DESIGN_SYSTEM 5.9).',
     ]),
     frame('4b.10a', 'Đang kéo Education lên', slOrder({ drag: [2, 0] }), [
       'Kéo kiểu sắp xếp danh sách của iOS: hàng nhấc lên có bóng và phóng nhẹ, chỗ sẽ thả là ô Blue 50, số thứ tự cập nhật ngay. Pill "Đang học" ẩn trong lúc kéo.',

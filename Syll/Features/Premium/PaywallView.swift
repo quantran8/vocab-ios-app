@@ -11,15 +11,6 @@ enum PaywallReason: Equatable {
     case speaking
 }
 
-/// The links App Review asks for next to a subscription. The privacy policy comes from Info.plist
-/// (`PrivacyPolicyURL`); without it the link is left out.
-enum PremiumLinks {
-    static let terms = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    static var privacy: URL? {
-        (Bundle.main.object(forInfoDictionaryKey: "PrivacyPolicyURL") as? String).flatMap { $0.isEmpty ? nil : URL(string: $0) }
-    }
-}
-
 /// Premium sheet in two steps (redesign v1, 6.1 and 6.2), laid out after Brilliant's paywall in Syll's own materials and the
 /// Premium identity: the Grape → Coral wash, a fan of word cards as the key visual, "Premium" in the signature gradient.
 /// Step 1 compares Free and Premium (the Premium column a flat Grape block); step 2 lists the server's plans as rows.
@@ -675,10 +666,8 @@ private struct PaywallLinks: View {
             if learner.canRedeem, let onRedeem {
                 Button("Have a code?", action: onRedeem)
             }
-            Link("Terms of Use", destination: PremiumLinks.terms)
-            if let privacy = PremiumLinks.privacy {
-                Link("Privacy Policy", destination: privacy)
-            }
+            Link("Terms of Use", destination: LegalLinks.terms)
+            Link("Privacy Policy", destination: LegalLinks.privacy)
         }
         .font(Typography.caption.weight(.semibold))
         .foregroundStyle(Color.link)

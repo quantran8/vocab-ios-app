@@ -16,7 +16,7 @@ The app sells Syll Premium only through the App Store. The backend is the source
 4. **App Store Server Notifications** (App Information → App Store Server Notifications), version 2, the same URL for Production and Sandbox:
    `https://<backend host>/v1/appstore/notifications`
    Use "Request a Test Notification" to check that it answers 200.
-5. **Review information:** a screenshot of `PaywallView`, and a privacy policy URL. Put the same URL in `VocabFlow-Info.plist` as `PrivacyPolicyURL` so the paywall links it (Terms use Apple's standard EULA).
+5. **Review information:** a screenshot of `PaywallView`, and a privacy policy URL. The app's privacy URL is `PrivacyPolicyURL` in `VocabFlow-Info.plist` (https://syll.me/privacy.html); enter the same one here. Terms of Use is https://syll.me/terms.html (`LegalLinks.terms`), which covers subscriptions: set it as the custom EULA in App Store Connect (App Information → License Agreement) or link it in the App Store description.
 
 No App Store Server API key is needed: the backend checks the signatures locally.
 

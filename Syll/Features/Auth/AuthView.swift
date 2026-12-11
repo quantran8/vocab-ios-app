@@ -86,6 +86,9 @@ struct LogInPage: View {
 
                 SocialSignInButtons()
                     .padding(.top, Spacing.l)
+
+                LegalConsentNote()
+                    .padding(.top, Spacing.m)
             }
             .padding(.horizontal, Spacing.screenGutter)
             .padding(.bottom, Spacing.l)

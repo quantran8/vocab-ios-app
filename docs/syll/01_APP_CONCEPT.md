@@ -321,7 +321,7 @@ Premium bán qua App Store với năm sản phẩm (cấu hình và giá mở b�
 
 - [ ] Nội dung đạt bảng 11.1 cho mọi Collection hiển thị.
 - [ ] Đủ năm sản phẩm trong App Store Connect (bốn gói đăng ký trong nhóm "Syll Premium", gói chào mừng có giá giới thiệu trả trước 1 năm, gói trọn đời non-consumable), giá theo vùng đã đặt, khớp `Syll.storekit`.
-- [ ] Paywall có giá, chu kỳ, điều khoản dùng thử, Restore, Terms of Use và **Privacy Policy**. Hiện `PrivacyPolicyURL` trong `VocabFlow-Info.plist` đang trống, nên link Privacy Policy bị ẩn: phải điền trước khi gửi review.
+- [ ] Paywall có giá, chu kỳ, điều khoản dùng thử, Restore, Terms of Use và **Privacy Policy**. Hai link đã trỏ tới https://syll.me/terms.html và https://syll.me/privacy.html (`LegalLinks`; `PrivacyPolicyURL` trong `VocabFlow-Info.plist`); App Store Connect phải khai cùng Privacy Policy URL và đặt Terms làm EULA riêng.
 - [ ] Tài khoản demo cho Apple reviewer, đã qua onboarding và có sẵn từ đến hạn ôn; ghi vào App Review notes.
 - [ ] Xoá tài khoản ngay trong app (Guideline 5.1.1(v)): đã có trong Settings.
 - [ ] Đã chốt số từ free (`FREE_MAX_NEW_WORDS`, đang là 90); đã quyết `RANKING_ENABLED`, `REDEEM_ENABLED`, `PUZZLE_CHALLENGE_ENABLED` cho production. Gói free luôn bật, không còn cờ `FREEMIUM_ENABLED`.

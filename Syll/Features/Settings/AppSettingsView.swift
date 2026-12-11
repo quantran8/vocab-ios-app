@@ -106,6 +106,20 @@ struct AppSettingsView: View {
                                 .foregroundStyle(Color.mutedInk)
                         }
                         .accessibilityElement(children: .combine)
+                        CardDivider()
+                        Link(destination: LegalLinks.terms) {
+                            SettingRow(systemImage: "doc.text", title: "Terms of Use") {
+                                externalMark
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        CardDivider()
+                        Link(destination: LegalLinks.privacy) {
+                            SettingRow(systemImage: "hand.raised", title: "Privacy Policy") {
+                                externalMark
+                            }
+                        }
+                        .buttonStyle(.plain)
                     }
 
                     group("Account") {
@@ -244,6 +258,14 @@ struct AppSettingsView: View {
                 .foregroundStyle(Color.ink400)
                 .accessibilityHidden(true)
         }
+    }
+
+    /// Trails a row that opens a page in the browser.
+    private var externalMark: some View {
+        Image(systemName: "arrow.up.right")
+            .font(Typography.micro.weight(.bold))
+            .foregroundStyle(Color.ink400)
+            .accessibilityHidden(true)
     }
 
     private var appVersion: String {

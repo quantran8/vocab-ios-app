@@ -73,6 +73,9 @@ struct SignUpView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.top, Spacing.s)
                 }
+
+                LegalConsentNote()
+                    .padding(.top, Spacing.m)
             }
             .padding(.horizontal, Spacing.screenGutter)
             .padding(.bottom, Spacing.l)

@@ -90,9 +90,12 @@ private struct WelcomeScreen: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 0) {
                 PinnedActionBar {
-                    PrimaryButton(title: "Get started") {
-                        auth.clearError()
-                        motion.perform(MotionTokens.transition) { store.begin() }
+                    VStack(spacing: Spacing.s) {
+                        PrimaryButton(title: "Get started") {
+                            auth.clearError()
+                            motion.perform(MotionTokens.transition) { store.begin() }
+                        }
+                        LegalConsentNote()
                     }
                 }
                 // Signed in already (an account that hasn't finished onboarding), there is nothing to log in to.

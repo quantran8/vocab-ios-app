@@ -49,6 +49,9 @@ private struct CreateAccountScreen: View {
                     SocialSignInButtons()
                         .padding(.top, Spacing.l)
 
+                    LegalConsentNote()
+                        .padding(.top, Spacing.m)
+
                     // Errors from a pushed page stay on that page.
                     if path.isEmpty, let error = auth.errorMessage {
                         FieldErrorText(message: error)

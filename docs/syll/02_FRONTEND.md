@@ -7,7 +7,7 @@ Client iOS của Syll: tính năng theo từng màn hình (phần A) và cách c
 | Nền tảng | iOS 17+, SwiftUI, Swift 5 mode |
 | Project | `Syll.xcodeproj`, scheme `Syll`, target app `Syll` (display name **Syll**), target test `VocabFlowTests` |
 | Dependency (SPM) | `lottie-ios` (confetti), `rive-ios` / `RiveRuntime` (mascot Syllie). `GoogleMobileAds` tùy chọn (interstitial và quảng cáo thưởng của Puzzle, xem mục 14) |
-| Backend | Simulator: backend local. Máy thật: `https://moneytogether.dpdns.org/service/vocab/`. Ghi đè bằng biến môi trường `VOCABFLOW_API_URL` của scheme |
+| Backend | Simulator: backend local. Máy thật: `https://api.syll.me/`. Ghi đè bằng biến môi trường `VOCABFLOW_API_URL` của scheme |
 | Ngôn ngữ UI | 12 ngôn ngữ, bắt buộc đủ cả 12 (mục 23) |
 | Giao diện | Chỉ light mode |
 

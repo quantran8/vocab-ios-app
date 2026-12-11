@@ -625,13 +625,13 @@ Worker custom word (`translate` mỗi 10 giây, `repairAudio` mỗi phút, §20)
 
 ### 23.4. Deploy
 
-Chạy trên cùng VM OCI với money-space, qua domain của money-space tại `https://<money-space domain>/service/vocab/`:
+Chạy trên cùng VM OCI với money-space, tại `https://api.syll.me/`, qua Caddy của money-space:
 
 ```text
 push master ──► lint + typecheck + test ──► build image arm64 ──► OCIR (vocab-backend) ──► ssh vào VM
                                                                   │
   Caddy (của money-space) ── network edge ──► vocab-backend ◄─────┘
-     └─ routes/vocab.caddy (deploy ghi vào, handle_path bỏ /service/vocab)
+     └─ sites/vocab.caddy (deploy ghi vào, site api.syll.me)
 ```
 
 - Migration chạy **trước** restart ở mỗi deploy (bỏ qua bằng _skip_migrations_ khi chạy tay).

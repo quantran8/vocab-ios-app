@@ -74,7 +74,7 @@ App dùng `SignInWithAppleButton` của AuthenticationServices. File `VocabFlow.
 
 Android không có Sign in with Apple native, nên app mở trang đăng nhập của Apple trong Custom Tab (xem `android_app/app/.../features/auth/AppleWebAuth.kt`).
 
-1. **Identifiers → + → Services IDs**: tạo Services ID, ví dụ `com.syll.signin` (khác App ID). Tick **Sign In with Apple → Configure**: Primary App ID `com.visiongroup.VocabFlow`; **Domains** `moneytogether.dpdns.org`; **Return URLs** `https://moneytogether.dpdns.org/service/vocab/v1/auth/apple/callback`. Return URL phải là https, nên bản debug cũng dùng URL production này (chỉ để chuyển kết quả về app; token vẫn gửi tới backend mà app đang dùng).
+1. **Identifiers → + → Services IDs**: tạo Services ID, ví dụ `com.syll.signin` (khác App ID). Tick **Sign In with Apple → Configure**: Primary App ID `com.visiongroup.VocabFlow`; **Domains** `api.syll.me`; **Return URLs** `https://api.syll.me/v1/auth/apple/callback`. Return URL phải là https, nên bản debug cũng dùng URL production này (chỉ để chuyển kết quả về app; token vẫn gửi tới backend mà app đang dùng).
 2. Supabase → provider Apple → **Client IDs**: thêm Services ID, ngăn cách bằng dấu phẩy: `com.visiongroup.VocabFlow,com.syll.signin`.
 3. Backend: `APPLE_ANDROID_PACKAGE` (mặc định `com.syll`) là package mà `auth/apple/callback` trả kết quả về.
 4. Build app: `./gradlew :app:assembleRelease -PappleServiceId=com.syll.signin` (thêm `-PappleRedirectUri=…` nếu return URL khác). Để trống thì bấm nút Apple hiện "Chưa thiết lập đăng nhập bằng Apple."

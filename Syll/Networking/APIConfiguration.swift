@@ -5,7 +5,7 @@ enum APIConfiguration {
     #if targetEnvironment(simulator)
     private static let defaultURL = "http://127.0.0.1:3000"
     #else
-    private static let defaultURL = "https://moneytogether.dpdns.org/service/vocab/"
+    private static let defaultURL = "https://api.syll.me/"
     #endif
 
     static var baseURL: URL {

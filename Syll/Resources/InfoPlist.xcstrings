@@ -65,6 +65,12 @@
             "value" : "Syll"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syll"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -134,6 +140,12 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
+            "value" : "Syll"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Syll"
           }
         },
@@ -209,6 +221,12 @@
             "value" : "Syll kết nối tới máy chủ phát triển của bạn trên mạng cục bộ."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syll 会连接到局域网上的开发服务器。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281,6 +299,12 @@
             "value" : "Syll ghi âm khi bạn đọc to một từ để chấm điểm phát âm. Âm thanh không được lưu lại."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syll 会录下你朗读单词的声音来为发音评分，音频不会被保存。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -350,6 +374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Syll lưu những bức tranh bạn đã ghép xong vào thư viện ảnh."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syll 会将你完成的图画保存到照片图库。"
           }
         },
         "zh-Hant" : {
@@ -424,6 +454,12 @@
             "value" : "Syll chuyển giọng đọc của bạn thành văn bản ngay trên thiết bị để kiểm tra bạn đã nói gì."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syll 会在这台设备上将你的朗读转成文字，以确认你说了什么。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -494,6 +530,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Syll dùng quyền này để hiển thị quảng cáo phù hợp hơn trong gói miễn phí. Gói Premium không có quảng cáo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syll 会使用此权限在免费方案中显示更相关的广告。Premium 没有广告。"
           }
         },
         "zh-Hant" : {

@@ -12,6 +12,7 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case japanese = "ja"
     case portugueseBrazil = "pt-BR"
     case korean = "ko"
+    case chineseSimplified = "zh-Hans"
     case chineseTraditional = "zh-Hant"
     case thai = "th"
     case arabic = "ar"
@@ -33,6 +34,7 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case .japanese: "ja-JP"
         case .portugueseBrazil: "pt-BR"
         case .korean: "ko-KR"
+        case .chineseSimplified: "zh-CN"
         case .chineseTraditional: "zh-TW"
         case .thai: "th-TH"
         case .arabic: "ar-SA"
@@ -50,6 +52,7 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case .japanese: "日本語"
         case .portugueseBrazil: "Português (Brasil)"
         case .korean: "한국어"
+        case .chineseSimplified: "简体中文"
         case .chineseTraditional: "繁體中文"
         case .thai: "ไทย"
         case .arabic: "العربية"
@@ -63,7 +66,7 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// Accepts region-qualified tags such as `vi-VN`. Portuguese maps to the Brazilian
-    /// translation and Chinese only matches the traditional script or its regions.
+    /// translation; Chinese is traditional for the Hant script or TW/HK/MO, simplified otherwise.
     init?(languageTag: String) {
         let locale = Locale(identifier: languageTag)
         guard let code = locale.language.languageCode?.identifier else { return nil }
@@ -74,8 +77,7 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
             let traditionalRegions = ["TW", "HK", "MO"]
             let isTraditional = locale.language.script?.identifier == "Hant"
                 || locale.region.map { traditionalRegions.contains($0.identifier) } == true
-            guard isTraditional else { return nil }
-            self = .chineseTraditional
+            self = isTraditional ? .chineseTraditional : .chineseSimplified
         default:
             self.init(rawValue: code)
         }

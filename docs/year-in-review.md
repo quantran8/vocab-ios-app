@@ -11,7 +11,7 @@
 3. **Ba cỡ dữ liệu** (DESIGN_SYSTEM §3.11): mỗi trang phải vẽ cho ít (1 ngày, 3 từ), vừa (40 ngày, 300 từ) và rất nhiều (365 ngày, 5.000 từ, 60 chủ đề, tên chủ đề dài).
 4. **Chỉ là lịch sử.** Không đổi tiến độ, SRS, LP. Không có hành động nào ngoài chia sẻ ảnh.
 5. **Speaking không đổi tiến độ**, lời văn của trang Phát âm giữ đúng điều này.
-6. Đủ 11 ngôn ngữ, cả tiếng Ả Rập (phải sang trái). Ảnh chia sẻ cũng vậy.
+6. Đủ 12 ngôn ngữ, cả tiếng Ả Rập (phải sang trái). Ảnh chia sẻ cũng vậy.
 
 ## 2. Khi nào, ai thấy, vào từ đâu
 

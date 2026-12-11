@@ -11,6 +11,7 @@ các ngôn ngữ này. Hiện tại app có `en` và `vi` (xem mục Localizatio
 | 4 | 🇧🇷 Brazil | Portuguese | Tăng trưởng |
 | 5 | 🇰🇷 Hàn Quốc | Korean | Premium |
 | 6 | 🇹🇼 Đài Loan | Traditional Chinese | Premium |
+| 6b | 🇨🇳 Trung Quốc đại lục, người dùng chữ giản thể | Simplified Chinese | Mở rộng |
 | 7 | 🇪🇸 Tây Ban Nha | Spanish | Tận dụng bản dịch |
 | 8 | 🇹🇭 Thái Lan | Thai | Tăng trưởng |
 | 9 | 🇸🇦 Saudi Arabia | Arabic | Premium |
@@ -27,7 +28,8 @@ các ngôn ngữ này. Hiện tại app có `en` và `vi` (xem mục Localizatio
 | Japanese | `ja` | Nhật Bản | |
 | Portuguese | `pt-BR` | Brazil | Bồ Đào Nha Brazil, không phải `pt-PT` |
 | Korean | `ko` | Hàn Quốc | |
-| Traditional Chinese | `zh-Hant` | Đài Loan | Chữ phồn thể, không dùng bản giản thể |
+| Simplified Chinese | `zh-Hans` | Trung Quốc đại lục (`zh-CN`), Singapore | Từ ngữ đại lục (单词, 登录, 设置), không chỉ chuyển mặt chữ từ bản phồn thể |
+| Traditional Chinese | `zh-Hant` | Đài Loan, Hồng Kông, Macau | Chữ phồn thể. Máy để `zh-TW`/`zh-HK`/`zh-MO` hoặc script Hant vào đây, mọi `zh` khác vào `zh-Hans` |
 | Thai | `th` | Thái Lan | |
 | Arabic | `ar` | Saudi Arabia | Chữ viết phải-sang-trái (RTL): cần kiểm tra layout, icon có hướng, chuyển cảnh |
 | Indonesian | `id` | Indonesia | |
@@ -39,10 +41,11 @@ trong cùng một thay đổi. Thiếu một ngôn ngữ ở bất kỳ key nào
 
 ## Trạng thái
 
-- `AppLanguage` có đủ 11 ngôn ngữ; `knownRegions` trong `project.pbxproj` đã thêm.
+- `AppLanguage` có đủ 12 ngôn ngữ; `knownRegions` trong `project.pbxproj` đã thêm.
 - Bản dịch `Localizable.xcstrings` và `InfoPlist.xcstrings` cho 9 ngôn ngữ mới được dịch máy (AI). Cần người bản ngữ
   rà soát trước khi phát hành ở từng thị trường, đặc biệt Arabic, Hindi, Thai, Nhật, Hàn.
-- `uiLocale` gửi backend (`hi-IN`, `es-MX`, `ja-JP`, `pt-BR`, `ko-KR`, `zh-TW`, `th-TH`, `ar-SA`, `id-ID`) cần backend xác nhận hỗ trợ.
+- `zh-Hans` được AI dịch từ bản `zh-Hant` (đối chiếu câu tiếng Anh), đổi sang từ ngữ đại lục. Cũng cần người bản ngữ rà soát.
+- `uiLocale` gửi backend (`hi-IN`, `es-MX`, `ja-JP`, `pt-BR`, `ko-KR`, `zh-CN`, `zh-TW`, `th-TH`, `ar-SA`, `id-ID`) cần backend xác nhận hỗ trợ.
 
 ## Việc còn lại
 

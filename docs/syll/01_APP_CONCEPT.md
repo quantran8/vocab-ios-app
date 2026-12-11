@@ -392,7 +392,7 @@ Số liệu backend có sẵn để đo: kết quả từng task (`raw_events`, 
 | Bốn mechanic để prototype | Thay bằng 7 template của backend. Bản demo Learn → Build → Recall cũ vẫn còn trong code nhưng không truy cập được từ UI |
 | Mô hình kinh doanh | **Thêm:** gói free luôn bật (1 Collection, 90 từ mới trọn đời, không giới hạn Topic, chấm nói trên máy, quảng cáo xen kẽ) và Premium qua App Store: tháng, sáu tháng, năm, trọn đời, cùng ưu đãi chào mừng 48 giờ khi hết từ free (§11.3); server chọn gói hiện trên paywall; chấm nói Premium có hạn mức phút; mã đổi quà. Server quyết định ai là Premium |
 | Chất lượng nội dung | **Thêm:** người học báo lỗi nội dung ngay trong bài, admin xử lý |
-| Ngôn ngữ giao diện | 11 ngôn ngữ (`vi`, `en`, `hi`, `es`, `ja`, `pt-BR`, `ko`, `zh-Hant`, `th`, `ar`, `id`; tiếng Ả Rập viết từ phải sang trái). Mặc định theo ngôn ngữ máy, đổi trong Settings |
+| Ngôn ngữ giao diện | 12 ngôn ngữ (`vi`, `en`, `hi`, `es`, `ja`, `pt-BR`, `ko`, `zh-Hans`, `zh-Hant`, `th`, `ar`, `id`; tiếng Ả Rập viết từ phải sang trái). Mặc định theo ngôn ngữ máy, đổi trong Settings |
 
 ## 15. Product thesis
 

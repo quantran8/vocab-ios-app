@@ -157,6 +157,7 @@
 				ja,
 				"pt-BR",
 				ko,
+				"zh-Hans",
 				"zh-Hant",
 				th,
 				ar,

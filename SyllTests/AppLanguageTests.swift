@@ -50,6 +50,16 @@ final class AppLanguageTests: XCTestCase {
         XCTAssertEqual(makeSettings().language, .english)
     }
 
+    func testChineseTagsPickTheirScript() {
+        for tag in ["zh", "zh-CN", "zh-SG", "zh-Hans", "zh-Hans-CN"] {
+            XCTAssertEqual(AppLanguage(languageTag: tag), .chineseSimplified, tag)
+        }
+        for tag in ["zh-TW", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-TW"] {
+            XCTAssertEqual(AppLanguage(languageTag: tag), .chineseTraditional, tag)
+        }
+        XCTAssertEqual(AppLanguage.chineseSimplified.uiLocale, "zh-CN")
+    }
+
     func testStringsFollowTheChosenLanguageWithoutARelaunch() {
         let settings = makeSettings()
 

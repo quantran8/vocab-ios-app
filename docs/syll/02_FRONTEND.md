@@ -8,7 +8,7 @@ Client iOS của Syll: tính năng theo từng màn hình (phần A) và cách c
 | Project | `Syll.xcodeproj`, scheme `Syll`, target app `Syll` (display name **Syll**), target test `VocabFlowTests` |
 | Dependency (SPM) | `lottie-ios` (confetti), `rive-ios` / `RiveRuntime` (mascot Syllie). `GoogleMobileAds` tùy chọn (interstitial và quảng cáo thưởng của Puzzle, xem mục 14) |
 | Backend | Simulator: backend local. Máy thật: `https://moneytogether.dpdns.org/service/vocab/`. Ghi đè bằng biến môi trường `VOCABFLOW_API_URL` của scheme |
-| Ngôn ngữ UI | 11 ngôn ngữ, bắt buộc đủ cả 11 (mục 23) |
+| Ngôn ngữ UI | 12 ngôn ngữ, bắt buộc đủ cả 12 (mục 23) |
 | Giao diện | Chỉ light mode |
 
 ---
@@ -570,7 +570,7 @@ Mood (`SyllieMood`): `idle`, `happy` và các biến thể, `oops` và các bi�
 - **Mọi chữ hiển thị không đến từ dữ liệu đều phải localize**: nhãn, nút, tiêu đề, lỗi, accessibility label/hint/value, thông báo VoiceOver, nội dung notification.
 - Tham số view nhận `LocalizedStringKey`. Nơi cần `String` dùng `String(localized: "…", bundle: .appLanguage)`.
 - `Text(verbatim:)` chỉ cho dữ liệu, số, tên thương hiệu.
-- **11 ngôn ngữ bắt buộc** (`AppLanguage.allCases`, thị trường ở `docs/LOCALIZATION_MARKETS.md`): `vi`, `en`, `hi`, `es`, `ja`, `pt-BR`, `ko`, `zh-Hant`, `th`, `ar`, `id`. Mỗi key mới phải có bản dịch (state `translated`) ở **cả 11** trong cùng thay đổi. Chuỗi nhiều tham số dùng specifier có vị trí; chuỗi số nhiều có đủ các nhóm CLDR (tiếng Ả Rập: zero/one/two/few/many/other).
+- **12 ngôn ngữ bắt buộc** (`AppLanguage.allCases`, thị trường ở `docs/LOCALIZATION_MARKETS.md`): `vi`, `en`, `hi`, `es`, `ja`, `pt-BR`, `ko`, `zh-Hans`, `zh-Hant`, `th`, `ar`, `id`. Mỗi key mới phải có bản dịch (state `translated`) ở **cả 12** trong cùng thay đổi. Chuỗi nhiều tham số dùng specifier có vị trí; chuỗi số nhiều có đủ các nhóm CLDR (tiếng Ả Rập: zero/one/two/few/many/other).
 - Tiếng Ả Rập viết từ phải sang trái: `AppRootView` đặt `\.layoutDirection`, layout dùng leading/trailing, không dùng left/right.
 - Ngôn ngữ áp dụng ngay: `AppRootView` đặt `\.locale` và dựng lại màn hình; formatter ngoài `Text` dùng `AppLanguage.active.locale`.
 - Nội dung học (nghĩa, ví dụ, câu hỏi) đến từ backend theo `explanationLocale`, không qua string catalog.
@@ -643,6 +643,6 @@ Template là một phần của contract backend. Cần sửa đồng thời:
 3. Luật trong `TaskAttempt`.
 4. View mới trong `Features/Practice/Tasks/`, đăng ký trong `PracticeTaskView`.
 5. Task mẫu trong `Resources/practice_lab.json` (`LabLibrary.validate()` yêu cầu mọi template có mặt).
-6. Chuỗi mới trong `Localizable.xcstrings`, dịch đủ 11 ngôn ngữ.
+6. Chuỗi mới trong `Localizable.xcstrings`, dịch đủ 12 ngôn ngữ.
 
 *Cập nhật: 10/12/2026.*

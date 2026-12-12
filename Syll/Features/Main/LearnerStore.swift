@@ -205,11 +205,11 @@ final class LearnerStore {
         await reloadProfile()
     }
 
-    /// The server holds the catalog's language, and scheduled reminders hold their text.
-    /// A failed save is retried by the next `load()`, which compares `uiLocale` with the server's.
+    /// The server holds the language of the catalog and of the words' meanings (both follow the app's), and scheduled reminders hold their text.
+    /// A failed save is retried by the next `load()`, which compares both locales with the server's.
     func languageDidChange() async {
         plan.rescheduleReminders()
-        try? await api.updateSettings(SettingsUpdate(uiLocale: AppLanguage.active.uiLocale))
+        try? await api.updateSettings(SettingsUpdate(explanationLocale: AppLanguage.active.uiLocale, uiLocale: AppLanguage.active.uiLocale))
         if let catalog = try? await api.catalog() { TopicCatalog.update(with: catalog) }
         await refresh()
     }
@@ -356,7 +356,8 @@ final class LearnerStore {
         hasShownReviewChoice = false
     }
 
-    /// `timeZone` defines the learner's "day" for the daily goal; `uiLocale` localizes the catalog.
+    /// `timeZone` defines the learner's "day" for the daily goal; `uiLocale` localizes the catalog
+    /// and the task questions, `explanationLocale` the meanings; both are the app's language.
     /// The learning days only live on the device, so their count goes up here too: a plan saved before the
     /// backend knew about it (or while a save failed) still sizes the learner's Journey segments.
     /// A device without a saved plan sends nothing, so it never overwrites the server with defaults.
@@ -364,7 +365,8 @@ final class LearnerStore {
         let timeZone = TimeZone.current.identifier
         let uiLocale = AppLanguage.active.uiLocale
         let goal = weeklySessionGoal.flatMap { settings.weeklySessionGoal != $0 ? $0 : nil }
-        guard settings.timeZone != timeZone || settings.uiLocale != uiLocale || goal != nil else { return }
-        try? await api.updateSettings(SettingsUpdate(uiLocale: uiLocale, timeZone: timeZone, weeklySessionGoal: goal))
+        guard settings.timeZone != timeZone || settings.uiLocale != uiLocale
+            || settings.explanationLocale != uiLocale || goal != nil else { return }
+        try? await api.updateSettings(SettingsUpdate(explanationLocale: uiLocale, uiLocale: uiLocale, timeZone: timeZone, weeklySessionGoal: goal))
     }
 }

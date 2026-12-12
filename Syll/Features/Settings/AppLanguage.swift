@@ -2,8 +2,8 @@ import Foundation
 import SwiftUI
 import os
 
-/// The languages the app's interface is translated into. Learning content is not affected:
-/// meanings and explanations follow the backend's `explanationLocale`.
+/// The languages the app's interface is translated into. Learning content follows it too: the app sends
+/// the same locale as `uiLocale` and `explanationLocale` (meanings, explanations).
 enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case vietnamese = "vi"
     case english = "en"

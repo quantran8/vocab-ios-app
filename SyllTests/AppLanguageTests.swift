@@ -82,6 +82,7 @@ final class AppLanguageTests: XCTestCase {
         await learner.languageDidChange()
 
         XCTAssertEqual(api.settingsUpdates.last?.uiLocale, "vi-VN")
+        XCTAssertEqual(api.settingsUpdates.last?.explanationLocale, "vi-VN")
         XCTAssertEqual(TopicCatalog.collections.first?.name, "Hằng ngày")
     }
 }

@@ -60,7 +60,7 @@ final class PlacementTestStore {
         stage = .loading
         return Task {
             do {
-                let test = try await savesLevel ? api.placementTest() : api.publicPlacementTest()
+                let test = try await savesLevel ? api.placementTest() : api.publicPlacementTest(locale: AppLanguage.active.uiLocale)
                 guard generation == self.generation else { return }
                 questions = test.questions
                 minCorrectRatio = test.minCorrectRatio

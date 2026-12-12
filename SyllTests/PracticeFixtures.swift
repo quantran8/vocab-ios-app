@@ -132,7 +132,7 @@ final class StubVocabAPI: VocabAPI, @unchecked Sendable {
     var freeLimits: PublicCatalog.FreeLimits?
     private(set) var publicCatalogLocales: [String] = []
     private(set) var publicPlacementCalls = 0
-    func publicPlacementTest() async throws -> PlacementTest {
+    func publicPlacementTest(locale: String) async throws -> PlacementTest {
         publicPlacementCalls += 1
         await onPlacementTest?()
         return PlacementTest(minCorrectRatio: 0.75, questions: try placementQuestions.get())

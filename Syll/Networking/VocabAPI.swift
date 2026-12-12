@@ -552,7 +552,7 @@ protocol VocabAPI: Sendable {
     func catalog() async throws -> [CatalogCollection]
 
     // Onboarding before sign-up (FRONTEND_FLOW §3.1): no token, nothing saved.
-    func publicPlacementTest() async throws -> PlacementTest
+    func publicPlacementTest(locale: String) async throws -> PlacementTest
     func publicCatalog(locale: String) async throws -> PublicCatalog
     /// The distinct words of the chosen topics (a word can sit in several, so chip counts can add up to more).
     /// Nil when this API can't count them.
@@ -782,8 +782,10 @@ struct LiveVocabAPI: VocabAPI {
         return response.collections
     }
 
-    func publicPlacementTest() async throws -> PlacementTest {
-        try await client.send(get("public/placement-test", requiresAuth: false))
+    func publicPlacementTest(locale: String) async throws -> PlacementTest {
+        var request = get("public/placement-test", requiresAuth: false)
+        request.query = [URLQueryItem(name: "explanationLocale", value: locale)]
+        return try await client.send(request)
     }
 
     func publicCatalog(locale: String) async throws -> PublicCatalog {
@@ -1181,7 +1183,7 @@ struct OfflineVocabAPI: VocabAPI {
     func profile() async throws -> UserProfile { throw APIError.transport }
     func updateLevels(_ level: CEFRLevel) async throws {}
     func placementTest() async throws -> PlacementTest { PlacementTest(minCorrectRatio: 1, questions: []) }
-    func publicPlacementTest() async throws -> PlacementTest { PlacementTest(minCorrectRatio: 1, questions: []) }
+    func publicPlacementTest(locale: String) async throws -> PlacementTest { PlacementTest(minCorrectRatio: 1, questions: []) }
     func publicCatalog(locale: String) async throws -> PublicCatalog { PublicCatalog(collections: try await catalog()) }
     func updateSettings(_ settings: SettingsUpdate) async throws {}
     func updateScope(_ scope: LearningScope) async throws {}

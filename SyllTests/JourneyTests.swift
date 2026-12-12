@@ -163,7 +163,7 @@ final class JourneyTests: XCTestCase {
         let api = StubVocabAPI()
         api.storedProfile = UserProfile(
             id: "u1", proficiencyLevel: nil, learningLevel: nil,
-            settings: UserSettings(explanationLocale: "vi-VN", uiLocale: AppLanguage.active.uiLocale,
+            settings: UserSettings(explanationLocale: AppLanguage.active.uiLocale, uiLocale: AppLanguage.active.uiLocale,
                                    timeZone: TimeZone.current.identifier, dailyNewWordGoal: 5, weeklySessionGoal: serverGoal),
             scope: nil
         )

@@ -11,6 +11,7 @@ struct AppSettingsView: View {
     @State private var isChoosingLanguage = false
     @State private var pickedLanguage: AppLanguage?
     @State private var isPreviewingSyllie = false
+    @State private var isPreviewingSessionEnd = false
     @State private var isChangingPassword = false
     @State private var leaderboardError: String?
     @State private var yearReviewSample: YearReview.Sample?
@@ -100,6 +101,16 @@ struct AppSettingsView: View {
                         }
                         .buttonStyle(.plain)
                         CardDivider()
+                        // The celebration and results after a session, any variant.
+                        Button {
+                            isPreviewingSessionEnd = true
+                        } label: {
+                            SettingRow(systemImage: "party.popper", title: "End of session") {
+                                chevron(nil)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        CardDivider()
                         SettingRow(systemImage: "info.circle", title: "About Syll") {
                             Text(verbatim: "v\(appVersion)")
                                 .font(Typography.secondary)
@@ -175,6 +186,9 @@ struct AppSettingsView: View {
         }
         .sheet(isPresented: $isPreviewingSyllie) {
             SylliePreviewView()
+        }
+        .sheet(isPresented: $isPreviewingSessionEnd) {
+            SessionEndPreviewView()
         }
         .fullScreenCover(item: $yearReviewSample) { sample in
             YearReviewView(review: sample.review) { yearReviewSample = nil }

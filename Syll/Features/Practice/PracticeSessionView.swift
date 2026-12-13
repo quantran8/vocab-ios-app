@@ -402,6 +402,7 @@ private struct SessionFinishView: View {
             result: store.result(for: summary),
             effort: store.effort,
             scopeEvents: store.scopeEvents,
+            wordMilestone: store.wordMilestone,
             finishedScopeName: finishedScopeName,
             onChooseTopics: { motion.perform(MotionTokens.transition) { store.close(followUp: .chooseTopics) } },
             firstTryCount: store.firstTryCount,

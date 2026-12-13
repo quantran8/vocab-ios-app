@@ -1,12 +1,13 @@
 import SwiftUI
 
 /// The end of a session (design/ui-design-mockup/ui-mockup.html, 1.12 / 1.12a / 1.12b): `SessionCelebrationView` with the
-/// result tiles that have something to show under Syllie, and a Tier this session unlocked. LP is only the pill; there
-/// is no LP card. Takes plain data so the Practice Lab can show it from fixtures.
+/// result tiles that have something to show under Syllie, and a card for each milestone the celebration left out (it plays
+/// only the rarest). LP is only the pill; there is no LP card. Takes plain data so the Practice Lab can show it from fixtures.
 struct PracticeResultsView: View {
     let result: PracticeResult
     var effort: SessionEffort?
     var scopeEvents: ScopeEvents?
+    var wordMilestone: WordMilestone?
     /// The collection this session finished, for the title; nil otherwise.
     var finishedScopeName: String?
     var onChooseTopics: (() -> Void)?
@@ -14,6 +15,9 @@ struct PracticeResultsView: View {
     var firstTryCount = 0
     /// Random, Weak and Speaking: plan the same practice again.
     var onPracticeAgain: (() -> Void)?
+    /// Settings' "End of session" demo picks what Syllie does and says; a session leaves both nil.
+    var fixedVariant: CelebrationVariant?
+    var sampleCelebration: SessionCelebration?
     let onDone: () -> Void
 
     @Environment(\.motion) private var motion
@@ -22,10 +26,15 @@ struct PracticeResultsView: View {
     /// Only a finished collection changes the actions; a finished topic is not called out.
     private var finishedCollection: Bool { scopeEvents?.collectionCompleted == true }
 
+    private var celebration: SessionCelebration {
+        sampleCelebration ?? SessionCelebration(result: result, effort: effort, scopeEvents: scopeEvents,
+                                                wordMilestone: wordMilestone, finishedScopeName: finishedScopeName)
+    }
+
     var body: some View {
         SessionCelebrationView(
-            celebration: SessionCelebration(result: result, effort: effort, scopeEvents: scopeEvents,
-                                            finishedScopeName: finishedScopeName)
+            celebration: celebration,
+            fixedVariant: fixedVariant
         ) { revealed in
             details(revealed: revealed || motion.reduceMotion)
         } actions: {
@@ -55,13 +64,25 @@ struct PracticeResultsView: View {
             } else {
                 LegacyResultGrid(summary: result.summary, firstTryCount: firstTryCount, hasAppeared: revealed)
             }
-            if let tierUp = effort?.celebratedTierUp, let key = tierUp.key {
-                TierUnlockedCard(level: tierUp.level, key: key)
-                    .padding(.top, Spacing.s)
-                    .appear(revealed, delay: Self.statsDelay + MotionTokens.celebrationStagger * 3)
-            }
+            otherMilestones
+                .appear(revealed, delay: Self.statsDelay + MotionTokens.celebrationStagger * 3)
         }
         .padding(.top, Spacing.l)
+    }
+
+    /// What else this session reached, besides the milestone Syllie celebrates.
+    private var otherMilestones: some View {
+        let celebrated = celebration.milestone?.variant
+        return VStack(spacing: 0) {
+            if celebrated != .unlock, let tierUp = effort?.celebratedTierUp, let key = tierUp.key {
+                TierUnlockedCard(level: tierUp.level, key: key)
+                    .padding(.top, Spacing.s)
+            }
+            if let celebrated, celebrated != .count, let wordMilestone {
+                WordMilestoneCard(words: wordMilestone.words)
+                    .padding(.top, Spacing.s)
+            }
+        }
     }
 
     /// The one way in to the detail sheet shown as a link; it opens at the top (the first tile's block).
@@ -126,6 +147,32 @@ private struct TierUnlockedCard: View {
 
     /// The Profile Tier card's size (DESIGN_SYSTEM 4.7).
     private static let badgeSize: CGFloat = 40
+}
+
+/// A word milestone reached in the same session as a rarer one.
+private struct WordMilestoneCard: View {
+    let words: Int
+
+    var body: some View {
+        HStack(spacing: Spacing.s) {
+            Image(systemName: "sparkles")
+                .font(Typography.screenTitle)
+                .foregroundStyle(Color.reward)
+                .frame(width: Self.iconSize, height: Self.iconSize)
+                .accessibilityHidden(true)
+            Text("\(words) words learned")
+                .font(Typography.emphasis)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(Spacing.m)
+        .cardSurface()
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Lines up with the Tier card's badge.
+    private static let iconSize: CGFloat = 40
 }
 
 private extension View {

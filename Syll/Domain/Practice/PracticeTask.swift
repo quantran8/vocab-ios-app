@@ -505,6 +505,25 @@ struct CommitResponse: Decodable, Equatable {
     var lp: CommitLP? = nil
     var tier: CommitTier? = nil
     var ranking: CommitRanking? = nil
+    /// Set only by the commit that took the learner past a word milestone; a retry repeats it. Nil from a backend without it.
+    var wordMilestone: WordMilestone? = nil
+}
+
+/// So many different words learned in all, reached for the first time (docs/celebration-milestones.md). The server decides;
+/// the client never works it out.
+struct WordMilestone: Decodable, Equatable {
+    let words: Int
+
+    /// What the celebration counts up from: the milestone before this one.
+    var countsFrom: Int {
+        [1000, 500, 250, 100, 50, 0].first { $0 < words && words <= 1000 } ?? max(0, words - 1000)
+    }
+
+    /// The number after `step` of `steps` on the way up. The last one stops a word short: the milestone has its own moment.
+    func counted(step: Int, of steps: Int) -> Int {
+        let last = max(countsFrom, words - 1)
+        return countsFrom + (last - countsFrom) * min(step, steps) / max(1, steps)
+    }
 }
 
 struct CommitStatus: Decodable, Equatable {

@@ -2,9 +2,14 @@ import RiveRuntime
 import SwiftUI
 
 /// The end of a session, one screen (design/ui-design-mockup/ui-mockup.html, 1.12 / 1.12a / 1.12b): Syllie celebrates finishing
-/// the session on the `CelebrateV2` artboard of `syllie.riv`; as he lands the title, the LP pill, the caller's `details`
+/// the session on an artboard of `syllie.riv`, a random short variant for most sessions and a milestone's own scene
+/// (`CelebrationMilestone`, docs/celebration-milestones.md); as he lands the title, the LP pill, the caller's `details`
 /// (the result tiles) and its `actions` pop in. The celebration never depends on the words or the answers, except for the
-/// extra beat of a perfect session (crown) or a finished collection (trophy and rays).
+/// extra beat of a perfect session (crown, short variants only).
+///
+/// A short variant (`CelebrationVariant.isShort`, artboard `CelebrateShort`) shows the title while Syllie is still large,
+/// lower down, then slides it up as he shrinks into his place. In a milestone's scene the app draws what depends on data,
+/// in step with the artboard: the counting number (behind Syllie) and the Tier's badge (in front).
 struct SessionCelebrationView<Details: View, Actions: View>: View {
     let celebration: SessionCelebration
     /// Settings' Syllie preview plays one variant; a session picks at random.
@@ -16,9 +21,15 @@ struct SessionCelebrationView<Details: View, Actions: View>: View {
     @Environment(\.motion) private var motion
     @Environment(\.soundEffects) private var sounds
     @State private var variant: CelebrationVariant?
+    /// The title comes before the rest only in a short variant.
+    @State private var showsTitle = false
+    /// Under Syllie's large pose, until he shrinks.
+    @State private var titleIsLowered = false
     @State private var showsCopy = false
     /// Set once the artboard is playing; the soundtrack starts then.
     @State private var animationStarted = false
+    /// The cues count from here: the artboard's first frame, or soon after if the file never loads.
+    @State private var clockStarted = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -29,11 +40,11 @@ struct SessionCelebrationView<Details: View, Actions: View>: View {
             let safeTop = proxy.safeAreaInsets.top
             ScrollView {
                 VStack(spacing: 0) {
-                    copy
+                    copy(loweredBy: titleIsLowered ? Self.titleDrop * scale : 0)
                     details(showsCopy)
                 }
                 .padding(.horizontal, Spacing.screenGutter)
-                .padding(.top, max(Self.copyTop * scale - safeTop, 0))
+                .padding(.top, max(copyTop * scale - safeTop, 0))
                 .padding(.bottom, Spacing.l)
                 .frame(width: width)
                 .background(alignment: .top) {
@@ -60,12 +71,11 @@ struct SessionCelebrationView<Details: View, Actions: View>: View {
             .animation(motion.travel(MotionTokens.entrance.delay(Self.stagger * 4)), value: showsCopy)
         }
         .task {
-            let variant = fixedVariant ?? CelebrationVariant.next()
+            let variant = celebration.milestone?.variant ?? fixedVariant ?? CelebrationVariant.next()
             sounds.prepareCues([variant.soundtrack])
+            titleIsLowered = variant.isShort && !motion.reduceMotion
             self.variant = variant
-            if !motion.reduceMotion {
-                try? await Task.sleep(for: variant.landing)
-            }
+            if !motion.reduceMotion { await playCopy(variant) }
             reveal()
         }
         .onChange(of: animationStarted) {
@@ -78,20 +88,38 @@ struct SessionCelebrationView<Details: View, Actions: View>: View {
         }
     }
 
-    @ViewBuilder private func stage(width: CGFloat, scale: CGFloat) -> some View {
-        if motion.reduceMotion {
-            CelebrationBadge()
-                .frame(maxWidth: .infinity)
-                .padding(.top, Self.copyTop * scale - Self.badgeLift)
-        } else if let variant {
-            CelebrateV2View(variant: variant, kind: celebration.kind, perfect: celebration.perfect) {
-                animationStarted = true
+    private func stage(width: CGFloat, scale: CGFloat) -> some View {
+        ZStack(alignment: .top) {
+            // Behind Syllie, who flies past it.
+            if case .words(let count) = celebration.milestone {
+                MilestoneNumber(count: count, size: Self.numberSize * scale, clockStarted: clockStarted)
+                    .padding(.top, Self.numberTop * scale)
             }
-            .frame(width: width, height: Self.artboardSize.height * scale)
+            if motion.reduceMotion {
+                if !showsTierBadge {
+                    CelebrationBadge()
+                        .padding(.top, Self.copyTop * scale - Self.badgeLift)
+                }
+            } else if let variant {
+                CelebrationArtboardView(variant: variant, perfect: celebration.perfect, accent: celebration.milestone?.accent) {
+                    animationStarted = true
+                }
+                .frame(width: width, height: Self.artboardSize.height * scale)
+            }
+            if case .tier(let level, let key) = celebration.milestone {
+                MilestoneTierBadge(art: .tierBadge(level: level, key: key), clockStarted: clockStarted)
+                    .frame(width: Self.tierBadgeSize.width * scale, height: Self.tierBadgeSize.height * scale)
+                    .padding(.top, Self.tierBadgeTop * scale)
+            }
         }
+        .frame(width: width)
     }
 
-    private var copy: some View {
+    private var showsTierBadge: Bool {
+        if case .tier = celebration.milestone { true } else { false }
+    }
+
+    private func copy(loweredBy drop: CGFloat) -> some View {
         VStack(spacing: 0) {
             Text(celebration.title)
                 .font(Typography.display)
@@ -100,7 +128,18 @@ struct SessionCelebrationView<Details: View, Actions: View>: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-                .popIn(showsCopy, delay: 0)
+                .accessibilityLabel(titleLabel)
+                .popIn(showsTitle, delay: 0)
+                .offset(y: drop)
+            if let subtitle = celebration.subtitle {
+                Text(subtitle)
+                    .font(Typography.secondary)
+                    .foregroundStyle(Color.mutedInk)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Spacing.xs)
+                    .popIn(showsCopy, delay: 0)
+            }
             if let lp = celebration.earnedLP {
                 VStack(spacing: Spacing.xs) {
                     LPPill(lp: lp)
@@ -120,50 +159,156 @@ struct SessionCelebrationView<Details: View, Actions: View>: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// The counted words stand above their title, so VoiceOver reads both as one line.
+    private var titleLabel: Text {
+        if case .words(let count) = celebration.milestone { Text("\(count) words learned") } else { Text(celebration.title) }
+    }
+
     private func reveal() {
         guard !showsCopy else { return }
-        motion.perform(MotionTokens.entrance) { showsCopy = true }
+        motion.perform(MotionTokens.entrance) {
+            showsTitle = true
+            titleIsLowered = false
+            showsCopy = true
+        }
+    }
+
+    /// The title, then the rest, counted from the first frame: loading the file would otherwise eat into them.
+    private func playCopy(_ variant: CelebrationVariant) async {
+        let clock = ContinuousClock()
+        let giveUp = clock.now + .seconds(1)
+        while !animationStarted, clock.now < giveUp {
+            guard (try? await Task.sleep(for: .milliseconds(8))) != nil else { return }
+        }
+        let start = clock.now
+        clockStarted = true
+        guard (try? await Task.sleep(until: start + variant.titleCue, clock: clock)) != nil else { return }
+        showsTitle = true
+        if variant.isShort {
+            guard (try? await Task.sleep(until: start + Self.shortSettleCue, clock: clock)) != nil else { return }
+            motion.perform(MotionTokens.celebrationTitleSettle) { titleIsLowered = false }
+        }
+        try? await Task.sleep(until: start + variant.landing, clock: clock)
     }
 
     private static var artboardSize: CGSize { CGSize(width: 390, height: 844) }
     /// Where the title starts, in artboard points: just under Syllie's stage.
     private static var copyTop: CGFloat { 364 }
+    /// Under the counted number, its title starts lower.
+    private var copyTop: CGFloat {
+        if case .words = celebration.milestone { 484 } else { Self.copyTop }
+    }
+    private static var numberTop: CGFloat { 384 }
+    private static var numberSize: CGFloat { 88 }
+    /// Where the light in `CelebrateUnlock` gathers and bursts: centred 110 pt down.
+    private static var tierBadgeTop: CGFloat { 54 }
+    private static var tierBadgeSize: CGSize { CGSize(width: 104, height: 112) }
+    /// How much lower the title stands under a short variant's large pose.
+    private static var titleDrop: CGFloat { 86 }
+    /// At timeline f54 (played at 0.7 speed) a short variant starts to shrink.
+    private static var shortSettleCue: Duration { .seconds(1.28) }
     static var stagger: Double { 0.15 }
     /// With reduced motion the badge stands where Syllie would be, just above the title.
     private static var badgeLift: CGFloat { 140 }
 }
 
+/// What a milestone celebrates. Each has its own scene, the same every time (docs/celebration-milestones.md).
+enum CelebrationMilestone: Equatable {
+    /// So many words learned in all: the number counts up with the fireworks.
+    case words(Int)
+    /// A collection learned to the last word: its words gather into a trophy.
+    case collection
+    /// A Tier unlocked: light gathers and bursts into its badge.
+    case tier(level: Int, key: TierKey)
+
+    /// A session that reaches several celebrates the rarest; the others get a card under the result tiles.
+    init?(finishedCollection: Bool, tierUp: TierUp?, wordMilestone: WordMilestone?) {
+        if finishedCollection {
+            self = .collection
+        } else if let tierUp, let key = tierUp.key {
+            self = .tier(level: tierUp.level, key: key)
+        } else if let wordMilestone {
+            self = .words(wordMilestone.words)
+        } else {
+            return nil
+        }
+    }
+
+    var variant: CelebrationVariant {
+        switch self {
+        case .words: .count
+        case .collection: .complete
+        case .tier: .unlock
+        }
+    }
+
+    /// Tints the light of `CelebrateUnlock` (ARGB): the rim of the Tier's badge, `TIER` in the illustrations' `gen.py`.
+    var accent: UInt32? {
+        guard case .tier(_, let key) = self else { return nil }
+        return switch key {
+        case .firstSteps: 0xFFC27A52
+        case .inMotion: 0xFFEE7A1C
+        case .buildingUp: 0xFF1FA396
+        case .steadyEffort, .unknown: 0xFF3894D4
+        case .committed: 0xFFDB4F92
+        case .dedicated: 0xFF4F5ED3
+        case .lastingMark: 0xFFFFB800
+        }
+    }
+}
+
 /// What the celebration says, decided from the commit so it can be tested and previewed without a session.
 struct SessionCelebration {
-    var kind: CelebrationKind
+    /// Plays the milestone's scene; nil gets a short variant.
+    var milestone: CelebrationMilestone?
     var perfect: Bool
     var title: LocalizedStringKey
+    var subtitle: LocalizedStringKey?
     var earnedLP: Int?
 
-    init(kind: CelebrationKind, perfect: Bool, title: LocalizedStringKey, earnedLP: Int? = nil) {
-        self.kind = kind
+    init(perfect: Bool, title: LocalizedStringKey, earnedLP: Int? = nil) {
         self.perfect = perfect
         self.title = title
         self.earnedLP = earnedLP
     }
 
-    /// - Parameter finishedScopeName: the collection this session finished; nil otherwise.
-    init(result: PracticeResult, effort: SessionEffort?, scopeEvents: ScopeEvents?, finishedScopeName: String?) {
-        let counts = CelebrationCounts(summary: result.summary)
-        let finishedCollection = scopeEvents?.collectionCompleted == true
-        kind = finishedCollection ? .collection : .session
-        perfect = counts.perfect
-        earnedLP = effort?.earned
-
-        if let finishedScopeName, finishedCollection {
-            title = "You’ve learned every word in \(finishedScopeName)"
-        } else if counts.perfect {
-            title = "Perfect session"
-        } else if counts.newWords + counts.newMeanings == 0, counts.reviewed > 0 {
-            title = "Review complete"
-        } else {
-            title = "Nice work"
+    /// - Parameter collectionName: for a finished collection's title.
+    init(milestone: CelebrationMilestone, collectionName: String? = nil, earnedLP: Int? = nil) {
+        self.milestone = milestone
+        perfect = false
+        self.earnedLP = earnedLP
+        switch milestone {
+        case .words:
+            title = "words learned"
+        case .collection:
+            if let collectionName {
+                title = "You’ve learned every word in \(collectionName)"
+            } else {
+                title = "Nice work"
+            }
+        case .tier(_, let key):
+            title = "You unlocked \(key.localizedName)"
+            subtitle = key.story
         }
+    }
+
+    /// - Parameter finishedScopeName: the collection this session finished; nil otherwise.
+    init(result: PracticeResult, effort: SessionEffort?, scopeEvents: ScopeEvents?, wordMilestone: WordMilestone? = nil,
+         finishedScopeName: String?) {
+        if let milestone = CelebrationMilestone(finishedCollection: scopeEvents?.collectionCompleted == true,
+                                                tierUp: effort?.celebratedTierUp, wordMilestone: wordMilestone) {
+            self.init(milestone: milestone, collectionName: finishedScopeName, earnedLP: effort?.earned)
+            return
+        }
+        let counts = CelebrationCounts(summary: result.summary)
+        let title: LocalizedStringKey = if counts.perfect {
+            "Perfect session"
+        } else if counts.newWords + counts.newMeanings == 0, counts.reviewed > 0 {
+            "Review complete"
+        } else {
+            "Nice work"
+        }
+        self.init(perfect: counts.perfect, title: title, earnedLP: effort?.earned)
     }
 }
 
@@ -202,22 +347,45 @@ struct CelebrationCounts: Equatable {
     }
 }
 
-/// `kind` of the `CelebrateV2` view model: a collection adds the trophy and the turning rays.
-enum CelebrationKind: String {
-    case session, collection
-}
-
-/// `variant` of the `CelebrateV2` view model, with when Syllie lands (the copy appears then).
+/// What Syllie plays, with when the title and the rest come in. The short ones are `variant` of the `CelebrateShort` view
+/// model; each milestone has its own artboard.
 enum CelebrationVariant: String, CaseIterable {
-    case puff, fireworks, flip, loop, bounce
+    /// Short (docs/syllie-short-celebration.md): what most sessions end with, picked at random.
+    case rise, closeup, swoop, dropSoft, swoopWind
+    /// Milestones (docs/celebration-milestones.md), never random.
+    case count, complete, unlock
 
+    static let short: [CelebrationVariant] = [.rise, .closeup, .swoop, .dropSoft, .swoopWind]
+
+    var isShort: Bool { Self.short.contains(self) }
+
+    /// Also the name of the artboard's state machine.
+    var artboard: String {
+        switch self {
+        case .count: "CelebrateCount"
+        case .complete: "CelebrateComplete"
+        case .unlock: "CelebrateUnlock"
+        default: "CelebrateShort"
+        }
+    }
+
+    /// When the title pops in. A short variant's comes at once, as Syllie clears its place.
+    var titleCue: Duration {
+        switch self {
+        case .count: .seconds(2.5)
+        case .complete: .seconds(2.43)
+        case .unlock: .seconds(2.27)
+        default: .seconds(0.21)
+        }
+    }
+
+    /// When Syllie is back in his place; the LP, the tiles and the actions come in then.
     var landing: Duration {
         switch self {
-        case .puff: .seconds(2.8)
-        case .fireworks: .seconds(3.0)
-        case .flip: .seconds(2.3)
-        case .loop: .seconds(2.6)
-        case .bounce: .seconds(2.8)
+        case .count: .seconds(2.8)
+        case .complete: .seconds(2.9)
+        case .unlock: .seconds(2.7)
+        default: .seconds(1.57)
         }
     }
 
@@ -225,23 +393,96 @@ enum CelebrationVariant: String, CaseIterable {
     /// update `design/sounds/celebration.py` too (design/sounds/README.md).
     var soundtrack: String { "celebrate_\(rawValue)" }
 
-    private static let lastKey = "celebration.lastVariant"
+    private static let lastKey = "celebration.lastShortVariant"
 
-    /// A random variant, never the one shown last time.
+    /// A random short variant, never the one it gave last time.
     static func next(defaults: UserDefaults? = .standard) -> CelebrationVariant {
-        let last = defaults?.string(forKey: lastKey).flatMap(CelebrationVariant.init(rawValue:))
-        let pick = pick(after: last)
+        let pick = pick(after: defaults?.string(forKey: lastKey).flatMap(CelebrationVariant.init(rawValue:)))
         defaults?.set(pick.rawValue, forKey: lastKey)
         return pick
     }
 
-    static func pick<G: RandomNumberGenerator>(after last: CelebrationVariant?, using generator: inout G) -> CelebrationVariant {
-        allCases.filter { $0 != last }.randomElement(using: &generator) ?? .puff
+    static func pick(after last: CelebrationVariant?) -> CelebrationVariant {
+        short.filter { $0 != last }.randomElement() ?? .rise
+    }
+}
+
+/// The words learned, counting up behind Syllie: one step per small firework of `CelebrateCount`, the milestone itself with
+/// the big one. Read with its title.
+private struct MilestoneNumber: View {
+    let count: Int
+    let size: CGFloat
+    let clockStarted: Bool
+
+    @Environment(\.motion) private var motion
+    @State private var step = 0
+    @State private var scale: CGFloat = 1
+
+    /// Timeline frames (60 fps) of the 14 small fireworks and the big one.
+    private static let fireworks = [4, 12, 20, 28, 36, 44, 52, 60, 68, 76, 84, 92, 100, 108, 126]
+
+    var body: some View {
+        Text(shown, format: .number)
+            .font(.system(size: size, weight: .heavy).monospacedDigit())
+            .tracking(Typography.displayTracking)
+            .foregroundStyle(Color.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            // Keeps five digits clear of the fireworks on either side.
+            .frame(width: size * 3, height: size)
+            .scaleEffect(scale)
+            .accessibilityHidden(true)
+            .task(id: clockStarted) {
+                guard clockStarted else { return }
+                await countUp()
+            }
     }
 
-    static func pick(after last: CelebrationVariant?) -> CelebrationVariant {
-        var generator = SystemRandomNumberGenerator()
-        return pick(after: last, using: &generator)
+    private var shown: Int {
+        if motion.reduceMotion || step == Self.fireworks.count { return count }
+        return WordMilestone(words: count).counted(step: step, of: Self.fireworks.count - 1)
+    }
+
+    private func countUp() async {
+        let clock = ContinuousClock()
+        let start = clock.now
+        for (index, frame) in Self.fireworks.enumerated() {
+            guard (try? await Task.sleep(until: start + .seconds(Double(frame) / 60), clock: clock)) != nil else { return }
+            step = index + 1
+        }
+        motion.perform(MotionTokens.milestoneNumberSwell) { scale = MotionTokens.milestoneNumberScale }
+        try? await Task.sleep(for: .seconds(MotionTokens.milestoneNumberSwellDuration))
+        motion.perform(MotionTokens.entrance) { scale = 1 }
+    }
+}
+
+/// The Tier's badge spinning out of the burst of `CelebrateUnlock`, then floating above Syllie. Named by the title.
+private struct MilestoneTierBadge: View {
+    let art: Illustration
+    let clockStarted: Bool
+
+    @Environment(\.motion) private var motion
+    @State private var isOut = false
+    @State private var floats = false
+
+    /// Timeline frame 103, the burst.
+    private static let burst: Duration = .seconds(103.0 / 60)
+
+    var body: some View {
+        let shown = isOut || motion.reduceMotion
+        IllustrationImage(art: art)
+            .rotation3DEffect(.degrees(shown ? 0 : -360), axis: (x: 0, y: 1, z: 0))
+            .scaleEffect(shown ? 1 : 0.01)
+            .opacity(shown ? 1 : 0)
+            .offset(y: floats ? -MotionTokens.milestoneBadgeRise : 0)
+            .animation(motion.travel(MotionTokens.milestoneBadgeFloat), value: floats)
+            .task(id: clockStarted) {
+                guard clockStarted, !motion.reduceMotion else { return }
+                guard (try? await Task.sleep(for: Self.burst)) != nil else { return }
+                motion.perform(MotionTokens.milestoneBadge) { isOut = true }
+                guard (try? await Task.sleep(for: .seconds(MotionTokens.milestoneBadgeSettle))) != nil else { return }
+                floats = true
+            }
     }
 }
 
@@ -287,16 +528,17 @@ struct PopIn: ViewModifier {
     }
 }
 
-/// The `CelebrateV2` artboard with its view model set before the state machine starts, since the entry transitions read it.
+/// The variant's artboard with its view model set before the state machine starts, since the entry transitions read it.
 /// Decorative only.
-private struct CelebrateV2View: View {
+private struct CelebrationArtboardView: View {
     let variant: CelebrationVariant
-    let kind: CelebrationKind
     let perfect: Bool
+    /// The Tier's colour (ARGB), for `CelebrateUnlock` only.
+    let accent: UInt32?
     /// Called once the state machine is running.
     var onStart: () -> Void = {}
 
-    @StateObject private var player = CelebrateV2Player()
+    @StateObject private var player = CelebrationPlayer()
 
     var body: some View {
         Group {
@@ -309,26 +551,30 @@ private struct CelebrateV2View: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .task {
-            await player.load(variant: variant, kind: kind, perfect: perfect)
+            await player.load(variant: variant, perfect: perfect, accent: accent)
             if player.rive != nil { onStart() }
         }
     }
 }
 
 @MainActor
-private final class CelebrateV2Player: ObservableObject {
+private final class CelebrationPlayer: ObservableObject {
     @Published private(set) var rive: Rive?
 
-    func load(variant: CelebrationVariant, kind: CelebrationKind, perfect: Bool) async {
+    func load(variant: CelebrationVariant, perfect: Bool, accent: UInt32?) async {
         guard rive == nil else { return }
         do {
             let file = try await SyllieFile.shared()
-            let artboard = try await file.createArtboard("CelebrateV2")
+            let artboard = try await file.createArtboard(variant.artboard)
             let instance = try await file.createViewModelInstance(.viewModelDefault(from: .artboardDefault(artboard)))
-            instance.setValue(of: EnumProperty(path: "variant"), to: variant.rawValue)
-            instance.setValue(of: EnumProperty(path: "kind"), to: kind.rawValue)
-            instance.setValue(of: BoolProperty(path: "perfect"), to: perfect)
-            let stateMachine = try await artboard.createStateMachine("CelebrateV2", binding: instance)
+            if variant.isShort {
+                instance.setValue(of: EnumProperty(path: "variant"), to: variant.rawValue)
+                instance.setValue(of: BoolProperty(path: "perfect"), to: perfect)
+            }
+            if variant == .unlock, let accent {
+                instance.setValue(of: ColorProperty(path: "accent"), to: RiveRuntime.Color(accent))
+            }
+            let stateMachine = try await artboard.createStateMachine(variant.artboard, binding: instance)
             rive = try await Rive(file: file, artboard: artboard, stateMachine: stateMachine, fit: .contain(alignment: .topCenter))
         } catch {
             // Decorative: without the file the copy still shows.

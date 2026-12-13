@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Syll UI mockup</title>
 <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-<!-- Rive web runtime: the celebration frames play the real CelebrateV2 artboard of syllie.riv. -->
+<!-- Rive web runtime: the celebration frames play the real artboards of syllie.riv. -->
 <script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.48.0/rive.js"></script>
 <!-- syllie.riv as base64, for opening this file straight from disk (file:// cannot fetch). Regenerate after exporting:
      printf 'window.SYLLIE_RIV="%s";\n' "$(base64 -i Syll/Resources/Animations/syllie.riv)" > design/ui-design-mockup/syllie-riv.js -->
@@ -49,10 +49,12 @@ tailwind.config = {
 .playing .w2 { animation: wave2 .84s infinite; }
 .playing .w3 { animation: wave3 .84s infinite; }
 @media (prefers-reduced-motion: reduce) { .playing .w2, .playing .w3 { animation: none; } }
-/* Session celebration (1.12, 1.12a, 1.12b, V1–V5): Syllie and every effect (fireworks, confetti, air rings, sparkles, dust,
-   crown, trophy, rays) are the CelebrateV2 artboard of syllie.riv, played by the Rive runtime. Only the copy pops in here. */
+/* Session celebration (1.12, 1.12a, 1.12b, S1–S5, M1–M3): Syllie and every effect (fireworks, confetti, air rings, sparkles, dust,
+   crown, trophy, rays) are artboards of syllie.riv (CelebrateShort, or a milestone's own), played by the Rive runtime. Only the copy pops in here. */
 @keyframes celPop { 0% { transform: translateY(14px) scale(.85); opacity: 0; } 70% { transform: translateY(-2px) scale(1.04); opacity: 1; } 100% { transform: none; opacity: 1; } }
 .cel-pop { animation: celPop .42s cubic-bezier(.3,.7,.4,1) both; }
+@keyframes cel-drop { from { transform: translateY(86px); } to { transform: none; } }
+.cel-drop { animation: cel-drop .28s cubic-bezier(.35,0,.3,1) 1.28s both; }
 .cel-rive { position: absolute; left: 0; top: 0; width: 390px; height: 844px; pointer-events: none; }
 /* Syllie reacting in place (Syllie artboard, `mood` set from data-mood), e.g. above a results title. */
 .syl-rive { display: block; width: 120px; height: 120px; margin: 0 auto; pointer-events: none; }
@@ -883,19 +885,33 @@ const MANY_WORDS = 'symptom recover immune fatigue resilient misunderstanding pr
 const LONG_MEANING = { w: 'get', pos: 'động từ', ipa: '/ɡet/', m: 'hiểu ra điều ai đó muốn nói, nhất là một câu đùa', ex: `Everyone laughed, but I didn’t <mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">get</mark> the joke.`, tr: 'Mọi người đều cười, nhưng tôi không hiểu câu đùa.', others: 32, learned: 18 };
 
 /* ---------- celebration (beat 1 of the end of a session) ---------- */
-/* Each celebration frame holds a canvas that plays the CelebrateV2 artboard (390×844, the whole screen; Syllie's stage is
-   centred 230 pt down). Its view model takes `variant` (puff, fireworks, flip, loop, bounce), `kind` (session, collection)
-   and `perfect`; firing `play` restarts it. The copy pops in when he lands. */
+/* Each celebration frame holds a canvas (390×844, the whole screen; Syllie's stage is centred 230 pt down). A short variant plays
+   CelebrateShort, whose view model takes `variant` and `perfect`; firing `play` restarts it. A milestone plays its own artboard
+   (data-artboard), reset to its first frame to restart. The copy pops in when he lands. */
 function replayCel(btn) {
   const f = btn.closest('.shrink-0').querySelector('.frame');
-  f.querySelectorAll('.cel-pop, .tile-in, .letter-in').forEach(n => { n.style.animationName = 'none'; void n.offsetWidth; n.style.animationName = ''; });
+  f.querySelectorAll('.cel-pop, .cel-drop, .tile-in, .letter-in').forEach(n => { n.style.animationName = 'none'; void n.offsetWidth; n.style.animationName = ''; });
   playCel(f.querySelector('canvas.cel-rive, canvas.syl-rive'));
 }
-/* CelebrateV2 has a `play` trigger; the older Celebrate (10.13) has no view model, so it is reset to its first frame. */
+let rivBuffer;
+/* One instance playing a celebration canvas's artboard; `loaded` runs once its view model is there. */
+function riveFor(el, loaded) {
+  const artboard = el.dataset.artboard || 'CelebrateShort';
+  const r = new rive.Rive({
+    buffer: rivBuffer.slice(0), canvas: el, artboard, stateMachines: artboard, autoplay: true, autoBind: !el.dataset.artboard || !!el.dataset.bind,
+    layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.TopCenter }),
+    onLoad: () => loaded(r),
+  });
+  return r;
+}
+/* CelebrateShort has a `play` trigger; the milestones' artboards and the older Celebrate (10.13) are reset to their first frame. */
 function playCel(el) {
   if (el?.dataset.mood) { el._rive?.play(); return el._rive?.viewModelInstance?.trigger('react')?.trigger(); }
+  // A milestone's artboard has a view model, which `reset` doesn't restart: start a new instance.
+  if (el?.dataset.bind) { el._rive?.cleanup(); el._rive = riveFor(el, r => r.resizeDrawingSurfaceToCanvas()); return; }
   if (el?.dataset.artboard) el._rive?.reset({ artboard: el.dataset.artboard, stateMachines: el.dataset.artboard, autoplay: true });
-  else el?._rive?.viewModelInstance?.trigger('play')?.trigger();
+  // Loaded paused, so it has to run again for the trigger to be seen.
+  else { el?._rive?.play(); el?._rive?.viewModelInstance?.trigger('play')?.trigger(); }
 }
 const replay = '<button onclick="replayCel(this)" class="mt-1 inline-flex items-center gap-1 h-7 px-3 rounded-full bg-ink-950 text-white text-[12px] font-bold">▶ Phát lại chuyển động</button>';
 const pop = (ms, html, cls = '') => `<div class="cel-pop ${cls}" style="animation-delay:${ms}ms">${html}</div>`;
@@ -903,22 +919,31 @@ const lpPill = lp => `<span class="inline-flex items-center gap-1 h-11 px-4 roun
 
 /* variant → the Rive enum value and when Syllie lands (ms), which is when the copy appears. */
 const VARIANTS = {
-  v1: { rive: 'puff', copy: 2800 },
-  v2: { rive: 'fireworks', copy: 3000 },
-  v3: { rive: 'flip', copy: 2300 },
-  v4: { rive: 'loop', copy: 2600 },
-  v5: { rive: 'bounce', copy: 2800 },
+  // Milestones: their own artboard; title: when the title comes, before the rest.
+  m1: { artboard: 'CelebrateCount', title: 2500, copy: 2800 },
+  m2: { artboard: 'CelebrateComplete', title: 2430, copy: 2900 },
+  m3: { artboard: 'CelebrateUnlock', title: 2270, copy: 2700 },
+  // Short: the title comes at 210 ms under the large pose and slides up as Syllie shrinks (1280 ms).
+  s1: { rive: 'rise', copy: 1570, short: true },
+  s2: { rive: 'closeup', copy: 1570, short: true },
+  s3: { rive: 'swoop', copy: 1570, short: true },
+  s4: { rive: 'dropSoft', copy: 1570, short: true },
+  s5: { rive: 'swoopWind', copy: 1570, short: true },
 };
 
-/* variant: v1 Phồng bay · v2 Pháo hoa · v3 Lộn nhào · v4 Bay vòng · v5 Nảy bóng.
+/* variant: milestones m1 Tích lũy · m2 Hoàn thành · m3 Lên bậc (docs/celebration-milestones.md);
+   short (other sessions) s1 Trồi lên · s2 Áp sát · s3 Lướt vào · s4 Rơi xuống · s5 Lướt trong gió.
    kind: 'learn' (daily with new words), 'review' (review only, Random, Weak), 'collection'. perfect: no wrong answer.
    One screen: Syllie celebrates at full size, then the title, LP, the result tiles and the action come in when he lands.
    still: no canvas and no pop-in (the screen under the detail sheet). */
-function celebrate({ variant = 'v1', kind = 'learn', perfect = false, still = false, again = false } = {}) {
+function celebrate({ kind = 'learn', variant = kind === 'collection' ? 'm2' : 's1', perfect = false, still = false, again = false } = {}) {
   const v = VARIANTS[variant], c = v.copy, collection = kind === 'collection';
-  const canvas = still ? '' : `<canvas class="cel-rive" width="780" height="1688" data-variant="${v.rive}" data-kind="${collection ? 'collection' : 'session'}" data-perfect="${perfect && !collection}"></canvas>`;
+  const canvas = still ? '' : `<canvas class="cel-rive" width="780" height="1688" ${v.artboard ? `data-artboard="${v.artboard}" data-bind="1"` : `data-variant="${v.rive}" data-short="1" data-perfect="${perfect}"`}></canvas>`;
+  /* The app draws what depends on data: the number behind Syllie (it counts up; see celebrate-milestones.html), the Tier's badge in front. */
+  const behind = variant === 'm1' ? '<div class="cel-pop absolute inset-x-0 top-[384px] text-center text-[88px] leading-[88px] font-extrabold tracking-tight tabular-nums" style="animation-delay:2100ms">100</div>' : '';
+  const front = variant === 'm3' ? '<img src="../illustrations/tier-4-spot.svg" alt="" class="cel-pop absolute left-[143px] top-[54px] w-[104px] h-[112px]" style="animation-delay:1717ms">' : '';
   const at = still ? (ms, html, cls = '') => `<div class="${cls}">${html}</div>` : pop;
-  const title = collection ? 'Bạn đã học hết Everyday' : perfect ? 'Buổi học hoàn hảo' : kind === 'review' ? 'Đã ôn xong' : 'Làm tốt lắm';
+  const title = variant === 'm1' ? 'từ đã học' : variant === 'm3' ? 'Bạn vừa mở khóa Nỗ lực đều đặn' : collection ? 'Bạn đã học hết Everyday' : perfect ? 'Buổi học hoàn hảo' : kind === 'review' ? 'Đã ôn xong' : 'Làm tốt lắm';
   /* Tiles carry no link: every tile opens the same sheet, so one "Xem chi tiết buổi học" row under them says so once.
      No Spot on the tiles (this screen has Syllie, §4.7): a 16pt icon before each title instead, coloured per part: review Green, new Sun, speaking Blue (§6.6). */
   const tile = (t, num, cap, icon, tint) => `<div class="card p-4 flex-1 min-w-0 text-left">
@@ -930,9 +955,9 @@ function celebrate({ variant = 'v1', kind = 'learn', perfect = false, still = fa
   const actions = collection ? '<button class="btn btn-ink">Chọn bộ từ khác</button><button class="btn btn-line">Để sau</button>'
     : again ? '<button class="btn btn-ink">Xong</button><button class="btn btn-line">Luyện tiếp</button>' : '<button class="btn btn-ink">Xong</button>';
   // The empty stage keeps the copy under Syllie, who is drawn by the canvas.
-  return `${canvas}${status()}
-  <div class="relative flex-1 overflow-hidden px-6 text-center"><div class="mx-auto mt-[56px] w-[240px] h-[220px]">${still ? `<img src="${SYLLIE}" alt="" class="mx-auto h-full object-contain">` : ''}</div>
-    ${at(c, `<h1 class="h-display">${title}</h1>`, 'mt-6')}
+  return `${behind}${canvas}${front}${status()}
+  <div class="relative flex-1 overflow-hidden px-6 text-center"><div class="mx-auto mt-[56px] w-[240px] ${variant === 'm1' ? 'h-[340px]' : 'h-[220px]'}">${still ? `<img src="${SYLLIE}" alt="" class="mx-auto h-full object-contain">` : ''}</div>
+    ${at(v.short ? 210 : v.title, `<h1 class="h-display ${v.short && !still ? 'cel-drop' : ''}">${title}</h1>`, 'mt-6')}
     ${at(c + 150, lpPill(kind === 'review' ? 30 : 45), 'mt-6')}
     ${at(c + 300, `<div class="flex gap-3">${tiles}</div>`, 'mt-6')}
     ${at(c + 400, `<div class="h-11 flex items-center justify-center gap-1 text-[15px] font-semibold text-blue-600">Xem chi tiết buổi học${ic('chev', 'w-4 h-4')}</div>`, 'mt-3')}
@@ -953,9 +978,9 @@ async function syllieRiv() {
 async function mountCelebrations() {
   const canvases = [...document.querySelectorAll('canvas.cel-rive, canvas.syl-rive')];
   if (!canvases.length || !window.rive) return;
-  const buffer = await syllieRiv();
+  const buffer = rivBuffer = await syllieRiv();
   const restart = el => {
-    el.closest('.frame').querySelectorAll('.cel-pop').forEach(n => { n.style.animationName = 'none'; void n.offsetWidth; n.style.animationName = ''; });
+    el.closest('.frame').querySelectorAll('.cel-pop, .cel-drop').forEach(n => { n.style.animationName = 'none'; void n.offsetWidth; n.style.animationName = ''; });
     playCel(el);
   };
   const seen = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { restart(e.target); seen.unobserve(e.target); } }), { threshold: .5 });
@@ -970,22 +995,19 @@ async function mountCelebrations() {
       el._rive = r;
       return;
     }
-    const r = new rive.Rive({
-      buffer: buffer.slice(0), canvas: el, artboard: el.dataset.artboard || 'CelebrateV2', stateMachines: el.dataset.artboard || 'CelebrateV2', autoplay: true, autoBind: !el.dataset.artboard,
-      layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.TopCenter }),
-      onLoad: () => {
-        const vm = r.viewModelInstance;
-        if (vm) {
-          vm.enum('variant').value = el.dataset.variant;
-          vm.enum('kind').value = el.dataset.kind;
-          vm.boolean('perfect').value = el.dataset.perfect === 'true';
-        }
-        r.resizeDrawingSurfaceToCanvas();
-        seen.observe(el);
-        r.pause();
-      },
+    el._rive = riveFor(el, r => {
+      const vm = r.viewModelInstance;
+      if (vm && el.dataset.short) {
+        vm.enum('variant').value = el.dataset.variant;
+        vm.boolean('perfect').value = el.dataset.perfect === 'true';
+      }
+      r.resizeDrawingSurfaceToCanvas();
+      // `reset` (the older Celebrate) loads again: only the first load waits for the frame to scroll into view.
+      if (el.dataset.ready) return;
+      el.dataset.ready = '1';
+      seen.observe(el);
+      r.pause();
     });
-    el._rive = r;
   });
 }
 
@@ -3967,7 +3989,7 @@ document.getElementById('flows').innerHTML = [
     frame('1.12', 'Ăn mừng · Tổng kết', celebrate(), [
       replay,
       'Kết thúc buổi học là <b>một màn</b>: Syllie ăn mừng toàn cỡ, rồi tiêu đề, LP, các ô kết quả và nút hiện ra bên dưới khi Syllie đáp (sự kiện Rive <code>land</code>). Không có màn Tổng kết riêng và không có nút "Tiếp tục".',
-      'Syllie ăn mừng việc <b>hoàn thành buổi học</b>, không phụ thuộc vào từ hay đúng sai: một animation chung cho buổi có từ mới, buổi chỉ ôn, Luyện tập ngẫu nhiên và Từ còn yếu. Mỗi lần chọn ngẫu nhiên một trong năm biến thể (V1–V5), không lặp lại biến thể của lần trước. Đây là V1 Phồng bay.',
+      'Syllie ăn mừng việc <b>hoàn thành buổi học</b>, không phụ thuộc vào từ hay đúng sai: một animation chung cho buổi có từ mới, buổi chỉ ôn, Luyện tập ngẫu nhiên và Từ còn yếu. Mỗi lần chọn ngẫu nhiên một trong năm biến thể <b>ngắn</b> (S1–S5), không lặp lại biến thể của lần trước; đây là S1 Trồi lên. Tiêu đề hiện ở ~0,2s dưới dáng lớn của Syllie rồi trượt lên khi Syllie co về chỗ, LP, các ô và nút từ ~1,6s. Cột mốc (số từ, học hết Collection, Tier mới) có cảnh riêng M1–M3, chữ hiện từ ~2,3s.',
       'Thứ tự hiện: tiêu đề, LP, hàng ô, "Xem chi tiết buổi học ›", nút "Xong". Chạm vào màn trước lúc Syllie đáp thì tua nhanh tới tư thế cuối.',
       'Không còn dòng phụ đếm số ("Bạn đã học 3 từ mới…") vì các ô đã nói con số; tách từ mới / nghĩa mới nằm ở đầu khối Học mới trong sheet. Không còn card LP (chip chia theo nguồn, tổng LP): chỉ giữ viên "+45 LP"; tổng LP ở đầu Trang chủ.',
       'Ô Ôn tập (nhớ chắc) và <b>Học mới</b> (nắm ngay; đếm cả nghĩa mở rộng, <code>newWords.total</code>); ô trống thì ẩn. Có ghi âm được chấm (Daily bật nói, Ngẫu nhiên, Luyện nói) thì thêm ô Nói: số "nói đúng" trên số từ đã ghi âm. Không có ô Kỹ năng.',
@@ -3998,8 +4020,8 @@ document.getElementById('flows').innerHTML = [
     go('Hết bài, buổi học dùng hết từ mới của Collection'),
     frame('1.12a', 'Ăn mừng · Tổng kết · học hết Collection', celebrate({ kind: 'collection' }), [
       replay,
-      'Biến thể ngẫu nhiên như 1.12 (đây là V1), rồi lúc đáp <b>chiếc cúp</b> Sun rơi xuống, Syllie đỡ lấy và nâng lên cao; vầng tia sun-100 xoay chậm phía sau. Cúp thay vương miện Hoàn hảo nếu buổi cũng không sai câu nào.',
-      'Tiêu đề nói thẳng thành tựu: "Bạn đã học hết Everyday". Chỉ hết các Topic đang chọn: "Bạn đã học hết Daily conversation, Shopping", có cúp nhưng không có vầng tia (mốc nhỏ hơn).',
+      'Cảnh <b>Hoàn thành</b> (M2), lần nào cũng vậy: các ô từ bay vào, xoay quanh Syllie rồi gộp thành <b>chiếc cúp</b> Sun rơi xuống đầu Syllie; vầng tia xoay chậm, hoa giấy rơi. Không có vương miện Hoàn hảo.',
+      'Tiêu đề nói thẳng thành tựu: "Bạn đã học hết Everyday".',
       'Cùng màn như 1.12; hai nút thay "Xong": "Chọn bộ từ khác" (Ink) mở màn chọn Collection/Topic trên tab Hồ sơ, "Để sau" (viền phẳng) về Trang chủ. Không còn card "Tiếp theo với Everyday" và thanh tiến độ đầy: tiêu đề và nút đã nói điều đó, và màn không còn chỗ.',
       'Chỉ hết một Topic (Collection chưa xong): màn như 1.12.',
       'Tiêu đề hai dòng và hai nút làm màn cao hơn 844: phần dưới Syllie cuộn, hai nút ghim ở đáy (khung này vẽ cao 900 để thấy cả).',
@@ -4029,44 +4051,39 @@ document.getElementById('flows').innerHTML = [
       'Đã học 1 hay 18 nghĩa, thẻ vẫn y nguyên. Nhãn dài ở ngôn ngữ khác thì xuống dòng.',
     ]),
   ]),
-  flow('flow-celebrate', 'Syllie ăn mừng · biến thể', 'Bản Rive hiện tại chỉ bay vào, đáp và lắc lư: quá nhẹ, và lần nào cũng giống nhau. Năm biến thể dưới đây chọn ngẫu nhiên mỗi buổi (không lặp lại lần trước), cộng một nhịp thêm khi buổi học hoàn hảo. Các khung dưới đây chạy thẳng artboard <code>CelebrateV2</code> của <code>syllie.riv</code> bằng Rive runtime (Syllie và mọi hiệu ứng: pháo hoa, hạt màu, vòng hơi, lấp lánh, bụi, vương miện, cúp, vầng tia).', [
-    frame('V1', 'Phồng bay', celebrate({ variant: 'v1' }), [
+  flow('flow-celebrate', 'Syllie ăn mừng · biến thể', 'Bản Rive hiện tại chỉ bay vào, đáp và lắc lư: quá nhẹ, và lần nào cũng giống nhau. Buổi thường chọn ngẫu nhiên một trong năm biến thể ngắn S1–S5 (nút hiện từ ~1,6s); không lặp lại lần trước; buổi học hoàn hảo có thêm một nhịp. Cột mốc có ba cảnh riêng M1–M3, không ngẫu nhiên; trùng nhau thì phát mốc hiếm nhất (M2 → M3 → M1), mốc còn lại thành card. Các khung dưới đây chạy thẳng artboard <code>CelebrateShort</code> (S) và của từng cột mốc (M) trong <code>syllie.riv</code> bằng Rive runtime (Syllie và mọi hiệu ứng: pháo hoa, hạt màu, vòng hơi, lấp lánh, bụi, vương miện, cúp, vầng tia).', [
+    frame('S1', 'Trồi lên (ngắn)', celebrate({ variant: 's1' }), [
       replay,
-      'Bay lên từ đáy, đáp lún → <b>hít một hơi phồng tròn</b> (~130%) → bay bổng lên như bóng bay, lơ lửng và xoay nhẹ, mắt lim dim thích thú.',
-      '"Xì" hơi: xẹp dần về cỡ thường trong khi bay vòng vèo xuống, để lại vài vòng hơi nhạt; đáp lún, nảy, chớp mắt.',
-      'Rive: một state machine, input enum <code>variant</code> (v1–v5), bool <code>perfect</code>, enum <code>kind</code> (session, collection); gửi sự kiện <code>land</code> để app hiện chữ. Mỗi biến thể bắt đầu và kết thúc ở tư thế nghỉ đầy đủ.',
-      '~2.8s tới lúc đáp. Âm thanh: các nốt dồn dần khi phồng, một hợp âm đúng lúc nổ màu, chuông thưa dần theo hạt màu (<code>design/sounds/README.md</code>).',
+      'Nhịp chung của S1–S5: vào ngay từ khung đầu, nổ màu ở 0,33s, <b>giữ một dáng lớn</b> (~1,7 lần cỡ nghỉ), bắt đầu co ở 1,28s, về chỗ ở 1,57s rồi lắc lư. Vương miện của buổi hoàn hảo đáp ở ~2,1s.',
+      'S1: bật lên từ đáy màn, thân kéo dài, mắt mở to; tới nơi cười híp, đĩa nhạt, vòng sóng và hạt màu tỏa tròn.',
+      'Rive: artboard, state machine và view model <code>CelebrateShort</code>, enum <code>variant</code> (rise, closeup, swoop, dropSoft, swoopWind), bool <code>perfect</code>, trigger <code>play</code>. Timeline chạy ở tốc độ 0,7.',
     ]),
-    frame('V2', 'Pháo hoa', celebrate({ variant: 'v2' }), [
+    frame('S2', 'Áp sát (ngắn)', celebrate({ variant: 's2' }), [replay, 'Từ xa lao thẳng về phía màn hình, gương mặt tràn hai mép rồi lùi về chỗ.']),
+    frame('S3', 'Lướt vào (ngắn)', celebrate({ variant: 's3' }), [replay, 'Bay vào từ mép trái với vệt gió, quá đà một chút, ngả người phanh lại.']),
+    frame('S4', 'Rơi xuống (ngắn)', celebrate({ variant: 's4' }), [replay, 'Rơi từ mép trên, chạm sàn lún nhẹ đúng một nhịp (không bẹp, không nảy tiếp); một vòng sóng dẹt dưới chân, hạt màu bắn lên thành vòm.']),
+    frame('S5', 'Lướt trong gió (ngắn)', celebrate({ variant: 's5' }), [replay, 'Vào như S3, nhưng gió thổi suốt lúc giữ dáng: Syllie ngả người, thùy phất, hạt màu trôi sang phải. Không có vòng sóng.']),
+    frame('M1', 'Tích lũy · số từ đã học', celebrate({ variant: 'm1' }), [
       replay,
-      'Lấy đà rồi <b>bay vút ra khỏi màn</b> phía trên. Màn trống, bốn tràng pháo hoa nổ phía sau, lệch vị trí và lệch nhịp nhau ~0.3s; mỗi tràng là vòng chấm và sao bốn cánh Blue/Sun/Green/Coral.',
-      'Giữa các tràng pháo, Syllie <b>bay ngang qua</b> từ trái sang phải, nhỏ như đang ở xa, nghiêng theo hướng bay.',
-      'Rồi bay chúc xuống, đáp vào giữa màn: lún, nảy, lắc lư. ~3s tới lúc đáp, dài nhất trong năm biến thể vì có đoạn rời màn.',
-      'Âm thanh: mỗi chùm pháo nhỏ là một nốt đi lên, hợp âm chính ở chùm pháo lớn cuối cùng.',
+      'Mốc 50, 100, 250, 500, 1.000 từ, sau đó mỗi 1.000. Vật chính là <b>con số</b> 88pt. Syllie bay từ dưới lên, lướt qua trước con số; mỗi pháo nhỏ là một nấc số, dừng ở 99, rồi pháo lớn nổ và số nảy lên 100 (2,1s).',
+      'Số bắt đầu đếm từ mốc liền trước. Khung này chỉ hiện số cuối; xem đoạn đếm ở <code>celebrate-milestones.html</code>.',
+      'Dữ liệu: <code>wordMilestone: {words}</code> trong response của commit. VoiceOver đọc "Đã học 100 từ".',
+      'Rive: artboard <code>CelebrateCount</code>. Tiêu đề 2,5s, kết quả 2,8s.',
     ]),
-    frame('V3', 'Lộn nhào', celebrate({ variant: 'v3' }), [
+    frame('M2', 'Hoàn thành · học hết Collection', celebrate({ kind: 'collection' }), [
       replay,
-      'Lấy đà, bật cao, <b>lộn ngược một vòng</b> ở đỉnh (các thùy đi trễ theo vòng xoay), đáp lún mạnh.',
-      'Ngay khi đáp, hạt màu (chấm tròn và mảnh dài Blue/Sun/Green/Coral) rơi khắp màn, xoay khi rơi; thay pháo giấy Lottie.',
-      'Kết: hơi chóng mặt, lắc đầu rồi cười. ~2.3s tới lúc đáp.',
+      'Tám ô từ bay vào từ các phía, xoay quanh Syllie rồi cuộn lại trên đầu thành cúp (1,8s). Cúp rơi xuống (2,3s): Syllie lún, cúp chao vài nhịp rồi đứng yên. Không có pháo hoa, để khác hẳn M1.',
+      'Trên ô là vạch màu thay chữ, nên không phải dịch. Rive: artboard <code>CelebrateComplete</code>.',
+    ], 900),
+    frame('M3', 'Lên bậc · mở Tier mới', celebrate({ variant: 'm3' }), [
+      replay,
+      'Syllie ngước nhìn, các đốm sáng tụ lại trên đầu; lặng một nhịp ngắn rồi bung ra <b>huy hiệu</b> của Tier (1,7s), huy hiệu xoay một vòng và lơ lửng, Syllie nhún hai lần.',
+      'Đốm sáng và vòng sóng theo màu của Tier (<code>accent</code>). Dưới tiêu đề là câu chuyện của Tier. Rive: artboard <code>CelebrateUnlock</code>; huy hiệu do app vẽ.',
     ]),
-    frame('V4', 'Bay vòng', celebrate({ variant: 'v4' }), [
+    frame('V+', 'Hoàn hảo', celebrate({ perfect: true }), [
       replay,
-      'Bay vào từ mép trái, lượn một vòng lớn phía trên sân khấu, nghiêng người theo hướng bay; phía sau là vệt chấm và sao bốn cánh lấp lánh rồi tắt dần.',
-      'Hạ cánh giữa sân khấu, lún, nháy một mắt. ~2.6s.',
-      'Khác các biến thể khác ở chỗ Syllie không xuất hiện từ đáy: giữ cảm giác bất ngờ.',
-    ]),
-    frame('V5', 'Nảy bóng', celebrate({ variant: 'v5' }), [
-      replay,
-      'Nảy ba lần, lần sau cao hơn lần trước và mỗi lần đáp lún sâu hơn: khai thác cơ thể mềm của Syllie.',
-      'Lần nảy cuối cao nhất, <b>xoay một vòng</b> giữa không trung rồi đáp; một vòng chấm màu nhỏ bung ra dưới chân. ~2.8s tới lúc đáp.',
-      'Âm thanh: tiếng "boing" cao dần theo từng lần nảy. Rung nhẹ mỗi lần đáp, rung "đúng" ở lần cuối.',
-    ]),
-    frame('V+', 'Hoàn hảo', celebrate({ variant: 'v3', perfect: true }), [
-      replay,
-      '<b>Nhịp thêm</b> chồng lên sau mọi biến thể khi buổi không sai câu nào và không xem đáp án: một vương miện nhỏ rơi từ trên xuống, đậu lệch trên đầu Syllie; Syllie liếc lên nhìn rồi cười. Thêm ~0.6s.',
+      '<b>Nhịp thêm</b> chồng lên sau mọi biến thể ngắn khi buổi không sai câu nào và không xem đáp án: một vương miện nhỏ rơi từ trên xuống, đậu lệch trên đầu Syllie; Syllie liếc lên nhìn rồi cười. Thêm ~0.6s.',
       'Tiêu đề đổi thành "Buổi học hoàn hảo". LP và các ô như thường.',
-      'Vương miện màu Ink, không Sun: Sun để dành cho cúp khi học hết Collection (1.12a). Hai mốc không hiện cùng lúc; cúp thắng.',
+      'Vương miện màu Ink, không Sun: Sun để dành cho cúp khi học hết Collection (1.12a). Cảnh cột mốc không có vương miện.',
     ]),
   ]),
   flow('flow-templates', 'Các dạng bài tập', 'Bảy template của backend dùng chung khung: câu hỏi, phần đề (chữ ở giữa hoặc một nút loa), nội dung, panel đáy có Syllie. Chọn nghĩa (select) xem ở Luồng 1.', [

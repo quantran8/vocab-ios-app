@@ -1,4 +1,5 @@
-"""Builds one soundtrack per celebration variant, scored to the frames of `CelebrateV2` in `syllie.riv`. Needs numpy.
+"""Builds one soundtrack per celebration variant, scored to the frames of `CelebrateShort` and the milestones'
+`CelebrateCount`, `CelebrateComplete` and `CelebrateUnlock` in `syllie.riv`. Needs numpy.
 
 Rules and usage: README.md. Frames are 60 fps, counted from the start of the animation.
 """
@@ -137,94 +138,131 @@ class Score:
         return out * min(1, 10 ** (-3 / 20) / np.abs(out).max())
 
 
-def puff():
-    s = Score(3.6, 1)
-    s.pluck(4, "A4", 0.3)
-    # f20–58 he breathes in and swells, faster and faster.
-    s.air(18, 60, 1.0, 350, 1000, peak=0.88)
-    s.run((20, 28, 35, 41, 46, 50.5, 54.5, 58), ("E4", "A4", "B4", "C#5", "E5", "F#5", "A5", "B5"), 0.25, 0.7)
-    s.burst(62)
-    s.confetti(66, 160, 18, 0.34)
-    # f64–92 he spins once, f92–117 he floats back down and settles.
-    s.air(64, 94, 0.7, 500, 1100, peak=0.35, pan=(0.6, -0.6))
-    s.run((94, 101, 108), ("E6", "C#6", "B5"), 0.4, 0.28)
-    s.thump(117, "A4", 0.45)
-    return s
-
-
-def fireworks():
+def count():
     s = Score(4.6, 2)
-    # f20–120 he climbs; every small firework beside him is a note, climbing with him.
+    # f20–120 he climbs past the number; every small firework is a note and one step of the count, climbing with him.
     s.air(10, 112, 0.8, 350, 900, peak=0.4)
-    pops = (6, 14, 22, 30, 39, 46, 54, 62, 70, 78, 86, 96, 104, 110)
+    pops = (4, 12, 20, 28, 36, 44, 52, 60, 68, 76, 84, 92, 100, 108)
     notes = ("A4", "C#5", "B4", "E5", "C#5", "F#5", "E5", "A5", "F#5", "B5", "A5", "C#6", "B5", "E6")
     for i, (frame, note) in enumerate(zip(pops, notes)):
         side = 0.6 * (-1) ** i
         s.pluck(frame, note, 0.3 + 0.03 * i, 0.22, side)
         s.add(frame, HITS["drum"], 0.1, side)
         s.play("glock", frame + 1, note, 0.1, 0.3, side)
+    # f108–126 the count holds a word short, on the open E; the roll carries it over.
     s.swell(127, 0.9, 0.45)
     s.burst(127, 1.1)
-    s.confetti(132, 235, 26, 0.36)
+    # f142, f150 a small firework on each side of the number.
+    s.pluck(142, "E6", 0.3, 0.25, -0.7)
+    s.pluck(150, "A6", 0.28, 0.25, 0.7)
+    s.confetti(156, 240, 18, 0.3)
     return s
 
 
-def flip():
-    s = Score(4.5, 3)
-    s.pluck(6, "A4", 0.25)
-    # f28–37 he crouches, f38 he springs up.
-    s.thump(30, "E4", 0.4)
-    s.run((38, 41, 44, 47), ("A4", "C#5", "E5", "A5"), 0.5, 0.75, 0.15)
-    s.air(36, 52, 0.7, 450, 1100, peak=0.4)
-    # Two turns, f48–84 and f84–120: round figures, wind passing once a turn.
-    s.run((54, 62, 70, 78), ("C#6", "E6", "C#6", "A5"), 0.5, 0.45, 0.18, (-0.5, 0.5))
-    s.air(50, 84, 0.9, 500, 1200, pan=(-0.8, 0.8))
-    s.run((88, 96, 104, 112), ("C#6", "F#6", "E6", "B5"), 0.52, 0.5, 0.18, (0.5, -0.5))
-    s.air(84, 118, 1.0, 500, 1300, pan=(0.8, -0.8))
-    # f120–130 he drops.
-    s.run((119, 122, 125, 128), ("A5", "F#5", "E5", "B4"), 0.45, 0.5, 0.08)
-    s.burst(131, 1.05)
-    s.confetti(138, 245, 22, 0.32)
+def complete():
+    s = Score(4.8, 12)
+    s.pluck(5, "A4", 0.28)
+    # f0–62 eight word tiles fly in, one after another, each from its own side; a soft wooden note as each joins the circle.
+    sides = (0.8, -0.8, -0.2, 0.3, 0.4, -0.4, -0.8, 0.8)
+    for i, (note, side) in enumerate(zip(("A4", "B4", "C#5", "E5", "C#5", "F#5", "E5", "A5"), sides)):
+        s.air(8 + 4 * i, 30 + 4 * i, 0.35, 500, 1000, peak=0.5, pan=(side, side * 0.4))
+        s.pluck(28 + 4 * i, note, 0.3, 0.18, side * 0.7)
+    # f84–110 they spin up, faster and faster, into one point over his head.
+    s.air(82, 111, 1.0, 400, 1300, peak=0.85, pan=(-0.5, 0.5))
+    s.run((84, 90, 95, 99, 102.5, 105.5, 108), ("A4", "C#5", "E5", "F#5", "A5", "C#6", "E6"), 0.25, 0.65, 0.1, (-0.6, 0.4))
+    s.burst(110, 1.05)
+    # f139 the trophy lands on his head; he dips, and it rocks until it stands.
+    s.thump(139, "A4", 0.9)
+    s.run((152, 164, 175), ("E5", "C#5", "A4"), 0.28, 0.16, 0.15, (0.2, -0.2))
+    s.confetti(146, 250, 20, 0.26)
     return s
 
 
-def loop():
-    s = Score(4.2, 4)
-    # (frame, x from −1 to 1, note by height): he flies in from the left, loops twice and swings back to the middle.
-    flight = ((6, -0.9, "A4"), (14, -0.6, "B4"), (22, 0.1, "C#5"), (29, 0.3, "F#5"), (36, 0.3, "B5"), (43, 0.0, "E6"),
-              (50, -0.5, "C#6"), (57, -0.6, "A5"), (64, -0.4, "E5"), (71, 0.0, "B4"), (78, 0.4, "C#5"), (85, 0.6, "F#5"),
-              (92, 0.4, "B5"), (99, 0.1, "A5"), (106, 0.2, "E5"), (114, 0.5, "F#5"), (124, 0.5, "A5"), (134, 0.2, "B5"))
-    for i, (frame, x, note) in enumerate(flight):
-        s.pluck(frame, note, 0.42 + 0.008 * i, 0.2, x)
-        s.play("glock", frame + 3, note, 0.08, 0.25, x)
-    s.air(2, 66, 0.9, 400, 1100, peak=0.62, pan=(-1, 0.4))
-    s.air(66, 112, 0.8, 400, 1000, peak=0.5, pan=(-0.3, 0.7))
-    s.thump(146, "E4", 0.3)
-    s.burst(154)
-    s.confetti(160, 198, 16, 0.36)
+def unlock():
+    s = Score(4.4, 13)
+    s.pluck(5, "A4", 0.28)
+    # f44–94 twelve lights reach the point over his head, one after another: the same few notes, closing in.
+    arrivals = (44, 49, 53, 58, 62, 67, 71, 76, 80, 85, 89, 94)
+    notes = ("E5", "F#5", "E5", "A5", "F#5", "B5", "A5", "C#6", "B5", "E6", "C#6", "F#6")
+    for i, (frame, note) in enumerate(zip(arrivals, notes)):
+        s.play("glock", frame, note, 0.13 + 0.014 * i, 0.25, 0.8 * (-1) ** i * (1 - i / 14))
+        s.play("harp", frame, note, 0.1 + 0.012 * i, 0.15, 0.4 * (-1) ** i)
+    s.air(30, 95, 0.6, 300, 900, peak=0.95)
+    # f95–102 hush: the light shrinks to a point and nothing sounds.
+    s.burst(103, 1.1)
+    # f127, f148 he hops twice for joy.
+    s.thump(127, "A4", 0.5)
+    s.thump(148, "E4", 0.32)
+    s.confetti(110, 215, 18, 0.28)
     return s
 
 
-def bounce():
-    s = Score(4.2, 5)
-    # Two hops that land at f47 and f83, each higher than the last; a ring spreads from each.
-    s.run((20, 25), ("A4", "E5"), 0.35, 0.4, 0.15)
-    s.thump(47, "A4", 1.2)
-    s.run((50, 54, 59), ("C#5", "E5", "A5"), 0.5, 0.45, 0.15)
-    s.thump(83, "B4", 1.3)
-    # f94 he shoots up off the screen, turning over at the top until f135.
-    s.run((94, 97, 100, 103, 106, 109), ("A4", "C#5", "E5", "A5", "C#6", "E6"), 0.5, 0.75, 0.15)
-    s.air(92, 118, 1.0, 450, 1300, peak=0.35)
-    s.run((116, 122, 128), ("F#6", "E6", "F#6"), 0.3, 0.26, 0.15, (0.3, -0.3))
-    # f138–150 he drops.
-    s.run((137, 140.5, 143.5, 146.5), ("C#6", "A5", "F#5", "E5"), 0.45, 0.5, 0.08)
-    s.air(134, 151, 0.8, 500, 1100, peak=0.85)
-    s.burst(150.5, 1.1)
-    s.confetti(156, 198, 16, 0.36)
+def rise():
+    s = Score(2.6, 6)
+    # The timeline plays at 0.7 speed in Rive; these are real 60 fps frames, i.e. timeline frames / 0.7.
+    # f0–20 he shoots up from the bottom edge; the colours burst as he reaches the top.
+    s.air(0, 21, 0.9, 450, 1300, peak=0.6)
+    s.run((1, 6, 10.5, 15), ("A4", "C#5", "E5", "A5"), 0.35, 0.6, 0.1)
+    s.burst(20)
+    s.confetti(28, 72, 11, 0.3)
+    # f77–89 he shrinks back into his place.
+    s.air(76, 90, 0.5, 450, 900, peak=0.4)
+    s.thump(89, "A4", 0.4)
     return s
 
 
-VARIANTS = (puff, fireworks, flip, loop, bounce)
+def closeup():
+    s = Score(2.6, 7)
+    # Same rhythm as `rise`. f0–20 he rushes straight at the screen: the notes close in, faster and louder.
+    s.air(0, 21, 1.0, 350, 1200, peak=0.85)
+    s.run((1, 7, 11.5, 15, 17.5), ("E4", "A4", "C#5", "E5", "A5"), 0.22, 0.62, 0.08)
+    s.burst(20)
+    s.confetti(28, 72, 11, 0.3)
+    # f77–89 he backs off into his place.
+    s.air(76, 90, 0.6, 400, 900, peak=0.35)
+    s.thump(89, "A4", 0.4)
+    return s
+
+
+def swoop():
+    s = Score(2.6, 8)
+    # Same rhythm as `rise`. f0–20 he flies in from the left, and the sound crosses with him.
+    s.air(0, 24, 1.1, 450, 1300, peak=0.5, pan=(-1, 0.3))
+    s.run((1, 6, 10.5, 15), ("E5", "C#5", "F#5", "A5"), 0.4, 0.55, 0.1, (-0.9, 0.2))
+    s.burst(20)
+    s.confetti(28, 72, 11, 0.3)
+    s.air(76, 90, 0.5, 450, 900, peak=0.4)
+    s.thump(89, "A4", 0.4)
+    return s
+
+
+def swoopWind():
+    s = Score(2.6, 10)
+    # `swoop`, with the wind blowing on past him through the hold.
+    s.air(0, 24, 1.1, 450, 1300, peak=0.5, pan=(-1, 0.3))
+    s.run((1, 6, 10.5, 15), ("E5", "C#5", "F#5", "A5"), 0.4, 0.55, 0.1, (-0.9, 0.2))
+    s.burst(20)
+    s.air(24, 76, 0.6, 400, 1000, peak=0.3, pan=(-0.6, 0.9))
+    s.confetti(28, 72, 11, 0.3)
+    s.air(76, 90, 0.5, 450, 900, peak=0.4)
+    s.thump(89, "A4", 0.4)
+    return s
+
+
+def dropSoft():
+    s = Score(2.6, 11)
+    # Same rhythm as `rise`. f0–20 he falls from the top: one soft landing, where the colours burst, then he stands still.
+    s.air(0, 20, 0.7, 1000, 450, peak=0.8)
+    s.run((2, 8, 14), ("A5", "E5", "C#5"), 0.3, 0.42, 0.1)
+    s.thump(20, "A4", 0.7)
+    s.burst(20)
+    s.confetti(28, 72, 11, 0.3)
+    s.air(76, 90, 0.5, 450, 900, peak=0.4)
+    s.thump(89, "A4", 0.4)
+    return s
+
+
+VARIANTS = (rise, closeup, swoop, dropSoft, swoopWind, count, complete, unlock)
 
 
 def main():

@@ -112,7 +112,7 @@ Màu nhấn và màu trạng thái phải **tươi**, không làm trầm đi. L�
 | Sun   | LP, sao, thành tựu, ăn mừng. Sun 400 còn là điểm lấp lánh của Premium (vương miện, nút Premium).                   |
 | Grape | **Chỉ Premium** (màu nhận diện): paywall, lối vào Premium, card gói trên Hồ sơ. Không màn nào khác dùng.            |
 
-Ngoài năm dải và Grape còn **bảng màu Tier** (4.7), chỉ dùng trên huy hiệu Tier.
+Ngoài năm dải và Grape còn **bảng màu Tier** (4.7), chỉ dùng trên huy hiệu Tier và ánh sáng của cảnh mở khóa Tier (6.6).
 
 **Quy ước bậc** (giống nhau cho mọi dải)
 
@@ -535,12 +535,12 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
 
 ### 6.6 Kết quả
 
-- **Một màn cho cả ăn mừng và kết quả** (1.12): Syllie ăn mừng toàn cỡ (biến thể ngẫu nhiên); khi Syllie đáp, tiêu đề ("Làm tốt lắm" / "Đã ôn xong" / "Buổi học hoàn hảo"), viên "+45 LP", hàng tile, link chi tiết và nút lần lượt hiện bên dưới. Không có dòng phụ đếm số và không có card LP: tile đã nói con số, tổng LP ở đầu Trang chủ. Màn thấp hơn nội dung thì phần dưới Syllie cuộn, nút ghim ở đáy.
+- **Một màn cho cả ăn mừng và kết quả** (1.12): Syllie ăn mừng toàn cỡ. Buổi thường dùng ngẫu nhiên một biến thể **ngắn** (tiêu đề hiện gần như ngay, nút từ ~1,6s); **cột mốc** có ba cảnh riêng, không ngẫu nhiên (nút từ ~2,8s): số từ đã học (con số đếm lên theo pháo hoa), học hết Collection (các ô từ gộp thành cúp), mở Tier mới (ánh sáng bung ra thành huy hiệu). Trùng nhiều mốc thì phát mốc hiếm nhất, mốc còn lại thành card dưới hàng tile (`docs/celebration-milestones.md`). Khi Syllie về chỗ, tiêu đề ("Làm tốt lắm" / "Đã ôn xong" / "Buổi học hoàn hảo"), viên "+45 LP", hàng tile, link chi tiết và nút lần lượt hiện bên dưới. Không có dòng phụ đếm số và không có card LP: tile đã nói con số, tổng LP ở đầu Trang chủ. Màn thấp hơn nội dung thì phần dưới Syllie cuộn, nút ghim ở đáy.
 - **Tile cho từng phần có số liệu:** Ôn tập "7/9 · nhớ chắc", Học mới "2/4 · nắm ngay" (đếm cả nghĩa mở rộng nên không gọi "Từ mới"; tách "3 từ mới · 1 nghĩa mới" ở đầu khối trong sheet). Tile không có Spot vì màn có Syllie (4.7); tiêu đề tile có icon 16pt không ô nền (4.6), màu 600, mỗi ô một màu để ba ô không lẫn nhau: Ôn tập vòng mũi tên Green, Học mới `sparkles` Sun (tia Sun của Spot từ mới), Nói `mic` Blue (nút micro của bài đọc to); Luyện tập (Ngẫu nhiên, Từ còn yếu) `shuffle` Green, Còn cần luyện `scope` Coral. Ngoại lệ có chủ đích: Sun ở đây không phải LP, Nói ở Từ của tôi vẫn Green. Tile trống thì ẩn. Có ghi âm được chấm thì thêm tile Nói "2/3 · nói đúng". Mỗi tile chỉ có số và chú thích, không có link riêng. Dưới hàng tile là **một** link "Xem chi tiết buổi học ›" (căn giữa) mở sheet; chạm tile cũng mở sheet đó, cuộn tới khối của tile. Các nhóm yếu hơn chỉ xuất hiện trong sheet chi tiết, không lặp lại trên tile.
 - **LP:** chỉ viên "+N LP" dưới tiêu đề. Buổi được 0 LP thì thêm một dòng nhỏ dưới viên giải thích vì sao (mỗi từ chỉ được LP một số lần trong ngày).
-- **Mở khoá Tier:** chỉ khi buổi này mở khoá một Tier, một card dưới hàng tile: huy hiệu Tier 40pt (như card Tier ở Hồ sơ), "Bạn đã mở khoá …" và câu chuyện của Tier. Không có Syllie trong card vì màn đã có Syllie.
+- **Mở khoá Tier:** cảnh `unlock`: huy hiệu 104pt trên Syllie, tiêu đề "Bạn vừa mở khóa …" và câu chuyện của Tier ngay dưới. Chỉ khi buổi này còn học hết Collection (cúp được ưu tiên) thì Tier mới là một card dưới hàng tile: huy hiệu Tier 40pt (như card Tier ở Hồ sơ), "Bạn đã mở khoá …" và câu chuyện của Tier. Không có Syllie trong card vì màn đã có Syllie.
 - **Nút:** "Xong" (Ink); với Random, Weak hoặc Luyện nói thêm "Luyện tiếp" (viền) bên dưới.
-- **Buổi học dùng hết từ mới của Collection** (1.12a): cúp Sun trong phần ăn mừng, tiêu đề "Bạn đã học hết …". Hai nút thay "Xong": "Chọn bộ từ khác" (Ink) và "Để sau" (viền). Không có card hoàn thành.
+- **Buổi học dùng hết từ mới của Collection** (1.12a): cảnh `complete` có cúp Sun trên đầu Syllie, tiêu đề "Bạn đã học hết …". Hai nút thay "Xong": "Chọn bộ từ khác" (Ink) và "Để sau" (viền). Không có card hoàn thành.
 - **Sheet Chi tiết buổi học:**
   - Mỗi khối có thanh tỷ lệ ba mức: blue-600 / blue-300 / sọc blue-300 trên blue-50.
   - Mỗi nhóm có ô màu tương ứng, dòng giải thích và lịch gặp lại.

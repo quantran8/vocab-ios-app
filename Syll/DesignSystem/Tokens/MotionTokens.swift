@@ -130,6 +130,17 @@ enum MotionTokens {
     // End-of-session results (visual only)
     static let celebrationStatsDelay: Double = 0.25
     static let celebrationStagger: Double = 0.08
+    /// The title sliding up as Syllie shrinks into his place in a short celebration.
+    static let celebrationTitleSettle = Animation.timingCurve(0.35, 0, 0.3, 1, duration: 0.28)
+    /// The counted words swelling with the big firework, before `entrance` brings them back.
+    static let milestoneNumberSwellDuration: Double = 0.14
+    static let milestoneNumberSwell = Animation.easeOut(duration: milestoneNumberSwellDuration)
+    static let milestoneNumberScale: CGFloat = 1.28
+    /// A Tier's badge spinning out of the burst, then floating up and down.
+    static let milestoneBadge = Animation.spring(response: 0.5, dampingFraction: 0.6)
+    static let milestoneBadgeSettle: Double = 0.7
+    static let milestoneBadgeFloat = Animation.easeInOut(duration: 1.3).repeatForever(autoreverses: true)
+    static let milestoneBadgeRise: CGFloat = 6
 
     static let pressedScale: CGFloat = 0.97
     static let liftedScale: CGFloat = 1.04

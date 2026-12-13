@@ -155,7 +155,7 @@ planning ──► empty (không có gì để học/ôn)
    │
    ├─► committing
    │
-   └─► finished       một màn: Syllie ăn mừng (CelebrateV2) rồi kết quả hiện bên dưới (mục 5.8)
+   └─► finished       một màn: Syllie ăn mừng rồi kết quả hiện bên dưới (mục 5.8)
        failed         planning / commit (retry được) / sessionLost (phải plan lại)
 ```
 
@@ -229,7 +229,7 @@ Nút ghi âm "thở" khi nghỉ; halo và sóng âm chỉ hiện khi mic nghe th
 
 **Một màn** (`SessionFinishView` → `PracticeResultsView`, đặt trong `SessionCelebrationView`):
 
-- **Ăn mừng** (artboard `CelebrateV2`): một biến thể ngẫu nhiên (puff, fireworks, flip, loop, bounce, không trùng lần trước), `kind` session hoặc collection, cờ `perfect`. Khi Syllie đáp xuống (`CelebrationVariant.landing`) thì tiêu đề, **pill LP** ("+N LP", dòng giải thích khi được 0 LP), các tile và nút hiện ra bên dưới; màn ngắn thì cuộn. Có âm thanh theo biến thể.
+- **Ăn mừng:** cột mốc có cảnh riêng (`CelebrationMilestone`, `docs/celebration-milestones.md`): số từ đã học (`CelebrateCount`, trường `wordMilestone` của commit), học hết Collection (`CelebrateComplete`), mở Tier mới (`CelebrateUnlock`); trùng nhau thì phát mốc hiếm nhất, mốc còn lại thành card. Buổi khác dùng ngẫu nhiên một biến thể ngắn trên artboard `CelebrateShort` (rise, closeup, swoop, dropSoft, swoopWind, nút hiện ở ~1,6 giây), không trùng lần trước, cờ `perfect`. Khi Syllie đáp xuống (`CelebrationVariant.landing`) thì tiêu đề, **pill LP** ("+N LP", dòng giải thích khi được 0 LP), các tile và nút hiện ra bên dưới; màn ngắn thì cuộn. Có âm thanh theo biến thể.
 - **Tile kết quả** (`ResultTiles` → `ResultTileView`): mỗi phần có gì để báo một tile (số, chú thích, dòng nêu nhóm yếu, icon SF Symbol có màu ở tiêu đề); phần không có gì thì bỏ. LP không phải tile. Mọi tile mở cùng một sheet chi tiết (`SessionResultDetailSheet`), cuộn tới khối của nó; một link "See session details ›" dưới hàng tile.
 - Sheet chi tiết: mỗi khối một thanh tỷ lệ, các nhóm do **server** chọn (client không tự nhóm lại), mỗi nhóm một dòng giải thích, mỗi từ yếu kèm `cause`. Khối Speaking liệt kê từng từ đã chấm (chưa đạt trước, kèm điểm + band).
 - **Tier vừa mở**: thẻ riêng dưới các tile (`TierUnlockedCard`). Không có rank trên màn kết quả.
@@ -389,6 +389,7 @@ Sheet **Routine** (`EditRoutineView`): `SessionSizeEditor` với segmented **By 
 | | Practice Lab | Thử template bài tập, không ảnh hưởng tiến trình |
 | | Year in Review | Mở năm thật từ server hoặc các năm mẫu (`YearReview.Sample`), mục 10 |
 | | Syllie animations | Xem trước các animation Rive của Syllie |
+| | Cuối buổi học | Phát thử màn cuối buổi học với kết quả mẫu, chọn được từng biến thể |
 | | About Syll | Phiên bản app |
 | Account | Change password | Mục 2 |
 | | Log out, Delete account | Mục 2 |
@@ -558,7 +559,9 @@ Quy tắc đầy đủ: `design/DESIGN_SYSTEM.md`; màn hình theo flow: `design
 | `Syllie` / `Syllie` (+ layer `Snore`) | Trong task, Puzzle Challenge | `SyllieView`, `SyllieReactionView` |
 | `Syllie`, timeline `loading_blink` | Splash | `SplashView` |
 | `Loading` (nested `Syllie` / `LoadingFly`) | Màn chờ | `SyllieLoadingView` |
-| `CelebrateV2` | Ăn mừng cuối session | `SessionCelebrationView` |
+| `CelebrateCount`, `CelebrateComplete`, `CelebrateUnlock` | Ăn mừng cột mốc: số từ, học hết Collection, Tier mới | `SessionCelebrationView` |
+| `CelebrateV2` | Bản dài cũ, app không còn phát | (không) |
+| `CelebrateShort` | Ăn mừng cuối các buổi khác (biến thể ngắn) | `SessionCelebrationView` |
 | `Celebrate` | Kết quả Challenge | `SyllieCelebrationView` |
 | `HomeSyllie` | Home | `HomeSyllieView` / `HomeSyllieScene` |
 

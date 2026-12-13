@@ -93,6 +93,8 @@ final class PracticeSessionStore {
     private(set) var scopeEvents: ScopeEvents?
     /// LP and Tier from every commit since the session screen opened (review, then new words). Nil from an old backend.
     private(set) var effort: SessionEffort?
+    /// A word milestone this session reached, in either commit of a daily chain.
+    private(set) var wordMilestone: WordMilestone?
     /// Read and cleared by the shell once the session screen is gone.
     private(set) var followUp: FollowUp?
     /// A daily chain's first commit (the review), kept for the results screen once the new words are saved.
@@ -645,6 +647,7 @@ final class PracticeSessionStore {
         stage = .planning
         scopeEvents = nil
         effort = nil
+        wordMilestone = nil
         do {
             let plan = try await api.planSession(planRequest(request))
             guard stage == .planning else { return }
@@ -768,6 +771,7 @@ final class PracticeSessionStore {
     private func record(_ response: CommitResponse) {
         onCommitted?()
         scopeEvents = response.scopeEvents
+        wordMilestone = response.wordMilestone ?? wordMilestone
         guard let lp = response.lp else { return }
         var total = effort ?? SessionEffort()
         total.add(lp: lp, tier: response.tier)

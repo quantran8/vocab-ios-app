@@ -8,7 +8,7 @@ Every sound effect in `Syll/Resources/Sounds`:
 | `part_done` | `cues.py`, as above | `PracticeSessionStore`, once a finished part's words are counted |
 | `celebrate_<variant>` | `python3 design/sounds/celebration.py` (needs numpy) | `SessionCelebrationView`, one per animation |
 
-Both give the same output on every run. To check a celebration against its animation, play it from the Syllie preview in the
+Both give the same output on every run. To check a celebration against its animation, play it from "End of session" in the
 app's Settings, with Sound effects switched on there.
 
 ## Direction
@@ -21,12 +21,13 @@ Their notes and recordings are their brand, so no sound here copies their melody
 The sound is scored to the frames, so watch the animation before changing a note. When the timing changes in `syllie.riv`,
 change the frame numbers in `celebration.py`.
 
-- **One climax, on the colour burst.** Each variant has one frame where the colours burst out: puff f62, fireworks f127,
-  flip f131, loop f154, bounce f150. The home chord, a soft drum and a cymbal strike there and nowhere else. Earlier sets
-  ended on a two-chord "ta-da" timed to the music, and the sound had nothing to do with the picture.
-- **Every visible move has its sound.** Puff breathes in faster and faster. Each small firework is a note. Flip has a round
-  figure and a pass of wind per turn. Loop's pitch follows Syllie's height, and the sound moves left and right with him.
-  Bounce has a thump per hop.
+- **One climax, on the colour burst.** Each variant has one frame where the colours burst out: every short variant (rise,
+  closeup, swoop, dropSoft, swoopWind) f20, count f127, complete f110, unlock f103. The home chord, a soft drum and a cymbal
+  strike there and nowhere else. Earlier sets ended on a two-chord "ta-da" timed to the music, and the sound had nothing to
+  do with the picture.
+- **Every visible move has its sound.** Count: each small firework is a note and one step of the number, then it waits on the
+  open E until the big one. Complete: a wooden note as each word tile joins the circle, a run as they spin into the trophy, a
+  thump as it lands on Syllie. Unlock: a bell per light, closing in, then silence just before the burst.
 - **The confetti is heard too.** Sparse bells, dense at the burst, dying away as the colours fade.
 - **One file per variant,** so the timing can't drift. It fades out when the learner leaves the screen.
 

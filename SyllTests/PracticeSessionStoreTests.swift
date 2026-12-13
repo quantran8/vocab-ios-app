@@ -517,7 +517,8 @@ final class PracticeSessionStoreTests: XCTestCase {
 
     func testDailyChainShowsTheFirstCommitsReviewWithTheNewWords() async {
         let store = makeStore(steps: [.practice(phase: .dueReview, task: PracticeFixtures.choice())])
-        let reviewCommit = CommitResponse(sessionId: "s1", summary: CommitSummary(review: reviewed, newWords: NewWordSummary()))
+        let reviewCommit = CommitResponse(sessionId: "s1", summary: CommitSummary(review: reviewed, newWords: NewWordSummary()),
+                                          wordMilestone: WordMilestone(words: 100))
         let newWordsCommit = CommitResponse(sessionId: "s2", summary: CommitSummary(review: ReviewSummary(), newWords: learned))
         api.commitResults = [.success(reviewCommit), .success(newWordsCommit)]
         var commits = 0
@@ -543,6 +544,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         XCTAssertEqual(summary.newWords, learned)
         XCTAssertNil(store.pendingReviewSummary)
         XCTAssertEqual(commits, 2)
+        XCTAssertEqual(store.wordMilestone, WordMilestone(words: 100), "a milestone of either commit is celebrated")
         XCTAssertEqual(store.result(for: summary).kind, .daily)
     }
 

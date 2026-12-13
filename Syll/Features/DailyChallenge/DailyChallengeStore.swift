@@ -224,7 +224,10 @@ final class DailyChallengeStore {
         if saved.active != nil { return .inProgress }
         switch snapshot.state {
         case .hidden: return .hidden
-        case .piece: return .placePiece
+        // The last piece was just placed here and the server's next state hasn't arrived yet: nothing is left to place.
+        case .piece:
+            return snapshot.studyDaysNeeded == 0
+                ? .ready : .waiting(days: snapshot.studyDaysNeeded, studyTodayCounts: snapshot.studyTodayCounts)
         case .ready: return snapshot.turnID == nil ? .ready : .inProgress
         case .replay: return .replay(needsAd: snapshot.replayRequiresAd)
         case .locked: return .locked(wordsNeeded: snapshot.wordsNeeded)
@@ -820,8 +823,20 @@ final class DailyChallengeStore {
         // Saved first: until the server has it, the piece stays placed here and is sent again on the next refresh.
         saved.unsentPlacements = (saved.unsentPlacements ?? []) + [Placement(setID: board.id, picture: picture, piece: piece)]
         save()
-        Task { await sendPlacements() }
+        Task {
+            await sendPlacements()
+            await refreshAfterLastPiece()
+        }
         return true
+    }
+
+    /// Once the server has the last waiting piece, its state moves on (next turn, study days): read it again.
+    private func refreshAfterLastPiece() async {
+        guard let snapshot, snapshot.state == .piece, snapshot.waitingPieces == 0,
+              saved.unsentPlacements?.isEmpty ?? true else { return }
+        await refresh()
+        // The learner may already be back on the main screen, which shows what a ready turn holds.
+        if screen == .home { await prepare() }
     }
 
     /// Sends the placements the server hasn't confirmed, in order. A lost connection or a server failure keeps them for the

@@ -166,7 +166,12 @@ private struct PracticeFlowView: View {
     var body: some View {
         ZStack {
             if case .opening(let opening) = store.stage {
-                PartOpeningView(opening: opening) {
+                PartOpeningView(
+                    opening: opening,
+                    isCounting: store.isCountingFinishedPart,
+                    onCounted: store.finishedPartCounted,
+                    onCountEnded: store.endFinishedPartCount
+                ) {
                     motion.perform(MotionTokens.transition) { store.startPart() }
                 }
                 .environment(\.stepActionBarHost, store.stepIndex)
@@ -189,7 +194,8 @@ private struct PracticeFlowView: View {
                 stage: partName(progress.part),
                 stageCurrent: progress.current,
                 stageTotal: progress.total,
-                step: isOpening ? 0 : progress.current,
+                // The finished part's bar stays full while its words are counted.
+                step: store.isCountingFinishedPart ? progress.total : isOpening ? 0 : progress.current,
                 totalSteps: progress.total,
                 onClose: {
                     if isOpening && !store.hasUnsavedProgress {

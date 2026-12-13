@@ -1,4 +1,4 @@
-"""Synthesizes the practice cues: click, correct, wrong. Rules and usage: README.md."""
+"""Synthesizes the practice cues: click, correct, wrong, part done. Rules and usage: README.md."""
 import array
 import math
 import os
@@ -99,11 +99,19 @@ def wrong(c):
     c.mallet(0.12, "D#5", 1.0, 0.11, attack=0.005)
 
 
+def part_done(c):
+    """A quick climb that stops on the note `correct` starts from: one part done, the session goes on."""
+    c.mallet(0, "G5", 0.7, 0.1)
+    c.mallet(0.08, "B5", 0.8, 0.1)
+    c.mallet(0.16, "D6", 1.0, 0.15)
+
+
 # file name: (build, duration in seconds, peak in dBFS).
 CUES = {
     "click2": (click, 0.12, -8),
     "vocab_correct": (correct, 0.9, -7),
     "vocab_wrong": (wrong, 0.8, -9.5),
+    "part_done": (part_done, 0.8, -10.5),
 }
 
 

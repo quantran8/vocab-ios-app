@@ -453,14 +453,21 @@ Chỉ dùng khi người học tự đặt thứ tự và thứ tự đó đổi
 
 | Khối       | Ôn                                             | Từ mới              | Nghĩa mới                                                       |
 | ---------- | ---------------------------------------------- | ------------------- | --------------------------------------------------------------- |
-| Đã xong    | (trống)                                        | "✓ Đã ôn xong"      | "✓ Đã xong từ mới"                                              |
+| Đã xong    | (trống)                                        | "✓ Đã ôn 9 từ"      | "✓ Đã học 5 từ mới"                                             |
 | Tên phần   | Ôn từ đã học                                   | Học từ mới          | Học nghĩa mới                                                   |
 | Một câu    | 9 từ bạn đã học, giờ ôn lại để nhớ lâu hơn.    | 5 từ bạn chưa học.  | Bạn đã biết 2 từ này. Giờ học thêm cho mỗi từ một nghĩa nữa.    |
 | Spot 136pt | Chùm thẻ                                       | Thùng và thẻ từ     | Thẻ nghĩa mới                                                   |
 | Ô từ       | Từ + Topic                                     | Chỉ có từ           | Chỉ có từ (không ghi "+1": luôn là 1, câu trên đã nói)          |
 
 - Dòng "đã xong" cao 24 và giữ chỗ khi trống, nên tiêu đề không nhảy vị trí. Buổi không có phần trước đó thì để trống.
-- **Không có Syllie, không hiện nghĩa.** Nghĩa học ở thẻ ngay sau đó; đọc trước vài giây dễ tưởng mình đã biết và bấm "Tôi biết nghĩa này".
+- **Đếm phần vừa xong** (`FinishedPartCountView`), trước khi màn mở đầu phần sau hiện ra, trên cùng một màn và không có nút riêng: các từ vừa xong hiện thành ô trắng giữa màn, từng ô bay vào dòng đếm ("Đã ôn 1 từ", 2, 3…), đếm đủ thì dòng đó thu nhỏ thành dòng "✓ Đã ôn 9 từ" và **ở lại**, phần còn lại của màn hiện ra bên dưới. Dài khoảng 1,5 giây sau khi màn trượt vào, 5 hay 40 từ cũng vậy. Chạm vào vùng từ để bỏ qua.
+  - **Ô luôn trắng.** Không Green (ô đáp án viền Green nghĩa là "đúng", mà từ trong danh sách có thể đã làm sai), không Sun (thành tựu lớn: LP, cúp, ăn mừng). Con số nói "đã làm", không nói đúng hay sai; không có tổng đúng/sai hay LP, hai số đó ở Tổng kết.
+  - Syllie ở cột của Syllie trong bài tập, vui một nhịp khi đếm đủ; màn mở đầu sau đó không có Syllie. Nút "Bắt đầu" chỉ hiện cùng màn mở đầu.
+  - Đếm đủ: tiếng `part_done` và một lần rung nhẹ (loại "lựa chọn"), không dùng tiếng "đúng".
+  - Từ bấm "Tôi biết nghĩa này" không được đếm. Biết tất cả: không đếm, dòng đã xong là "✓ Bạn đã biết cả 5 từ". Không biết được các từ vừa ôn: không đếm, dòng là "✓ Đã ôn xong".
+  - Reduce Motion hoặc VoiceOver: không đếm, vào thẳng màn mở đầu với dòng đã xong.
+  - Phần cuối của buổi không có bước này: màn kết quả làm việc đó.
+- **Màn mở đầu không có Syllie, không hiện nghĩa.** Nghĩa học ở thẻ ngay sau đó; đọc trước vài giây dễ tưởng mình đã biết và bấm "Tôi biết nghĩa này".
 - **Chuyển động:** chỉ các ô từ, giống nhau ở cả ba màn. Màn trượt vào xong (360ms) thì từng ô nảy nhẹ vào chỗ theo thứ tự đọc: mờ thành rõ, lên 8pt, phóng từ 0,85. Mỗi ô cách nhau 60ms, ô cuối bắt đầu không quá 500ms sau ô đầu, nên 20 từ không lâu hơn 9 từ. Ô giữ sẵn chỗ, bố cục không nhảy; tiêu đề, câu, hình và nút đứng yên. Reduce Motion: hiện ngay.
 - Một nút "Bắt đầu", bấm được ngay. ✕ là lối thoát duy nhất: chưa có gì chưa lưu thì thoát luôn, có rồi thì hỏi như mọi lúc trong buổi học.
 - Danh sách dài thì cuộn, mép dưới mờ dần trên nút ghim.
@@ -695,6 +702,7 @@ Mọi chuyển động đi qua `MotionCoordinator`. Khi bật Reduce Motion: chu
 | Panel phản hồi xuất hiện       | khoảng 360ms, từ dưới lên                      |
 | Chuyển bước                    | 360ms                                          |
 | Ô từ ở màn mở đầu phần         | cách nhau 60ms, ô cuối không quá 500ms (6.1)   |
+| Đếm phần vừa xong              | mỗi ô bay 300ms, cách nhau 90ms, cả đoạn khoảng 1,5s (6.1) |
 | Thanh tiến độ                  | 400ms                                          |
 | Vệt sáng của khung đang tải    | 1,2s, lặp lại mỗi 1,6s (5.7)                   |
 | Lắc khi sai                    | 400ms, chỉ ở Chọn đáp án và Nối cặp            |

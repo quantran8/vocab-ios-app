@@ -5,6 +5,7 @@ Every sound effect in `Syll/Resources/Sounds`:
 | Files | Built by | Played by |
 |---|---|---|
 | `click2`, `vocab_correct`, `vocab_wrong` | `python3 design/sounds/cues.py` (standard library only) | `SoundEffects`, while answering |
+| `part_done` | `cues.py`, as above | `PracticeSessionStore`, once a finished part's words are counted |
 | `celebrate_<variant>` | `python3 design/sounds/celebration.py` (needs numpy) | `SessionCelebrationView`, one per animation |
 
 Both give the same output on every run. To check a celebration against its animation, play it from the Syllie preview in the
@@ -35,6 +36,8 @@ change the frame numbers in `celebration.py`.
   - `click2` is a short, dry E: neutral, waiting for an answer.
   - `vocab_correct` is two quick notes up, E–A, home.
   - `vocab_wrong` is the same rhythm, lower and down, A–F: "not yet", never a buzzer.
+  - `part_done` is three quick notes up, A–C♯–E, an octave under home and left open on E: one part done, more to come. The
+    words counted may have been missed, so it must not sound like `vocab_correct`.
   - The celebration moves on A, B, C♯, E and F♯ and bursts into an A major chord.
 - **Instruments.** The cues are a small, bright synthesized mallet. The celebration is recorded harp and marimba, with
   glockenspiel, a muted drum and a soft cymbal. Synthesized chords were dropped: with few overtones they sounded dull, with
@@ -43,7 +46,7 @@ change the frame numbers in `celebration.py`.
   the players enter up to 120 ms apart, which stutters.
 - **Not a nursery tune, not solemn.** No short "ta-da" hits with a high bell on top, no slow low chords with a long tail.
 - **Answers are short.** Two notes about 120 ms apart, gone within half a second, so they never cover the word's audio.
-- **Loudness follows importance.** Click, then wrong, then correct, then the burst.
+- **Loudness follows importance.** Click, then part done, then wrong, then correct, then the burst.
 - **Bright, not sharp.** Brightness comes from higher notes, not from more overtones. Little is above 4 kHz.
 
 ## Samples

@@ -45,6 +45,15 @@ struct SessionPart: Equatable {
     }
 }
 
+/// A part the learner just went through, counted on the next part's opening screen. It says "done", never "right".
+struct FinishedPart: Equatable {
+    let kind: SessionPart.Kind
+    /// Reviewed or learned in it; empty when they aren't known (older backend, failed lookup) or all were passed.
+    var words: [String] = []
+    /// New words passed with "I know this meaning", so not learned here.
+    var knownCount = 0
+}
+
 /// What a part's opening screen shows.
 struct PartOpening: Equatable {
     struct Word: Equatable {
@@ -59,12 +68,12 @@ struct PartOpening: Equatable {
     }
 
     /// The part just finished, in this plan or in the one saved right before it.
-    let finished: SessionPart.Kind?
+    let finished: FinishedPart?
     /// One group, except in an older backend's plan that mixes new words and new meanings.
     let groups: [Group]
 
     /// Nil when there is nothing to list, so the part starts straight away.
-    init?(_ part: SessionPart, after finished: SessionPart.Kind?, steps: [PlanStep], reviewWords: [ReviewWord]) {
+    init?(_ part: SessionPart, after finished: FinishedPart?, steps: [PlanStep], reviewWords: [ReviewWord]) {
         let cards = steps[part.range].compactMap { step -> LearnCard? in
             guard case .learn(_, let card) = step else { return nil }
             return card

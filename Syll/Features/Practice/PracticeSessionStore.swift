@@ -71,6 +71,8 @@ final class PracticeSessionStore {
     }
     private(set) var parts: [SessionPart] = []
     private var reviewWords: [ReviewWord] = []
+    /// While the opening screen still counts the words of the part before it.
+    private(set) var isCountingFinishedPart = false
     private(set) var stepIndex = 0 {
         didSet { stepShownAt = now() }
     }
@@ -264,11 +266,49 @@ final class PracticeSessionStore {
     }
 
     func startPart() {
-        if case .opening = stage { stage = .running }
+        guard case .opening = stage else { return }
+        isCountingFinishedPart = false
+        stage = .running
     }
 
-    private func opening(after finished: SessionPart.Kind?) -> PartOpening? {
-        currentPart.flatMap { PartOpening($0, after: finished, steps: steps, reviewWords: reviewWords) }
+    /// The count is complete: one quiet cue, deliberately not the right-answer one, as some words may have been missed.
+    func finishedPartCounted() {
+        guard case .opening(let opening) = stage, opening.finished != nil else { return }
+        haptics.selectionChanged()
+        sounds.playCue(Self.partDoneCue)
+    }
+
+    /// The count has played, was skipped or isn't shown (reduced motion, VoiceOver): the screen rests on the next part.
+    func endFinishedPartCount() {
+        isCountingFinishedPart = false
+    }
+
+    private static let partDoneCue = "part_done"
+
+    /// Opens the current part, or starts it straight away when there is nothing to list.
+    private func openPart(after finished: FinishedPart?) {
+        guard let opening = currentPart.flatMap({
+            PartOpening($0, after: finished, steps: steps, reviewWords: reviewWords)
+        }) else {
+            stage = .running
+            return
+        }
+        isCountingFinishedPart = finished?.words.isEmpty == false
+        if finished != nil { sounds.prepareCues([Self.partDoneCue]) }
+        stage = .opening(opening)
+    }
+
+    private func finishedPart(_ part: SessionPart) -> FinishedPart {
+        guard part.kind != .review else { return FinishedPart(kind: .review, words: reviewWords.map(\.lemma)) }
+        var finished = FinishedPart(kind: part.kind)
+        for case .learn(let id, let card) in steps[part.range] {
+            if knownLearnIDs.contains(id) {
+                finished.knownCount += 1
+            } else if completedLearnIDs.contains(id) {
+                finished.words.append(card.word)
+            }
+        }
+        return finished
     }
 
     /// Plays bundled tasks with no backend. Ends through `onSandboxEnd` instead of committing.
@@ -300,6 +340,7 @@ final class PracticeSessionStore {
         knownChecks = [:]
         skippedTaskIDs = []
         knownLearnIDs = []
+        isCountingFinishedPart = false
         self.followUp = followUp
         sessionID = nil
         commitBody = nil
@@ -354,10 +395,7 @@ final class PracticeSessionStore {
         if let next = steps.indices.first(where: { $0 > stepIndex && !isSkipped(steps[$0]) }) {
             let finished = currentPart
             stepIndex = next
-            if currentPart != finished, let opening = opening(after: finished?.kind) {
-                stage = .opening(opening)
-                haptics.success()
-            }
+            if let finished, currentPart != finished { openPart(after: finishedPart(finished)) }
         } else if isSandbox {
             onSandboxEnd?()
         } else {
@@ -620,7 +658,7 @@ final class PracticeSessionStore {
             await preloaded
             guard stage == .planning else { return }
             load(plan, id: id, reviewWords: reviewWords)
-            stage = opening(after: nil).map(Stage.opening) ?? .running
+            openPart(after: nil)
         } catch let error as APIError where error.code == "NOT_FOUND" {
             // `checkpointChallenge` answers 404 when no challenge is open.
             if stage == .planning { stage = .empty }
@@ -764,9 +802,10 @@ final class PracticeSessionStore {
         await preloadAudio(for: plan.steps)
         guard stage == .committing else { return false }
         newWords = plan.newWords
+        // Read before `load` clears the words that were reviewed.
+        let review = currentPart.map(finishedPart) ?? FinishedPart(kind: .review)
         load(plan, id: id)
-        stage = opening(after: .review).map(Stage.opening) ?? .running
-        haptics.success()
+        openPart(after: review)
         return true
     }
 

@@ -65,6 +65,26 @@ enum MotionTokens {
     static let partTileStaggerLimit: Double = 0.5
     static let partTileScale: CGFloat = 0.85
 
+    /// The rest of the opening screen coming in under the finished line, after a count.
+    static let partArrival = Animation.easeOut(duration: 0.3)
+
+    // Counting the finished part's words before the next part opens (seconds; tapping skips it)
+    /// The words rest this long once the screen has slid in, then fly into the count.
+    static let partCountRest: Double = 0.2
+    static let partCountFlightDuration: Double = 0.3
+    static let partCountFlight = Animation.timingCurve(0.45, 0, 0.6, 1, duration: partCountFlightDuration)
+    static let partCountStagger: Double = 0.09
+    /// The last word leaves at most this long after the first, however many there are.
+    static let partCountStaggerLimit: Double = 0.6
+    static let partCountTileScale: CGFloat = 0.3
+    static let partCountBumpScale: CGFloat = 1.08
+    /// The full count stays this long; a short count stays longer, until `partCountLeast` after the words left.
+    static let partCountSettle: Double = 0.25
+    static let partCountLeast: Double = 0.9
+    /// The count shrinking into the "done" line at the top.
+    static let partCountShrinkDuration: Double = 0.26
+    static let partCountShrink = Animation.timingCurve(0.4, 0, 0.2, 1, duration: partCountShrinkDuration)
+
     // Scored read-aloud (visual only)
     /// The score ring filling and its number counting up.
     static let scoreRingFill = Animation.easeOut(duration: scoreRingFillDuration)

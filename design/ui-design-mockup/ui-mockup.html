@@ -869,6 +869,16 @@ function partIntro(part, { done = '', items } = {}) {
   </div>
   <div class="relative bg-white px-4 pt-4 pb-safe">${list.length > 12 ? '<span class="absolute inset-x-0 bottom-full h-14 bg-gradient-to-t from-white to-transparent"></span>' : ''}<button class="btn btn-ink">Bắt đầu</button></div>`;
 }
+/* 1.7b: the finished part's words, caught mid-count. The moving version, with the sound, is part-finish.html. */
+function partCount(line, words, landed) {
+  const tile = (w, i) => `<div class="min-h-[56px] px-4 py-2 flex items-center rounded-2xl border-2 border-ink-200 bg-white shadow-[0_3px_0_#E2E2E7] text-[18px] font-bold leading-tight ${i < landed ? 'invisible' : ''}" ${i === landed ? 'style="transform:translateY(-34px) scale(.6)"' : ''}>${w}</div>`;
+  return `${status()}${practiceHeader(100)}
+  <div class="flex-1 min-h-0 overflow-hidden px-4 py-4 flex flex-col justify-center text-center">
+    <h1 class="text-[30px] font-extrabold tracking-[-1px] leading-tight tabular-nums">${line(landed)}</h1>
+    <div class="mt-6 flex flex-wrap gap-x-2 gap-y-d3 justify-center">${words.map(tile).join('')}</div>
+  </div>
+  <div class="px-4 pt-4 pb-safe"><div class="grid4 items-end"><span class="grid place-items-center">${syllieSm}</span></div></div>`;
+}
 const MANY_WORDS = 'symptom recover immune fatigue resilient misunderstanding prescribe dose wound heal sneeze cough fever rash bruise swollen dizzy nausea allergy pill'.split(' ').map(w => [w]);
 const LONG_MEANING = { w: 'get', pos: 'động từ', ipa: '/ɡet/', m: 'hiểu ra điều ai đó muốn nói, nhất là một câu đùa', ex: `Everyone laughed, but I didn’t <mark class="bg-blue-100 text-blue-800 font-bold rounded-md px-1">get</mark> the joke.`, tr: 'Mọi người đều cười, nhưng tôi không hiểu câu đùa.', others: 32, learned: 18 };
 
@@ -3899,7 +3909,15 @@ document.getElementById('flows').innerHTML = [
     go('Câu dạng nghe'),
     frame('1.7', 'Bài ôn · nghe và chọn nghĩa', selectTask('sel', true), ['Chỉ một nút loa lớn ở giữa, không hiện chữ của từ.', 'Loa đề dùng đúng nút giữa bài tập của micro (T7): 128pt Blue 500 có cạnh dày, không có quầng nền. Không tự phát.']),
     go('Hết phần ôn'),
-    frame('1.8', 'Mở đầu phần Từ mới', partIntro('words', { done: 'Đã ôn xong' }), [
+    frame('1.7b', 'Đếm phần vừa xong', partCount(n => `Đã ôn ${n} từ`, ['prevalence', 'endure', 'vivid', 'scarce', 'chronic', 'diagnose', 'thrive', 'adapt', 'remedy'], 4), [
+      'Hình chụp giữa lúc đếm. Bản chuyển động có tiếng: <a class="underline" href="part-finish.html">part-finish.html</a>, khung G.',
+      'Từng ô bay vào con số; đếm đủ thì dòng này thu nhỏ thành dòng "✓ Đã ôn 9 từ" của 1.8 và ở lại. Khoảng 1,5 giây, tự chạy, chạm để bỏ qua: <b>không thêm nút nào</b>.',
+      'Ô luôn trắng: Green là "làm đúng", mà từ ở đây có thể đã làm sai; Sun dành cho thành tựu lớn. Con số chỉ nói "đã ôn".',
+      'Đếm đủ: tiếng riêng <code>part_done</code>, rung nhẹ, Syllie vui một nhịp. Reduce Motion hoặc VoiceOver: vào thẳng 1.8.',
+      'Sau phần Từ mới cũng vậy: "Đã học 5 từ mới", rồi 1.9. Từ bấm "Tôi biết nghĩa này" không đếm; biết tất cả thì không có bước này.',
+    ]),
+    go('Tự chuyển'),
+    frame('1.8', 'Mở đầu phần Từ mới', partIntro('words', { done: 'Đã ôn 9 từ' }), [
       replay,
       'Tiêu đề nói việc <b>sắp làm</b>; việc vừa xong là dòng nhỏ Green có ✓ phía trên.',
       'Hình: thùng mở, thẻ từ bật ra (Blue). Ô chỉ có từ, không có dòng phụ.',
@@ -3916,7 +3934,7 @@ document.getElementById('flows').innerHTML = [
       'Nhãn "Từ mới" (eyebrow, Blue 700) trên nghĩa. Hai loại thẻ đều có nhãn ở cùng một chỗ, để người học không phải suy ra "không có nhãn nghĩa là từ mới".',
     ]),
     go('Làm hết bài từ mới'),
-    frame('1.9', 'Mở đầu phần Nghĩa mới', partIntro('meanings', { done: 'Đã xong từ mới' }), [
+    frame('1.9', 'Mở đầu phần Nghĩa mới', partIntro('meanings', { done: 'Đã học 5 từ mới' }), [
       replay,
       'Câu dưới tiêu đề giải thích trọn "nghĩa mới" là gì, không cần ⓘ. Mỗi buổi một từ chỉ học thêm một nghĩa, nên câu luôn đúng.',
       'Hình: thẻ quen, thẻ nghĩa mới rút ra từ phía sau (Blue). Ô chỉ có từ, như 1.8: không ghi "+1 nghĩa mới" vì số luôn là 1 và câu dưới tiêu đề đã nói. Cùng Blue với Từ mới: hai màn khác nhau ở hình và chữ, không dựa vào màu.',
@@ -4003,7 +4021,7 @@ document.getElementById('flows').innerHTML = [
     frame('1.9 · a', 'Chỉ có 1 nghĩa mới', partIntro('meanings', { items: [['get']] }), [
       'Phần chỉ có 1 mục vẫn có màn mở đầu: cùng luật, câu chữ đổi theo số ít.',
     ]),
-    frame('1.8 · b', '20 từ mới', partIntro('words', { done: 'Đã ôn xong', items: MANY_WORDS }), [
+    frame('1.8 · b', '20 từ mới', partIntro('words', { done: 'Đã ôn 9 từ', items: MANY_WORDS }), [
       replay,
       '20 là số từ mới tối đa của một buổi theo thời gian. Các ô từ xuống hàng; quá chiều cao màn thì phần trên cuộn, nút ghim ở đáy. Còn nội dung bên dưới thì mép dưới mờ dần vào nền trắng, để không tưởng danh sách đã hết; cuộn tới cuối thì hết mờ.',
     ]),

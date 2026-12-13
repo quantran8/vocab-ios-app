@@ -9,9 +9,10 @@ final class PracticeSessionStoreTests: XCTestCase {
     private let recorder = StubRecorder()
     private let transcriber = StubTranscriber()
 
-    private func makeStore(steps: [PlanStep], scoring: RecordingScoring = .backend) -> PracticeSessionStore {
+    private func makeStore(steps: [PlanStep], scoring: RecordingScoring = .backend,
+                           sounds: SoundEffectsPlaying = SilentSoundEffects()) -> PracticeSessionStore {
         api.plan = .success(SessionPlan(sessionID: "s1", mode: .daily, steps: steps))
-        return PracticeSessionStore(api: api, audio: SilentAudioClips(), recorder: recorder, haptics: NoOpFeedback(), recordingScoring: scoring, transcriber: transcriber)
+        return PracticeSessionStore(api: api, audio: SilentAudioClips(), recorder: recorder, haptics: NoOpFeedback(), sounds: sounds, recordingScoring: scoring, transcriber: transcriber)
     }
 
     private func waitForStage(_ store: PracticeSessionStore, where matches: (PracticeSessionStore.Stage) -> Bool) async {
@@ -131,6 +132,44 @@ final class PracticeSessionStoreTests: XCTestCase {
         store.startPart()
         store.markKnown()
         assertOpening(store, [.newMeanings], after: .newWords)
+        guard case .opening(let opening) = store.stage else { return }
+        XCTAssertEqual(opening.finished, FinishedPart(kind: .newWords, knownCount: 1))
+        XCTAssertFalse(store.isCountingFinishedPart, "Nothing was learned, so there is nothing to count")
+    }
+
+    func testFinishedReviewCountsItsWordsUntilTheCountEnds() async {
+        let sounds = CueRecorder()
+        let store = makeStore(steps: [.practice(phase: .dueReview, task: PracticeFixtures.choice(id: "r1"))] + learnAndChoice, sounds: sounds)
+        api.library = [PracticeFixtures.word("clarify", nextReviewAt: .distantPast)]
+        await store.start(.daily)
+        XCTAssertFalse(store.isCountingFinishedPart)
+        store.startPart()
+        // A wrong answer still counts as reviewed.
+        store.submitOption(7)
+        store.tryAgain()
+        store.submitOption(3)
+        store.advance()
+        guard case .opening(let opening) = store.stage else { return XCTFail("Expected an opening, got \(store.stage)") }
+        XCTAssertEqual(opening.finished, FinishedPart(kind: .review, words: ["clarify"]))
+        XCTAssertTrue(store.isCountingFinishedPart)
+
+        store.finishedPartCounted()
+        XCTAssertEqual(sounds.cues, ["part_done"])
+        store.endFinishedPartCount()
+        XCTAssertFalse(store.isCountingFinishedPart)
+        XCTAssertEqual(store.stage, .opening(opening))
+    }
+
+    func testLearnedWordsAreCounted() async {
+        let store = makeStore(steps: learnAndChoice + meaningAndChoice)
+        await store.start(.daily)
+        store.startPart()
+        store.advance()
+        store.submitOption(3)
+        store.advance()
+        guard case .opening(let opening) = store.stage else { return XCTFail("Expected an opening, got \(store.stage)") }
+        XCTAssertEqual(opening.finished, FinishedPart(kind: .newWords, words: [PracticeFixtures.card.word]))
+        XCTAssertTrue(store.isCountingFinishedPart)
     }
 
     /// An older backend puts the last new word and the meanings in one batch; a screen inside it would cut it in two.
@@ -162,7 +201,7 @@ final class PracticeSessionStoreTests: XCTestCase {
             return XCTFail("Expected an opening screen, got \(store.stage)", file: file, line: line)
         }
         XCTAssertEqual(opening.groups.map(\.kind), kinds, file: file, line: line)
-        XCTAssertEqual(opening.finished, finished, file: file, line: line)
+        XCTAssertEqual(opening.finished?.kind, finished, file: file, line: line)
     }
 
     func testFailedWordLookupGoesStraightToPractice() async {
@@ -575,4 +614,16 @@ final class PracticeSessionStoreTests: XCTestCase {
         await store.practiceAgain()
         XCTAssertEqual(store.stage, .finished(summary))
     }
+}
+
+@MainActor
+private final class CueRecorder: SoundEffectsPlaying {
+    var cues: [String] = []
+
+    func playCorrect() {}
+    func playWrong() {}
+    func playClick() {}
+    func prepareCues(_ names: [String]) {}
+    func playCue(_ name: String) { cues.append(name) }
+    func stopCue(_ name: String) {}
 }

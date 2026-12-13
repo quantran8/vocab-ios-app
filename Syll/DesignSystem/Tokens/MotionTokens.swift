@@ -38,8 +38,19 @@ enum MotionTokens {
     static let progress = Animation.easeOut(duration: 0.4)
     static let entrance = Animation.spring(response: 0.5, dampingFraction: 0.62)
     static let reducedCrossfade = Animation.easeInOut(duration: 0.15)
-    /// Shortest time the launch splash stays up, so it reads as a splash rather than a flicker.
+    /// How long the still splash stays up (reduced motion, or Rive not loaded by then), so it reads as a splash
+    /// rather than a flicker.
     static let splashHold: Double = 1.4
+    /// The `Launch` artboard's timelines in `syllie.riv`; keep in sync. `intro`:
+    static let splashIntro: Double = 0.9
+    /// The launch image stays under the Rive view this long; `intro` doesn't move Syllie before frame 8 (0.13 s).
+    static let splashHandOff: Double = 0.1
+    /// The shorter of the two exits (`exit_from_wait`; `exit_from_rest` takes 0.62 s). Only a floor: the first
+    /// screen appears once Rive reports the end of the exit.
+    static let splashExit: Double = 0.43
+    /// The first screen appears at the latest this long after `exit` was asked for, should Rive never report its end.
+    /// `exit_from_wait` can start up to 0.55 s late: the blend into `wait` finishes first.
+    static let splashExitLimit: Double = 2
     /// Time for the shimmer band to cross a button.
     static let shimmerSweep: Double = 1.4
     /// Time from one shimmer sweep to the next, including the pause between them.

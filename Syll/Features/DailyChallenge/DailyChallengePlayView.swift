@@ -585,7 +585,7 @@ private struct StressStage: View {
     @ViewBuilder
     private var prompt: some View {
         if isHeardFirst {
-            AudioPlayButton(isSpeaking: false, isAvailable: store.canSpeak, isLarge: true) { store.hear(item.word) }
+            AudioPlayButton(isSpeaking: store.isSpeaking(item.word), isAvailable: store.canSpeak, isLarge: true) { store.hear(item.word) }
                 .allowsHitTesting(!isAnswered)
         } else {
             Text(verbatim: item.word)

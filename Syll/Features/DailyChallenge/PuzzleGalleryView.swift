@@ -272,7 +272,8 @@ struct GalleryLabel: View {
     let board: PuzzleBoard
     let index: Int
 
-    static let width: CGFloat = 208
+    /// Grows with a long title, up to the frame above it.
+    static let minWidth: CGFloat = 208
     /// Two lines at the largest allowed text size, plus the padding.
     static let height: CGFloat = 72
 
@@ -293,6 +294,7 @@ struct GalleryLabel: View {
                 .font(picture.isComplete ? Typography.body.weight(.semibold).italic() : Typography.body)
                 .foregroundStyle(picture.isComplete ? Color.ink : .mutedInk)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             (Text("Picture \(index + 1)/\(board.pictures.count)") + Text(verbatim: " · ") + pieces)
                 .font(Typography.micro)
                 .foregroundStyle(Color.bodyInk)
@@ -301,7 +303,7 @@ struct GalleryLabel: View {
         }
         .padding(.horizontal, Spacing.m)
         .padding(.vertical, Spacing.s)
-        .frame(width: Self.width, height: Self.height, alignment: .topLeading)
+        .frame(minWidth: Self.minWidth, minHeight: Self.height, maxHeight: Self.height, alignment: .topLeading)
         .background(Color.galleryLabel)
         .clipShape(RoundedRectangle(cornerRadius: 2))
         .shadow(color: .galleryShadow.opacity(0.22), radius: 0.5, y: 1)

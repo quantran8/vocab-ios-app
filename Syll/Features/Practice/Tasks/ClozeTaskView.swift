@@ -43,6 +43,7 @@ struct ClozeTaskView: View {
                     }
                 }
                 .animation(motion.travel(MotionTokens.wordFlight), value: filledID)
+                .englishReadingOrder()
             }
         } action: {
             TaskActionBar(attempt: attempt, canCheck: selectedID != nil) {

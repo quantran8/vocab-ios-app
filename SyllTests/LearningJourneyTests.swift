@@ -145,6 +145,16 @@ final class LearningJourneyTests: XCTestCase {
         XCTAssertTrue(bars.last!.isCurrent)
     }
 
+    func testAllDropsAYearLabelThatWouldTouchTheNextOne() throws {
+        // December 2025 to December 2026, one bar per month: "2025" would sit right beside "2026".
+        let ends = ["2025-12-31", "2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31", "2026-06-30",
+                    "2026-07-31", "2026-08-31", "2026-09-30", "2026-10-31", "2026-11-30", "2026-12-13"]
+        let points = ends.enumerated().map { #"{"date":"\#($1)","cumulativeWords":\#(($0 + 1) * 10)}"# }.joined(separator: ",")
+        let json = #"{"kind":"all","startDate":"2025-12-14","endDateExclusive":"2026-12-14","bucketGranularity":"month","wordsAtStart":0,"wordsAtEnd":130,"newWords":130,"points":[\#(points)]}"#
+        let bars = JourneyBar.make(try APIClient.decoder.decode(LearningJourney.Period.self, from: Data(json.utf8)), kind: .all)
+        XCTAssertEqual(bars.map(\.label), ["", "2026"] + Array(repeating: "", count: 11))
+    }
+
     func testWordsGroupByWeekInAMonthAndByMonthInAll() {
         let word = { (id: String, day: String) in JourneyWord(wordId: id, lemma: id, meaningTexts: [], learnedOn: day) }
         let words = [word("a", "2026-11-26"), word("b", "2026-11-23"), word("c", "2026-11-22"), word("d", "2026-10-31")]

@@ -105,6 +105,11 @@ final class DailyChallengeStore {
     private(set) var isShowingAd = false
     /// Bumped when the stressed syllable should swell: with the word being read, or at once if it was heard before.
     private(set) var stressCueCount = 0
+    /// The last word read, so only its own sound button moves.
+    private var spokenWord: String?
+    /// Bumped by `say` and `stopVoice`: a recording called off while it loads also answers "not played", which is no
+    /// reason to read the word with the device's voice.
+    @ObservationIgnored private var voiceRequest = 0
 
     // Placing
     /// Face-down pieces where they lie; nil is a place freed by the last piece, until the next one arrives.
@@ -217,6 +222,10 @@ final class DailyChallengeStore {
     var board: PuzzleBoard? { snapshot?.board }
     var entries: [Entry] { saved.entries }
     var canSpeak: Bool { speech.isAvailable || audio?.canPlay == true }
+    /// Whether this word is heard right now, read by the game itself or after a tap.
+    func isSpeaking(_ word: String) -> Bool {
+        spokenWord == word && (speech.isSpeaking || audio?.isPlaying == true)
+    }
 
     var status: Status {
         guard let snapshot else { return saved.active == nil ? .hidden : .inProgress }
@@ -405,17 +414,24 @@ final class DailyChallengeStore {
 
     /// The word's own recording when there is one, else the device's voice.
     private func say(_ word: String) {
+        spokenWord = word
+        voiceRequest += 1
+        let request = voiceRequest
         let content = saved.active?.run.content ?? finishedRun?.content
         guard let url = content?.audioURL(for: word), let audio, audio.canPlay else {
             _ = speech.speak(word)
             return
         }
         Task {
-            if await !audio.play(url) { _ = speech.speak(word) }
+            guard request == voiceRequest else { return }
+            let played = await audio.play(url)
+            guard !played, request == voiceRequest else { return }
+            _ = speech.speak(word)
         }
     }
 
     private func stopVoice() {
+        voiceRequest += 1
         speech.stop()
         audio?.stop()
     }
@@ -670,6 +686,8 @@ final class DailyChallengeStore {
     func advance() {
         guard let before = run else { return }
         lastShownRun = before
+        // A recording still loading would be heard over the next question; one already playing may finish.
+        if !speech.isSpeaking, audio?.isPlaying != true { stopVoice() }
         saved.active?.run.advance()
         if run?.phase != .question { stopSegmentClock(of: before.segment) }
         save()

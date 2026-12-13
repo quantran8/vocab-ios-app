@@ -280,7 +280,7 @@ struct JourneyBar: Equatable, Identifiable {
     /// The bucket's first day, `yyyy-MM-dd`.
     let start: String
     /// "T2", "3/11", "2025"; empty when the bar goes unlabelled (All, with many bars).
-    let label: String
+    private(set) var label: String
     /// The whole bucket, for the callout and VoiceOver: "Thu, 26 Nov", "23/11 – 29/11", "Apr – Jun 2025".
     let title: String
     /// Nil for a bucket still ahead (drawn as its label only).
@@ -360,7 +360,22 @@ struct JourneyBar: Equatable, Identifiable {
                                        isCurrent: index == count - 1))
                 from = to
             }
+            if count > 8 { dropCrowdedLabels(&bars) }
             return bars
+        }
+    }
+
+    /// A year label is wider than its bar: one too close to the next year's goes, so the latest year always keeps its own
+    /// (a first year of one month would otherwise print "2025" over "2026").
+    private static func dropCrowdedLabels(_ bars: inout [JourneyBar]) {
+        let gap = Int((Double(bars.count) * 0.12).rounded(.up))
+        var kept: Int?
+        for index in bars.indices.reversed() where !bars[index].label.isEmpty {
+            if let next = kept, next - index < gap {
+                bars[index].label = ""
+            } else {
+                kept = index
+            }
         }
     }
 

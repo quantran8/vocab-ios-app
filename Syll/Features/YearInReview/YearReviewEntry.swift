@@ -58,10 +58,10 @@ struct YearReviewHomeCard: View {
             .rotationEffect(.degrees(14))
             .shadow(color: .black.opacity(0.3), radius: 3 * k, y: 3 * k)
             .offset(x: (Self.design.width - 18 - 46) * k, y: 132 * k)
-        sticker(Text("**\(entry.newWords)** new words"), size: 17 * k, fill: .white, ink: .ink950, k: k)
+        sticker(String(localized: "**\(entry.newWords)** new words", bundle: .appLanguage), size: 17 * k, fill: .white, ink: .ink950, k: k)
             .rotationEffect(.degrees(-6))
             .offset(x: 16 * k, y: 168 * k)
-        sticker(Text("**\(entry.activeDays)** study days"), size: 15 * k, fill: .ink950, ink: .white, k: k)
+        sticker(String(localized: "**\(entry.activeDays)** study days", bundle: .appLanguage), size: 15 * k, fill: .ink950, ink: .white, k: k)
             .rotationEffect(.degrees(4))
             .offset(x: 158 * k, y: 176 * k)
         if let comeback = review?.comeback {
@@ -97,9 +97,10 @@ struct YearReviewHomeCard: View {
         .frame(width: Self.design.width * k - 16 * k, height: Self.design.height * k - 16 * k, alignment: .bottomTrailing)
     }
 
-    /// A cut-out sticker stuck on at an angle: the number bold, its label after it.
-    private func sticker(_ text: Text, size: CGFloat, fill: Color, ink: Color, k: CGFloat) -> some View {
-        text
+    /// A cut-out sticker stuck on at an angle: the number bold, its label after it. The Markdown is parsed here because
+    /// `Text` shows the asterisks of a string with plural forms.
+    private func sticker(_ markdown: String, size: CGFloat, fill: Color, ink: Color, k: CGFloat) -> some View {
+        Text((try? AttributedString(markdown: markdown)) ?? AttributedString(markdown.replacingOccurrences(of: "**", with: "")))
             .font(.system(size: size, weight: .semibold))
             .foregroundStyle(ink)
             .lineLimit(1)

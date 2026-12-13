@@ -61,6 +61,8 @@ struct ReorderTaskView: View {
             .coordinateSpace(name: Self.spaceName)
             .onPreferenceChange(TileFramesKey.self) { frames = $0 }
             .overlay(alignment: .topLeading) { floatingTile }
+            // The whole board, so the drop slot and the drag agree with the letters' order.
+            .englishReadingOrder()
         } action: {
             VStack(spacing: Spacing.xs) {
                 if attempt.status == .answering {

@@ -7,7 +7,7 @@ Client iOS của Syll: tính năng theo từng màn hình (phần A) và cách c
 | Nền tảng | iOS 17+, SwiftUI, Swift 5 mode |
 | Project | `Syll.xcodeproj`, scheme `Syll`, target app `Syll` (display name **Syll**), target test `VocabFlowTests` |
 | Dependency (SPM) | `lottie-ios` (confetti), `rive-ios` / `RiveRuntime` (mascot Syllie). `GoogleMobileAds` tùy chọn (interstitial và quảng cáo thưởng của Puzzle, xem mục 14) |
-| Backend | Simulator: backend local. Máy thật: `https://api.syll.me/`. Ghi đè bằng biến môi trường `VOCABFLOW_API_URL` của scheme |
+| Backend | `https://api.syll.me/` (cả simulator lẫn máy thật). Dùng backend local: đặt biến môi trường `VOCABFLOW_API_URL` của scheme là `http://127.0.0.1:3000` |
 | Ngôn ngữ UI | 12 ngôn ngữ, bắt buộc đủ cả 12 (mục 23) |
 | Giao diện | Chỉ light mode |
 
@@ -20,7 +20,7 @@ Client iOS của Syll: tính năng theo từng màn hình (phần A) và cách c
 App không dùng `NavigationStack` ở cấp gốc. `AppRootView` suy ra một route từ trạng thái các store và thay cả màn hình:
 
 ```text
-Splash (Syllie chớp mắt)
+Splash (Syllie nhận ra người học, chờ tải, rồi bay đi)
   ├─► Onboarding (chưa đăng nhập, máy chưa từng có tài khoản) ── … ── Ready ── Account (đăng ký / đăng nhập)
   ├─► Auth / log in (chưa đăng nhập, máy đã từng có tài khoản; hoặc "Log in" từ Welcome)
   └─► Loading hồ sơ (GET /me)
@@ -557,7 +557,7 @@ Quy tắc đầy đủ: `design/DESIGN_SYSTEM.md`; màn hình theo flow: `design
 | Artboard / state machine | Dùng ở | View |
 |---|---|---|
 | `Syllie` / `Syllie` (+ layer `Snore`) | Trong task, Puzzle Challenge | `SyllieView`, `SyllieReactionView` |
-| `Syllie`, timeline `loading_blink` | Splash | `SplashView` |
+| `Launch` (view model `Launch`, boolean `ready`) | Splash | `SplashView` |
 | `Loading` (nested `Syllie` / `LoadingFly`) | Màn chờ | `SyllieLoadingView` |
 | `CelebrateCount`, `CelebrateComplete`, `CelebrateUnlock` | Ăn mừng cột mốc: số từ, học hết Collection, Tier mới | `SessionCelebrationView` |
 | `CelebrateV2` | Bản dài cũ, app không còn phát | (không) |

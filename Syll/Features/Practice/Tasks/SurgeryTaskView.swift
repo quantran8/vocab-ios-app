@@ -11,6 +11,8 @@ struct SurgeryTaskView: View {
     /// Grapheme index → its fix; "" when the letter is deleted. Slots without an entry keep their letter.
     @State private var fixes: [Int: String] = [:]
     /// The keyboard closes once a key is picked and reopens when the selected slot is tapped again.
+    /// The app's direction, for the interface text inside the left-to-right board.
+    @Environment(\.layoutDirection) private var layoutDirection
     @State private var isKeyboardOpen = true
     /// The slot a letter is flying into; it is a grey stand-in until the letter lands.
     @State private var landingIndex: Int?
@@ -35,7 +37,9 @@ struct SurgeryTaskView: View {
                     if selectedIndex != nil, isKeyboardOpen, !attempt.isFinished {
                         VStack(alignment: .leading, spacing: Spacing.xs) {
                             Eyebrow(text: "Replace with")
+                                .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.horizontal, Spacing.xxs)
+                                .environment(\.layoutDirection, layoutDirection)
                             LetterKeyboard(
                                 isEnabled: attempt.status == .answering && !isSwapping,
                                 onLetter: { pick($0) },
@@ -54,6 +58,7 @@ struct SurgeryTaskView: View {
                     ForEach(flyers) { FlyingLetter(flyer: $0) }
                         .allowsHitTesting(false)
                 }
+                .englishReadingOrder()
             }
         } action: {
             TaskActionBar(
@@ -234,6 +239,7 @@ struct LetterKeyboard: View {
             }
         }
         .frame(height: Self.keyHeight * CGFloat(Self.rows.count) + Self.rowGap * CGFloat(Self.rows.count - 1))
+        .englishReadingOrder()
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.6)
     }

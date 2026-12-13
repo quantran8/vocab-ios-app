@@ -1,0 +1,128 @@
+<!doctype html>
+<!-- Syll product film: one function, render(t), draws the frame at t seconds. See docs/product-film.md. --><meta charset=utf8><style>
+@font-face{font-family:I;src:url(Inter.ttf);font-weight:100 900}
+*{margin:0;box-sizing:border-box}body{width:1920px;height:1080px;overflow:hidden;font-family:I;background:#000}
+#s{position:absolute;inset:0;overflow:hidden;perspective:2200px}
+.l{position:absolute;inset:0}.blob{position:absolute;width:1300px;height:1300px;border-radius:50%;filter:blur(150px)}
+.ph{position:absolute;left:960px;top:540px;width:0;height:0;transform-style:preserve-3d;opacity:0}
+.ph>*{position:absolute}.edge{left:-213px;top:-449px;width:426px;height:898px;border-radius:68px;background:#2a2a31}
+.edge.f{background:linear-gradient(120deg,#6d6d78,#1b1b20 22%,#3b3b44 50%,#131217 78%,#74747f)}
+.bez{left:-210px;top:-446px;width:420px;height:892px;border-radius:65px;background:#050507}
+.scr{left:-201px;top:-437px;width:402px;height:874px;border-radius:56px;overflow:hidden;background:#fff}
+.scr img{width:100%;height:100%;display:block}.gl{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.22),rgba(255,255,255,0) 32%)}
+.sh{left:-230px;top:-400px;width:460px;height:900px;border-radius:90px;background:rgba(19,18,23,.34);filter:blur(50px)}
+.t{position:absolute;font-weight:750;letter-spacing:-.042em;word-spacing:.05em;line-height:1.1;white-space:nowrap;color:#131217}
+.w{display:inline-block;will-change:transform}
+.chip{position:absolute;display:flex;align-items:center;gap:26px;background:#fff;border-radius:30px;padding:24px 36px;font-size:46px;font-weight:700;letter-spacing:-.02em;box-shadow:0 30px 70px rgba(19,18,23,.16),0 2px 6px rgba(19,18,23,.08);opacity:0}
+.chip i{font-style:normal;font-weight:450;color:#73737f;font-size:34px}
+</style><div id=s></div><script src=frames.js></script><script>
+const S=document.getElementById('s'),$=(h,p=S)=>{const d=document.createElement('div');d.innerHTML=h;const e=d.firstElementChild;p.appendChild(e);return e};
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k;
+const out=x=>1-Math.pow(1-x,4),io=x=>x<.5?8*x**4:1-Math.pow(-2*x+2,4)/2,spring=x=>x>=1?1:1-Math.exp(-6.5*x)*Math.cos(9*x);
+const P=(t,a,d,e=out)=>e(cl((t-a)/d));
+// keyframes: [[t,{..}],...]
+function K(t,ks){if(t<=ks[0][0])return ks[0][1];for(let i=1;i<ks.length;i++)if(t<ks[i][0]){const[a,A]=ks[i-1],[b,B,e]=ks[i],k=(e||io)((t-a)/(b-a)),o={};for(const p in A)o[p]=mix(A[p],B[p]??A[p],k);return o}return ks.at(-1)[1]}
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),col=(a,b,k)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>Math.round(mix(v,b[i],k)))})`};
+const bg=$('<div class=l></div>'),b1=$('<div class=blob></div>',bg),b2=$('<div class=blob></div>',bg);
+/* N: frames per sequence, written to frames.js by film.py */
+function phone(){const e=$('<div class=ph><div class=sh></div></div>');for(let i=13;i>=0;i--){const d=$('<div class=edge></div>',e);d.style.transform=`translateZ(${-i*1.7}px)`;if(!i)d.classList.add('f')}
+ const z=$('<div class=bez></div>',e);z.style.transform='translateZ(.6px)';const s=$('<div class=scr><img><img style="position:absolute;inset:0;opacity:0"><div class=gl></div></div>',e);s.style.transform='translateZ(1.2px)';[e.im,e.im2]=s.querySelectorAll('img');e.gl=s.querySelector('.gl');e.sd=e.querySelector('.sh');e.sd.style.transform='translate3d(30px,50px,-90px)';return e}
+const A=phone(),B=phone(),C=phone();let load=[];
+function shot(p,n,sec){const i=Math.round(cl(sec*60+1,1,N[n])),u=`f/${n}/${String(i).padStart(4,'0')}.jpg`;if(p.u!==u){p.u=u;p.im.src=u;load.push(p.im.decode().catch(()=>{}))}}
+// plays [[t0,name,srcStart,speed],...]
+function play(p,t,L){if(p===A&&A.lang>=0){const i=A.lang;if(i>0){const s='f/lang/'+LG[i-1][0]+'.png';if(p.u!==s){p.u=s;p.im.src=s;load.push(p.im.decode().catch(()=>{}))}return}}let c=L[0];for(const x of L)if(t>=x[0])c=x;shot(p,c[1],c[2]+(t-c[0])*(c[3]??1))}
+function pose(p,o){p.style.opacity=o.o??1;p.style.visibility=(o.o??1)<=0?'hidden':'visible';p.style.transform=`translate3d(${o.x||0}px,${o.y||0}px,${o.z||0}px) scale(${o.s||1}) rotateX(${o.rx||0}deg) rotateY(${o.ry||0}deg) rotateZ(${o.rz||0}deg)`;p.gl.style.transform=`translateX(${(o.ry||0)*9}px)`}
+// The recorded drag moves at an even speed (3.8 s from .8); replay it like a hand: rest, quick reach, slow aim, drop on the beat.
+function reach(t){const k=cl((t-40.7)/1.55)**.74,f=k*k*k*(10-15*k+6*k*k);return t<42.4?.8+3.82*f:4.62+(t-42.4)}
+// the review scene's answer, [scene second, clip second]: the typing is real but takes .1 s, so it plays slowly; then Check, and Correct! at 4.2
+const L1=x=>x,REV=[[2,{v:1}],[2.45,{v:1.14},L1],[3.25,{v:1.27},L1],[3.7,{v:2.3},L1],[4.2,{v:2.75},L1],[6,{v:3.38},L1]];
+const texts=[];
+// where the word sits on the Comeback word card, in screen points: the opening's word lands on it
+const mark=$('<div style="position:absolute;left:92px;top:339px;width:216.5px;height:28.5px"></div>',A.im.parentNode),cover=$('<div style="position:absolute;left:80px;top:328px;width:242px;height:50px;background:#FBF0EC;visibility:hidden"></div>',A.im.parentNode);
+function T(txt,a,b,o={}){const e=$(`<div class=t></div>`);const sz=o.size||118;e.style.fontSize=sz+'px';if(o.color)e.style.color=o.color;
+ txt.split('\n').forEach((ln,i)=>{if(i)e.appendChild(document.createElement('br'));ln.split(' ').forEach((w,j)=>{if(j)e.append(' ');const s=$('<span class=w></span>',e);s.textContent=w})});
+ e.style.left=(o.x??150)+'px';e.style.top=(o.y??540)+'px';texts.push({e,a,b,o,ws:[...e.querySelectorAll('.w')]});return e}
+const INK='#131217',MU='#A3A3AE',WH='#FFFFFF';
+// The opening tells one story with the Comeback word page (clip D3): this word must be the one on that page.
+for(const[x,a,b]of[['You look it up.',.45,1.55],['You forget it.',1.5,2.6],['You look it up again.',2.55,4.0]])T(x,a,b,{x:960,y:660,c:1,color:'#C8C8D0',size:84,w:600});
+const word=$('<div class=t style="left:0;top:0;font-size:200px;transform-origin:50% 50%">conference</div>');
+T('Meet Syll.',4.75,7.8,{x:960,y:800,c:1,size:150});
+T('Bite-sized lessons.\nA few minutes a day.',8.35,11.8,{size:96});
+T('Review before\nyou forget.',17.65,21.35,{film:1});// the landing cut has no forgotten word before this scene (film.py landing)
+T(location.search==='?landing'?'You still\nknow it.':'This time,\nyou know it.',21.5,23.45,{film:1});
+T('One meaning\nat a time.',12.65,16.9,{x:1080,abs:1});T('In your\nlanguage.',17.15,21.18,{x:1080,y:430,abs:1});
+T('Practice until\nit sticks.',23.2,26.9,{abs:1});T('Say it.',27.1,36.9,{y:340,dim:29.5,abs:1});T('Know right away.',19.7,26.9,{y:475,dim:23.1});T('With confidence.',23.2,26.9,{y:610});
+T('What if it kept\ncoming back',27.6,29.75,{x:1010,size:112});T('until you\nremembered it?',29.85,32.15,{x:1010,size:112});
+T('Add your\nown words.',32.8,37.3,{y:440});T('Meaning, sound,\nexample.',34.4,37.3,{y:670,size:60,color:'#5c5c68',w:600});
+T('Take the\nchallenge.',37.7,40.3,{x:1050});T('Win a piece.',40.4,42.9,{x:1050});T('Win the painting.',45.4,47.8,{x:110,y:930,color:WH,size:124});
+T('Small steps add up.',48.2,52.8,{x:960,y:140,c:1,size:118});
+T('Syll',53.5,60,{x:960,y:655,c:1,size:170});T('Learn words that stick.',53.9,60,{x:960,y:795,c:1,size:60,color:'#5c5c68',w:600});T('syll.me',54.4,60,{x:960,y:900,c:1,size:44,color:'#3E68DB',w:650});
+const sy=$('<img src=syllie.png style="position:absolute;left:0;top:0;width:525px">'),ic=$('<img src=icon.png style="position:absolute;left:840px;top:290px;width:240px;border-radius:56px;box-shadow:0 30px 70px rgba(19,18,23,.22)">');
+const c1=$('<div class=chip><b style="color:#12873f">ex</b><i>/ɛks/</i><b style="color:#12873f">100</b></div>'),c2=$('<div class=chip><b style="color:#e0321b">pert</b><i>/pɚt/</i><b style="color:#e0321b">47</b></div>');
+const wh=$('<div style="position:absolute;overflow:hidden;visibility:hidden"><img src=whale.jpg style="position:absolute;width:100%"><div style="position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(10,14,30,.78))"></div></div>'),whi=wh.children[0],whg=wh.children[1];
+const fl=$('<div class=l style="background:#fff;pointer-events:none"></div>');
+texts.forEach(x=>S.insertBefore(x.e,fl));
+const BG=[[0,'#0B0B0F'],[3.99,'#0B0B0F'],[4,'#F7F7F9'],[16.8,'#F7F7F9'],[17.3,'#EEF3FD'],[27.05,'#EEF3FD'],[27.1,'#FFE4DE'],[29.7,'#FFE4DE'],[30.2,'#D5F7E2'],[32.4,'#D5F7E2'],[32.45,'#EEF3FD'],[37.2,'#EEF3FD'],[37.7,'#FFF4C5'],[47.6,'#FFF4C5'],[47.7,'#F7F7F9'],[52.9,'#F7F7F9'],[60,'#F7F7F9']];
+const LG=[['vi','Tiếng Việt'],['es','Español'],['ja','日本語']];
+// Every language the app has (AppLanguage); the one on the card lights up, then all of them.
+const ALL=['Tiếng Việt','English','हिन्दी','Español','日本語','Português (Brasil)','한국어','简体中文','繁體中文','ไทย','العربية','Bahasa Indonesia'];
+const ln=$('<div style="position:absolute;left:1086px;top:600px;width:780px;font-weight:650;letter-spacing:-.02em"><div style="font-size:54px;color:#3E68DB;margin-bottom:26px">12 languages</div><div style="display:flex;flex-wrap:wrap;gap:12px 34px;font-size:36px;line-height:1.35"></div></div>');
+const names=ALL.map(n=>{const e=$('<span></span>',ln.children[1]);e.textContent=n;return e});
+texts.forEach(x=>S.insertBefore(x.e,fl));S.appendChild(fl);
+// T0 is the film's time. The scenes keep the times of the first cut, tt; CUTS maps one to the other: [film second, tt], even in between.
+// A pair of cuts at the same film second is a jump. 4-9.5 is the Comeback word scene, 17.3-23.3 the review scene (tt stands still),
+// 51.5-58 the puzzle, played faster. From 58 the two are the same.
+const CUTS=[[0,0],[4,4],[4,37.15],[9.5,42.1],[9.5,4],[17.3,11.8],[23.3,11.8],[28,17],[32.2,21.2],[32.2,22.7],[46.5,37],[46.5,42.5],[51.5,47.5],[53.25,50.4],[55,52.5],[56,54.95],[58,58],[70,70]];
+const clock=T=>{let i=1;while(T>=CUTS[i][0])i++;const[a,A]=CUTS[i-1],[b,B]=CUTS[i];return A+(T-a)/(b-a)*(B-A)};
+async function render(T0){load=[];const tt=clock(T0),back=T0>=4&&T0<9.5,rv=T0-17.3,review=rv>=0&&rv<6;// Scenes after 16.7 are timed on their own clock t; it stands still during the language scene and "Practice until it sticks".
+ let t=tt<16.7?tt:tt<22.7?16.7:tt<24?tt-6:tt<28?18:tt-10;const u0=tt<22.7?-1:t;
+ let i=BG.findIndex(b=>b[0]>t);if(i<0)i=BG.length-1;const[a,x]=BG[i-1],[b,y]=BG[i];bg.style.background=col(x,y,cl((t-a)/(b-a)));
+ {const g=P(T0,21.45,.5,x=>x)*(1-P(T0,23.35,.5,x=>x));if(g>0)bg.style.background=col('#F7F7F9','#D5F7E2',g)}
+ const dark=t<4;b1.style.background=dark?'rgba(62,104,219,.35)':'rgba(255,255,255,.9)';b2.style.background=dark?'rgba(255,255,255,.05)':'rgba(106,141,230,.13)';
+ b1.style.transform=`translate(${-300+80*Math.sin(t*.35)}px,${-500+60*Math.cos(t*.3)}px)`;b2.style.transform=`translate(${1050+90*Math.cos(t*.3)}px,${380+70*Math.sin(t*.4)}px)`;
+ for(const{e,a,b,o,ws}of texts){const t=o.film?T0:o.abs||a<16?tt:u0;const on=t>=a-.02&&t<b+.02;e.style.visibility=on?'visible':'hidden';if(!on)continue;
+  e.style.textAlign=o.c?'center':'left';if(o.w)e.style.fontWeight=o.w;const ex=P(t,b-.35,.35,x=>x*x*x);
+  e.style.transform=`translate(${o.c?'-50%':'0'},-50%) translateY(${o.melt?0:-46*ex}px) scale(${o.c?1+.012*(t-a):1})`;
+  let op=1-ex;if(o.dim)op*=mix(1,.28,P(t,o.dim,.4));e.style.opacity=op;
+  ws.forEach((w,i)=>{const k=P(t,a+i*.085,.75);let m=0;if(o.melt)m=P(t,a+o.melt+(i*.13),.85,x=>x*x);
+   w.style.opacity=cl(k*1.4)*(1-m);w.style.filter=(k<.99||m>0)?`blur(${(1-k)*14+m*26}px)`:'none';w.style.transform=`translateY(${(1-k)*70-m*40}px) rotate(${m*(i%2?5:-5)}deg)`})}
+ // Syllie reveal
+ {const v=t>=4&&t<8.2;sy.style.visibility=v?'visible':'hidden';if(v){const k=spring(cl((t-4.02)/1.1)),u=P(t,7.7,.5,x=>x*x*x),bl=(t>5.9&&t<6.02)?.9:1;sy.style.transform=`translate(${697}px,${235-u*700+8*Math.sin(t*2.4)}px) scale(${k*.98},${k*.98*(1+.02*Math.sin(t*2.4))}) rotate(${(1-k)*-14}deg)`}}
+ [A,B,C].forEach(p=>pose(p,{o:0}));
+ {const li=Math.floor(tt-18),on=tt>=18&&tt<23.3;const show=(im,l)=>{const s='f/lang/'+l+'.png';if(im.s!==s){im.s=s;im.src=s;load.push(im.decode().catch(()=>{}))}};
+  {const v=tt>=17.4&&tt<21.2;ln.style.visibility=v?'visible':'hidden';if(v){const x=P(tt,20.85,.35,x=>x*x),cur=tt<18?'English':LG[Math.min(li,2)][1],every=P(tt,20.45,.2);
+   ln.style.opacity=1-x;ln.style.transform=`translateY(${-x*40}px)`;ln.children[0].style.opacity=P(tt,17.45,.5);
+   names.forEach((e,i)=>{const q=P(tt,17.6+i*.035,.5),on=Math.max(e.textContent===cur?1:0,every);e.style.opacity=q;e.style.color=col('#A3A3AE','#131217',on);e.style.transform=`translateY(${(1-q)*24}px)`})}}A.im2.style.opacity=0;
+  if(on){const i=Math.min(li,2),k=P(tt,18+i,.22,x=>x);A.lang=i;show(A.im2,LG[i][0]);A.im2.style.opacity=k;A.k=k;}else A.lang=-1}
+ const fy=6*Math.sin(t*1.3);
+ if(review||t>=11.8&&t<12.2){shot(A,...(rv<.15?['home',4.1]:rv<2?['rev',rv-.15]:['conf',K(rv,REV).v]))}
+ if(review)pose(A,K(rv,[[0,{x:420,y:315,s:1.34,rx:5,ry:-13,rz:2.5}],[.95,{x:430,y:15,s:1.16,rx:2,ry:-13,rz:0},out],[4.1,{x:430,y:5,s:1.2,rx:2,ry:-8,rz:0},x=>x],[6,{x:430,y:0,s:1.24,rx:2,ry:-6,rz:0},x=>x]]),A.style.transform+=rv>4.2?` scale(${1+Math.exp(-(rv-4.2)*5)*.04})`:'');
+ else if(t>=11.8&&t<12.6){if(t>=12.2)play(A,t,[[12.2,'qual',0.05]]);pose(A,K(t,[[11.8,{x:430,y:0,s:1.24,rx:2,ry:-6,rz:0}],[12.6,{x:-455,y:210,s:1.52,rx:3,ry:18,rz:-1.8},io]]))}
+ else if(t>=7.9&&t<12.6){play(A,t,[[7.9,'home',0.2]]);pose(A,K(t,[[7.9,{x:560,y:1150,s:1.05,rx:38,ry:-48,rz:12}],[9.3,{x:400,y:300,s:1.26,rx:8,ry:-22,rz:4},out],[11.8,{x:420,y:315,s:1.34,rx:5,ry:-13,rz:2.5},x=>x],[12.6,{x:-455,y:210,s:1.52,rx:3,ry:18,rz:-1.8},io]]))}
+ if(t>=12.6&&t<17.3){play(A,t,[[12.2,'qual',0.05]]);pose(A,K(t,[[12.6,{x:-455,y:210,s:1.52,rx:3,ry:18,rz:-1.8}],[16.7,{x:-430,y:200,s:1.64,rx:2,ry:9,rz:-1},x=>x],[17.3,{x:430,y:0,s:1.02,rx:2,ry:-30,rz:0},io]]));if(tt>16.7&&tt<23.4){const h=Math.min(tt-16.7,4.5)*(1-P(tt,22.7,.6,io)),pl=tt>=18&&tt<20.99?Math.exp(-((tt-18)%1)*7)*.022:0;A.style.transform+=` scale(${1+h*.008+pl}) rotateY(${-h*.9}deg)`}}
+ if(!back&&t>=17.3&&t<27.5||t>=17&&t<17.3&&tt>=23.3){if(tt<27)play(A,tt,[[23,'flight',.35,2.25],[25,'match',3.3,1.6],[26,'fix',1.7,1]]);else if(tt<28)play(A,tt,[[27,'mic1',.2]]);else play(A,t,[[18,'voice1',.1],[19.2,'sc1',1.5],[21.5,'det',.45],[23.2,'voice2',.1],[24.4,'sc2',1.5,1.08]]);
+  const pu=t>25.05?Math.exp(-(t-25.05)*4)*.05:0;const o=K(t,[[17,{x:430,y:0,s:1.02,rx:2,ry:-30}],[18,{x:430,y:0,s:1.1,rx:3,ry:-15},out],[19.6,{x:430,y:0,s:1.13,rx:2,ry:-12},x=>x],[21.3,{x:430,y:20,s:1.18,rx:2,ry:-9},x=>x],[22,{x:450,y:-110,s:1.4,rx:2,ry:-12}],[23.1,{x:450,y:-115,s:1.42,rx:2,ry:-10},x=>x],[23.7,{x:430,y:10,s:1.14,rx:2,ry:-9}],[26.7,{x:430,y:0,s:1.22,rx:1,ry:-3},x=>x],[27.5,{x:430,y:0,s:1.22,rx:1,ry:-3}]]);o.s+=pu;if(tt>24&&tt<29)o.y+=10*Math.sin((tt-24)*Math.PI/4)*(tt<28?1:0);pose(A,o)}
+ for(const[c,d,yy]of[[c1,0,735],[c2,.14,845]]){const k=P(t,21.75+d,.7),u=P(t,23.0+d*.5,.35,x=>x*x);c.style.opacity=cl(k*1.5)*(1-u);c.style.left='150px';c.style.top=yy+'px';c.style.transform=`translate(${(1-k)*620}px,${(1-k)*-60-u*30}px) scale(${mix(.6,1,k)})`}
+ // the recording waits for the word to land (the card shakes at the first cross), then turns green at 7
+ if(back){shot(A,'come',T0<4.75?.12:T0<7?.12+(T0-4.75)*1.249:2.93+(T0-7)*.936);pose(A,K(t,[[27.15,{x:-425,y:0,s:1.12,ry:19,rx:2}],[28.2,{x:-420,y:0,s:1.16,ry:15,rx:2},out],[32.2,{x:-410,y:0,s:1.26,ry:7,rx:1},x=>x],[32.9,{x:430,y:0,s:1.08,ry:-28,rx:2}]]))}
+ if(t>=32.5&&t<37.9){play(A,t,[[32.5,'type',.2,7.4],[34.35,'look',.72,.95]]);pose(A,K(t,[[32.5,{x:430,y:0,s:1.22,ry:-3,rx:1}],[33.5,{x:430,y:170,s:1.3,ry:-14,rx:3},out],[34.4,{x:430,y:160,s:1.32,ry:-12,rx:3},x=>x],[35.3,{x:430,y:30,s:1.18,ry:-9,rx:2}],[37.2,{x:430,y:20,s:1.24,ry:-5,rx:1},x=>x],[37.9,{x:-430,y:0,s:1.1,ry:26,rx:2}]]))}
+ if(t>=37.55&&t<44.6){if(t<40.35)play(A,t,[[37.55,'match',.1,2.5]]);else shot(A,'place',reach(t));
+  const pu=t>42.5?Math.exp(-(t-42.5)*5)*.05:0;const o=K(t,[[37.55,{x:-430,y:40,s:1.1,ry:34,rx:2}],[38.6,{x:-430,y:110,s:1.2,ry:14,rx:3},out],[40.2,{x:-430,y:110,s:1.23,ry:11,rx:3},x=>x],[41.1,{x:-420,y:40,s:1.2,ry:9,rx:2}],[42.5,{x:-410,y:40,s:1.23,ry:6,rx:1},x=>x],[43.6,{x:0,y:40,s:1.16,ry:0,rx:0}],[44.6,{x:0,y:40,s:1.16,ry:0,rx:0}]]);o.s+=pu;pose(A,o)}
+ if(t>=44.1&&t<46.2){play(A,t,[[44.1,'gal',.5]]);const o=K(t,[[44.1,{x:0,y:40,s:1.16}],[45,{x:0,y:40,s:1.2},x=>x],[46.2,{x:0,y:40,s:1.2}]]);pose(A,o)}
+ {const v=t>=44.95&&t<47.95;wh.style.visibility=v?'visible':'hidden';if(v){const k=P(t,44.95,.85,io);const s=1.2; // frame opening in the gallery screen
+   const x0=960+(-201+61)*s,y0=540+40+(-437+254)*s,w0=279*s;const X=mix(x0,0,k),Y=mix(y0,0,k),W=mix(w0,1920,k),H=mix(w0,1080,k);wh.style.left=X+'px';wh.style.top=Y+'px';wh.style.width=W+'px';wh.style.height=H+'px';
+   const z=1+.09*P(t,45.2,3,x=>x);whi.style.width=W*z+'px';whi.style.left=-(W*(z-1)/2)+'px';whi.style.top=mix(0,-90-60*P(t,45.2,3,x=>x),k)+'px';whg.style.opacity=k;wh.style.opacity=1}}
+ if(t>=47.75&&t<53.02){play(A,t,[[47.75,'jall',0]]);play(B,t,[[47.75,'scroll',5.2,.45]]);play(C,t,[[47.75,'end',.15,0],[48.3,'end',.15]]);
+  const k=P(t,47.85,1.1),k2=P(t,48.15,1.1),d=(t-48)*5,g=P(t,52.55,.45,x=>x*x*x);
+  pose(B,{x:mix(-900,-560,k2)-d,y:mix(900,330,k2)+g*900,z:-160,s:1.05,ry:24,rx:3,rz:-3,o:1});pose(C,{x:mix(900,560,k2)+d,y:mix(900,330,k2)+g*900,z:-160,s:1.05,ry:-24,rx:3,rz:3,o:1});pose(A,{x:0,y:mix(1000,322,k)+g*900,z:60,s:1.16,rx:4,ry:3*Math.sin(t*.8)})}
+ {const v=t>=53;ic.style.visibility=v?'visible':'hidden';const k=spring(cl((t-53.02)/1.1));ic.style.transform=`scale(${k}) translateY(${4*Math.sin(t*1.8)}px)`}
+ let f=0;for(const[c,d]of[[4,.45],[47.7,.35],[53,.4]])if(t>=c&&t<c+d)f=Math.max(f,1-(t-c)/d);if(t>47.4&&t<47.7)f=(t-47.4)/.3;fl.style.opacity=f*f;
+ const en=P(t,57.8,.6,x=>x);if(en>0){fl.style.background='#F7F7F9';fl.style.opacity=en}else fl.style.background='#fff';
+ // the word, from the dark into its card on the phone
+ {const v=T0<4.8;cover.style.visibility=back&&T0<4.62?'visible':'hidden';word.style.visibility=v?'visible':'hidden';if(v){const k=P(T0,.1,.75),m=P(T0,4,.6,io),r=mark.getBoundingClientRect(),q=P(T0,4.15,.35,x=>x);
+  word.style.opacity=k*(1-P(T0,4.62,.1,x=>x));word.style.filter=k<.99?`blur(${(1-k)*14}px)`:'none';word.style.letterSpacing=mix(-.042,.006,m)+'em';word.style.color=col('#FFFFFF','#8A1F1F',m);
+  word.style.transform=`translate(${mix(960,r.x+r.width/2,m)}px,${mix(450,r.y+r.height/2,m)+(1-k)*70}px) translate(-50%,-50%) scale(${mix(1+.012*T0,r.width/1071,m)})`;
+  if(back){A.style.opacity=q;bg.style.background=col('#0B0B0F','#FFE4DE',P(T0,4,.45,x=>x))}}}
+ await Promise.all(load)}
+document.fonts.load('700 50px I').then(()=>document.fonts.ready).then(()=>window.ok=1)
+</script>

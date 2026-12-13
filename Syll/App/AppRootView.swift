@@ -17,9 +17,7 @@ struct AppRootView: View {
     @State private var profilePath: [ShellPage] = []
     /// Kept across the route swap, so a session or challenge started from the Challenge Map returns to it.
     @State private var homePath: [ShellPage] = []
-    /// Set once the splash has been up for `MotionTokens.splashHold`.
-    @State private var splashHeld = false
-    /// Set once the splash is gone; it doesn't come back for the rest of the launch.
+    /// Set once the splash is over (Syllie has flown off); it doesn't come back for the rest of the launch.
     @State private var launched = false
 
     var body: some View {
@@ -31,6 +29,14 @@ struct AppRootView: View {
                 .transition(motion.routeTransition)
                 // Strings built with `String(localized:)` only update when their view is rebuilt.
                 .id(settings.language)
+            if !launched {
+                SplashView(
+                    isReady: !isLaunchLoading,
+                    onFinished: { motion.perform(MotionTokens.transition) { launched = true } }
+                )
+                .transition(.opacity)
+                .zIndex(1)
+            }
         }
         // Above every route, so a toast stays while the screen swaps underneath.
         .toastHost()
@@ -41,12 +47,6 @@ struct AppRootView: View {
         .scrollBounceBehavior(.basedOnSize)
         .preferredColorScheme(.light)
         .task { await auth.restore() }
-        .task {
-            try? await Task.sleep(for: .seconds(MotionTokens.splashHold))
-            splashHeld = true
-            endSplashIfReady(motion)
-        }
-        .onChange(of: isLaunchLoading) { _, _ in endSplashIfReady(motion) }
         .task(id: canLoadLearner) {
             if canLoadLearner { await learner.load() }
         }
@@ -70,11 +70,6 @@ struct AppRootView: View {
     /// The account is still loading, which would otherwise show the loading screen.
     private var isLaunchLoading: Bool {
         auth.phase == .launching || (canLoadLearner && learner.phase == .loading)
-    }
-
-    private func endSplashIfReady(_ motion: MotionCoordinator) {
-        guard !launched, splashHeld, !isLaunchLoading else { return }
-        motion.perform(MotionTokens.transition) { launched = true }
     }
 
     private var canLoadLearner: Bool {
@@ -122,7 +117,8 @@ struct AppRootView: View {
     @ViewBuilder
     private var screen: some View {
         if !launched {
-            SplashView()
+            // `SplashView` lies on top; the first screen isn't built until it is over.
+            Color.clear
         } else if auth.phase == .launching {
             StatusScreen(title: "Syll", isBusy: true)
         } else if auth.phase == .signedOut {

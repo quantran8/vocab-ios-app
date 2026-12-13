@@ -615,7 +615,7 @@ private struct WordReview: View {
                     ForEach(draft.examples) { example in
                         Eyebrow(text: "Example")
                         HighlightedSentence(sentence: example.text, locator: draft.locator(for: example)).font(Typography.secondary)
-                        if !example.translation.isEmpty { ExampleTranslation(text: example.translation) }
+                        ExampleTranslation(text: example.translation, sentence: example.text)
                     }
                     if canSelect {
                         TextLink(title: "Edit this meaning") { selectedID = sense.id; go(to: .edit) }

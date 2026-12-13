@@ -42,9 +42,7 @@ struct MeaningFields: View {
                 field("In context") {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text(LearnView.highlight(lemma, in: example.text))
-                        if let translation = example.translation, !translation.isEmpty {
-                            ExampleTranslation(text: translation)
-                        }
+                        ExampleTranslation(text: example.translation, sentence: example.text)
                     }
                 }
             }
@@ -491,9 +489,7 @@ struct WordDetailSheet: View {
                         HighlightedSentence(sentence: example.text, term: lemma)
                             .font(Typography.secondary)
                             .foregroundStyle(Color.ink)
-                        if let translation = example.translation, !translation.isEmpty {
-                            ExampleTranslation(text: translation)
-                        }
+                        ExampleTranslation(text: example.translation, sentence: example.text)
                     }
                 }
             }

@@ -64,6 +64,7 @@ struct IntroMotionHost: View {
             .tracking(-0.5)
             .foregroundStyle(Color.ink)
             .scaleEffect(fitScale)
+            .englishReadingOrder()
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: word))
             .accessibilityAddTraits(.isHeader)

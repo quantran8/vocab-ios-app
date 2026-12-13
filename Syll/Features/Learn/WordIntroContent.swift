@@ -86,9 +86,7 @@ struct WordIntroContent: View {
                     HighlightedSentence(sentence: word.example, term: word.term)
                         .font(Typography.body)
                         .foregroundStyle(bodyColor)
-                    if let translation = word.exampleTranslation, !translation.isEmpty {
-                        ExampleTranslation(text: translation)
-                    }
+                    ExampleTranslation(text: word.exampleTranslation, sentence: word.example)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -182,9 +180,7 @@ struct WordIntroContent: View {
                         Text(LearnView.highlight(word.term, in: word.example))
                             .font(Typography.body)
                             .foregroundStyle(bodyColor)
-                        if let translation = word.exampleTranslation, !translation.isEmpty {
-                            ExampleTranslation(text: translation)
-                        }
+                        ExampleTranslation(text: word.exampleTranslation, sentence: word.example)
                     }
                 }
             }
@@ -275,15 +271,26 @@ struct WordPronunciation: View {
     }
 }
 
-/// The example's translation; its place under the sentence marks it, so it has no icon.
+/// The example's translation; its place under the sentence marks it, so it has no icon. Nothing when there is none, or
+/// when it only repeats the sentence (meanings in English).
 struct ExampleTranslation: View {
-    let text: String
+    let text: String?
+    let sentence: String
 
     var body: some View {
-        Text(verbatim: text)
-            .font(Typography.secondary)
-            .foregroundStyle(Color.mutedInk)
-            .accessibilityLabel(Text("Translation"))
-            .accessibilityValue(Text(verbatim: text))
+        if let shown = Self.shown(text, under: sentence) {
+            Text(verbatim: shown)
+                .font(Typography.secondary)
+                .foregroundStyle(Color.mutedInk)
+                .accessibilityLabel(Text("Translation"))
+                .accessibilityValue(Text(verbatim: shown))
+        }
+    }
+
+    nonisolated static func shown(_ translation: String?, under sentence: String) -> String? {
+        guard let text = translation?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty,
+              text.caseInsensitiveCompare(sentence.trimmingCharacters(in: .whitespacesAndNewlines)) != .orderedSame
+        else { return nil }
+        return text
     }
 }

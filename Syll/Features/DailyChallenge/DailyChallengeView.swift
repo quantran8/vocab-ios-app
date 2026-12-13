@@ -589,7 +589,7 @@ private struct PuzzleResults: View {
                                 .foregroundStyle(Color.bodyInk)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        AudioPlayButton(isSpeaking: false, isAvailable: store.canSpeak) { store.hear(missed.word) }
+                        AudioPlayButton(isSpeaking: store.isSpeaking(missed.word), isAvailable: store.canSpeak) { store.hear(missed.word) }
                     }
                     .padding(Spacing.m)
                 }

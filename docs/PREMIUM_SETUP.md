@@ -38,7 +38,7 @@ Redeem codes (full admins): `POST /admin/redeem-codes {code, durationDays, maxUs
 ## Local testing
 
 1. Xcode → Product → Scheme → Edit Scheme → Run → Options → StoreKit Configuration: `Syll.storekit`.
-2. Run the local backend with `APPSTORE_ALLOW_XCODE=true`.
+2. Run the local backend with `APPSTORE_ALLOW_XCODE=true`, and set `VOCABFLOW_API_URL` to `http://127.0.0.1:3000` in the scheme (the app calls the live server by default).
 3. Buy in the simulator; `/me` should turn `premium`. The limit offer's first-year price shows only while the Xcode account is eligible for introductory offers (Debug → StoreKit → Manage Transactions → delete them to start over). Debug → StoreKit → Manage Transactions can refund or expire, but Xcode doesn't send server notifications: test renewals, expiry and refunds with Sandbox on a device.
 
 ## Sandbox (device)

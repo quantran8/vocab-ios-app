@@ -70,7 +70,8 @@ private struct CreateAccountScreen: View {
                     SignUpView(email: $email, onLogIn: { path = [.logIn] })
                         .iconOnlyBackButton()
                 case .logIn:
-                    LogInPage(isPushed: true)
+                    // Straight to the email form: Apple and Google are already on this screen and log in an existing account too.
+                    LogInEmailPage(email: $email)
                         .iconOnlyBackButton()
                 }
             }

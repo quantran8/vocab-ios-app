@@ -3813,9 +3813,9 @@ function yrInit() {
 }
 
 document.getElementById('flows').innerHTML = [
-  flow('flow-auth', 'Luồng 0 · Đăng nhập & đăng ký', 'Máy mới (cài lần đầu hoặc cài lại) mở Onboarding (Luồng 0b); đăng nhập mở từ link "Đã có tài khoản? Đăng nhập" ở màn Chào (có nút quay lại về Chào) và ở bước Tạo tài khoản (0b.8). Máy đã từng có tài khoản thì đăng xuất xong mở thẳng màn này (không có nút quay lại); tạo tài khoản mới từ đây rồi đăng nhập thì sang Onboarding. Xoá tài khoản thì máy coi như mới. Vùng sản phẩm: gọn, một hành động chính mỗi màn. Ngôn ngữ app tự theo ngôn ngữ máy (đổi trong Cài đặt), không có màn chọn ngôn ngữ.', [
+  flow('flow-auth', 'Luồng 0 · Đăng nhập & đăng ký', 'Máy mới (cài lần đầu hoặc cài lại) mở Onboarding (Luồng 0b); đăng nhập mở từ link "Đã có tài khoản? Đăng nhập" ở màn Chào (có nút quay lại về Chào); link ở bước Tạo tài khoản (0b.8) mở thẳng form email (0.1a). Máy đã từng có tài khoản thì đăng xuất xong mở thẳng màn này (không có nút quay lại); tạo tài khoản mới từ đây rồi đăng nhập thì sang Onboarding. Xoá tài khoản thì máy coi như mới. Vùng sản phẩm: gọn, một hành động chính mỗi màn. Ngôn ngữ app tự theo ngôn ngữ máy (đổi trong Cài đặt), không có màn chọn ngôn ngữ.', [
     frame('0.1', 'Đăng nhập', loginChoice({ back: true }), [
-      'Mở từ màn Chào thì có nút quay lại, về Chào; mở từ 0b.8 là trang con có nút back của iOS; sau khi đăng xuất thì không có nút quay lại.',
+      'Mở từ màn Chào thì có nút quay lại, về Chào; sau khi đăng xuất thì không có nút quay lại.',
       'Dòng điều khoản có ở 0.1, 0.3 và 0b.8 (<code>LegalConsentNote</code>), mở syll.me.',
       'Bầu trời của màn Chào (Blue 200 → 100 → 50, mây trắng tan vào nền) và Syllie thân 188pt lơ lửng. Không có các từ bay: đó là trò của riêng màn Chào.',
       '<b>Không có tiêu đề:</b> nút "Đăng nhập bằng email" đã nói đây là màn gì, và màn Chào vừa chào xong. VoiceOver vẫn đọc "Đăng nhập" khi mở màn.',
@@ -3832,7 +3832,7 @@ document.getElementById('flows').innerHTML = [
     ]),
     go('Đăng nhập bằng email'),
     frame('0.1a', 'Đăng nhập bằng email', logInEmail(false), [
-      'Trang con cùng khung với 0.3, nút quay lại của iOS. Không có Syllie: màn này chỉ để điền.',
+      'Mở từ 0.1, hoặc thẳng từ 0b.8. Trang con cùng khung với 0.3, nút quay lại của iOS. Không có Syllie: màn này chỉ để điền.',
       'Tự điền mật khẩu của iOS vẫn dùng như cũ. "Quên mật khẩu?" mở 0.5.',
     ]),
     go('Sai mật khẩu'),
@@ -3930,7 +3930,7 @@ document.getElementById('flows').innerHTML = [
     go('Học bài đầu tiên (chưa đăng nhập)'),
     frame('0b.8', 'Tạo tài khoản', obAccountV2(), [
       'Ngay sau Sẵn sàng: kế hoạch vừa hiện xong, màn này chỉ nói một lợi ích: giữ kế hoạch và tiến độ trên mọi thiết bị. Nút quay lại tròn về Sẵn sàng.',
-      '"Đăng ký bằng email" (Ink) mở 0.3; Apple và Google (chỉ logo) dưới dòng "hoặc tiếp tục với", cùng dòng điều khoản ngắn, như 0.1. "Đã có tài khoản? Đăng nhập" ghim ở đáy, mở 0.1 là trang con.',
+      '"Đăng ký bằng email" (Ink) mở 0.3; Apple và Google (chỉ logo) dưới dòng "hoặc tiếp tục với", cùng dòng điều khoản ngắn, như 0.1. "Đã có tài khoản? Đăng nhập" ghim ở đáy, mở thẳng form email (0.1a), không qua 0.1: Apple và Google đã có ở đây và đăng nhập được cả tài khoản cũ. Link "Đăng nhập" trong 0.3 khi mở từ đây cũng vậy.',
       'Có tài khoản rồi thì màn này thành trạng thái "Đang lưu kế hoạch học", lưu xong vào thẳng bài đầu tiên (đúng lời hứa của nút ở 0b.7). Lỗi: "Thử lại" + "Đăng xuất". Tài khoản đã có kế hoạch thì giữ kế hoạch đó, về Trang chủ.',
       'Thoát app ở bước này (hoặc chờ xác nhận email) thì lần mở sau quay lại đúng bước này.',
       'Scene: sổ kế hoạch có dây buộc và dải đánh dấu Sun (Blue). Nói đúng lợi ích của màn: giữ kế hoạch vừa soạn.',

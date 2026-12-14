@@ -15,10 +15,9 @@ struct AuthView: View {
 
 /// Choosing how to log in (0.1): Welcome's sky with Syllie, then the ways in. There is no title: the email button says what
 /// the screen is. The email form (`LogInEmailPage`) and creating an account (`SignUpView`) are pushed pages with the system
-/// back button. `isPushed` when the onboarding account step pushes it.
+/// back button. The onboarding account step has the other ways in itself, so it pushes `LogInEmailPage` directly.
 struct LogInPage: View {
     var onBack: (() -> Void)?
-    var isPushed = false
 
     @Environment(AuthStore.self) private var auth
     @State private var isEnteringEmail = false
@@ -45,7 +44,7 @@ struct LogInPage: View {
         // Laid out on the whole screen with the window's insets: the stack's safe area changes for a few frames as the
         // screen opens (room for the hidden navigation bar), and the page would jump with it.
         .ignoresSafeArea()
-        .toolbar(isPushed ? .visible : .hidden, for: .navigationBar)
+        .toolbar(.hidden, for: .navigationBar)
         .toolbarBackground(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $isEnteringEmail) {
             LogInEmailPage(email: $email)

@@ -289,23 +289,53 @@ extension TierKey {
     }
 }
 
-/// Avatar keys come from the server's allowlist; unknown keys still draw something.
-enum AvatarStyle {
-    private static let palette: [(String, Color, String)] = [
-        ("syllie_sunny", .reward, "sun.max.fill"),
-        ("syllie_sleepy", .selectedSurface, "moon.zzz.fill"),
-        ("syllie_curious", .successSurface, "magnifyingglass"),
-        ("syllie_brave", .errorSurface, "shield.fill"),
-        ("syllie_calm", .selectedSurface, "leaf.fill"),
-        ("syllie_cheerful", .reward, "face.smiling.inverse"),
-        ("syllie_thinker", .neutralSurface, "lightbulb.fill"),
-        ("syllie_explorer", .successSurface, "map.fill"),
-        ("syllie_reader", .selectedSurface, "book.fill"),
-        ("syllie_artist", .errorSurface, "paintpalette.fill"),
-        ("syllie_sporty", .successSurface, "figure.run"),
-        ("syllie_starry", .reward, "star.fill"),
+/// The background of an avatar, behind the public name's first letter (`AvatarView`).
+/// Drawn by `design/avatars/gen.py`; the raw value is the asset's name in `Avatars`.
+enum AvatarPattern: String, CaseIterable {
+    case arc, half, wave, steps, ring, leaf, bands, lens, disc, peak, scallop, columns
+    case sunrise, hills, weave, diamond, orbit, sash, sunburst, tide, arch, corners, sparkles, dunes
+
+    /// Keys come from the server's allowlist. The first twelve kept the names of the art they replaced.
+    /// Nil for a key this build doesn't know: the letter then sits on a plain background.
+    init?(key: String) {
+        guard let pattern = Self.byKey[key] else { return nil }
+        self = pattern
+    }
+
+    static let byKey: [String: AvatarPattern] = [
+        "syllie_sunny": .arc,
+        "syllie_sleepy": .half,
+        "syllie_curious": .wave,
+        "syllie_brave": .steps,
+        "syllie_calm": .ring,
+        "syllie_cheerful": .leaf,
+        "syllie_thinker": .bands,
+        "syllie_explorer": .lens,
+        "syllie_reader": .disc,
+        "syllie_artist": .peak,
+        "syllie_sporty": .scallop,
+        "syllie_starry": .columns,
+        "pattern_sunrise": .sunrise,
+        "pattern_hills": .hills,
+        "pattern_weave": .weave,
+        "pattern_diamond": .diamond,
+        "pattern_orbit": .orbit,
+        "pattern_sash": .sash,
+        "pattern_sunburst": .sunburst,
+        "pattern_tide": .tide,
+        "pattern_arch": .arch,
+        "pattern_corners": .corners,
+        "pattern_sparkles": .sparkles,
+        "pattern_dunes": .dunes,
     ]
 
-    static func background(_ key: String) -> Color { palette.first { $0.0 == key }?.1 ?? .neutralSurface }
-    static func symbol(_ key: String) -> String { palette.first { $0.0 == key }?.2 ?? "person.fill" }
+    var assetName: String { "Avatars/\(rawValue)" }
+
+    /// White on the dark patterns, ink on the light ones.
+    var letterColor: Color {
+        switch self {
+        case .arc, .wave, .ring, .lens, .peak, .weave, .orbit, .tide, .corners, .dunes: .white
+        default: .ink950
+        }
+    }
 }

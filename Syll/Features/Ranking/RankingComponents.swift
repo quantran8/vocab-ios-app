@@ -1,37 +1,32 @@
 import SwiftUI
 
-/// A learner's chosen avatar from the server allowlist. Stand-in art until the Syllie set is drawn.
-/// Without a key it shows `initial` (Blue 100 / Blue 700), as the redesign draws avatars.
+/// A learner's avatar: the first letter of their public name on the pattern they chose.
+/// A missing or unknown key shows the letter on plain Blue 100.
 struct AvatarView: View {
     let key: String
     var size: CGFloat = Spacing.iconBadge
     /// Nil draws a circle.
     var cornerRadius: CGFloat? = nil
-    /// Shown when there is no avatar key yet.
-    var initial: String? = nil
+    /// The name whose first letter is shown.
+    let name: String
 
     var body: some View {
         let shape = cornerRadius.map { AnyShape(RoundedRectangle(cornerRadius: $0, style: .continuous)) } ?? AnyShape(Circle())
-        Group {
-            if key.isEmpty, let initial, !initial.isEmpty {
-                shape
-                    .fill(Color.blue100)
-                    .overlay(
-                        Text(verbatim: initial.prefix(1).uppercased())
-                            .font(.system(size: size * 0.4, weight: .heavy))
-                            .foregroundStyle(Color.blue700)
-                    )
+        let pattern = AvatarPattern(key: key)
+        ZStack {
+            if let pattern {
+                Image(pattern.assetName)
+                    .resizable()
             } else {
-                shape
-                    .fill(AvatarStyle.background(key))
-                    .overlay(
-                        Image(systemName: AvatarStyle.symbol(key))
-                            .font(.system(size: size * 0.4, weight: .bold))
-                            .foregroundStyle(Color.ink)
-                    )
+                Color.blue100
             }
+            Text(verbatim: name.prefix(1).uppercased())
+                // Fixed to the avatar's size: the pattern keeps exactly this much room clear behind the letter.
+                .font(.system(size: size * 0.46, weight: .heavy))
+                .foregroundStyle(pattern?.letterColor ?? .blue700)
         }
         .frame(width: size, height: size)
+        .clipShape(shape)
         .accessibilityHidden(true)
     }
 }

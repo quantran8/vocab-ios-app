@@ -406,7 +406,7 @@ struct LeaderboardRowView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(width: Spacing.l + Spacing.xxs)
-                AvatarView(key: row.avatarKey, size: Spacing.iconBadge, initial: row.username)
+                AvatarView(key: row.avatarKey, size: Spacing.iconBadge, name: row.username)
                 HStack(spacing: Spacing.xxs) {
                     Text(verbatim: row.username)
                         .font(Typography.body.weight(.semibold))
@@ -552,7 +552,7 @@ struct RankingIntroSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if let profile = learner.profile, let username = profile.username {
                     HStack(spacing: Spacing.s) {
-                        AvatarView(key: profile.avatarKey ?? "", size: Spacing.fieldHeight, initial: username)
+                        AvatarView(key: profile.avatarKey ?? "", size: Spacing.fieldHeight, name: username)
                         Text(verbatim: username)
                             .font(Typography.emphasis)
                             .foregroundStyle(Color.ink)

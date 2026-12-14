@@ -135,7 +135,12 @@ struct ProfileView: View {
     private var identity: some View {
         if let username = learner.profile?.username {
             HStack(spacing: Spacing.m) {
-                AvatarView(key: learner.profile?.avatarKey ?? "", size: Self.avatarSize, cornerRadius: Radii.card, initial: username)
+                // Same action as "Edit", so VoiceOver only needs the link.
+                Button { isEditingPublicProfile = true } label: {
+                    AvatarView(key: learner.profile?.avatarKey ?? "", size: Self.avatarSize, cornerRadius: Radii.card, name: username)
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .accessibilityHidden(true)
                 nameText(Text(verbatim: username))
                 Spacer(minLength: Spacing.s)
                 editLink("Edit name and avatar") { isEditingPublicProfile = true }
@@ -151,7 +156,7 @@ struct ProfileView: View {
     private var placeholderIdentity: some View {
         let name = String(localized: "Learner", bundle: .appLanguage)
         return HStack(spacing: Spacing.m) {
-            AvatarView(key: "", size: Self.avatarSize, cornerRadius: Radii.card, initial: name)
+            AvatarView(key: "", size: Self.avatarSize, cornerRadius: Radii.card, name: name)
             nameText(Text(verbatim: name))
         }
     }

@@ -44,23 +44,26 @@ struct EditPublicProfileSheet: View {
                     .padding(.top, Spacing.xs)
                 avatarGrid
 
-                if let error {
-                    Text(verbatim: error)
-                        .font(Typography.secondary)
-                        .foregroundStyle(Color.errorInk)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                PrimaryButton(title: "Save", isEnabled: canSave, action: save)
-                    .padding(.top, Spacing.xs)
-                if isSaving {
-                    ProgressView().frame(maxWidth: .infinity)
-                }
             }
             .padding(.horizontal, Spacing.screenGutter)
             .padding(.top, Spacing.l)
             .padding(.bottom, Spacing.l)
         }
         .scrollDismissesKeyboard(.interactively)
+        // Pinned: six rows of avatars would push it off the screen.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            PinnedActionBar {
+                VStack(spacing: Spacing.s) {
+                    if let error {
+                        Text(verbatim: error)
+                            .font(Typography.secondary)
+                            .foregroundStyle(Color.errorInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    PrimaryButton(title: isSaving ? "Saving…" : "Save", isEnabled: canSave, action: save)
+                }
+            }
+        }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Color.canvas)
@@ -72,6 +75,8 @@ struct EditPublicProfileSheet: View {
     }
 
     private var canonicalName: String { username.trimmingCharacters(in: .whitespaces).lowercased() }
+    /// The avatars show the letter of the name being typed.
+    private var avatarName: String { canonicalName.isEmpty ? learner.profile?.username ?? "" : canonicalName }
     private var nameChanged: Bool { canonicalName != learner.profile?.username }
     private var nameLocked: Bool { learner.profile?.usernameChangeAvailableAt != nil }
 
@@ -103,7 +108,7 @@ struct EditPublicProfileSheet: View {
                 Button {
                     avatarKey = key
                 } label: {
-                    AvatarView(key: key, size: 56)
+                    AvatarView(key: key, size: 56, name: avatarName)
                         .padding(Spacing.xxs)
                         .overlay(
                             Circle().strokeBorder(Color.interactive, lineWidth: 3).opacity(key == avatarKey ? 1 : 0)

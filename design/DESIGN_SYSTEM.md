@@ -308,6 +308,17 @@ Màn mới mặc định không có Syllie. Muốn thêm thì phải trả lời
 
 **Sản xuất:** vẽ trong Figma, xuất PDF vector (Preserve Vector Data) vào `Assets.xcassets`. Spot vẽ riêng, đơn giản hơn, không thu nhỏ từ Scene. Illustration là trang trí, ẩn với VoiceOver; nghĩa nằm ở tiêu đề và dòng phụ bên dưới.
 
+### 4.8 Ảnh đại diện
+
+Chữ đầu của tên công khai trên một trong 24 nền hoạ tiết do người học chọn (`AvatarView`, `AvatarPattern`; hình sinh từ `design/avatars/gen.py`, xem `design/avatars/index.html`).
+
+- **Không dùng Syllie** (cậu ấy là giọng của app, không phải người học), không con vật hay nhân vật dễ thương (trẻ con), không upload ảnh (ảnh công khai thì phải kiểm duyệt).
+- **Vùng sau chữ luôn là một màu trơn:** không đường viền nào của hoạ tiết đi vào vùng 44 × 34 (trên khung 96) và vòng tròn bán kính 24 ở giữa. Hoạ tiết chỉ nằm quanh viền.
+- Hai màu mỗi nền, lấy từ các ramp của app, trừ Grape (chỉ Premium). Chữ trắng trên nền tối, Ink 950 trên nền sáng, tương phản từ 4,5:1 với cả hai màu.
+- Chữ ExtraBold bằng 0,46 cạnh ảnh, không phóng theo cỡ chữ hệ thống; là chữ thật của app, không nằm trong file hình.
+- Tròn 40pt trên bảng xếp hạng, 56pt trong lưới chọn (4 cột); vuông bo 20 cỡ 64pt ở Hồ sơ. Key lạ hoặc thiếu: chữ Blue 700 trên Blue 100.
+- Trang trí, ẩn với VoiceOver; tên luôn đứng cạnh.
+
 ---
 
 ## 5. Thành phần
@@ -631,7 +642,7 @@ Rời buổi học: nút ✕ mở sheet có Syllie, nút Ink "Tiếp tục luy�
   - **Trống:** người học mới → một card giải thích thay cả trang; kỳ trống khi đã có lịch sử → vốn từ vẫn hiện, cột là gạch, Từ mới và Hoạt động mỗi phần một dòng nhẹ, không số 0 to, không nút học.
 - **Báo lỗi nội dung** (sheet vừa nội dung): tiêu đề "Báo lỗi nội dung", từ hoặc câu hỏi bên dưới, "Bạn thấy vấn đề gì?" là một card các lý do với dấu tick tròn (chọn một, không chọn sẵn), ô "Chi tiết bổ sung (không bắt buộc)" (bắt buộc với Vấn đề khác, tối đa 500 ký tự), nút Ink "Gửi báo cáo"; không có nút "Hủy" (✕ ở đầu sheet là lối ra, mờ khi đang gửi). Gửi xong: đóng sheet, toast "Đã gửi báo cáo. Cảm ơn bạn!", bài học giữ nguyên. Lỗi hiện dưới ô, giữ nháp. "Đáp án của tôi đáng lẽ được chấp nhận" chỉ có sau khi đáp án bị chấm sai.
 - **Luyện tập ngẫu nhiên:** các nguồn từ nằm thẳng trên màn (không sheet), một card với dấu tick tròn, mặc định Tất cả từ đã học. Chọn một Collection thì Topic mở ra ngay dưới dòng đó, trong cùng card, kèm nhãn "Chủ đề · 2/6".
-- **Hồ sơ:** Tier, LP và tiến độ lên Tier kế gộp trong một card dưới tên.
+- **Hồ sơ:** Tier, LP và tiến độ lên Tier kế gộp trong một card dưới tên. Chạm ảnh đại diện hay "Sửa" mở cùng sheet tên và ảnh.
   - Lịch học: "Mỗi buổi học · Khoảng 10 phút" (Theo thời gian) hoặc "· 10 từ mới" (Theo số từ); "Từ ôn / buổi" và "Tự cân bằng ôn và từ mới" chỉ ở Theo số từ. Toggle "Học thêm nghĩa mới" (lưu ngay, ⓘ) ở cả hai.
   - Sheet Sửa lịch học: segmented "Theo thời gian / Theo số từ" (không trộn "Tự động" vào hàng số). Theo thời gian: ba ô 5 / 10 / 15 phút. Theo số từ: stepper từ mới mỗi buổi, rồi "Từ ôn / buổi". Không có toggle "Học thêm nghĩa mới" trong sheet: như "Luyện nói", nó chỉ là dòng Toggle trên card Hồ sơ, lưu ngay.
   - Các sheet Trình độ / Trọng tâm / Lịch học: "Lưu thay đổi" thành "Đang lưu…" (không vuốt đóng được) cho tới khi có kết quả. Thành công: sheet đóng, toast thành công (5.8). Lỗi: sheet ở lại, lỗi Coral ngay trên nút, giữ nguyên những gì đã chọn.

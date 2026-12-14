@@ -1585,13 +1585,33 @@ function profileUpgradeCard() {
   </div>`;
 }
 /* gallery: the puzzle collection's preview (10.19, not in the app yet). */
+/* Avatar: the name's first letter on a pattern (DESIGN_SYSTEM 4.8; art from design/avatars/gen.py). */
+const AVATARS = 'arc half wave steps ring leaf bands lens disc peak scallop columns sunrise hills weave diamond orbit sash sunburst tide arch corners sparkles dunes'.split(' ');
+const AVATAR_LIGHT_LETTER = 'arc wave ring lens peak weave orbit tide corners dunes'.split(' ');
+const avatar = (pattern, name, size = 40, radius = '50%') => `<span class="relative grid place-items-center shrink-0 overflow-hidden" style="width:${size}px;height:${size}px;border-radius:${radius}"><img src="../avatars/${pattern}.svg" alt="" class="absolute inset-0 w-full h-full"><b class="relative leading-none font-extrabold" style="font-size:${size * .46}px;color:${AVATAR_LIGHT_LETTER.includes(pattern) ? '#fff' : '#131217'}">${name[0].toUpperCase()}</b></span>`;
+
+function editPublicProfile() {
+  return sheetOver(blankUnder, `
+    <div class="flex items-center justify-end px-6 pt-3"><span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="flex-1 overflow-hidden px-6">
+      <h2 class="h-sheet mt-2">Hồ sơ công khai</h2>
+      <p class="mt-2 text-[14px] text-ink-500 leading-snug">Chỉ hiện trên bảng xếp hạng nếu bạn tham gia. Email của bạn không bao giờ được hiển thị.</p>
+      <div class="mt-4 font-bold mb-2">Tên</div>
+      <div class="h-[52px] rounded-[14px] border-2 border-ink-200 px-4 flex items-center">quan.tran</div>
+      <div class="mt-2 text-[13px] text-ink-500 leading-snug">3–20 ký tự gồm chữ, số, “_” hoặc “.”, bắt đầu bằng chữ cái.</div>
+      <div class="mt-6 font-bold mb-2">Ảnh đại diện</div>
+      <div class="grid grid-cols-4 gap-3 justify-items-center">${AVATARS.map((p, i) => `<span class="p-1 rounded-full" style="box-shadow:inset 0 0 0 3px ${i ? 'transparent' : '#3E68DB'}">${avatar(p, 'quan.tran', 56)}</span>`).join('')}</div>
+    </div>
+    <div class="shrink-0 px-6 pt-4 bg-white" style="padding-bottom:40px"><button class="btn btn-ink w-full">Lưu</button></div>`);
+}
+
 function profile(plan = 'free', gallery = '') {
   const premium = plan === 'premium';
   return `${status()}
   <div class="flex-1 overflow-hidden px-6">
     <div class="flex items-center justify-between pt-6"><h1 class="h-display">Hồ sơ</h1><span class="w-11 h-11 grid place-items-center text-ink-950">${ic('gear', 'w-6 h-6')}</span></div>
     <div class="mt-6 flex items-center gap-4">
-      <span class="w-16 h-16 rounded-[20px] bg-blue-100 text-blue-700 grid place-items-center text-[26px] font-extrabold">Q</span>
+      ${avatar('arc', 'quan.tran', 64, '20px')}
       <div class="flex-1 min-w-0 text-[20px] font-extrabold tracking-tight">quan.tran</div>
       <span class="link">Sửa</span>
     </div>
@@ -1677,7 +1697,7 @@ function deleteAccount() {
 }
 
 function ranking() {
-  const rows = [[1, 'linh.ng', 'L', 2840, true, false, 7], [2, 'minh_k', 'M', 2610, false, false, 5], [3, 'thao.vu', 'T', 2395, false, false, 6], [11, 'an.pham', 'A', 1290, false, false, 2], [12, 'quan.tran', 'Q', 1240, false, true, 4], [13, 'huy.do', 'H', 1185, false, false, 0]];
+  const rows = [[1, 'linh.ng', 'sunrise', 2840, true, false, 7], [2, 'minh_k', 'orbit', 2610, false, false, 5], [3, 'thao.vu', 'leaf', 2395, false, false, 6], [11, 'an.pham', 'sparkles', 1290, false, false, 2], [12, 'quan.tran', 'arc', 1240, false, true, 4], [13, 'huy.do', 'weave', 1185, false, false, 0]];
   return `${status()}
   <div class="flex-1 overflow-hidden px-6">
     <h1 class="h-display pt-6">Xếp hạng tuần</h1>
@@ -1687,11 +1707,11 @@ function ranking() {
       <div class="p-4 border-l-[1.5px] border-ink-100"><div class="flex items-center gap-1 text-[28px] font-extrabold tracking-tight">${ic('zap', 'w-6 h-6 text-sun-500', true)}1.240</div><div class="text-[13px] text-ink-500 font-semibold flex items-center gap-1">LP tuần này ${ic('info', 'w-3.5 h-3.5')}</div></div>
     </div>
     <div class="mt-6 seg"><span class="on">Tất cả</span><span>Quanh tôi</span></div>
-    <div class="mt-4 card overflow-hidden">${rows.map(([n, name, ini, lp, top, me, tier], i) => `
+    <div class="mt-4 card overflow-hidden">${rows.map(([n, name, pattern, lp, top, me, tier], i) => `
       ${i === 3 ? '<div class="h-8 grid place-items-center text-ink-300 border-t-[1.5px] border-ink-100">···</div>' : ''}
       <div class="flex items-center gap-3 px-4 h-[60px] ${i ? 'border-t-[1.5px] border-ink-100' : ''} ${me ? 'bg-blue-50' : ''}">
         <span class="w-7 text-center font-extrabold ${top ? 'text-sun-600' : 'text-ink-400'}">${n}</span>
-        <span class="w-10 h-10 rounded-full ${me ? 'bg-blue-100 text-blue-700' : 'bg-ink-100 text-ink-700'} grid place-items-center font-bold">${ini}</span>
+        ${avatar(pattern, name)}
         <span class="flex-1 min-w-0 flex items-center gap-1"><span class="font-semibold truncate">${name}</span>${tier ? ILLO.tier(tier, 24) : ''}</span>${me ? '<span class="pill bg-blue-500 text-white">Bạn</span>' : ''}
         <span class="font-bold tabular-nums text-[15px]">${lp.toLocaleString('vi-VN')} LP</span>
       </div>`).join('')}</div>
@@ -4332,7 +4352,14 @@ document.getElementById('flows').innerHTML = [
       'Nút cài đặt là nút của thanh điều hướng iOS (vòng kính trên iOS 26), không phải nút tròn Ink 100.',
       'Lịch học: dòng "Mỗi buổi học · Khoảng 10 phút" (Tự động) hoặc "Mỗi buổi học · 10 từ mới" (Tự chọn) thay "Từ mới / ngày" (sai đơn vị: số đó là mỗi buổi). "Từ ôn / buổi" chỉ hiện ở Tự chọn. Toggle mới "Học thêm nghĩa mới" (<code>expandKnownWords</code>, mặc định bật, lưu ngay), ⓘ mở popover "Mỗi buổi thêm tối đa 3 nghĩa khác của những từ bạn đã nhớ chắc."',
       '"Tự cân bằng ôn và từ mới", nút giảm từ mới tạm thời và màn Review Load Choice chỉ có ở Tự chọn: ở Tự động server đã cân bằng theo thời lượng (override trả 409). Đây là Hồ sơ của người học Tự động nên không có dòng đó.',
+      'Ảnh đại diện 64pt: chữ đầu của tên trên nền hoạ tiết (§4.8). Chạm ảnh hay "Sửa" đều mở 4.1b.',
     ], 1260),
+    go('Chạm ảnh hoặc Sửa'),
+    frame('4.1b', 'Sửa tên và ảnh đại diện', editPublicProfile(), [
+      '24 nền, 4 cột, ô 56pt; ô đang chọn có vòng Blue 500. Chữ trên mọi ô đổi ngay theo tên đang gõ.',
+      'Nút Lưu ghim đáy; đang lưu thì thành "Đang lưu…", lỗi hiện ngay trên nút và giữ nguyên những gì đã chọn.',
+      'Danh sách nền do server gửi: khi 12 nền mới chưa bật thì chỉ có ba hàng đầu.',
+    ], 1000),
     go('Lịch học · Sửa'),
     frame('4.2', 'Sửa lịch học · theo thời gian', editRoutine('auto'), [
       'Toggle, segmented control và DatePicker (dạng compact) giữ nguyên bản iOS. Ô thời lượng, stepper số từ và ô chọn ngày là thành phần riêng của Syll.',
@@ -4465,7 +4492,7 @@ document.getElementById('flows').innerHTML = [
   ]),
 
   flow('flow-ranking', 'Luồng 5 · Xếp hạng', 'Một màn chính; báo cáo người chơi chuyển từ nhấn giữ sang nút ⋯ (chưa vẽ).', [
-    frame('5.1', 'Xếp hạng tuần', ranking(), ['Segmented control gốc của iOS.', 'Top 1 số hạng màu Sun; dòng của bạn nền Blue 50.', 'Chưa có báo cáo người chơi: dòng không có nút ⋯.', 'Huy hiệu Tier trọn đời 24pt ngay sau tên; người chưa có Tier thì không có huy hiệu.']),
+    frame('5.1', 'Xếp hạng tuần', ranking(), ['Ảnh đại diện 40pt: chữ đầu của tên trên nền người học chọn (§4.8).', 'Segmented control gốc của iOS.', 'Top 1 số hạng màu Sun; dòng của bạn nền Blue 50.', 'Chưa có báo cáo người chơi: dòng không có nút ⋯.', 'Huy hiệu Tier trọn đời 24pt ngay sau tên; người chưa có Tier thì không có huy hiệu.']),
     frame('5.2', 'Xếp hạng · chưa tham gia', rankingEmpty(), [
       'Scene E6: bục ba bậc còn trống (Sun); nút Ink "Tham gia bảng xếp hạng".',
       'S8 trong thẻ Tier: khiên trống chưa khắc (tier-0), "Chưa có Tier". Có Tier: huy hiệu của Tier đó (DESIGN_SYSTEM 4.7).',

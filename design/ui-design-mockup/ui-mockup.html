@@ -60,6 +60,10 @@ tailwind.config = {
 .syl-rive { display: block; width: 120px; height: 120px; margin: 0 auto; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .cel-pop { animation: none; } }
 /* T7b scoring: a light sweep over the Ink 300 word while the recording is scored. Reduce Motion: the word stays Ink 300. */
+/* 0b.2 title: letters spring up one by one as the screen appears. */
+@keyframes wtIn { 0% { opacity: 0; transform: translateY(26px) scale(.6); } 55% { opacity: 1; transform: translateY(-5px) scale(1.06); } 100% { opacity: 1; transform: none; } }
+.wt span { display: inline-block; white-space: pre; transform-origin: 50% 100%; animation: wtIn .55s cubic-bezier(.3,.7,.4,1) calc(.4s + var(--i) * .035s) both; }
+@media (prefers-reduced-motion: reduce) { .wt span { animation: none; } }
 @keyframes scoreSweep { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 .score-sweep { color: transparent; background: linear-gradient(90deg, #C8C8D0 35%, #F7F7F9 50%, #C8C8D0 65%); background-size: 250% 100%;
   -webkit-background-clip: text; background-clip: text; animation: scoreSweep 1.3s linear infinite; }
@@ -979,6 +983,7 @@ async function mountCelebrations() {
   const canvases = [...document.querySelectorAll('canvas.cel-rive, canvas.syl-rive')];
   if (!canvases.length || !window.rive) return;
   const buffer = rivBuffer = await syllieRiv();
+  mountWelcome(buffer);
   const restart = el => {
     el.closest('.frame').querySelectorAll('.cel-pop, .cel-drop').forEach(n => { n.style.animationName = 'none'; void n.offsetWidth; n.style.animationName = ''; });
     playCel(el);
@@ -1332,20 +1337,35 @@ function postcard({ week = '23–29/11', stamps = ['T2', 'T4'], goal = 3, size =
     ${reached ? postmark : ''}
   </div>`;
 }
-/* Home's journey block: this week's stamp card leads; new words are one line under it. The growth chart lives on the
-   journey page, where it has axes and a period to compare. */
-function journeyCard() {
-  const number = 'text-[26px] font-extrabold tracking-tight tabular-nums leading-none';
-  const label = 'mt-2 text-[13px] font-semibold text-ink-500';
-  return `<div class="card">
-    <div class="p-4"><div class="${number}">+24</div><div class="${label}">Từ mới tuần này</div>
-      <p class="mt-3 text-[15px] leading-snug line-clamp-2"><span class="font-semibold text-ink-800">resilient, meticulous, ambiguous</span> <span class="text-ink-500">và 21 từ khác</span></p></div>
+/* Home's journey block (1.1; its data cases are 1.1e). The growth chart lives on the journey page (7.1). */
+/* Study days and their stamps lead, new words follow. The stamps always stay on one row: they shrink from 56pt once the
+   goal is 5 or more. The postmark sits in the header's trailing corner, so it never takes room from the stamps. */
+function journeyCard({ week = '23–29/11', days = ['T2', 'T4'], goal = 3, newWords = '24', names = 'resilient, meticulous, ambiguous', more = '21' } = {}) {
+  const slots = Math.max(goal, days.length), gap = 8;
+  const size = Math.min(56, Math.floor((306 - gap * (slots - 1)) / slots));
+  const mark = postmark.replace('width="98" height="76"', 'width="80" height="62"').replace('top-6 right-3', 'top-3 right-3');
+  return `<div class="card relative">
+    <div class="p-4">
+      <div class="text-[12px] font-bold tracking-[1.2px] uppercase text-ink-500">Tuần này · ${week}</div>
+      <div class="mt-2 flex items-baseline gap-2"><span class="text-[26px] font-extrabold tracking-tight tabular-nums leading-none">${days.length}/${goal}</span><span class="text-[15px] font-semibold text-ink-600">ngày học</span></div>
+      <div class="mt-4 flex" style="gap:${gap}px">${Array.from({ length: slots }, (_, i) => i < days.length ? stamp(days[i], i >= goal, size) : emptySlot(size)).join('')}</div>
+      ${days.length >= goal ? mark : ''}
+    </div>
     <div class="p-4 border-t-[1.5px] border-ink-100">
-      <div class="flex items-start"><div class="flex-1"><div class="${number}">2/3</div><div class="${label}">Ngày học tuần này</div></div>
-        <span class="text-[12px] font-bold tracking-[1.2px] uppercase text-ink-400">23–29/11</span></div>
-      <div class="mt-3 flex flex-wrap gap-2">${['T2', 'T4'].map(d => stamp(d)).join('')}${emptySlot()}</div>
+      <div class="text-[17px] font-bold tabular-nums">${newWords === '0' ? 'Chưa có từ mới' : `+${newWords} từ mới`}</div>
+      ${names ? `<p class="mt-1 text-[15px] leading-snug text-ink-500 line-clamp-2">${names}${more ? ` và ${more} từ khác` : ''}</p>` : ''}
     </div>
   </div>`;
+}
+function journeyCardCases() {
+  const all = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  return `<div class="flex-1 px-6 pt-8 pb-8">${[
+    ['Giữa tuần (như 1.1)', journeyCard()],
+    ['Đầu tuần, chưa học ngày nào', journeyCard({ days: [], newWords: '0', names: '', more: '' })],
+    ['Đủ mục tiêu', journeyCard({ days: ['T2', 'T4', 'T6'] })],
+    ['Vượt mục tiêu', journeyCard({ days: all.slice(0, 5), newWords: '1.284', more: '1.281' })],
+    ['Mục tiêu 7 ngày, đủ cả tuần, từ dài', journeyCard({ days: all, goal: 7, newWords: '140', names: 'telecommunications, environmentally friendly, misunderstanding', more: '137' })],
+  ].map(([t, c], i) => `<div class="${i ? 'mt-8' : ''}"><div class="mb-3 text-[13px] font-semibold text-ink-500">${t}</div>${c}</div>`).join('')}</div>`;
 }
 
 /* `noWeak`: no word needs practice, so the Weak Words tile says so and its button is disabled. */
@@ -2619,14 +2639,32 @@ const obHeader = step => `<div class="flex items-center gap-4 px-6 pt-2 h-12"><s
 const obTitle = (t, sub) => `<h1 class="text-[28px] font-extrabold tracking-[-0.8px] leading-[1.15] mt-6">${t}</h1>${sub ? `<p class="mt-2 text-[15px] text-ink-600 leading-snug">${sub}</p>` : ''}`;
 const obAction = (label, enabled = true, cls = 'btn-ink') => `<div class="px-6 pt-4 pb-safe">${enabled ? `<button class="btn ${cls}">${label}</button>` : disabledBtn(label)}</div>`;
 
-function obWelcome() {
-  return `${status()}
-  <div class="flex-1 flex flex-col items-center justify-center px-8 text-center -mt-6">
-    <img src="${SYLLIE}" alt="" class="w-40">
-    <h1 class="mt-8 h-display">Chào bạn, mình là Syllie</h1>
-    <p class="mt-3 text-[17px] text-ink-600 leading-snug">Trả lời bốn câu hỏi ngắn, mình sẽ soạn bài học mỗi ngày vừa sức với bạn.</p>
-  </div><div class="px-6 pt-3"><button class="btn btn-ink">Bắt đầu</button>${legalNote('mt-3')}</div>
+/* 0b.2 Welcome: the `Welcome` artboard of syllie.riv. Only the meanings are drawn here, as images, like the app does. */
+const welcomeLetters = lines => { let i = 0; return lines.map(l => [...l.normalize('NFC')].map(c => `<span style="--i:${i++}">${c}</span>`).join('')).join('<br>'); };
+const obWelcome = () => `<div class="relative shrink-0 overflow-hidden" style="height:590px;background:linear-gradient(#BACCF6,#DCE6FB 48%,#EEF3FD)">
+    <div class="absolute inset-x-0 top-0 z-10">${status()}</div><canvas class="wel-rive block" width="1170" height="1770" style="width:390px;height:590px"></canvas></div>
+  <h1 class="flex-1 flex items-center justify-center px-6 text-center h-display"><span class="wt" aria-label="Chào mừng đến với Syll">${welcomeLetters(['Chào mừng', 'đến với Syll'])}</span></h1>
+  <div class="px-6"><button class="btn btn-ink">Bắt đầu</button></div>
   <div class="pt-4 pb-safe text-center text-[15px] text-ink-600">Đã có tài khoản? <span class="link">Đăng nhập</span></div>`;
+async function mountWelcome(buffer) {
+  const png = text => new Promise(done => {
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 420; c.height = 66;
+    x.font = '600 48px -apple-system, system-ui'; x.fillStyle = '#DCE6FB'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 210, 33, 420);
+    c.toBlob(async b => done(new Uint8Array(await b.arrayBuffer())));
+  });
+  document.querySelectorAll('canvas.wel-rive').forEach(el => {
+    const r = new rive.Rive({
+      buffer: buffer.slice(0), canvas: el, artboard: 'Welcome', stateMachines: 'Welcome', autoplay: true, autoBind: true,
+      layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
+      onLoad: async () => {
+        const vm = r.viewModelInstance;
+        for (const [key, text] of [['bounceMeaning', 'nhún nhảy'], ['hideMeaning', 'trốn'], ['sleepMeaning', 'ngủ']]) {
+          const image = await rive.decodeImage(await png(text)); vm.image(key).value = image; image.unref();
+        }
+      },
+    });
+    el._rive = r;
+  });
 }
 
 /* Account step after Ready: the plan was shown before any account exists; creating one keeps it (backend FRONTEND_FLOW §3.1). */
@@ -3779,10 +3817,16 @@ document.getElementById('flows').innerHTML = [
   ]),
   flow('flow-onboarding', 'Luồng 0b · Onboarding', 'Màn đầu tiên trên máy mới, chạy <b>trước</b> khi có tài khoản: Chào → Bộ từ → <b>Trình độ</b> (bộ theo trình độ, có thể qua bài kiểm tra) hoặc <b>Chủ đề</b> (bộ theo chủ đề) → Lịch học → Sẵn sàng → Tạo tài khoản → bài đầu tiên. Thứ tự này và nhãn loại bộ chưa có trong app (app: Trình độ → Bộ từ → Chủ đề). Lựa chọn giữ trên máy, chỉ gửi lên server khi đã có tài khoản (backend FRONTEND_FLOW §3.1). Sẵn sàng đứng trước Tạo tài khoản: người học thấy kế hoạch của mình rồi mới được hỏi tạo tài khoản để giữ nó. Tài khoản đã đăng nhập mà chưa onboard thì bỏ qua bước Tạo tài khoản. Vùng sản phẩm, riêng bài kiểm tra trình độ là vùng luyện tập vì người học đang trả lời. Mỗi màn một câu hỏi, một hành động chính.', [
     frame('0b.2', 'Chào', obWelcome(), [
-      'Syllie thay hình ô chữ F·L·O·W và câu "Make words stick" (tên cũ "Flow" không còn là thương hiệu).',
-      'Một câu nói rõ việc sắp làm và lợi ích: bốn câu hỏi → bài học vừa sức. Nút "Bắt đầu".',
-      'Ngay dưới nút là dòng đồng ý ngầm (dùng app là đồng ý Điều khoản và Chính sách quyền riêng tư), như 0.1.',
-      'Dưới nút là link "Đã có tài khoản? Đăng nhập" (như link ở đáy màn đăng nhập), mở 0.1. Ẩn khi đã đăng nhập.',
+      '<b>Câu duy nhất là lời chào, không phải khẩu hiệu:</b> người mở tới đây đã tải app, không cần thuyết phục nữa. Đây là lời của app, không phải của Syllie: cậu ấy đang mải chơi, không nhìn người xem để mà chào.',
+      '<b>Cả màn chỉ có một câu, một nút, một link.</b> Hình chiếm khoảng hai phần ba màn và tự nói app làm gì.',
+      '<b>Chữ nói gì, Syllie chơi đúng trò đó.</b> Các từ trôi lơ lửng quanh cậu ấy; tấm chữ là đồ chơi, hành động chính là nghĩa của từ. Từ đang chơi sáng Blue và hiện nghĩa, 20 từ nền màu pastel (Blue, Green, Coral, Sun bậc 100) ở ba cỡ: gần (18, đậm, đung đưa rộng), giữa (14–15), xa (10–11, nhạt, đung đưa hẹp). <b>Mọi từ theo một luật chuyển động</b>, kể cả ba từ để chơi: bồng bềnh quanh chỗ của mình như bóng bay; không từ nào trôi ngang màn. Syllie đứng trên từ nào thì bồng bềnh theo từ đó, và khi cậu ấy đáp xuống thì các từ gần đó nảy lên; ở màn này màu không mang nghĩa đúng/sai, và không dùng Grape (chỉ Premium).',
+      '<b>Mở màn là đang trốn:</b> ở splash Syllie vừa bay khỏi màn; sang đây chỉ thấy tấm "hide" sáng xanh, rung nhẹ, khoảng 1,4 giây sau cậu ấy mới ló mắt nhìn người xem, thụp xuống rồi ló ra bên hông. <b>sleep:</b> nhảy lên nằm, mắt díp dần rồi ngủ, trượt khỏi tấm chữ và rơi trúng "bounce". <b>bounce:</b> nhún ba lần, lần sau cao hơn lần trước, mặt vui suốt (mắt ngắn lại như mood <code>happy</code>, thân lắc lư), rồi bị hất văng lên, mắt mở to, rơi ra sau "hide": vòng lặp 13,4 giây.',
+      '<b>Nền là bầu trời</b> (Syllie là đám mây): chuyển sắc Blue 200 → 100 → 50, hai quầng sáng trắng mềm không viền, và biển mây trắng ở đáy tan thẳng vào phần tiêu đề, không có đường ranh. Phía trên không có cụm mây nào: mây phẳng viền cứng cạnh Syllie trông thô, và cậu ấy là đám mây duy nhất có hình khối. Quầng sáng và biển mây cũng lững lờ chậm như các từ. Màu trời là code (phủ hết mọi cỡ máy), mây nằm trong Rive.',
+      'Artboard <code>Welcome</code> của <code>syllie.riv</code>. Chữ tiếng Anh nằm trong Rive; ba dòng nghĩa là ảnh do app vẽ theo ngôn ngữ hiển thị (view model <code>bounceMeaning</code>, <code>hideMeaning</code>, <code>sleepMeaning</code>).',
+      'Không có dòng phụ: chạm Bắt đầu là thấy câu hỏi đầu tiên. Không có dòng điều khoản: chưa có tài khoản nào được tạo ở đây; dòng đó ở Tạo tài khoản (0b.8) và Đăng nhập (0.1).',
+      '<b>Dòng chào xuất hiện:</b> từng chữ bật lên lần lượt khi vào màn (khoảng một giây), rồi đứng yên. Tiếng Ả Rập và Hindi hiện theo từng từ vì chữ nối liền nhau. Giảm chuyển động: đứng yên.',
+      '"Đã có tài khoản? <b>Đăng nhập</b>" mở thẳng 0.1, luôn hiện. Đang đăng nhập dở bằng tài khoản chưa xong onboarding thì đăng xuất tài khoản đó rồi mở 0.1, để ai vào nhầm tài khoản vẫn quay lại được.',
+      'VoiceOver bỏ qua phần hình. Giảm chuyển động (<code>still</code>): một khung đứng yên, Syllie ló ra sau "hide". Màn thấp: phần hình co lại trước.',
     ]),
     go('Bắt đầu'),
     frame('0b.4', 'Bộ từ', obCollection(), [
@@ -3873,9 +3917,10 @@ document.getElementById('flows').innerHTML = [
       'Màn này không có tiêu đề lớn (ngoại lệ có chủ đích: "Hôm nay" sẽ lặp với "Bài học hôm nay"). VoiceOver lấy nhãn "Bài học hôm nay" làm header.',
       'Bỏ dòng ngày tháng và "Đã xong 7/20"; tab bar giữ bản iOS (tint màu Blue).',
       'Khối "Hành trình của bạn" ở cuối, sau Đang học: chỉ là lịch sử. Lối vào là link "Xem chi tiết" bên phải tiêu đề, cùng mẫu với "Đổi" của Đang học; cả card cũng bấm được và mở 7.1. Card không có dấu ›: link ở tiêu đề đã là hành động.',
-      'Thẻ tuần (postcard) là phần chính của khối, mỗi tuần một thẻ. Số ô tem = số ngày học người học đã chọn (<code>weeklySessionGoal</code>), không phải 7 ngày, nên ngày nghỉ theo kế hoạch không bao giờ trông như bị bỏ lỡ và thẻ không giống streak. Mỗi <b>ngày</b> có học (<code>week.activeDays</code>) đóng một tem Blue 500, tem ghi thứ của ngày đó (dữ liệu tích cực, không phải lịch); ô chưa có tem viền đứt Ink 200. Đếm ngày chứ không đếm buổi: Daily tách hai buổi không được tính đôi.',
-      'Hai số chính cùng cỡ, cùng kiểu nhãn: "+24 Từ mới tuần này" (số từ, không phải nghĩa, học lần đầu trong tuần) ở trên, kèm một dòng các từ vừa học gần nhất: tối đa 3 lemma (Semibold Ink 800, nối bằng dấu phẩy) rồi "và 21 từ khác" (Ink 500), tối đa 2 dòng; chỉ để đọc, không bấm. Dùng chữ thay vì chip để từ dài không làm vỡ dòng. Tuần chưa có từ mới: "0" và không có dòng này. Dữ liệu: <code>week.recentWords</code> (tối đa 3 <code>{wordId, lemma}</code>, mới nhất trước), "21 từ khác" = <code>week.newWords</code> − số từ đã nêu; "2/3 Ngày học tuần này" ở dưới, với các tem ngay bên dưới nó trong cùng một khối (không kẻ chia), vì tem chính là 2/3 đó. Ngày của tuần ở góc phải dòng này. Không có sparkline: một đường cộng dồn không trục chỉ lặp lại con số, và đầu tuần chỉ là một chấm. Biểu đồ nằm ở 7.1, có trục và kỳ so sánh.',
-      'Đủ mục tiêu: dấu bưu điện Green "ĐÃ ĐẠT" (hai vòng, dải ngang mang chữ, nhành lá, vạch sóng về phía tem) đóng cạnh tem, không đè lên tem. Vượt mục tiêu: tem thêm màu Green, số thật (4/3), không thêm áp lực. Tem đặt thẳng. Thẻ chỉ đọc là "2 trên 3 ngày học tuần này, đã học Thứ Hai, Thứ Tư".',
+      'Card đọc từ trên xuống: <b>"Tuần này · 23–29/11"</b> (nói thời gian cho cả card) → <b>"2/3 ngày học"</b> (số lớn duy nhất, nhãn cùng dòng) → tem → đường kẻ → <b>"+24 từ mới"</b> (cỡ nhỏ hơn) và tên các từ. Ngày học đứng trước vì gắn với mục tiêu tuần, và khối Đang học ngay phía trên đã đếm từ. Các trường hợp: 1.1e.',
+      'Số ô tem = số ngày học người học đã chọn (<code>weeklySessionGoal</code>), không phải 7 ngày, nên ngày nghỉ theo kế hoạch không bao giờ trông như bị bỏ lỡ và thẻ không giống streak. Mỗi <b>ngày</b> có học (<code>week.activeDays</code>) đóng một tem ghi thứ của ngày đó; ô chưa có tem là chỗ dán răng cưa Ink 100. Tem luôn một hàng, tối đa 56pt, nhiều ô thì thu nhỏ. Đếm ngày chứ không đếm buổi: Daily tách hai buổi không được tính đôi.',
+      '"+24 từ mới": số từ (không phải nghĩa) học lần đầu trong tuần. Dưới là tối đa 3 lemma gần nhất rồi "và 21 từ khác", cùng màu Ink 500, tối đa 2 dòng; chỉ để đọc. Dùng chữ thay vì chip để từ dài không làm vỡ dòng. Tuần chưa có từ mới: "Chưa có từ mới" và không có dòng này. Dữ liệu: <code>week.recentWords</code> (tối đa 3 <code>{wordId, lemma}</code>, mới nhất trước), "21 từ khác" = <code>week.newWords</code> − số từ đã nêu. Không có sparkline: biểu đồ nằm ở 7.1, có trục và kỳ so sánh.',
+      'Đủ mục tiêu: dấu bưu điện Green "ĐÃ ĐẠT" (hai vòng, dải ngang mang chữ, nhành lá, vạch sóng) ở góc trên bên phải card, ngang dòng số, không chiếm chỗ của tem. Vượt mục tiêu: tem thêm màu Green, số thật (4/3), không thêm áp lực. Tem đặt thẳng. Thẻ chỉ đọc là "2 trên 3 ngày học tuần này, đã học Thứ Hai, Thứ Tư".',
       'Chưa học bao giờ: card chỉ có "Hành trình bắt đầu từ một từ" / "Hoàn thành buổi học đầu tiên để bắt đầu." kèm ›, vẫn mở trang Hành trình (7.2). Đang tải: khung xám. Lỗi: một dòng "Chưa tải được hành trình · Thử lại", không hiện số 0 giả, không chặn Bài học hôm nay. Có dữ liệu cũ mà tải lại lỗi: giữ card, thêm "Chưa cập nhật".',
     ], 1380),
     frame('1.1b', 'Trang chủ · Bài học hôm nay, các trường hợp dữ liệu', lessonCardV4Cases(), [
@@ -3895,6 +3940,14 @@ document.getElementById('flows').innerHTML = [
       'Chân card có <b>tối đa một dòng</b>: đã học hôm nay và có từ yếu thì là dòng từ yếu; ngược lại là dòng "Còn N từ khác chờ ôn" của 1.1 (đúng ngưỡng cũ). Chưa học hôm nay thì không bao giờ có dòng từ yếu: việc đầu tiên trong ngày luôn là bài học.',
       '<b>Đang học:</b> tối đa 3 hàng (mức hoặc chủ đề), rồi "Xem tất cả (N) ⌄" mở tại chỗ, "Thu gọn" để về 3 (xem 1.1).',
     ], 1460),
+    frame('1.1e', 'Trang chủ · card Hành trình, các trường hợp dữ liệu', journeyCardCases(), [
+      '<b>Ngày học lên trước, từ mới xuống sau.</b> Tem là phần có hình và gắn với mục tiêu tuần nên dẫn card; khối Đang học ngay phía trên cũng vừa đếm từ, mở đầu bằng một số từ nữa là lặp.',
+      '<b>"Tuần này · 23–29/11" là dòng đầu của cả card</b>, vì nó đúng cho cả hai khối. Hai nhãn bỏ chữ "tuần này".',
+      '<b>Số và nhãn nằm cùng một dòng.</b> Chỉ "2/3" cỡ 26; "+24 từ mới" cỡ 17.',
+      '<b>Tem luôn một hàng:</b> tối đa 56pt, các ô chia đều chiều ngang nên từ 5 ô trở lên thì thu nhỏ (7 ô khoảng 36pt), không bao giờ xuống hàng.',
+      'Dấu "ĐÃ ĐẠT" ở góc trên bên phải, ngang dòng số, cùng một chỗ với mọi mục tiêu; không chiếm chỗ của tem.',
+      'Tuần chưa có từ mới: "Chưa có từ mới", không có dòng từ. Chưa học bao giờ, đang tải, lỗi: xem 1.1.',
+    ], 1660),
     frame('1.1d', 'Trang chủ · card Bài học hôm nay khi đã học, các trường hợp', lessonCardV5Cases(), [
       'Chưa học hôm nay: không đổi gì so với 1.1.',
       'Không có từ yếu: chân card là dòng chờ ôn khi vượt ngưỡng, không thì không có chân card.',

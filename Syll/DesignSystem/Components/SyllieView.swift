@@ -141,11 +141,13 @@ private final class SylliePlayer: ObservableObject {
 @MainActor
 enum SyllieFile {
     private static var loading: Task<RiveRuntime.File, Error>?
+    private static var worker: Worker?
 
     static func shared() async throws -> RiveRuntime.File {
         if let loading { return try await loading.value }
         let task = Task { @MainActor in
             let worker = try await Worker()
+            Self.worker = worker
             return try await RiveRuntime.File(source: .local("syllie", .main), worker: worker)
         }
         loading = task
@@ -155,6 +157,12 @@ enum SyllieFile {
             loading = nil
             throw error
         }
+    }
+
+    /// An image for one of the file's view model properties; it must come from the worker that loaded the file.
+    static func decodeImage(from data: Data) async throws -> RiveRuntime.Image? {
+        _ = try await shared()
+        return try await worker?.decodeImage(from: data)
     }
 }
 

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Home's journey block, after "Learning" (design/ui-design-mockup/ui-mockup.html, 1.1): this week's new words and study days,
-/// the days drawn as a stamp card. History only. "See details" (and the whole card) opens `LearningJourneyView`.
+/// Home's journey block, after "Learning" (design/ui-design-mockup/ui-mockup.html, 1.1): this week's study days as a
+/// stamp card, then its new words. History only. "See details" (and the whole card) opens `LearningJourneyView`.
 /// A failed load shows a retry line and never zeros (backend FRONTEND_FLOW §17).
 struct LearningJourneyCard: View {
     let onOpen: () -> Void
@@ -24,9 +24,9 @@ struct LearningJourneyCard: View {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 0) {
                     if summary.hasHistory {
-                        NewWordsBlock(week: summary.week)
-                        CardDivider()
                         StudyDaysBlock(week: summary.week)
+                        CardDivider()
+                        NewWordsBlock(week: summary.week)
                     } else {
                         empty
                     }
@@ -78,17 +78,20 @@ struct LearningJourneyCard: View {
 
     private var skeleton: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                figureSkeleton
-                SkeletonLine(font: Typography.secondary)
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    SkeletonLine(font: Typography.eyebrow, width: 152)
+                    SkeletonLine(font: Typography.screenTitle.weight(.heavy), width: 112)
+                }
+                StampRow {
+                    ForEach(0..<3, id: \.self) { _ in EmptyStampSlot() }
+                }
             }
             .padding(Spacing.m)
             CardDivider()
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                figureSkeleton
-                HStack(spacing: Spacing.s) {
-                    ForEach(0..<3, id: \.self) { _ in EmptyStampSlot(width: 56) }
-                }
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                SkeletonLine(font: Typography.emphasis, width: 96)
+                SkeletonLine(font: Typography.secondary)
             }
             .padding(Spacing.m)
         }
@@ -97,85 +100,60 @@ struct LearningJourneyCard: View {
         .cardSurface()
         .skeletonAccessibility()
     }
-
-    private var figureSkeleton: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            SkeletonLine(font: Typography.screenTitle.weight(.heavy), width: 56)
-            SkeletonLine(font: Typography.micro, width: 136)
-        }
-    }
 }
 
-/// The count and caption shared by both blocks, so they read as peers.
-private struct JourneyFigure: View {
-    let value: String
-    let caption: LocalizedStringKey
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(verbatim: value)
-                .font(Typography.screenTitle.weight(.heavy).monospacedDigit())
-                .foregroundStyle(Color.ink)
-            Text(caption)
-                .font(Typography.micro.weight(.semibold))
-                .foregroundStyle(Color.mutedInk)
-        }
-    }
-}
-
-/// "+24 · New words this week", then the newest words by name so the number says what it is made of.
-private struct NewWordsBlock: View {
-    let week: LearningJourney.Week
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            JourneyFigure(value: "+\(week.newWords.formatted(.number.locale(AppLanguage.active.locale)))", caption: "New words this week")
-            if let names {
-                names
-                    .font(Typography.secondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(Spacing.m)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// "resilient, meticulous, ambiguous and 21 more"; nil in a week without new words.
-    private var names: Text? {
-        guard let words = week.recentWords, !words.isEmpty else { return nil }
-        let list = words.map(\.lemma).formatted(.list(type: .and, width: .narrow).locale(AppLanguage.active.locale))
-        let named = Text(verbatim: list).fontWeight(.semibold).foregroundColor(Color.ink800)
-        guard week.otherNewWords > 0 else { return named }
-        return Text("\(named) and \(week.otherNewWords) more").foregroundColor(Color.mutedInk)
-    }
-}
-
-/// "2/3 · Study days this week" with its stamps right under it: the stamps are that count.
+/// The week (it dates the whole card), "2/3 study days", and the stamps that are that count.
 private struct StudyDaysBlock: View {
     let week: LearningJourney.Week
+    private static let postmarkScale: CGFloat = 0.82
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            HStack(alignment: .top) {
-                JourneyFigure(value: count, caption: "Study days this week")
-                Spacer(minLength: Spacing.s)
-                Text(verbatim: JourneyDate.weekRange(start: week.startDate, endExclusive: week.endDateExclusive))
-                    .font(Typography.micro.weight(.bold))
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                (Text("This week") + Text(verbatim: " · \(dates)"))
+                    .font(Typography.eyebrow)
                     .tracking(Typography.eyebrowTracking)
-                    .foregroundStyle(Color.ink400)
+                    .textCase(.uppercase)
+                    .foregroundStyle(Color.mutedInk)
+                figure
             }
+            .padding(.trailing, week.goalReached ? Postmark.size.width * Self.postmarkScale : 0)
             StampCard(week: week)
         }
         .padding(Spacing.m)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .topTrailing) {
+            if week.goalReached {
+                Postmark()
+                    .scaleEffect(Self.postmarkScale)
+                    .frame(width: Postmark.size.width * Self.postmarkScale, height: Postmark.size.height * Self.postmarkScale)
+                    .padding(Spacing.s)
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
     }
 
-    private var count: String {
-        week.weeklySessionGoal.map { "\(week.activeDays)/\($0)" } ?? "\(week.activeDays)"
+    private var dates: String {
+        JourneyDate.weekRange(start: week.startDate, endExclusive: week.endDateExclusive)
+    }
+
+    @ViewBuilder
+    private var figure: some View {
+        if let goal = week.weeklySessionGoal {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                Text(verbatim: "\(week.activeDays)/\(goal)")
+                    .font(Typography.screenTitle.weight(.heavy).monospacedDigit())
+                    .foregroundStyle(Color.ink)
+                Text("study days")
+                    .font(Typography.secondary.weight(.semibold))
+                    .foregroundStyle(Color.mutedInk)
+            }
+        } else {
+            Text("\(week.activeDays) study days")
+                .font(Typography.screenTitle.weight(.heavy).monospacedDigit())
+                .foregroundStyle(Color.ink)
+        }
     }
 
     private var label: Text {
@@ -188,32 +166,73 @@ private struct StudyDaysBlock: View {
     }
 }
 
-/// One stamp per day learned in as many slots as the goal: never the seven weekdays, so a planned day off is never
-/// a miss. Stamps past the goal are green; a postmark is struck once the goal is met.
-struct StampCard: View {
+/// "+24 new words", then the newest words by name so the number says what it is made of.
+private struct NewWordsBlock: View {
     let week: LearningJourney.Week
-    var stampWidth: CGFloat = 56
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            (week.newWords > 0 ? Text("+\(week.newWords) new words") : Text("No new words yet"))
+                .font(Typography.emphasis.monospacedDigit())
+                .foregroundStyle(Color.ink)
+            if let names {
+                names
+                    .font(Typography.secondary)
+                    .foregroundStyle(Color.mutedInk)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .padding(Spacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// "resilient, meticulous, ambiguous and 21 more"; nil in a week without new words.
+    private var names: Text? {
+        guard let words = week.recentWords, !words.isEmpty else { return nil }
+        let list = words.map(\.lemma).formatted(.list(type: .and, width: .narrow).locale(AppLanguage.active.locale))
+        let named = Text(verbatim: list)
+        guard week.otherNewWords > 0 else { return named }
+        return Text("\(named) and \(week.otherNewWords) more")
+    }
+}
+
+/// One stamp per day learned in as many slots as the goal: never the seven weekdays, so a planned day off is never
+/// a miss. Stamps past the goal are green.
+private struct StampCard: View {
+    let week: LearningJourney.Week
 
     var body: some View {
         let studied = week.studiedDays
         let goal = week.weeklySessionGoal ?? studied.count
-        let slots = max(goal, studied.count)
-        HStack(alignment: .top, spacing: 0) {
-            WrapLayout(spacing: Spacing.s) {
-                ForEach(0..<slots, id: \.self) { index in
-                    if index < studied.count {
-                        StampView(label: JourneyDate.stampLabel(studied[index].date), isBonus: index >= goal, width: stampWidth)
-                    } else {
-                        EmptyStampSlot(width: stampWidth)
-                    }
+        StampRow {
+            ForEach(0..<max(goal, studied.count), id: \.self) { index in
+                if index < studied.count {
+                    StampView(label: JourneyDate.stampLabel(studied[index].date), isBonus: index >= goal)
+                } else {
+                    EmptyStampSlot()
                 }
             }
-            Spacer(minLength: 0)
-            if week.goalReached {
-                Postmark()
-                    .padding(.top, -Spacing.xl)
-            }
         }
+    }
+}
+
+/// Always one row: stamps share the width equally, up to their design size.
+private struct StampRow<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        HStack(spacing: Spacing.xs) { content }
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private extension View {
+    func stampFrame() -> some View {
+        aspectRatio(StampShape.designSize, contentMode: .fit)
+            .frame(maxWidth: StampShape.designSize.width)
     }
 }
 
@@ -222,12 +241,18 @@ struct StampCard: View {
 private struct StampView: View {
     let label: String
     let isBonus: Bool
-    let width: CGFloat
 
     var body: some View {
+        GeometryReader { proxy in
+            drawing(unit: proxy.size.width / StampShape.designSize.width)
+        }
+        .stampFrame()
+        .accessibilityHidden(true)
+    }
+
+    private func drawing(unit: CGFloat) -> some View {
         let paper: Color = isBonus ? .green200 : .blue200
-        let unit = width / StampShape.designSize.width
-        ZStack(alignment: .bottom) {
+        return ZStack(alignment: .bottom) {
             StampShape().fill(paper)
             Rectangle()
                 .fill(isBonus ? Color.green700 : Color.blue700)
@@ -242,19 +267,15 @@ private struct StampView: View {
                 .frame(height: 16 * unit)
                 .padding(.bottom, 7 * unit)
         }
-        .frame(width: width, height: StampShape.height(width: width))
-        .accessibilityHidden(true)
     }
 }
 
 /// A day still to come: the stamp's own outline, pale, as printed on the stamp book's page (`stampbook`).
 private struct EmptyStampSlot: View {
-    let width: CGFloat
-
     var body: some View {
         StampShape()
             .fill(Color.ink100)
-            .frame(width: width, height: StampShape.height(width: width))
+            .stampFrame()
             .accessibilityHidden(true)
     }
 }
@@ -262,10 +283,6 @@ private struct EmptyStampSlot: View {
 /// One closed outline with half-round holes bitten out. Teeth are equally wide and each corner is a whole tooth.
 private struct StampShape: Shape {
     static let designSize = CGSize(width: 56, height: 66)
-
-    static func height(width: CGFloat) -> CGFloat {
-        (width * designSize.height / designSize.width).rounded()
-    }
 
     func path(in rect: CGRect) -> Path {
         let radius = rect.width * 0.045
@@ -323,6 +340,7 @@ struct Postmark: View {
     var textInk: Color = .green700
     var accessibilityText: Text = Text("Weekly goal reached")
     private static let ring: CGFloat = 76
+    static let size = CGSize(width: ring + 22, height: ring)
 
     var body: some View {
         ZStack(alignment: .trailing) {
@@ -349,7 +367,7 @@ struct Postmark: View {
             .foregroundStyle(textInk)
             .frame(width: Self.ring, height: Self.ring)
         }
-        .frame(width: Self.ring + 22, height: Self.ring)
+        .frame(width: Self.size.width, height: Self.size.height)
         .rotationEffect(.degrees(-12))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
@@ -390,57 +408,5 @@ private struct PostmarkWaves: Shape {
             }
         }
         return path
-    }
-}
-
-/// Lays children out left to right, wrapping to a new row when one doesn't fit.
-struct WrapLayout: Layout {
-    var spacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
-        let rowWidths: [CGFloat] = rows.map { row in
-            let tiles: CGFloat = row.map(\.size.width).reduce(0, +)
-            return tiles + spacing * CGFloat(max(row.count - 1, 0))
-        }
-        let rowHeights: [CGFloat] = rows.map { row in row.map(\.size.height).max() ?? 0 }
-        let width: CGFloat = rowWidths.max() ?? 0
-        let height: CGFloat = rowHeights.reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
-        return CGSize(width: width, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var y = bounds.minY
-        for row in arrange(width: bounds.width, subviews: subviews) {
-            var x = bounds.minX
-            let rowHeight = row.map(\.size.height).max() ?? 0
-            for item in row {
-                item.subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(item.size))
-                x += item.size.width + spacing
-            }
-            y += rowHeight + spacing
-        }
-    }
-
-    private struct Item {
-        let subview: LayoutSubview
-        let size: CGSize
-    }
-
-    private func arrange(width: CGFloat, subviews: Subviews) -> [[Item]] {
-        var rows: [[Item]] = [[]]
-        var rowWidth: CGFloat = 0
-        for subview in subviews {
-            let size = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
-            let needed = rows[rows.count - 1].isEmpty ? size.width : rowWidth + spacing + size.width
-            if needed > width, !rows[rows.count - 1].isEmpty {
-                rows.append([Item(subview: subview, size: size)])
-                rowWidth = size.width
-            } else {
-                rows[rows.count - 1].append(Item(subview: subview, size: size))
-                rowWidth = needed
-            }
-        }
-        return rows
     }
 }

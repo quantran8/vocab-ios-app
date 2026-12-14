@@ -26,7 +26,8 @@ struct AppRootView: View {
             Color.canvas.ignoresSafeArea()
             screen
                 .id(route)
-                .transition(motion.routeTransition)
+                // Welcome's sky reaches the top edge, where the slide of `routeTransition` would show as a jump.
+                .transition(route == .onboarding ? .opacity : motion.routeTransition)
                 // Strings built with `String(localized:)` only update when their view is rebuilt.
                 .id(settings.language)
             if !launched {

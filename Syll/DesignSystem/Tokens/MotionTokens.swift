@@ -69,6 +69,10 @@ enum MotionTokens {
     static let introChunkStagger: Double = 0.22
     static let introChunkHold: Double = 0.45
 
+    // Onboarding's greeting (visual only; seconds)
+    static let welcomeTitleDelay: Double = 0.4
+    static let welcomeTitleStagger: Double = 0.035
+
     // Word tiles of a part's opening screen (visual only — "Start" works from the first frame)
     static let partTile = Animation.spring(response: 0.36, dampingFraction: 0.74)
     static let partTileStagger: Double = 0.06

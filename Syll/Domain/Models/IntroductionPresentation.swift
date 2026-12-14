@@ -9,7 +9,7 @@ enum IntroductionTemplateID: String, Codable, CaseIterable, Identifiable {
 
 struct IntroductionPresentation: Codable, Equatable {
     let templateID: IntroductionTemplateID
-    /// Curated orthographic groups for `chunkMerge` only — visual spelling chunks, not syllables.
+    /// Spelling groups for `chunkMerge` only: curated in the demo content, the word's syllables in a live session.
     var introChunks: [String]?
 
     static let fallbackTemplate: IntroductionTemplateID = .swipeReveal

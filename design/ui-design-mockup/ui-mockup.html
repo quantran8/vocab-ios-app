@@ -39,7 +39,7 @@ tailwind.config = {
 @keyframes tileIn { 0% { transform: translateY(8px) scale(.85); opacity: 0; } 70% { transform: translateY(-1px) scale(1.03); opacity: 1; } 100% { transform: none; opacity: 1; } }
 .tile-in { animation: tileIn .4s cubic-bezier(.3,.7,.4,1) both; }
 @media (prefers-reduced-motion: reduce) { .tile-in { animation: none; } }
-/* 1.10: the word's letters rise one by one (the app picks one of five recipes per word; this is Letter Cascade). */
+/* 1.10: the word's letters rise one by one (the app picks one of six recipes per word; this is Letter Cascade). */
 @keyframes letterIn { from { transform: translateY(26px); opacity: 0; } to { transform: none; opacity: 1; } }
 .letter-in { display: inline-block; animation: letterIn .38s cubic-bezier(.2,.8,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .letter-in { animation: none; } }
@@ -3952,7 +3952,7 @@ document.getElementById('flows').innerHTML = [
     frame('1.10', 'Thẻ từ mới', wordIntro(false, {}), [
       replay,
       '<b>Không có pill mức CEFR</b> trên thẻ học, ở mọi bộ: trình độ đã thấy qua tiến độ theo mức trên card Đang học (1.1), thẻ giống nhau ở mọi bộ, và "B2" không giúp nhớ nghĩa. Mức của nghĩa ở Chi tiết từ (2.2). Đặc tả: docs/scope-and-level-proposal.md 3.4.',
-      'Chuyển động: chỉ từ lớn, theo một trong năm kiểu hiện chữ (ở đây là chữ trồi lên lần lượt), mỗi từ luôn một kiểu. Nghĩa, ví dụ và nút đứng yên để đọc được ngay. Reduce Motion: hiện ngay.',
+      'Chuyển động: chỉ từ lớn, theo một trong sáu kiểu hiện chữ (ở đây là chữ trồi lên lần lượt), mỗi từ luôn một kiểu. Kiểu ghép âm tiết chỉ dành cho từ có từ hai âm tiết. Nghĩa, ví dụ và nút đứng yên để đọc được ngay. Reduce Motion: hiện ngay.',
       'Nhãn "Từ mới" (eyebrow, Blue 700) trên nghĩa. Hai loại thẻ đều có nhãn ở cùng một chỗ, để người học không phải suy ra "không có nhãn nghĩa là từ mới".',
     ]),
     go('Làm hết bài từ mới'),

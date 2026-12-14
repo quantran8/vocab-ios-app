@@ -159,6 +159,8 @@ struct LearnCard: Decodable, Equatable {
     var meaningId: String? = nil
     /// Nil from an older backend: a new word.
     var newItemKind: NewItemKind? = nil
+    /// The spelling cut into syllables, for the word's intro motion. Nil when the backend has none.
+    var syllables: [String]? = nil
 
     var isExpansion: Bool { newItemKind == .expansion }
 }

@@ -170,11 +170,12 @@ final class PlanDecodingTests: XCTestCase {
     }
 
     func testDecodesLearnCardPartOfSpeech() throws {
-        let json = #"{"word":"clarify","meaning":"làm rõ","partOfSpeech":"verb","wordId":"w","meaningId":"m"}"#
+        let json = #"{"word":"clarify","meaning":"làm rõ","partOfSpeech":"verb","wordId":"w","meaningId":"m","syllables":["clar","i","fy"]}"#
         let card = try APIClient.decoder.decode(LearnCard.self, from: Data(json.utf8))
         XCTAssertEqual(card.partOfSpeech, "verb")
         XCTAssertEqual(card.wordId, "w")
         XCTAssertEqual(card.meaningId, "m")
+        XCTAssertEqual(card.syllables, ["clar", "i", "fy"])
     }
 
     func testPartOfSpeechLabel() {

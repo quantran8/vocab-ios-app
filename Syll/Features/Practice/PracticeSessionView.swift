@@ -295,7 +295,8 @@ private struct LearnCardStep: View {
             exampleTranslation: card.examples?.first?.translation,
             definitionEN: card.definition,
             ipa: card.ipa,
-            partsOfSpeech: card.partOfSpeech.map { [$0] } ?? []
+            partsOfSpeech: card.partOfSpeech.map { [$0] } ?? [],
+            syllables: card.syllables ?? []
         )
         ScrollView {
             VStack(spacing: 0) {

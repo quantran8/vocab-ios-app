@@ -32,6 +32,30 @@ final class IntroductionPresentationTests: XCTestCase {
         XCTAssertNotEqual(word.introPresentation.introChunks, word.syllables)
     }
 
+    private func liveWord(_ term: String, syllables: [String]) -> VocabularyItem {
+        VocabularyItem(id: term, term: term, meaningVi: "", example: "", syllables: syllables)
+    }
+
+    func testLiveWordsWithSyllablesCanDrawChunkMerge() {
+        let words = [
+            ["clar", "i", "fy"], ["re", "ceive"], ["im", "prove"], ["bor", "row"], ["gath", "er"], ["ex", "pen", "sive"],
+            ["con", "sid", "er"], ["hap", "py"], ["win", "dow"], ["gar", "den"], ["pa", "per"], ["mu", "sic"],
+            ["sum", "mer"], ["yel", "low"], ["doc", "tor"], ["trav", "el"], ["sim", "ple"], ["an", "swer"],
+        ].map { liveWord($0.joined(), syllables: $0) }
+        let merged = words.filter { $0.introPresentation.templateID == .chunkMerge }
+        XCTAssertFalse(merged.isEmpty)
+        XCTAssertLessThan(merged.count, words.count)
+        for word in words {
+            let isMerge = word.introPresentation.templateID == .chunkMerge
+            XCTAssertEqual(word.introPresentation.introChunks, isMerge ? word.syllables : nil)
+        }
+        for word in merged {
+            for unusable in [[], [word.term], ["x"] + word.syllables] {
+                XCTAssertNotEqual(liveWord(word.term, syllables: unusable).introPresentation.templateID, .chunkMerge)
+            }
+        }
+    }
+
     func testChunkValidation() {
         XCTAssertTrue(IntroductionPresentation.areValidChunks(["im", "prove"], for: "improve"))
         XCTAssertFalse(IntroductionPresentation.areValidChunks(nil, for: "improve"))

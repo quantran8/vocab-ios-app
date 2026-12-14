@@ -84,7 +84,12 @@ struct IntroMotionHost: View {
         case .letterWave: LetterWaveView(word: word)
         case .swipeReveal: SwipeRevealView(word: word)
         case .flipLetters: FlipLettersView(word: word)
-        case .chunkMerge: ChunkMergeView(chunks: presentation.introChunks ?? [word])
+        case .chunkMerge:
+            ChunkMergeView(
+                chunks: presentation.introChunks ?? [word],
+                wordWidth: naturalWidth,
+                maxWidth: availableWidth / fitScale
+            )
         }
     }
 

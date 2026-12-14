@@ -41,11 +41,14 @@ struct VocabularyItem: Codable, Identifiable, Equatable {
 
     /// Content-authored intro recipe. Words without one get a recipe picked from the spelling,
     /// so words vary but a given word always opens the same way (String.hashValue is seeded per launch).
+    /// Chunk Merge joins the syllables, so it is in the draw only for a word that has at least two.
     var introPresentation: IntroductionPresentation {
         if let intro { return intro.resolved(for: term) }
-        let pool = IntroductionTemplateID.allCases.filter { $0 != .chunkMerge }
+        let canMerge = syllables.count > 1 && IntroductionPresentation.areValidChunks(syllables, for: term)
+        let pool = IntroductionTemplateID.allCases.filter { $0 != .chunkMerge || canMerge }
         let pick = term.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0x7fffffff }
-        return IntroductionPresentation(templateID: pool[pick % pool.count])
+        let templateID = pool[pick % pool.count]
+        return IntroductionPresentation(templateID: templateID, introChunks: templateID == .chunkMerge ? syllables : nil)
     }
 }
 

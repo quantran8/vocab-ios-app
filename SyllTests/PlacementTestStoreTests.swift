@@ -76,6 +76,18 @@ final class PlacementTestStoreTests: XCTestCase {
         XCTAssertEqual(store.stage, .loadFailed(APIError.transport.userMessage))
     }
 
+    func testRetryingAFailedLoadInOnboardingStaysOnThePublicRoute() async {
+        api.placementQuestions = .failure(.transport)
+        let store = makeStore()
+        await store.start(savesLevel: false).value
+        api.placementQuestions = .success(level(.a1))
+        await store.retryLoad().value
+        XCTAssertEqual(store.stage, .answering)
+        XCTAssertEqual(api.publicPlacementCalls, 2)
+        await answer(store, [false, false])
+        XCTAssertTrue(api.levelUpdates.isEmpty)
+    }
+
     func testCannotConfirmWithoutAChoice() async {
         let store = await startedStore()
         await store.confirmAnswer()

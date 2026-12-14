@@ -72,6 +72,12 @@ final class PlacementTestStore {
         }
     }
 
+    /// Loads the test again after a failure, on the same route: onboarding has no account to load it with.
+    @discardableResult
+    func retryLoad() -> Task<Void, Never> {
+        start(savesLevel: savesLevel)
+    }
+
     /// Leaves the on-screen stage alone: this runs while the test is animating away.
     func cancel() {
         generation += 1

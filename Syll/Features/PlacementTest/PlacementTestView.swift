@@ -36,7 +36,7 @@ struct PlacementTestView: View {
             }
         case .loadFailed(let message):
             StatusScreen(title: "Couldn’t load the test", message: Text(verbatim: message), art: .crashedPlane) {
-                PrimaryButton(title: "Try again") { store.start() }
+                PrimaryButton(title: "Try again") { store.retryLoad() }
                 SecondaryButton(title: "Choose my level") { onChooseLevel(nil) }
             }
         case .answering:

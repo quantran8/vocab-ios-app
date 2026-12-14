@@ -194,6 +194,8 @@ final class StubVocabAPI: VocabAPI, @unchecked Sendable {
 
     func commitSession(sessionID: String, body: Data) async throws -> CommitResponse {
         commitBodies.append(body)
+        // The commit goes out on the last answer, so a test that doesn't care about it may have queued none.
+        guard !commitResults.isEmpty else { throw APIError.transport }
         return try commitResults.removeFirst().get()
     }
 

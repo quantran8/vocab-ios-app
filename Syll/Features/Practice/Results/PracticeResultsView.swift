@@ -5,6 +5,10 @@ import SwiftUI
 /// only the rarest). LP is only the pill; there is no LP card. Takes plain data so the Practice Lab can show it from fixtures.
 struct PracticeResultsView: View {
     let result: PracticeResult
+    /// The commit hasn't answered yet: Syllie celebrates, the numbers and actions wait.
+    var isSaving = false
+    /// The celebration began before the commit answered, so it keeps the title that fits any session.
+    var celebratesEarly = false
     var effort: SessionEffort?
     var scopeEvents: ScopeEvents?
     var wordMilestone: WordMilestone?
@@ -27,14 +31,19 @@ struct PracticeResultsView: View {
     private var finishedCollection: Bool { scopeEvents?.collectionCompleted == true }
 
     private var celebration: SessionCelebration {
-        sampleCelebration ?? SessionCelebration(result: result, effort: effort, scopeEvents: scopeEvents,
-                                                wordMilestone: wordMilestone, finishedScopeName: finishedScopeName)
+        if let sampleCelebration { return sampleCelebration }
+        // In a daily chain the review's LP and milestone are already here; they wait for the rest.
+        if isSaving { return .early(earnedLP: nil) }
+        let celebration = SessionCelebration(result: result, effort: effort, scopeEvents: scopeEvents,
+                                             wordMilestone: wordMilestone, finishedScopeName: finishedScopeName)
+        return celebratesEarly && celebration.milestone == nil ? .early(earnedLP: celebration.earnedLP) : celebration
     }
 
     var body: some View {
         SessionCelebrationView(
             celebration: celebration,
-            fixedVariant: fixedVariant
+            fixedVariant: fixedVariant,
+            isReady: !isSaving
         ) { revealed in
             details(revealed: revealed || motion.reduceMotion)
         } actions: {
@@ -48,6 +57,10 @@ struct PracticeResultsView: View {
                 }
             }
         }
+        // A milestone that arrives late still gets its scene, from the start.
+        .id(celebration.milestone?.variant)
+        .transition(.opacity)
+        .animation(motion.travel(MotionTokens.entrance), value: isSaving)
         .sheet(item: $sheetSection) { section in
             SessionResultDetailSheet(result: result, focus: section)
         }
@@ -55,7 +68,12 @@ struct PracticeResultsView: View {
 
     @ViewBuilder private func details(revealed: Bool) -> some View {
         VStack(spacing: 0) {
-            if let tiles = result.tiles {
+            if isSaving {
+                SkeletonBlock(height: Self.skeletonHeight, radius: Radii.card)
+                    .skeletonSweep()
+                    .skeletonAccessibility()
+                    .appear(revealed, delay: Self.statsDelay)
+            } else if let tiles = result.tiles {
                 if !tiles.isEmpty {
                     tileRow(tiles, revealed: revealed)
                     detailsLink(opening: tiles[0].section, revealed: revealed)
@@ -113,6 +131,9 @@ struct PracticeResultsView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
     }
+
+    /// About the height of a tile row.
+    private static let skeletonHeight: CGFloat = 104
 
     /// The tiles come in after the title and the LP pill.
     private static var statsDelay: Double { SessionCelebrationView<EmptyView, EmptyView>.stagger * 2 }

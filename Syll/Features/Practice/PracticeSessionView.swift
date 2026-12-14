@@ -48,8 +48,9 @@ struct PracticeSessionView: View {
             }
         case .opening, .running:
             PracticeFlowView()
-        case .finished(let summary):
-            SessionFinishView(summary: summary)
+        // One case, so the celebration keeps playing when the commit answers.
+        case .celebrating, .finished:
+            SessionFinishView()
         case .failed(.planning(let message)):
             StatusScreen(title: "Couldn’t start the session", message: Text(verbatim: message), art: .crashedPlane) {
                 retryButton("Try again")
@@ -198,8 +199,11 @@ private struct PracticeFlowView: View {
                 step: store.isCountingFinishedPart ? progress.total : isOpening ? 0 : progress.current,
                 totalSteps: progress.total,
                 onClose: {
-                    if isOpening && !store.hasUnsavedProgress {
+                    if (isOpening && !store.hasUnsavedProgress) || store.isSaved {
                         motion.perform(MotionTokens.transition) { store.close() }
+                    } else if store.isFullyAnswered {
+                        // Nothing to lose by leaving: the save is under way, so end the session as "Continue" does.
+                        motion.perform(MotionTokens.transition) { store.advance() }
                     } else {
                         isConfirmingExit = true
                     }
@@ -393,14 +397,15 @@ private struct OtherMeaningsLink: View {
 
 /// The end of a session: one screen, Syllie's celebration with the results under it (ui-mockup.html 1.12).
 private struct SessionFinishView: View {
-    let summary: CommitSummary
     @Environment(PracticeSessionStore.self) private var store
     @Environment(LearningPlanStore.self) private var plan
     @Environment(\.motion) private var motion
 
     var body: some View {
         PracticeResultsView(
-            result: store.result(for: summary),
+            result: store.result(for: summary ?? CommitSummary()),
+            isSaving: summary == nil,
+            celebratesEarly: store.celebratesEarly,
             effort: store.effort,
             scopeEvents: store.scopeEvents,
             wordMilestone: store.wordMilestone,
@@ -410,6 +415,11 @@ private struct SessionFinishView: View {
             onPracticeAgain: store.canPracticeAgain ? { Task { await store.practiceAgain() } } : nil,
             onDone: { motion.perform(MotionTokens.transition) { store.close() } }
         )
+    }
+
+    /// Nil until the commit answers.
+    private var summary: CommitSummary? {
+        if case .finished(let summary) = store.stage { summary } else { nil }
     }
 
     /// The collection this session finished; a finished topic alone is not called out.

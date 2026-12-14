@@ -151,9 +151,10 @@ planning ──► empty (không có gì để học/ôn)
    │      ├─ learn     thẻ giới thiệu từ
    │      └─ practice  một task (1 trong 7 template)
    │
-   │   hết một phần → opening của phần kế; hết buổi → committing
+   │   hết một phần → opening của phần kế; câu cuối có đáp án → commit ngầm (vẫn ở running)
    │
-   ├─► committing
+   ├─► celebrating    bấm Continue khi commit chưa trả lời: Syllie ăn mừng ngay, tile là skeleton, chưa có nút
+   ├─► committing     màn "Đang lưu": chỉ khi phần ôn có thể đi tiếp sang từ mới, hoặc khi thử lưu lại
    │
    └─► finished       một màn: Syllie ăn mừng rồi kết quả hiện bên dưới (mục 5.8)
        failed         planning / commit (retry được) / sessionLost (phải plan lại)
@@ -164,7 +165,7 @@ planning ──► empty (không có gì để học/ôn)
 - Màn session không mở được sheet của shell. Nó gọi `close(followUp:)` (`.chooseTopics`, `.randomPractice`, `.upgrade`), `MainShellView` đọc bằng `consumeFollowUp()` khi hiện lại. Không có follow-up thì shell có thể hiện quảng cáo (mục 14).
 - **Các phần của buổi:** `SessionPart.split(steps)` cắt plan thành review, newWords, newMeanings (`practice` cho các mode khác), mỗi phần có thanh tiến độ riêng (`SessionPartProgress`). Trước step đầu của mỗi phần daily, store ở `.opening(PartOpening)`, hiện `PartOpeningView`: cùng một khung cho cả ba (dòng "đã xong" của phần trước, tiêu đề "Review words" / "Learn new words" / "Learn new meanings", một câu, Spot của phần, tile các từ **không kèm nghĩa**, một nút "Start"; DESIGN_SYSTEM 6.1). Sau một phần khác, màn này đếm các từ của phần vừa xong trước (`FinishedPart`, `FinishedPartCountView`, cờ `isCountingFinishedPart`): ô từ bay vào "9 words reviewed", rồi dòng đó thu nhỏ thành dòng "đã xong"; không có nút, chạm để bỏ qua, Reduce Motion và VoiceOver bỏ bước đếm. Phần ôn lấy từ `reviewWords` của plan (kèm nhãn topic), thiếu thì dùng `ReviewWord.due` của thư viện.
 - Nghĩa mới chỉ thành phần riêng khi backend xếp chúng thành lô riêng (FRONTEND_FLOW §5.2); lô trộn vẫn là một phần, màn mở đầu liệt kê cả hai nhóm ("N new words · M new meanings").
-- Thoát giữa chừng thì không gửi gì; backend không ghi nhận gì.
+- Thoát giữa chừng thì không gửi gì; backend không ghi nhận gì. Đã trả lời hết thì ✕ không cảnh báo: đã lưu thì đóng, chưa thì đi tiếp như Continue. Commit ngầm bị lỗi thì gửi lại (cùng body) khi bấm Continue.
 
 ### 5.3. Thẻ Learn (`LearnCardStep`)
 

@@ -60,10 +60,11 @@ tailwind.config = {
 .syl-rive { display: block; width: 120px; height: 120px; margin: 0 auto; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .cel-pop { animation: none; } }
 /* T7b scoring: a light sweep over the Ink 300 word while the recording is scored. Reduce Motion: the word stays Ink 300. */
-/* 0b.2 title: letters spring up one by one as the screen appears. */
-@keyframes wtIn { 0% { opacity: 0; transform: translateY(26px) scale(.6); } 55% { opacity: 1; transform: translateY(-5px) scale(1.06); } 100% { opacity: 1; transform: none; } }
-.wt span { display: inline-block; white-space: pre; transform-origin: 50% 100%; animation: wtIn .55s cubic-bezier(.3,.7,.4,1) calc(.4s + var(--i) * .035s) both; }
-@media (prefers-reduced-motion: reduce) { .wt span { animation: none; } }
+/* 0b.2 title: letters rise one by one, no overshoot, once the Rive scene has loaded (mountWelcome adds .wt-run). */
+@keyframes wtIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.wt span { display: inline-block; white-space: pre; }
+.wt-run span { animation: wtIn .45s cubic-bezier(.2,.7,.3,1) calc(.35s + var(--i) * .03s) both; }
+@media (prefers-reduced-motion: reduce) { .wt-run span { animation: none; } }
 @keyframes scoreSweep { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 .score-sweep { color: transparent; background: linear-gradient(90deg, #C8C8D0 35%, #F7F7F9 50%, #C8C8D0 65%); background-size: 250% 100%;
   -webkit-background-clip: text; background-clip: text; animation: scoreSweep 1.3s linear infinite; }
@@ -169,6 +170,9 @@ body.yr-muted .yr-on { display: none; } body.yr-muted .yr-off { display: block; 
 
   /* Type */
   .eyebrow { @apply text-[12px] font-bold tracking-[1.2px] uppercase text-ink-500; }
+  .login-float { animation: loginFloat 4s ease-in-out infinite alternate; }
+  @keyframes loginFloat { from { transform: translateY(5px); } to { transform: translateY(-5px); } }
+  @media (prefers-reduced-motion: reduce) { .login-float { animation: none; } }
   .h-display { @apply text-[34px] font-extrabold tracking-[-1.2px] leading-[1.1]; }
   .h-sheet { @apply text-[26px] font-extrabold tracking-[-0.8px] leading-[1.15]; }
 
@@ -1842,27 +1846,48 @@ const authField = (lbl, value, { focus = false, error = false, placeholder = fal
     ${eye ? ic('eye', 'w-5 h-5 text-ink-500') : ''}</div></div>`;
 const rules = met => `<div class="mt-3 space-y-2">${[['Ít nhất 8 ký tự', met[0]], ['Có ít nhất một chữ cái', met[1]], ['Có ít nhất một chữ số', met[2]], ['Tối đa 72 ký tự', met[3]]].map(([r, ok]) =>
   `<div class="flex items-center gap-2 text-[14px] ${ok ? 'text-ink-950' : 'text-ink-500'}">${ok ? `<span class="w-[18px] h-[18px] rounded-full bg-green-500 text-white grid place-items-center">${ic('check', 'w-3 h-3')}</span>` : '<span class="w-[18px] h-[18px] rounded-full border-2 border-ink-300"></span>'}${r}</div>`).join('')}</div>`;
-const brand = `<div class="flex flex-col items-center pt-6"><img src="${SYLLIE}" alt="" class="w-[96px]"><div class="mt-2 text-[28px] font-black tracking-tight">Syll</div></div>`;
-const legalNote = (cls = 'mt-4') => `<p class="${cls} text-center text-[13px] text-ink-500 leading-snug">Khi tiếp tục, bạn đồng ý với <span class="link font-semibold">Điều khoản sử dụng</span> và <span class="link font-semibold">Chính sách quyền riêng tư</span> của chúng tôi.</p>`;
-const appleBtn = `<button class="btn bg-black text-white">${ic('apple', 'w-[18px] h-[18px]', true)}Tiếp tục với Apple</button>`;
-const googleBtn = `<button class="btn btn-line"><span class="w-[18px] h-[18px] rounded-full grid place-items-center text-[13px] font-black" style="background:conic-gradient(#EA4335 0 25%,#FBBC05 0 50%,#34A853 0 75%,#4285F4 0);color:#fff">G</span>Tiếp tục với Google</button>`;
 
-function login(error) {
-  return `${status()}
+/* 0.1 and 0b.8: Apple and Google side by side, logo only; the divider's words stand in for their labels. */
+const googleG = `<img src="../../Syll/Resources/Assets.xcassets/GoogleLogo.imageset/GoogleLogo@3x.png" alt="" class="w-5 h-5">`;
+const socialPair = (or = 'hoặc tiếp tục với') => `<div class="mt-6 flex items-center gap-3 text-[13px] text-ink-500"><i class="flex-1 h-[1.5px] bg-ink-100"></i>${or}<i class="flex-1 h-[1.5px] bg-ink-100"></i></div>
+    <div class="mt-4 grid grid-cols-2 gap-4"><button class="btn btn-line" aria-label="Tiếp tục với Apple">${ic('apple', 'w-[24px] h-[24px]', true)}</button><button class="btn btn-line" aria-label="Tiếp tục với Google">${googleG}</button></div>`;
+const legalLink = t => `<span class="font-semibold text-ink-700">${t}</span>`;
+const legalNote = (html = `Khi tiếp tục, bạn đồng ý với ${legalLink('Điều khoản')} và ${legalLink('Quyền riêng tư')}`) => `<p class="mt-4 text-center text-[12px] text-ink-500 leading-snug">${html}</p>`;
+/* 0.1: choose how to log in under Welcome's sky; the email form is its own page (logInEmail).
+   The sky takes whatever height the rest leaves. */
+const LOGIN_VI = { email: 'Đăng nhập bằng email', foot: 'Mới dùng lần đầu?', create: 'Tạo tài khoản' };
+const loginClouds = `<svg class="absolute inset-x-0 bottom-0 w-full" height="130" viewBox="0 0 390 130" preserveAspectRatio="none" aria-hidden="true">
+    <defs><filter id="lgSoft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+    <g filter="url(#lgSoft)" fill="#fff"><g opacity=".55"><ellipse cx="60" cy="78" rx="76" ry="34"/><ellipse cx="196" cy="88" rx="86" ry="28"/><ellipse cx="330" cy="72" rx="84" ry="38"/></g>
+    <ellipse cx="10" cy="112" rx="82" ry="34"/><ellipse cx="128" cy="118" rx="84" ry="28"/><ellipse cx="256" cy="116" rx="88" ry="30"/><ellipse cx="382" cy="108" rx="80" ry="38"/><rect x="-30" y="116" width="450" height="40"/></g></svg>`;
+function loginChoice({ back = false, body = 188, t = LOGIN_VI } = {}) {
+  // The `Syllie` artboard is 520 × 430 and his body takes about 79% of its width.
+  const w = Math.round(body / 0.79), h = Math.round(w * 430 / 520);
+  return `<div class="relative flex-1 min-h-0 overflow-hidden flex flex-col" style="background:linear-gradient(#BACCF6,#DCE6FB 48%,#EEF3FD)">
+    ${loginClouds}<div class="relative">${status()}</div>
+    ${back ? `<div class="absolute left-6 top-[58px] z-10"><span class="icon-btn bg-white">${ic('back', 'w-4 h-4')}</span></div>` : ''}
+    <div class="relative flex-1 min-h-0 grid place-items-center pb-4"><canvas class="syl-rive login-float" width="${w * 2}" height="${h * 2}" data-mood="idle" style="width:${w}px;height:${h}px"></canvas></div></div>
+  <div class="shrink-0 px-6">
+    <button class="btn btn-ink mt-2">${t.email}</button>
+    ${socialPair(t.or)}
+    ${legalNote(t.legal)}
+  </div>
+  <div class="shrink-0 pt-4 pb-safe text-center text-[15px] text-ink-600">${t.foot} <span class="link">${t.create}</span></div>`;
+}
+const LOGIN_ES = { email: 'Iniciar sesión con correo', or: 'o continúa con',
+  legal: `Al continuar, aceptas las ${legalLink('Condiciones')} y la ${legalLink('Política de privacidad')}`, foot: '¿Es tu primera vez?', create: 'Crear cuenta' };
+function logInEmail(error) {
+  return `${status()}${backHeader}
   <div class="flex-1 overflow-hidden px-6">
-    ${brand}
+    <h1 class="h-display mt-2">Đăng nhập</h1>
     <div class="mt-8 space-y-4">
       ${authField('Email', 'linh.nguyen@gmail.com', { error })}
       ${authField('Mật khẩu', '••••••••', { error, eye: true, focus: !error })}
     </div>
     ${error ? `<p class="mt-3 text-[14px] font-semibold text-coral-700 flex items-center gap-1">${ic('info', 'w-4 h-4')}Sai email hoặc mật khẩu.</p>` : ''}
     <div class="mt-3 text-right"><span class="link text-[14px]">Quên mật khẩu?</span></div>
-    <button class="btn btn-ink mt-4">Đăng nhập</button>
-    <div class="mt-6 flex items-center gap-3 text-[13px] text-ink-500"><i class="flex-1 h-[1.5px] bg-ink-100"></i>hoặc<i class="flex-1 h-[1.5px] bg-ink-100"></i></div>
-    <div class="mt-6 space-y-3">${appleBtn}${googleBtn}</div>
-    ${legalNote()}
-  </div>
-  <div class="pb-safe text-center text-[15px] text-ink-600">Mới dùng lần đầu? <span class="link">Tạo tài khoản</span></div>`;
+    <button class="btn btn-ink mt-6">Đăng nhập</button>
+  </div>`;
 }
 
 function signUp() {
@@ -2658,9 +2683,14 @@ async function mountWelcome(buffer) {
       layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
       onLoad: async () => {
         const vm = r.viewModelInstance;
-        for (const [key, text] of [['bounceMeaning', 'nhún nhảy'], ['hideMeaning', 'trốn'], ['sleepMeaning', 'ngủ']]) {
+        for (const [key, text] of [['hideMeaning', 'trốn'], ['bounceMeaning', 'nhún nhảy'], ['sleepMeaning', 'ngủ']]) {
           const image = await rive.decodeImage(await png(text)); vm.image(key).value = image; image.unref();
         }
+        // "hide" rustles 0.9 s into `play`: start it so that this falls on the moment the last letter settles (MotionTokens.welcomeHideLead).
+        const title = el.parentElement.parentElement.querySelector('.wt');
+        title.classList.add('wt-run');
+        const end = .35 + (title.querySelectorAll('span').length - 1) * .03 + .45;
+        setTimeout(() => { vm.boolean('ready').value = true; }, Math.max(end - .9, 0) * 1000);
       },
     });
     el._rive = r;
@@ -2674,8 +2704,7 @@ function obAccount() {
     <div class="pt-2 h-12 flex items-center"><span class="icon-btn">${ic('back', 'w-4 h-4')}</span></div>
     ${obTitle('Lưu kế hoạch học của bạn', 'Tạo tài khoản miễn phí để giữ kế hoạch và tiến độ học trên mọi thiết bị.')}
     <button class="btn btn-ink mt-8">Đăng ký bằng email</button>
-    <div class="mt-6 flex items-center gap-3 text-[13px] text-ink-500"><i class="flex-1 h-[1.5px] bg-ink-100"></i>hoặc<i class="flex-1 h-[1.5px] bg-ink-100"></i></div>
-    <div class="mt-6 space-y-3">${appleBtn}${googleBtn}</div>
+    ${socialPair()}
     ${legalNote()}
   </div>
   <div class="pb-safe text-center text-[15px] text-ink-600">Đã có tài khoản? <span class="link">Đăng nhập</span></div>`;
@@ -3785,16 +3814,29 @@ function yrInit() {
 
 document.getElementById('flows').innerHTML = [
   flow('flow-auth', 'Luồng 0 · Đăng nhập & đăng ký', 'Máy mới (cài lần đầu hoặc cài lại) mở Onboarding (Luồng 0b); đăng nhập mở từ link "Đã có tài khoản? Đăng nhập" ở màn Chào (có nút quay lại về Chào) và ở bước Tạo tài khoản (0b.8). Máy đã từng có tài khoản thì đăng xuất xong mở thẳng màn này (không có nút quay lại); tạo tài khoản mới từ đây rồi đăng nhập thì sang Onboarding. Xoá tài khoản thì máy coi như mới. Vùng sản phẩm: gọn, một hành động chính mỗi màn. Ngôn ngữ app tự theo ngôn ngữ máy (đổi trong Cài đặt), không có màn chọn ngôn ngữ.', [
-    frame('0.1', 'Đăng nhập', login(false), [
-      'Syllie và chữ "Syll" thay thanh thương hiệu nhỏ ở góc.',
-      'Nhãn nằm trên ô nhập; ô viền 2pt, focus Blue; nút mắt để hiện mật khẩu.',
-      'Nút "Đăng nhập" Ink. Sign in with Apple giữ nút gốc của Apple (đen, bo theo nút của app); Google là nút viền.',
-      'Link "Tạo tài khoản" ghim ở đáy màn hình.',
-      'Dưới Apple/Google là dòng đồng ý ngầm (13pt Ink 500, căn giữa): "Điều khoản sử dụng" và "Chính sách quyền riêng tư" là link mở syll.me (<code>LegalConsentNote</code>). Có ở 0b.2, 0b.8, 0.1 và 0.3.',
-      'Mở từ màn Chào thì có nút quay lại tròn ở góc trên, về Chào; mở từ 0b.8 là trang con có nút back của iOS; sau khi đăng xuất thì không có nút quay lại.',
+    frame('0.1', 'Đăng nhập', loginChoice({ back: true }), [
+      'Mở từ màn Chào thì có nút quay lại, về Chào; mở từ 0b.8 là trang con có nút back của iOS; sau khi đăng xuất thì không có nút quay lại.',
+      'Dòng điều khoản có ở 0.1, 0.3 và 0b.8 (<code>LegalConsentNote</code>), mở syll.me.',
+      'Bầu trời của màn Chào (Blue 200 → 100 → 50, mây trắng tan vào nền) và Syllie thân 188pt lơ lửng. Không có các từ bay: đó là trò của riêng màn Chào.',
+      '<b>Không có tiêu đề:</b> nút "Đăng nhập bằng email" đã nói đây là màn gì, và màn Chào vừa chào xong. VoiceOver vẫn đọc "Đăng nhập" khi mở màn.',
+      'Apple và Google cạnh nhau, chỉ có logo, cùng viền Ink 200 (logo lấy từ file chính thức); bấm nút nào thì logo nút đó đổi thành vòng quay; dòng "hoặc tiếp tục với" nói thay chữ trên nút. VoiceOver vẫn đọc "Tiếp tục với Apple/Google".',
+      'Điều khoản rút còn một dòng 12pt, link Ink 700 thay vì Blue để không nổi hơn "Tạo tài khoản".',
+      'Lỗi Apple/Google hiện ngay dưới hai nút (chữ Coral kèm icon); phần trời co lại nhường chỗ.',
+      'Giảm chuyển động: Syllie đứng yên. Hình ẩn với VoiceOver.',
+    ]),
+    frame('0.1b', 'Đăng nhập · máy thấp (667pt)', loginChoice({ back: true, body: 158 }), [
+      'Phần trời co trước, Syllie nhỏ theo chiều cao màn (thân khoảng 158pt); nút và chữ giữ nguyên cỡ. Cỡ chữ trợ năng lớn: cả màn cuộn được.',
+    ], 667),
+    frame('0.1c', 'Đăng nhập · chữ dài (tiếng Tây Ban Nha)', loginChoice({ back: true, t: LOGIN_ES }), [
+      'Dòng điều khoản xuống hai dòng, phần trời co lại.',
+    ]),
+    go('Đăng nhập bằng email'),
+    frame('0.1a', 'Đăng nhập bằng email', logInEmail(false), [
+      'Trang con cùng khung với 0.3, nút quay lại của iOS. Không có Syllie: màn này chỉ để điền.',
+      'Tự điền mật khẩu của iOS vẫn dùng như cũ. "Quên mật khẩu?" mở 0.5.',
     ]),
     go('Sai mật khẩu'),
-    frame('0.2', 'Đăng nhập · lỗi', login(true), ['Ô nhập viền Coral; lỗi hiện ngay dưới ô với icon, không dùng alert.']),
+    frame('0.2', 'Đăng nhập bằng email · lỗi', logInEmail(true), ['Ô nhập viền Coral; lỗi hiện ngay dưới ô với icon, không dùng alert.']),
     go('Từ 0.1: Tạo tài khoản'),
     frame('0.3', 'Tạo tài khoản', signUp(), [
       'Trang con: thanh điều hướng iOS chỉ có nút quay lại (bỏ chữ của màn trước trên nút back).',
@@ -3807,7 +3849,7 @@ document.getElementById('flows').innerHTML = [
       'Email được in đậm để người dùng kiểm tra lại địa chỉ. Email rất dài (như trong frame): xuống dòng ở bất kỳ ký tự nào, không đè lên hình; hình không co.',
       'Hình là trang trí, ẩn với VoiceOver.',
     ]),
-    go('Từ 0.1: Quên mật khẩu?'),
+    go('Từ 0.1a: Quên mật khẩu?'),
     frame('0.5', 'Đặt lại mật khẩu · nhập email', resetEmail(), ['Mỗi bước là một trang con có nút quay lại, thay link "Quay lại đăng nhập".']),
     go('Chạm Gửi mã'),
     frame('0.6', 'Đặt lại mật khẩu · nhập mã', resetCode(), [
@@ -3820,11 +3862,11 @@ document.getElementById('flows').innerHTML = [
       '<b>Câu duy nhất là lời chào, không phải khẩu hiệu:</b> người mở tới đây đã tải app, không cần thuyết phục nữa. Đây là lời của app, không phải của Syllie: cậu ấy đang mải chơi, không nhìn người xem để mà chào.',
       '<b>Cả màn chỉ có một câu, một nút, một link.</b> Hình chiếm khoảng hai phần ba màn và tự nói app làm gì.',
       '<b>Chữ nói gì, Syllie chơi đúng trò đó.</b> Các từ trôi lơ lửng quanh cậu ấy; tấm chữ là đồ chơi, hành động chính là nghĩa của từ. Từ đang chơi sáng Blue và hiện nghĩa, 20 từ nền màu pastel (Blue, Green, Coral, Sun bậc 100) ở ba cỡ: gần (18, đậm, đung đưa rộng), giữa (14–15), xa (10–11, nhạt, đung đưa hẹp). <b>Mọi từ theo một luật chuyển động</b>, kể cả ba từ để chơi: bồng bềnh quanh chỗ của mình như bóng bay; không từ nào trôi ngang màn. Syllie đứng trên từ nào thì bồng bềnh theo từ đó, và khi cậu ấy đáp xuống thì các từ gần đó nảy lên; ở màn này màu không mang nghĩa đúng/sai, và không dùng Grape (chỉ Premium).',
-      '<b>Mở màn là đang trốn:</b> ở splash Syllie vừa bay khỏi màn; sang đây chỉ thấy tấm "hide" sáng xanh, rung nhẹ, khoảng 1,4 giây sau cậu ấy mới ló mắt nhìn người xem, thụp xuống rồi ló ra bên hông. <b>sleep:</b> nhảy lên nằm, mắt díp dần rồi ngủ, trượt khỏi tấm chữ và rơi trúng "bounce". <b>bounce:</b> nhún ba lần, lần sau cao hơn lần trước, mặt vui suốt (mắt ngắn lại như mood <code>happy</code>, thân lắc lư), rồi bị hất văng lên, mắt mở to, rơi ra sau "hide": vòng lặp 13,4 giây.',
+      '<b>Mở màn là đang trốn:</b> ở splash Syllie vừa bay khỏi màn; sang đây chỉ thấy tấm "hide" sáng xanh, chữ chào chạy xong tấm chữ mới rung, khoảng nửa giây sau cậu ấy ló mắt nhìn người xem, thụp xuống rồi ló ra bên hông. <b>bounce:</b> nhảy vọt ra khỏi chỗ trốn, đáp xuống tấm chữ rồi nhún ba lần, lần sau cao hơn lần trước, mặt vui suốt (mắt ngắn lại như mood <code>happy</code>, thân lắc lư), cú cuối hất cậu ấy bay chéo lên. <b>sleep:</b> nhún mệt thì đáp lên nằm, mắt díp dần rồi ngủ, trượt khỏi tấm chữ, mắt mở to, rơi ra sau "hide": vòng lặp 13,4 giây. <b>Chỗ đứng theo đường chơi:</b> "hide" bên trái, "bounce" dưới bên phải, "sleep" phía trên ở giữa, nên mỗi cú bay đều sang một bên và cậu ấy trượt khỏi "sleep" là rơi đúng xuống "hide".',
       '<b>Nền là bầu trời</b> (Syllie là đám mây): chuyển sắc Blue 200 → 100 → 50, hai quầng sáng trắng mềm không viền, và biển mây trắng ở đáy tan thẳng vào phần tiêu đề, không có đường ranh. Phía trên không có cụm mây nào: mây phẳng viền cứng cạnh Syllie trông thô, và cậu ấy là đám mây duy nhất có hình khối. Quầng sáng và biển mây cũng lững lờ chậm như các từ. Màu trời là code (phủ hết mọi cỡ máy), mây nằm trong Rive.',
-      'Artboard <code>Welcome</code> của <code>syllie.riv</code>. Chữ tiếng Anh nằm trong Rive; ba dòng nghĩa là ảnh do app vẽ theo ngôn ngữ hiển thị (view model <code>bounceMeaning</code>, <code>hideMeaning</code>, <code>sleepMeaning</code>).',
+      'Artboard <code>Welcome</code> của <code>syllie.riv</code>. Chữ tiếng Anh nằm trong Rive; ba dòng nghĩa là ảnh do app vẽ theo ngôn ngữ hiển thị (view model <code>hideMeaning</code>, <code>bounceMeaning</code>, <code>sleepMeaning</code>).',
       'Không có dòng phụ: chạm Bắt đầu là thấy câu hỏi đầu tiên. Không có dòng điều khoản: chưa có tài khoản nào được tạo ở đây; dòng đó ở Tạo tài khoản (0b.8) và Đăng nhập (0.1).',
-      '<b>Dòng chào xuất hiện:</b> từng chữ bật lên lần lượt khi vào màn (khoảng một giây), rồi đứng yên. Tiếng Ả Rập và Hindi hiện theo từng từ vì chữ nối liền nhau. Giảm chuyển động: đứng yên.',
+      '<b>Dòng chào xuất hiện:</b> cảnh Syllie nạp xong thì từng chữ trượt lên 12pt và hiện dần, lần lượt (khoảng một giây), không nảy, rồi đứng yên. Chữ chạy xong mới tới lượt Syllie (<code>ready</code>; trước đó là <code>wait</code>: các từ trôi rất chậm, cậu ấy nấp sẵn). Tiếng Ả Rập và Hindi hiện theo từng từ vì chữ nối liền nhau. Giảm chuyển động: đứng yên.',
       '"Đã có tài khoản? <b>Đăng nhập</b>" mở thẳng 0.1, luôn hiện. Đang đăng nhập dở bằng tài khoản chưa xong onboarding thì đăng xuất tài khoản đó rồi mở 0.1, để ai vào nhầm tài khoản vẫn quay lại được.',
       'VoiceOver bỏ qua phần hình. Giảm chuyển động (<code>still</code>): một khung đứng yên, Syllie ló ra sau "hide". Màn thấp: phần hình co lại trước.',
     ]),
@@ -3888,7 +3930,7 @@ document.getElementById('flows').innerHTML = [
     go('Học bài đầu tiên (chưa đăng nhập)'),
     frame('0b.8', 'Tạo tài khoản', obAccountV2(), [
       'Ngay sau Sẵn sàng: kế hoạch vừa hiện xong, màn này chỉ nói một lợi ích: giữ kế hoạch và tiến độ trên mọi thiết bị. Nút quay lại tròn về Sẵn sàng.',
-      '"Đăng ký bằng email" (Ink) mở 0.3; Apple và Google dưới chữ "hoặc", như 0.1. "Đã có tài khoản? Đăng nhập" ghim ở đáy, mở 0.1 là trang con.',
+      '"Đăng ký bằng email" (Ink) mở 0.3; Apple và Google (chỉ logo) dưới dòng "hoặc tiếp tục với", cùng dòng điều khoản ngắn, như 0.1. "Đã có tài khoản? Đăng nhập" ghim ở đáy, mở 0.1 là trang con.',
       'Có tài khoản rồi thì màn này thành trạng thái "Đang lưu kế hoạch học", lưu xong vào thẳng bài đầu tiên (đúng lời hứa của nút ở 0b.7). Lỗi: "Thử lại" + "Đăng xuất". Tài khoản đã có kế hoạch thì giữ kế hoạch đó, về Trang chủ.',
       'Thoát app ở bước này (hoặc chờ xác nhận email) thì lần mở sau quay lại đúng bước này.',
       'Scene: sổ kế hoạch có dây buộc và dải đánh dấu Sun (Blue). Nói đúng lợi ích của màn: giữ kế hoạch vừa soạn.',

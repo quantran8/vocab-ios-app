@@ -1,122 +1,111 @@
 import AuthenticationServices
 import SwiftUI
 
-/// "or", then Sign in with Apple and Google, on the log-in screen. Either provider creates
-/// the account on first use, so sign up offers only email and password.
+/// "or continue with", then Apple and Google side by side, logo only: the line above stands in for their labels. On the
+/// log-in screen and the onboarding account step. Either provider creates the account on first use, so sign up offers only
+/// email and password.
 struct SocialSignInButtons: View {
+    private enum Provider {
+        case apple, google
+    }
+
+    /// Shown right under the buttons.
+    var error: String?
+
     @Environment(AuthStore.self) private var auth
+    @Environment(\.authorizationController) private var authorizationController
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
-    /// The raw nonce whose hash went into the pending Apple request.
-    @State private var appleNonce: SignInNonce?
+    /// The provider whose sheet is open or whose token is being checked.
+    @State private var busy: Provider?
 
     var body: some View {
-        VStack(spacing: Spacing.s) {
+        VStack(spacing: Spacing.m) {
             HStack(spacing: Spacing.s) {
                 CardDivider()
-                Text("or")
+                Text("or continue with")
                     .font(Typography.micro)
                     .foregroundStyle(Color.mutedInk)
+                    .multilineTextAlignment(.center)
+                    .layoutPriority(1)
                 CardDivider()
             }
-            .padding(.bottom, Spacing.xs)
             .accessibilityHidden(true)
 
-            SignInWithAppleButton(.continue) { request in
-                let nonce = SignInNonce()
-                appleNonce = nonce
-                request.requestedScopes = [.email]
-                request.nonce = nonce.hashed
-            } onCompletion: { result in
-                handleApple(result)
-            }
-            .signInWithAppleButtonStyle(.black)
-            .frame(height: Spacing.socialButtonHeight)
-            // Apple's own button, rounded like every other button in the app.
-            .clipShape(Capsule())
-            .disabled(auth.isSubmitting)
-
-            // The flat outline button.
-            Button(action: signInWithGoogle) {
-                HStack(spacing: Spacing.xs) {
-                    GoogleMark()
-                        .frame(width: 18, height: 18)
-                        .accessibilityHidden(true)
-                    Text("Continue with Google")
+            HStack(spacing: Spacing.gridGutter) {
+                button(.apple, label: "Continue with Apple", action: signInWithApple) {
+                    Image(systemName: "apple.logo")
+                        .font(.system(size: 21))
                 }
-                .font(Typography.action)
-                .frame(maxWidth: .infinity, minHeight: Spacing.socialButtonHeight)
+                button(.google, label: "Continue with Google", action: signInWithGoogle) {
+                    // Google's own file; its colours and proportions must not change.
+                    Image("GoogleLogo")
+                }
             }
-            .buttonStyle(ActionButtonStyle(kind: .outline))
-            .disabled(auth.isSubmitting)
+
+            if let error {
+                FieldErrorText(message: error)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 
-    private func handleApple(_ result: Result<ASAuthorization, Error>) {
-        let nonce = appleNonce
-        appleNonce = nil
-        switch result {
-        case .success(let authorization):
-            guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+    private func button(
+        _ provider: Provider,
+        label: LocalizedStringKey,
+        action: @escaping () async -> Void,
+        @ViewBuilder logo: () -> some View
+    ) -> some View {
+        Button {
+            guard busy == nil else { return }
+            auth.clearError()
+            busy = provider
+            Task {
+                await action()
+                busy = nil
+            }
+        } label: {
+            ZStack {
+                logo().opacity(busy == provider ? 0 : 1)
+                if busy == provider { ProgressView() }
+            }
+            .frame(maxWidth: .infinity, minHeight: Spacing.socialButtonHeight)
+        }
+        .buttonStyle(ActionButtonStyle(kind: .outline))
+        .disabled(auth.isSubmitting || busy != nil)
+        .accessibilityLabel(Text(label))
+    }
+
+    private func signInWithApple() async {
+        let nonce = SignInNonce()
+        let request = ASAuthorizationAppleIDProvider().createRequest()
+        request.requestedScopes = [.email]
+        request.nonce = nonce.hashed
+        do {
+            guard case .appleID(let credential) = try await authorizationController.performRequest(request),
                   let tokenData = credential.identityToken,
                   let token = String(data: tokenData, encoding: .utf8)
             else {
                 auth.providerSignInFailed()
                 return
             }
-            Task { await auth.logIn(appleIDToken: token, nonce: nonce?.raw) }
-        case .failure(let error):
-            if (error as? ASAuthorizationError)?.code == .canceled { return }
+            await auth.logIn(appleIDToken: token, nonce: nonce.raw)
+        } catch let error as ASAuthorizationError where error.code == .canceled {
+            return
+        } catch {
             auth.providerSignInFailed()
         }
     }
 
-    private func signInWithGoogle() {
-        auth.clearError()
-        Task {
-            do {
-                let result = try await GoogleSignIn.signIn(using: webAuthenticationSession)
-                await auth.logIn(googleIDToken: result.idToken, nonce: result.nonce)
-            } catch GoogleSignIn.Failure.cancelled {
-                return
-            } catch GoogleSignIn.Failure.notConfigured {
-                auth.providerSignInFailed(String(localized: "Google sign-in isn’t set up yet.", bundle: .appLanguage))
-            } catch {
-                auth.providerSignInFailed()
-            }
+    private func signInWithGoogle() async {
+        do {
+            let result = try await GoogleSignIn.signIn(using: webAuthenticationSession)
+            await auth.logIn(googleIDToken: result.idToken, nonce: result.nonce)
+        } catch GoogleSignIn.Failure.cancelled {
+            return
+        } catch GoogleSignIn.Failure.notConfigured {
+            auth.providerSignInFailed(String(localized: "Google sign-in isn’t set up yet.", bundle: .appLanguage))
+        } catch {
+            auth.providerSignInFailed()
         }
-    }
-}
-
-/// Google's four-colour "G", drawn so the button needs no image asset.
-private struct GoogleMark: View {
-    private static let blue = Color(red: 66 / 255, green: 133 / 255, blue: 244 / 255)
-    private static let green = Color(red: 52 / 255, green: 168 / 255, blue: 83 / 255)
-    private static let yellow = Color(red: 251 / 255, green: 188 / 255, blue: 5 / 255)
-    private static let red = Color(red: 234 / 255, green: 67 / 255, blue: 53 / 255)
-
-    var body: some View {
-        GeometryReader { proxy in
-            let size = min(proxy.size.width, proxy.size.height)
-            let line = size * 0.2
-            ZStack {
-                // Trims start at 3 o'clock and run clockwise; the gap is the G's mouth.
-                arc(0.0, 0.13, Self.blue, line)
-                arc(0.13, 0.38, Self.green, line)
-                arc(0.38, 0.56, Self.yellow, line)
-                arc(0.56, 0.87, Self.red, line)
-                Rectangle()
-                    .fill(Self.blue)
-                    .frame(width: size * 0.48, height: line)
-                    .offset(x: size * 0.24 - line / 4)
-            }
-            .frame(width: size, height: size)
-        }
-    }
-
-    private func arc(_ from: CGFloat, _ to: CGFloat, _ color: Color, _ line: CGFloat) -> some View {
-        Circle()
-            .trim(from: from, to: to)
-            .stroke(color, style: StrokeStyle(lineWidth: line))
-            .padding(line / 2)
     }
 }

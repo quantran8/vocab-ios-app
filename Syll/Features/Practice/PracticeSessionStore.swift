@@ -10,6 +10,7 @@ struct SessionPartProgress: Equatable {
 
 /// Runs one planned session: renders steps in order, scores instantly with each task's answer key,
 /// and commits the recorded events at the end. Nothing counts until the commit succeeds.
+/// The commit goes out silently as soon as the last task is answered, so the results follow the last step without a wait.
 @Observable
 @MainActor
 final class PracticeSessionStore {
@@ -21,7 +22,10 @@ final class PracticeSessionStore {
         /// Before the first step of each daily part, shown until the learner starts it.
         case opening(PartOpening)
         case running
+        /// The saving screen: a review that may go on to new words, or a retried save.
         case committing
+        /// The results screen, opened before the commit has answered. `.finished` fills it in.
+        case celebrating
         case finished(CommitSummary)
         case failed(Failure)
     }
@@ -135,6 +139,19 @@ final class PracticeSessionStore {
     }
     /// Encoded once: a retried commit must be byte-identical or the backend reports a conflict.
     private var commitBody: Data?
+    private enum SaveOutcome {
+        case ended(CommitSummary)
+        /// A saved review, with the plan of the new words after it.
+        case continues(CommitSummary, SessionPlan)
+        case failed(Failure)
+    }
+    private var isSaving = false
+    /// The server has this session: leaving it loses nothing any more.
+    private(set) var isSaved = false
+    /// How the silent save ended, until the learner leaves the last step.
+    private var saveOutcome: SaveOutcome?
+    /// The results opened before the commit answered, so their title can't depend on it.
+    private(set) var celebratesEarly = false
     private var pendingAudio: RecordedAudio?
     private var latestReceiptID: String?
     /// Decided on a task's first take: its events can't mix receipts and transcripts.
@@ -261,7 +278,8 @@ final class PracticeSessionStore {
             guard let lastRequest else { return }
             await plan(lastRequest)
         case .failed(.commit):
-            await commit()
+            stage = .committing
+            await save()
         default:
             break
         }
@@ -346,6 +364,10 @@ final class PracticeSessionStore {
         self.followUp = followUp
         sessionID = nil
         commitBody = nil
+        isSaving = false
+        isSaved = false
+        saveOutcome = nil
+        celebratesEarly = false
         isSandbox = false
         // A chain left halfway has no results screen; its review must not show up under the next session.
         pendingReviewSummary = nil
@@ -391,17 +413,26 @@ final class PracticeSessionStore {
         }
     }
 
+    private var nextStepIndex: Int? {
+        steps.indices.first { $0 > stepIndex && !isSkipped(steps[$0]) }
+    }
+
+    /// Every step is done and only "Continue" is left: the session is being saved, or already is.
+    var isFullyAnswered: Bool {
+        stage == .running && !isSandbox && currentAttempt?.isFinished == true && nextStepIndex == nil
+    }
+
     private func moveForward() {
         audio.stop()
         resetStepState()
-        if let next = steps.indices.first(where: { $0 > stepIndex && !isSkipped(steps[$0]) }) {
+        if let next = nextStepIndex {
             let finished = currentPart
             stepIndex = next
             if let finished, currentPart != finished { openPart(after: finishedPart(finished)) }
         } else if isSandbox {
             onSandboxEnd?()
         } else {
-            Task { await commit() }
+            leaveLastStep()
         }
     }
 
@@ -696,6 +727,7 @@ final class PracticeSessionStore {
         skippedTaskIDs = []
         knownLearnIDs = []
         commitBody = nil
+        isSaved = false
         attempts = [:]
         for case .practice(let phase, let task) in plan.steps {
             attempts[task.id] = TaskAttempt(task: task, phase: phase)
@@ -717,19 +749,81 @@ final class PracticeSessionStore {
         return ReviewWord.due(in: words, on: .now)
     }
 
-    private func commit() async {
+    /// Sends the session while the learner is still on its last answer, so the results are usually there by "Continue".
+    /// Nothing on screen changes until `leaveLastStep`.
+    private func startSaving() {
+        guard !isSaving, saveOutcome == nil else { return }
+        isSaving = true
+        Task { await save() }
+    }
+
+    /// Sends the commit and keeps how it ended for whoever is waiting: the last step, the results or the saving screen.
+    private func save() async {
+        let token = sessionToken
         guard let sessionID else { return }
+        isSaving = true
+        let outcome = await commit(sessionID: sessionID, token: token)
+        // Closed meanwhile: the session is gone from the screen and nothing here may touch the next one.
+        guard token == sessionToken else { return }
+        isSaving = false
+        saveOutcome = outcome
+        if stage == .committing || stage == .celebrating { showOutcome() }
+    }
+
+    private func commit(sessionID: String, token: UUID) async -> SaveOutcome {
+        let response: CommitResponse
         do {
             let body = try commitBody ?? JSONEncoder().encode(makeCommitBody())
             commitBody = body
-            stage = .committing
-            let response = try await api.commitSession(sessionID: sessionID, body: body)
-            guard stage == .committing else { return }
-            record(response)
-            await finish(response.summary)
+            response = try await api.commitSession(sessionID: sessionID, body: body)
         } catch {
-            guard stage == .committing else { return }
-            await handleCommitFailure(error.asAPIError, sessionID: sessionID)
+            let error = error.asAPIError
+            // Already committed with other data: the saved result is the one that stands.
+            guard error.code == "SESSION_PAYLOAD_CONFLICT",
+                  let saved = try? await api.commitStatus(sessionID: sessionID).response
+            else { return .failed(Self.commitFailure(error)) }
+            response = saved
+        }
+        guard token == sessionToken else { return .ended(response.summary) }
+        isSaved = true
+        record(response)
+        if let next = await planNewWords() { return .continues(response.summary, next) }
+        return .ended(response.summary)
+    }
+
+    /// "Continue" on the last step: the results at once, even if the commit hasn't answered yet.
+    /// Only a review that may go on to new words has to wait, since the celebration would be too early.
+    private func leaveLastStep() {
+        if case .failed(.commit)? = saveOutcome { saveOutcome = nil }
+        guard saveOutcome == nil else { return showOutcome() }
+        if mayContinueToNewWords {
+            stage = .committing
+        } else {
+            celebratesEarly = true
+            stage = .celebrating
+            haptics.success()
+        }
+        startSaving()
+    }
+
+    private func showOutcome() {
+        guard let outcome = saveOutcome else { return }
+        saveOutcome = nil
+        switch outcome {
+        case .ended(let summary):
+            finish(summary)
+        case .continues(let summary, let plan):
+            guard let id = plan.sessionID else { return finish(summary) }
+            pendingReviewSummary = summary.review
+            newWords = plan.newWords
+            // Read before `load` clears the words that were reviewed.
+            let review = currentPart.map(finishedPart) ?? FinishedPart(kind: .review)
+            load(plan, id: id)
+            openPart(after: review)
+        case .failed(let failure):
+            // A retry that works celebrates from the start, with everything known.
+            celebratesEarly = false
+            stage = .failed(failure)
         }
     }
 
@@ -750,22 +844,12 @@ final class PracticeSessionStore {
         )
     }
 
-    private func handleCommitFailure(_ error: APIError, sessionID: String) async {
-        if error.code == "SESSION_PAYLOAD_CONFLICT" {
-            // Already committed with other data: the saved result is the one that stands.
-            if let status = try? await api.commitStatus(sessionID: sessionID), let response = status.response {
-                record(response)
-                await finish(response.summary)
-                return
-            }
+    private static func commitFailure(_ error: APIError) -> Failure {
+        if error.isRetryable { return .commit(error.userMessage) }
+        if endsSession(error) || error.code == "SESSION_PAYLOAD_CONFLICT" {
+            return .sessionLost(String(localized: "This session is no longer available. Start a new one to keep going.", bundle: .appLanguage))
         }
-        if error.isRetryable {
-            stage = .failed(.commit(error.userMessage))
-        } else if Self.endsSession(error) || error.code == "SESSION_PAYLOAD_CONFLICT" {
-            stage = .failed(.sessionLost(String(localized: "This session is no longer available. Start a new one to keep going.", bundle: .appLanguage)))
-        } else {
-            stage = .failed(.sessionLost(error.userMessage))
-        }
+        return .sessionLost(error.userMessage)
     }
 
     private func record(_ response: CommitResponse) {
@@ -778,39 +862,32 @@ final class PracticeSessionStore {
         effort = total
     }
 
-    private func finish(_ summary: CommitSummary) async {
-        let hasNewWords = await continueToNewWords()
-        if hasNewWords {
-            pendingReviewSummary = summary.review
-            return
-        }
+    private func finish(_ summary: CommitSummary) {
         // A daily chain: the review came with the first commit, the new words with this one.
         var merged = summary
         if let pendingReviewSummary { merged.review = pendingReviewSummary }
         pendingReviewSummary = nil
+        if stage != .celebrating { haptics.success() }
         stage = .finished(merged)
-        haptics.success()
-        if !isSandbox { onSessionFinished?() }
+        onSessionFinished?()
     }
 
     /// A daily session goes straight from review to new words, even when the plan held only review.
-    /// The review is already saved; if this plan fails or is more review, the session just ends.
     /// Only when the plan held back nothing: any `withheldReason` means asking again would loop on the same answer.
-    private func continueToNewWords() async -> Bool {
-        guard let request = lastRequest, request.mode == .daily, !request.reviewOnly, newWords?.withheldReason == nil,
-              steps.allSatisfy(\.isDueReview),
+    private var mayContinueToNewWords: Bool {
+        guard let request = lastRequest else { return false }
+        return request.mode == .daily && !request.reviewOnly && newWords?.withheldReason == nil && steps.allSatisfy(\.isDueReview)
+    }
+
+    /// The review is already saved; if this plan fails or is more review, the session just ends.
+    private func planNewWords() async -> SessionPlan? {
+        guard mayContinueToNewWords, let request = lastRequest,
               let plan = try? await api.planSession(planRequest(request)),
-              let id = plan.sessionID, plan.steps.first?.isDueReview == false,
-              stage == .committing
-        else { return false }
-        await preloadAudio(for: plan.steps)
-        guard stage == .committing else { return false }
-        newWords = plan.newWords
-        // Read before `load` clears the words that were reviewed.
-        let review = currentPart.map(finishedPart) ?? FinishedPart(kind: .review)
-        load(plan, id: id)
-        openPart(after: review)
-        return true
+              plan.sessionID != nil, plan.steps.first?.isDueReview == false
+        else { return nil }
+        // Not waited for: the part's opening screen gives the clips time, and a clip that isn't there yet loads when played.
+        Task { await preloadAudio(for: plan.steps) }
+        return plan
     }
 
     private static func endsSession(_ error: APIError) -> Bool {
@@ -834,7 +911,9 @@ final class PracticeSessionStore {
     private func mutate<Result>(_ body: (inout TaskAttempt) -> Result) -> Result? {
         guard stage == .running, let id = currentAttempt?.task.id, attempts[id] != nil else { return nil }
         attempts[id]!.elapsedMs = stepShownAt.map { Self.milliseconds(now() - $0) }
-        return body(&attempts[id]!)
+        let result = body(&attempts[id]!)
+        if isFullyAnswered { startSaving() }
+        return result
     }
 
     /// Feedback for picking an answer in a task view. Buttons outside the answer area stay silent.

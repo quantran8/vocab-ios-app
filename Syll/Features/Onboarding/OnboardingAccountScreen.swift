@@ -46,17 +46,12 @@ private struct CreateAccountScreen: View {
                     }
                     .padding(.top, Spacing.xl)
 
-                    SocialSignInButtons()
+                    // Errors from a pushed page stay on that page.
+                    SocialSignInButtons(error: path.isEmpty ? auth.errorMessage : nil)
                         .padding(.top, Spacing.l)
 
                     LegalConsentNote()
                         .padding(.top, Spacing.m)
-
-                    // Errors from a pushed page stay on that page.
-                    if path.isEmpty, let error = auth.errorMessage {
-                        FieldErrorText(message: error)
-                            .padding(.top, Spacing.s)
-                    }
                 }
                 .padding(.horizontal, Spacing.screenGutter)
                 .padding(.bottom, Spacing.l)

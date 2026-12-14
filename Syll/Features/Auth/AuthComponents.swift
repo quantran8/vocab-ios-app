@@ -2,27 +2,6 @@ import SwiftUI
 
 // Pieces shared by the log-in, sign-up and reset screens (design/ui-design-mockup/ui-mockup.html, flow 0).
 
-/// Syllie over the "Syll" wordmark, opening the log-in screen.
-struct AuthBrand: View {
-    var body: some View {
-        VStack(spacing: Spacing.xs) {
-            // The `Syllie` artboard (520×430) leaves room around him; at this frame his body is about 96 pt wide.
-            SyllieView(mood: .idle)
-                .frame(width: 160, height: 132)
-                .padding(.vertical, -Spacing.m)
-                .accessibilityHidden(true)
-            Text(verbatim: "Syll")
-                .font(Typography.wordmark)
-                .tracking(Typography.tightTracking)
-                .foregroundStyle(Color.ink)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "Syll"))
-        .accessibilityAddTraits(.isHeader)
-    }
-}
-
 /// "New here? Create account": the whole line is the button, pinned to the bottom of the screen.
 struct AuthFooterLink: View {
     let prompt: LocalizedStringKey

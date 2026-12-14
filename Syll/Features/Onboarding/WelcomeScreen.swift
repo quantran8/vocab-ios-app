@@ -6,12 +6,15 @@ struct WelcomeScreen: View {
     @Environment(OnboardingStore.self) private var store
     @Environment(AuthStore.self) private var auth
     @Environment(\.motion) private var motion
+    @State private var isStageLoaded = false
+    /// The greeting is about to finish: Syllie may come out from behind "hide".
+    @State private var isSyllieOn = false
 
     var body: some View {
         VStack(spacing: 0) {
             // Not `ignoresSafeArea`: it is dropped while a transition moves the screen off the edge, and the stage would jump.
-            WelcomeStage()
-                .padding(.top, -Self.topInset)
+            WelcomeStage(isSyllieOn: isSyllieOn, onLoaded: { isStageLoaded = true })
+                .padding(.top, -WindowInsets.current.top)
 
             VStack(spacing: Spacing.s) {
                 if let notice = auth.accountDeletedNotice {
@@ -19,7 +22,7 @@ struct WelcomeScreen: View {
                         .font(Typography.secondary)
                         .foregroundStyle(Color.bodyInk)
                 }
-                WelcomeTitle()
+                WelcomeTitle(isStageLoaded: isStageLoaded, onSyllieCue: { isSyllieOn = true })
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
@@ -41,12 +44,6 @@ struct WelcomeScreen: View {
         }
     }
 
-    private static var topInset: CGFloat {
-        UIApplication.shared.connectedScenes
-            .compactMap { ($0 as? UIWindowScene)?.keyWindow }
-            .first?.safeAreaInsets.top ?? 0
-    }
-
     /// An account that hasn't finished onboarding is signed out first, or a learner in the wrong one could never leave it;
     /// signed out, this device then opens on log-in (`AppRootView.showsLogIn`).
     private func openLogIn() {
@@ -59,8 +56,13 @@ struct WelcomeScreen: View {
     }
 }
 
-/// The greeting: its letters spring up one by one as the screen appears.
+/// The greeting: its letters rise one by one once the stage has loaded. Loading it keeps the main thread busy, and letters
+/// moving at the same time would drop frames.
 private struct WelcomeTitle: View {
+    let isStageLoaded: Bool
+    /// Called so that "hide" starts to rustle just as the last letter has settled.
+    let onSyllieCue: () -> Void
+
     @Environment(\.motion) private var motion
     @State private var hasArrived = false
 
@@ -80,11 +82,17 @@ private struct WelcomeTitle: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: text))
         .accessibilityAddTraits(.isHeader)
-        .task(id: motion.reduceMotion) {
-            guard !motion.reduceMotion else { return }
-            try? await Task.sleep(for: .seconds(MotionTokens.welcomeTitleDelay))
+        // Restarts when the stage has loaded; until then it only waits out the limit, so the greeting always comes.
+        .task(id: isStageLoaded) {
+            let delay = isStageLoaded ? MotionTokens.welcomeTitleDelay : MotionTokens.welcomeTitleLimit
+            try? await Task.sleep(for: .seconds(delay))
             guard !Task.isCancelled else { return }
             hasArrived = true
+            let count = Self.pieces(of: text).reduce(0) { $0 + $1.count }
+            let end = Double(max(count - 1, 0)) * MotionTokens.welcomeTitleStagger + MotionTokens.welcomeLetterSettle
+            try? await Task.sleep(for: .seconds(max(end - MotionTokens.welcomeHideLead, 0)))
+            guard !Task.isCancelled else { return }
+            onSyllieCue()
         }
     }
 
@@ -105,10 +113,9 @@ private struct WelcomeTitle: View {
 
     private func letter(_ piece: String, at index: Int) -> some View {
         Text(verbatim: piece)
-            .scaleEffect(isShown ? 1 : 0.6, anchor: .bottom)
-            .offset(y: isShown ? 0 : 26)
+            .offset(y: isShown ? 0 : Spacing.s)
             .opacity(isShown ? 1 : 0)
-            .animation(motion.animation(MotionTokens.entrance.delay(Double(index) * MotionTokens.welcomeTitleStagger)), value: isShown)
+            .animation(motion.animation(MotionTokens.welcomeLetter.delay(Double(index) * MotionTokens.welcomeTitleStagger)), value: isShown)
     }
 
     /// Letters by line; whole words for Arabic and Devanagari, whose letters join and change shape with their neighbours.
@@ -122,10 +129,15 @@ private struct WelcomeTitle: View {
     }
 }
 
-/// Words float around Syllie and he plays what each one means: bounces on "bounce", peeks from behind "hide", dozes off on
+/// Words float around Syllie and he plays what each one means: peeks from behind "hide", bounces on "bounce", dozes off on
 /// "sleep". The `Welcome` artboard of `syllie.riv`; only the meanings come from here, as images, so they are translated and
 /// move with their tiles. Reduced motion shows one still frame. Decorative, hidden from VoiceOver.
 private struct WelcomeStage: View {
+    /// Until then the words float and Syllie stays hidden (state `wait`).
+    let isSyllieOn: Bool
+    /// Also called when the file couldn't be loaded.
+    let onLoaded: () -> Void
+
     @Environment(\.motion) private var motion
     @StateObject private var player = WelcomePlayer()
 
@@ -138,17 +150,16 @@ private struct WelcomeStage: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { sky }
+        // Behind the artboard, whose white cloud bank ends the sky and runs into the canvas below.
+        .background { LinearGradient.sky }
         .clipped()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .task { await player.load(isStill: motion.reduceMotion) }
-    }
-
-    /// Behind the artboard, whose white cloud bank ends the sky and runs into the canvas below.
-    private var sky: LinearGradient {
-        LinearGradient(stops: [.init(color: .blue200, location: 0), .init(color: .blue100, location: 0.48), .init(color: .blue50, location: 1)],
-                       startPoint: .top, endPoint: .bottom)
+        .task {
+            await player.load(isStill: motion.reduceMotion)
+            onLoaded()
+        }
+        .onChange(of: isSyllieOn, initial: true) { player.isReady = isSyllieOn }
     }
 }
 
@@ -156,6 +167,10 @@ private struct WelcomeStage: View {
 private final class WelcomePlayer: ObservableObject {
     @Published private(set) var rive: Rive?
     private var instance: ViewModelInstance?
+    /// Starts the scene from the top; may be set before the file has loaded.
+    var isReady = false {
+        didSet { instance?.setValue(of: BoolProperty(path: "ready"), to: isReady) }
+    }
 
     /// The placeholder image's size in the artboard, in points at 3x.
     private static let meaningSize = CGSize(width: 140, height: 22)
@@ -179,6 +194,7 @@ private final class WelcomePlayer: ObservableObject {
             }
             let stateMachine = try await artboard.createStateMachine("Welcome", binding: instance)
             self.instance = instance
+            instance.setValue(of: BoolProperty(path: "ready"), to: isReady)
             rive = try await Rive(file: file, artboard: artboard, stateMachine: stateMachine, fit: .contain(alignment: .center))
         } catch {
             // Decorative: without the file the stage stays empty.
@@ -196,4 +212,12 @@ private final class WelcomePlayer: ObservableObject {
         renderer.scale = 3
         return renderer.uiImage?.pngData()
     }
+}
+
+extension LinearGradient {
+    /// The sky of Welcome and the log-in screen: Blue 200 → 100 → 50.
+    static let sky = LinearGradient(
+        stops: [.init(color: .blue200, location: 0), .init(color: .blue100, location: 0.48), .init(color: .blue50, location: 1)],
+        startPoint: .top, endPoint: .bottom
+    )
 }

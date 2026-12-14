@@ -70,8 +70,19 @@ enum MotionTokens {
     static let introChunkHold: Double = 0.45
 
     // Onboarding's greeting (visual only; seconds)
-    static let welcomeTitleDelay: Double = 0.4
-    static let welcomeTitleStagger: Double = 0.035
+    /// No overshoot: over twenty letters bouncing in turn read as jitter.
+    static let welcomeLetter = Animation.spring(response: 0.55, dampingFraction: 1)
+    /// After the stage has loaded: leaves room for its first frames and the splash's fade.
+    static let welcomeTitleDelay: Double = 0.35
+    /// The greeting comes at the latest this long after the screen, should the stage still be loading.
+    static let welcomeTitleLimit: Double = 1.5
+    static let welcomeTitleStagger: Double = 0.03
+    /// When a letter looks at rest (`welcomeLetter`).
+    static let welcomeLetterSettle: Double = 0.45
+    /// From the start of `play` in the `Welcome` artboard until "hide" rustles (frame 54; Syllie peeks at frame 82). Keep in sync.
+    static let welcomeHideLead: Double = 0.9
+    /// Syllie hovering over the log-in buttons.
+    static let logInHover = Animation.easeInOut(duration: 2.4).repeatForever(autoreverses: true)
 
     // Word tiles of a part's opening screen (visual only — "Start" works from the first frame)
     static let partTile = Animation.spring(response: 0.36, dampingFraction: 0.74)

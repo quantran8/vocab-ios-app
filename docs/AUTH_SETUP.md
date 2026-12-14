@@ -83,7 +83,7 @@ Android không có Sign in with Apple native, nên app mở trang đăng nhập 
 
 - Apple chỉ trả email ở **lần đăng nhập đầu tiên**. Người dùng có thể chọn **Hide My Email**, khi đó email có dạng `...@privaterelay.appleid.com`.
 - Muốn gửi được email (ví dụ email đặt lại mật khẩu) tới địa chỉ relay này, vào **Certificates, Identifiers & Profiles → Services → Sign in with Apple for Email Communication** và đăng ký domain/địa chỉ gửi email (địa chỉ SMTP ở mục 3.3). Nếu không, Apple sẽ chặn email.
-- Theo App Store Review Guideline 4.8, app có đăng nhập Google thì phải có Sign in with Apple. Nút Apple phải nổi bật ít nhất bằng các nút khác, nên app đặt nó lên trên nút Google với cùng kích thước.
+- Theo App Store Review Guideline 4.8, app có đăng nhập Google thì phải có Sign in with Apple. Nút Apple phải nổi bật ít nhất bằng các nút khác, nên app đặt nó trước nút Google, cùng kích thước và cùng kiểu (nút viền chỉ có logo, do app tự vẽ bằng `authorizationController`; App Review xem xét mọi nút tự làm). Logo phải là file của Apple: tải **Logo - Sign in with Apple** ở [Apple Design Resources](https://developer.apple.com/design/resources/) (phải đồng ý giấy phép), bản đen chỉ có logo; `SocialSignInButtons` hiện tạm dùng SF Symbol `apple.logo`.
 
 ---
 

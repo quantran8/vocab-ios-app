@@ -9,7 +9,7 @@ Covers the SVG subset gen.py writes: path (every command, absolute or relative),
 g with transform (translate, scale, rotate) and clip-path, fill, fill-opacity, stroke, stroke-width, stroke-opacity,
 stroke-linecap, stroke-linejoin, stroke-dasharray. A clip becomes a layer mask; the groups around it become null
 layers, so the mask sits in the same space as in SVG. Anything else raises, so a drawing that needs more fails loudly."""
-import json, math, os, re, sys
+import json, math, os, random, re, sys
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
@@ -503,30 +503,149 @@ def build_one(svg_path, spec, name=None):
     return {'v': '5.7.4', 'fr': FPS, 'ip': 0, 'op': frames, 'w': round(vw), 'h': round(vh), 'nm': name, 'ddd': 0,
             'assets': [], 'layers': b.layers[::-1]}
 
-def rounded(v):
-    """Two decimals are a hundredth of a point: plenty, and the files shrink by half."""
+def rounded(v, nd=2):
+    """Two decimals are a hundredth of a point: plenty, and the files shrink by half. Easing handles (o, i) keep four:
+    they are ratios, and 0.005 off there changes a speed by a few percent at the key."""
     if isinstance(v, float):
-        r = round(v, 2)
+        r = round(v, nd)
         return int(r) if r == int(r) else r
     if isinstance(v, list):
-        return [rounded(x) for x in v]
+        return [rounded(x, nd) for x in v]
     if isinstance(v, dict):
-        return {k: rounded(x) for k, x in v.items()}
+        return {k: rounded(x, 4 if k in ('o', 'i') else nd) for k, x in v.items()}
     return v
+
+# ---------- generated motion, with no SVG behind it ----------
+# Confetti in the ramps' colours (Colors.swift; no Grape, which is Premium's): (face, darker edge, weight).
+CONFETTI_COLORS = [('#FFC81F', '#E09A00', 3), ('#FFD84A', '#E09A00', 2), ('#FF7559', '#E5432A', 3), ('#FF9883', '#FF5A3C', 1),
+                   ('#3E68DB', '#28449E', 2), ('#6A8DE6', '#3053C2', 2), ('#45D17E', '#1FA857', 3)]
+
+def confetti(launch, w=390, h=844, n=80, seed=7, name='confetti'):
+    """A full portrait screen of confetti that is gone below the bottom edge at the end, so it can loop. Seeded, so
+    every build writes the same file. `launch(rnd)` gives each piece's start: (t0, x0, y0, vx0, vy0, vt, tau), speeds
+    in pt a frame. Paper in air: gravity and drag, which on each axis give v(t) = v_end + (v0 - v_end) e^(-t/tau)
+    (v_end = 0 across, the falling speed vt down): the speed only ever eases towards where it is going, never dips
+    and picks up again. On top, the sway of falling paper, growing as the shot's speed dies; and it flips and spins.
+    Keys sit close where the curve bends, each segment matching the position and the speed at both ends (hermite)."""
+    rnd = random.Random(seed)
+    lin = (0, 0, 1, 1)
+    def key_list(keys):
+        out = []
+        for k, (t, v, e) in enumerate(keys):
+            kf = {'t': round(t, 2), 's': v if isinstance(v, list) else [v]}
+            if k < len(keys) - 1:
+                d = len(kf['s'])
+                kf['o'] = {'x': [e[0]] * d, 'y': [e[1]] * d}
+                kf['i'] = {'x': [e[2]] * d, 'y': [e[3]] * d}
+            out.append(kf)
+        return {'a': 1, 'k': out}
+    def hermite(times, at, speed, t0):
+        """Keys through at(t), each segment's handles set from speed(t) at both ends (at the key times as written)."""
+        times = sorted(set(round(t0 + t, 2) - t0 for t in times))
+        keys = []
+        for a, b in zip(times, times[1:]):
+            d, dt = at(b) - at(a), b - a
+            if abs(d) < 1e-6:
+                keys.append((t0 + a, at(a), lin)); continue
+            keys.append((t0 + a, at(a), (1 / 3, speed(a) * dt / (3 * d), 2 / 3, 1 - speed(b) * dt / (3 * d))))
+        keys.append((t0 + times[-1], at(times[-1]), lin))
+        return keys
+    pieces, end = [], 0
+    for i in range(n):
+        kind = rnd.choices(['card', 'ribbon', 'dot'], [5, 3, 2])[0]
+        face, edge, _ = rnd.choices(CONFETTI_COLORS, [c[2] for c in CONFETTI_COLORS])[0]
+        t0, x0, y0, vx0, vy0, vt, tau = launch(rnd)
+        decay = lambda t: math.exp(-t / tau)
+        amp, period, phase = rnd.uniform(8, 24), rnd.uniform(44, 76), rnd.uniform(0, 2 * math.pi)
+        om = 2 * math.pi / period
+        grow = lambda t: (1 - decay(t)) ** 2                   # the sway takes over as the shot's speed dies
+        y_at = lambda t: y0 + vt * t + (vy0 - vt) * tau * (1 - decay(t))
+        vy_at = lambda t: vt + (vy0 - vt) * decay(t)
+        x_at = lambda t: x0 + vx0 * tau * (1 - decay(t)) + amp * grow(t) * math.sin(om * t + phase)
+        vx_at = lambda t: (vx0 * decay(t) + amp * (2 * (1 - decay(t)) * decay(t) / tau) * math.sin(om * t + phase)
+                           + amp * grow(t) * om * math.cos(om * t + phase))
+        # leaves the screen at the bottom: the first time past the edge on its way down
+        t_out = 0.0
+        while not (y_at(t_out) > h + 40 and vy_at(t_out) > 0):
+            t_out += .5
+        bends = [m * tau for m in (0, .3, .7, 1.2, 1.9, 2.8, 4, 5.4) if m * tau < t_out]
+        # down: past ~5 tau it falls at a steady speed; across: a key every 18 frames follows the sway within ~2 pt
+        ys = hermite(sorted(set(bends + [t_out])), y_at, vy_at, t0)
+        xs = hermite(sorted(set(bends + [k * 18.0 for k in range(1, int(t_out / 18) + 1)] + [t_out])), x_at, vx_at, t0)
+        t2 = t0 + t_out
+        r0, spin = rnd.uniform(0, 360), rnd.uniform(-5, 5)    # degrees a frame
+        rs = [(t0, r0, lin), (t2, r0 + spin * (t2 - t0), lin)]
+        ss = [(t0, [100, 100], IN_OUT)]
+        if kind != 'dot':                                   # paper flips: it narrows to its edge and back
+            fp, t, k = rnd.uniform(15, 30), t0, 1
+            while t + fp < t2:
+                t += fp; ss.append((t, [100 * (-1) ** k, 100], IN_OUT)); k += 1
+        ss.append((t2, ss[-1][1], IN_OUT))
+        if kind == 'card':
+            cw, ch = rnd.uniform(7, 10), rnd.uniform(11, 15)
+            shapes = [group([{'ty': 'rc', 'p': static([-cw / 2 + 1, 0]), 's': static([2, ch]), 'r': static(1), 'd': 1},
+                             {'ty': 'fl', 'c': static(color(edge)), 'o': static(100), 'r': 1}]),
+                      group([{'ty': 'rc', 'p': static([0, 0]), 's': static([cw, ch]), 'r': static(1.5), 'd': 1},
+                             {'ty': 'fl', 'c': static(color(face)), 'o': static(100), 'r': 1}])]
+        elif kind == 'ribbon':
+            shapes = [group([{'ty': 'rc', 'p': static([0, 0]), 's': static([3.5, rnd.uniform(13, 18)]), 'r': static(1.75), 'd': 1},
+                             {'ty': 'fl', 'c': static(color(face)), 'o': static(100), 'r': 1}])]
+        else:
+            dsz = rnd.uniform(5.5, 7.5)
+            shapes = [group([{'ty': 'el', 'p': static([0, 0]), 's': static([dsz, dsz]), 'd': 1},
+                             {'ty': 'fl', 'c': static(color(face)), 'o': static(100), 'r': 1}])]
+        ks = {'o': static(100), 'a': static([0, 0, 0]),
+              'p': {'s': True, 'x': key_list(xs), 'y': key_list(ys)},
+              'r': key_list(rs), 's': key_list([(t, v + [100], e) for t, v, e in ss])}
+        pieces.append({'ddd': 0, 'ind': i + 1, 'ty': 4, 'nm': f'{kind} {i}', 'sr': 1, 'ks': ks, 'ao': 0,
+                       'shapes': shapes, 'ip': 0, 'op': 0, 'st': 0, 'bm': 0})
+        end = max(end, t2)
+    frames = math.ceil(end) + 1
+    for L in pieces:
+        L['op'] = frames
+    return {'v': '5.7.4', 'fr': FPS, 'ip': 0, 'op': frames, 'w': w, 'h': h, 'nm': name, 'ddd': 0, 'assets': [],
+            'layers': pieces}
+
+# Paper falls at 230–360 pt/s (3.8–6 pt a frame): slow enough to watch, quick enough not to drag.
+def rain_launch(rnd, w=390):
+    """Shot down from just above the top edge, anywhere across it, over the first 0.4 s."""
+    return (rnd.uniform(0, 24), rnd.uniform(-10, w + 10), rnd.uniform(-60, -14),
+            rnd.uniform(-4, 4), rnd.uniform(8, 26), rnd.uniform(3.8, 6), rnd.uniform(9, 16))
+
+def burst_launch(rnd, w=390, h=844):
+    """Two party poppers just below the bottom corners, fired at once up and in towards the middle: the pieces rise,
+    lose their speed near the top, then fall back like the rain."""
+    side = rnd.choice([1, -1])                              # 1: the left popper, firing right
+    vy0, tau = -rnd.uniform(24, 52), rnd.uniform(10, 22)    # how high: the top lands anywhere in the upper two thirds
+    reach = rnd.uniform(.05, .62) * w                       # how far in: each popper fills its own side, a bit past the middle
+    return (rnd.uniform(0, 4), (-8 if side == 1 else w + 8) + rnd.uniform(-6, 6), h + 16 + rnd.uniform(-6, 6),
+            side * reach / tau, vy0, rnd.uniform(3.8, 6), tau)
+
+GENERATED = {
+    'confetti-burst': dict(use='Pháo giấy bung (bùm!): thắng cược, ghép xong một bức, kết quả Challenge · cả màn, lấp đầy',
+                           make=lambda: confetti(burst_launch, n=90, seed=11, name='confetti-burst')),
+    'confetti-rain': dict(use='Mưa confetti, ăn mừng kéo dài: đủ 12 bức, các dịp lớn sau này · cả màn, lấp đầy',
+                          make=lambda: confetti(rain_launch, name='confetti-rain')),
+}
+
 
 def build(svg_dir):
     out_dir = os.path.join(svg_dir, 'motion')
     os.makedirs(out_dir, exist_ok=True)
     every = {}
     for name, spec in MOTIONS.items():
-        data = rounded(build_one(os.path.join(svg_dir, name + '.svg'), spec))
+        every[name] = rounded(build_one(os.path.join(svg_dir, name + '.svg'), spec))
+    for name, spec in GENERATED.items():
+        every[name] = rounded(spec['make']())
+    for name, data in every.items():
         with open(os.path.join(out_dir, name + '.json'), 'w') as fh:
             json.dump(data, fh, separators=(',', ':'))
-        every[name] = data
+    use = {n: m['use'] for n, m in {**MOTIONS, **GENERATED}.items()}
     with open(os.path.join(out_dir, 'motion.js'), 'w') as fh:
         fh.write('/* Generated by .claude/skills/syll-illustration/motion.py: never edit. */\nwindow.SPOT_MOTION = '
                  + json.dumps(every, separators=(',', ':')) + ';\n'
-                 + 'window.SPOT_MOTION_USE = ' + json.dumps({n: m['use'] for n, m in MOTIONS.items()}, ensure_ascii=False) + ';\n')
+                 + 'window.SPOT_MOTION_USE = ' + json.dumps(use, ensure_ascii=False) + ';\n'
+                 + 'window.SPOT_MOTION_GENERATED = ' + json.dumps(list(GENERATED)) + ';\n')
 
 
 if __name__ == 'gen':

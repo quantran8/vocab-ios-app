@@ -31,10 +31,13 @@ for (const f of [...Array(11).keys()].map(k => Math.round(k * n / 11)).concat(n)
   const a = lottie.loadAnimation({container: add('frame ' + f, document.createElement('div')), renderer: 'svg', loop: false, autoplay: false, animationData: structuredClone(data)});
   a.goToAndStop(f, true);
 }
-const img = document.createElement('img'); img.src = 'file://$DIR/$n.svg'; add('SVG', img);
+if ($( [[ -f $DIR/$n.svg ]] && print true || print false )) { const img = document.createElement('img'); img.src = 'file://$DIR/$n.svg'; add('SVG', img); }
 </script></body>
 EOF
   shoot $OUT/$n-frames.png 1450,$(( 3 * (200 * H / W + 40) + 40 )) $TMP/frames.html
+  if [[ ! -f $DIR/$n.svg ]]; then   # generated (confetti): no still picture to match
+    print "$n: generated, no SVG to compare\n  wrote $OUT/$n-frames.png"; continue
+  fi
   cat > $TMP/last.html <<EOF
 <body style="margin:0;background:#fff"><div id=c style="width:$((W * 4))px;height:$((H * 4))px"></div><script src="$LW"></script>
 <script>const d = $(cat $JSON); lottie.loadAnimation({container: c, renderer: 'svg', loop: false, autoplay: false, animationData: d}).goToAndStop(d.op - 1, true);</script></body>

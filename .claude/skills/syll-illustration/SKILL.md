@@ -123,6 +123,13 @@ mockup, which opens from disk).
 - **Check, always** (then open `design/illustrations/motion.html` to watch it at speed and at 0.25×): `.claude/skills/syll-illustration/motion_check.sh <scratchpad> <name>…`, then Read each
   `<name>-frames.png` (draw order, nothing clipped) and look at its printed diff: the last frame against the SVG at 4×
   must be off only by antialiasing (a few hundred pixels by >8, a handful by >64).
+- **Motion with no drawing behind it** (the confetti) lives in `GENERATED`: a function that writes the Lottie itself,
+  seeded so every build writes the same file, in the ramps' colours (never Grape). `confetti(launch)` is real physics
+  (gravity and drag: speed only eases towards where it is going), so only the launch differs: `burst_launch` (two
+  poppers at the bottom corners) and `rain_launch` (shot down from above). It ships like the rest
+  (`motion-confetti-burst.json`, `motion-confetti-rain.json`, played by `ConfettiBurst(style:)`); `motion_check.sh`
+  draws its frames but has no SVG to compare. Keep key times and easing handles precise (they are ratios): rounding
+  them makes the speed jump at the keys.
 - `motion.py` supports only what these drawings use and raises on anything else (relative path commands, `<text>`,
   gradients); add support there rather than working round it in the drawing.
 

@@ -93,9 +93,9 @@ struct ChallengeResultsView: View {
             try? await Task.sleep(for: SyllieCelebrationView.confettiCue)
             showsConfetti = true
             try? await Task.sleep(for: .seconds(MotionTokens.challengeCelebrationHold))
+            // The confetti stays: it falls out by itself (once), rather than vanishing halfway.
             motion.perform(MotionTokens.transition) {
                 celebrates = false
-                showsConfetti = false
             }
         }
     }

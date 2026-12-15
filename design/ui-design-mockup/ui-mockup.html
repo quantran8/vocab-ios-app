@@ -1005,16 +1005,21 @@ function playSpot(el) {
   clearTimeout(el._wait); a.goToAndStop(0, true);
   el._wait = setTimeout(() => a.play(), 360);
 }
+const motionAllowed = () => window.lottie && window.SPOT_MOTION && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let spotSeen;
+/* One [data-motion] element: plays when it comes into view, or at once (a piece of a prototype just put in). */
+function mountSpot(el, now = false) {
+  if (!motionAllowed() || el._anim) return;
+  const data = SPOT_MOTION[el.dataset.motion]; if (!data) return;
+  el.innerHTML = '';
+  el._anim = lottie.loadAnimation({ container: el, renderer: 'svg', loop: false, autoplay: false, animationData: structuredClone(data) });
+  el._anim.goToAndStop(0, true);
+  if (now) playSpot(el); else spotSeen.observe(el);
+}
 function mountSpotMotions() {
-  if (!window.lottie || !window.SPOT_MOTION || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const seen = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { playSpot(e.target); seen.unobserve(e.target); } }), { threshold: .5 });
-  document.querySelectorAll('[data-motion]').forEach(el => {
-    const data = SPOT_MOTION[el.dataset.motion]; if (!data) return;
-    el.innerHTML = '';
-    el._anim = lottie.loadAnimation({ container: el, renderer: 'svg', loop: false, autoplay: false, animationData: structuredClone(data) });
-    el._anim.goToAndStop(0, true);
-    seen.observe(el);
-  });
+  if (!motionAllowed()) return;
+  spotSeen = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { playSpot(e.target); spotSeen.unobserve(e.target); } }), { threshold: .5 });
+  document.querySelectorAll('[data-motion]').forEach(el => mountSpot(el));
 }
 async function mountCelebrations() {
   const canvases = [...document.querySelectorAll('canvas.cel-rive, canvas.syl-rive')];
@@ -2234,10 +2239,10 @@ function dcSpelling({ title = 'Chạm chữ viết sai', meaning = '', letters, 
     ${fixRow}</div>`;
 }
 const dcSpell = w => w.split('');
-/* Stands in for the app's Lottie confetti: fixed places, so the frame never changes between loads. */
-const dcConfetti = `<svg viewBox="0 0 390 844" width="390" height="844" class="absolute inset-0 z-10 pointer-events-none">${Array.from({ length: 46 }, (_, i) => {
-  const x = Math.round((i * .618034 % 1) * 380) + 4, y = 30 + i * 15;
-  return `<rect x="${x}" y="${y}" width="${6 + i % 3 * 2}" height="${10 + i % 2 * 4}" rx="2" fill="${['#3E68DB', '#FFB800', '#2BC86A', '#FF5A3C'][i % 4]}" transform="rotate(${i * 47 % 180} ${x} ${y})"/>`; }).join('')}</svg>`;
+/* The app's confetti (motion.py; ConfettiBurst): the burst for a win, the rain for the set complete. Plays once when its
+   frame comes into view; with Reduce Motion there is none, as in the app. */
+const dcConfetti = `<div class="absolute inset-0 z-10 pointer-events-none" data-motion="confetti-burst"></div>`;
+const dcConfettiRain = `<div class="absolute inset-0 z-10 pointer-events-none" data-motion="confetti-rain"></div>`;
 
 const dcBoard = [['screen', ['price', 'sel'], 'password', 'salary'], ['giá', 'lương', 'màn hình', 'mật khẩu']];
 const dcLeave = () => sheetOver(dcPlay({ done: 1, stage: dcMatch(...dcBoard) }), `
@@ -2478,7 +2483,7 @@ function wgStart(kind) {
       if (!win) shake(t[i]);
       said.innerHTML = sayHtml(win ? 'ok' : 'err', win ? 'Bạn được ghép 2 mảnh!' : '');
       setStake(win ? 2 : 0, !win);
-      if (win) { root.insertAdjacentHTML('beforeend', dcConfetti); anim(root.lastElementChild, [{ opacity: 0, transform: 'translateY(-60px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'ease-out' }); }
+      if (win) { root.insertAdjacentHTML('beforeend', dcConfetti); mountSpot(root.lastElementChild, true); }
     };
     tiles().forEach((t, i) => { t.style.cursor = 'pointer'; t.onclick = () => pick(i).catch(e => { if (e !== 'stale') throw e; }); });
   };
@@ -2604,7 +2609,7 @@ function pzHomeComplete() {
 const pzSetDone = () => `${status()}<div class="flex-1 px-6 pt-4 text-center"><h1 class="h-display">Chúc mừng bạn!</h1>
     <p class="mt-2 text-[17px] text-ink-600 leading-snug">Bạn đã sưu tập đủ ${PZ_SET}.</p>
     <div class="mt-6 grid grid-cols-3 gap-4">${PZ_CROPS.map((crop, i) => `<span class="tile-in relative block w-[103px] h-[103px] rounded-[16px] overflow-hidden" style="animation-delay:${i * 90}ms">${pzArt({ total: pzTotal(i), placed: pzFirst(pzTotal(i), pzTotal(i)), crop, S: 103 })}</span>`).join('')}</div></div>
-  <div class="px-6 pt-4 pb-safe bg-white"><button class="btn btn-ink">Tiếp tục</button></div>${dcConfetti}`;
+  <div class="px-6 pt-4 pb-safe bg-white"><button class="btn btn-ink">Tiếp tục</button></div>${dcConfettiRain}`;
 /* The stake in the header of the wager question, where the hearts were. */
 const pzStake = (n = 1) => `<span class="shrink-0 h-8 px-3 rounded-full bg-sun-100 text-sun-900 text-[14px] font-bold flex items-center gap-2">${pzIcon(18)}${n} mảnh</span>`;
 function pzWager() {

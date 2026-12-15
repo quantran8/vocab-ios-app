@@ -11,6 +11,8 @@ struct PuzzlePlacingView: View {
     @State private var selected: Int?
     /// The piece has finished turning over and belongs to the picture.
     @State private var settledPiece: Int?
+    /// Counts the pictures celebrated here: each one starts the confetti afresh, which then falls out by itself.
+    @State private var confettiRuns = 0
 
     private struct Lifted: Equatable {
         let piece: Int
@@ -54,14 +56,14 @@ struct PuzzlePlacingView: View {
             .coordinateSpace(name: Self.space)
         }
         .overlay {
-            // Confetti only: Syllie would fly over the picture just finished (flow 10.13f).
-            if store.celebratesPicture, !motion.reduceMotion {
+            // Confetti only: Syllie would fly over the picture just finished (flow 10.13f). It outlasts the
+            // celebration and falls out by itself rather than vanishing halfway.
+            if confettiRuns > 0 {
                 ConfettiBurst()
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-                    .transition(.opacity)
+                    .id(confettiRuns)
             }
         }
+        .onChange(of: store.celebratesPicture) { _, celebrates in if celebrates { confettiRuns += 1 } }
         .animation(motion.animation(MotionTokens.transition), value: store.celebratesPicture)
         .animation(motion.animation(MotionTokens.transition), value: isPlacing)
         .task(id: store.freshPiece) { await settle() }

@@ -21,21 +21,30 @@ struct CelebrationBadge: View {
     }
 }
 
-/// Loops `Confetti.lottie` over the screen, showing the whole animation. Never plays with reduced motion.
+/// Confetti over the whole screen, in the ramps' colours, gone below the bottom edge at the end (design/DESIGN_SYSTEM.md
+/// §8). Built in code by .claude/skills/syll-illustration/motion.py (`motion-confetti-<style>.json`, portrait, filled).
+/// Once by default; `loops` keeps it going. Never plays with reduced motion.
 struct ConfettiBurst: View {
+    enum Style: String {
+        /// Two poppers fired up from the bottom corners: the moment of a win.
+        case burst
+        /// Shot down from above the top edge: a longer celebration (the set complete).
+        case rain
+    }
+
+    var style = Style.burst
+    var loops = false
     @Environment(\.motion) private var motion
 
     var body: some View {
         if !motion.reduceMotion {
-            LottieView { () async throws -> DotLottieFile? in
-                try await DotLottieFile.named("Confetti")
-            }
-            .looping()
-            .resizable()
-            .configure { $0.contentMode = .scaleAspectFit }
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+            LottieView(animation: .named("motion-confetti-\(style.rawValue)"))
+                .playbackMode(.playing(.fromProgress(0, toProgress: 1, loopMode: loops ? .loop : .playOnce)))
+                .resizable()
+                .configure { $0.contentMode = .scaleAspectFill }
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 }

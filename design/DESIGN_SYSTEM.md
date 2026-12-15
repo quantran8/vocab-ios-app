@@ -725,6 +725,9 @@ Mọi chuyển động đi qua `MotionCoordinator`. Khi bật Reduce Motion: chu
 | Lắc khi sai                    | 400ms, chỉ ở Chọn đáp án và Nối cặp            |
 | Mở app                         | Syllie liếc sang, nhìn lại, nảy nhẹ (0,9s), còn chờ tải thì bay lên gần mép trên và lượn ở đó giữa các vệt gió Ink mờ, rồi từ đúng chỗ đó phóng khỏi màn (khoảng 0,4s; tải xong ngay thì phóng từ giữa màn, khoảng 0,6s); bay xong màn đầu mới hiện. Giảm chuyển động: Syllie đứng yên rồi mờ đi |
 | Ăn mừng cuối buổi              | Syllie bay vào, pháo giấy theo nhịp của Syllie |
+| Pháo giấy bung (`ConfettiBurst`) | khoảnh khắc thắng (thắng cược, ghép xong một bức, kết quả Challenge): hai ống bắn chéo lên từ hai góc dưới, mỗi ống phủ nửa màn của mình, mất đà gần đỉnh rồi rơi; khoảng 5s |
+| Mưa confetti (`.rain`)         | ăn mừng kéo dài (đủ 12 bức, dịp lớn sau này): bắn xuống từ trên mép màn; khoảng 4s |
+| Cả hai bản pháo giấy           | lực cản và trọng lực thật (vận tốc chỉ dần về tốc độ rơi 230–360pt/s, không chậm rồi nhanh lại), một lần (lặp chỉ khi màn cần), tự rơi hết không tắt ngang; màu Sun, Coral, Blue, Green, không Grape; không phải pháo hoa (nền trắng); Reduce Motion: không có |
 
 - **Rung:** ba loại (lựa chọn, đúng, sai), người dùng tắt được trong Cài đặt.
 - **Âm thanh hiệu ứng:** chỉ trong vùng luyện tập.

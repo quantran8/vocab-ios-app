@@ -435,7 +435,7 @@ Syll/
 │                    Journey/Build/Recall/Results/Templates là phần cũ
 ├─ DesignSystem/     Tokens, Motion, Components (Controls, ConfirmSheet, Toast, Skeleton, Illustration, các view Syllie, ...)
 └─ Resources/        Localizable.xcstrings, InfoPlist.xcstrings, practice_lab.json, results_lab.json, demo_words.json,
-                     daily_challenge.json + puzzle_set.json (Puzzle bản thử), Animations/ (syllie.riv, Confetti.lottie),
+                     daily_challenge.json + puzzle_set.json (Puzzle bản thử), Animations/ (syllie.riv, Motion/motion-*.json: illustration motions and confetti from the illustration skill),
                      Sounds/ (celebrate_*, challenge_*, đúng/sai, click), Assets.xcassets (Illustrations, YearReview, ...)
 SyllTests/           XCTest (target VocabFlowTests)
 ```

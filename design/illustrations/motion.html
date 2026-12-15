@@ -46,7 +46,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:#4
 <div class="grid bg-white" id="grid"></div>
 <script>
 /* The ramp's 50 step behind each picture, as its Spot tile (DESIGN_SYSTEM 4.7). */
-const TILE = { 'ringcards-spot': '#EAFBF1', 'box-card-spot': '#EEF3FD', 'newmeaning-spot': '#EEF3FD', jar: '#FFFBEA', 'chest-open': '#F4F0FF', 'envelope-fly': '#EEF3FD' };
+const TILE = { 'confetti-burst': '#F7F7F9', 'confetti-rain': '#F7F7F9', 'ringcards-spot': '#EAFBF1', 'box-card-spot': '#EEF3FD', 'newmeaning-spot': '#EEF3FD', jar: '#FFFBEA', 'chest-open': '#F4F0FF', 'envelope-fly': '#EEF3FD' };
 const state = { speed: 1, size: 1, loop: false };
 const players = [];
 
@@ -55,6 +55,9 @@ const players = [];
 const appBox = (name, d) => { const k = name.endsWith('-spot') ? 136 / Math.max(d.w, d.h) : 1; return { w: d.w * k, h: d.h * k }; };
 
 function card(name, data) {
+  /* Generated motion (confetti) has no SVG behind it, and its last frame is empty: show a frame from the middle. */
+  const generated = (window.SPOT_MOTION_GENERATED || []).includes(name);
+  const rest = generated ? Math.round(data.op * .35) : data.op - 1;
   const use = (window.SPOT_MOTION_USE || {})[name] || '';
   const kb = (JSON.stringify(data).length / 1024).toFixed(1);
   const secs = ((data.op - data.ip) / data.fr).toFixed(2).replace('.', ',');
@@ -65,7 +68,7 @@ function card(name, data) {
     <p class="meta">${data.op - data.ip} khung · ${data.fr} fps · ${secs} s · ${data.layers.length} layer · ${kb} KB · canvas ${data.w}×${data.h}</p>
     <div class="stage">
       <div class="cell"><div class="box" title="Chạm để phát lại"><div class="canvas lottie"></div></div>Lottie</div>
-      <div class="cell"><div class="box"><div class="canvas"><img src="${name}.svg" alt=""></div></div>SVG tĩnh</div>
+      ${generated ? '' : `<div class="cell"><div class="box"><div class="canvas"><img src="${name}.svg" alt=""></div></div>SVG tĩnh</div>`}
     </div>
     <div class="scrub"><button class="btn ghost replay">▶</button><input type="range" min="0" max="${data.op - 1}" value="0" step="1"><span class="f">0 / ${data.op - 1}</span></div>`;
   document.getElementById('grid').append(el);
@@ -74,7 +77,7 @@ function card(name, data) {
   const range = el.querySelector('input'), label = el.querySelector('.f');
   const show = f => { range.value = Math.round(f); label.textContent = `${Math.round(f)} / ${data.op - 1}`; };
   anim.addEventListener('enterFrame', e => show(e.currentTime));
-  anim.addEventListener('complete', () => { show(data.op - 1); if (state.loop) setTimeout(() => p.play(), 600); });
+  anim.addEventListener('complete', () => { show(data.op - 1); if (state.loop) setTimeout(() => p.play(), generated ? 0 : 600); });
   range.addEventListener('input', () => { anim.goToAndStop(+range.value, true); show(+range.value); });
   const p = {
     name, data, el, anim,
@@ -88,8 +91,8 @@ function card(name, data) {
   el.querySelector('.box').addEventListener('click', () => p.play());
   el.querySelector('.replay').addEventListener('click', () => p.play());
   p.resize();
-  anim.goToAndStop(data.op - 1, true);
-  show(data.op - 1);
+  anim.goToAndStop(rest, true);
+  show(rest);
   players.push(p);
 }
 

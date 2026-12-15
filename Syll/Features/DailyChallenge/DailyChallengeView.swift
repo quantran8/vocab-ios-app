@@ -466,7 +466,7 @@ private struct SetCompleteView: View {
         .safeAreaInset(edge: .bottom) {
             PinnedActionBar { PrimaryButton(title: "Continue") { store.showResults() } }
         }
-        .overlay { ConfettiBurst() }
+        .overlay { ConfettiBurst(style: .rain) }
         .onAppear { isShown = true }
     }
 }

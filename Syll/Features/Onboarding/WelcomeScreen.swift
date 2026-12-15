@@ -42,6 +42,7 @@ struct WelcomeScreen: View {
             }
             .layoutPriority(1)
         }
+        .task { store.prefetchCatalog() }
     }
 
     /// An account that hasn't finished onboarding is signed out first, or a learner in the wrong one could never leave it;

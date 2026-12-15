@@ -248,15 +248,7 @@ enum CelebrationMilestone: Equatable {
     /// Tints the light of `CelebrateUnlock` (ARGB): the rim of the Tier's badge, `TIER` in the illustrations' `gen.py`.
     var accent: UInt32? {
         guard case .tier(_, let key) = self else { return nil }
-        return switch key {
-        case .firstSteps: 0xFFC27A52
-        case .inMotion: 0xFFEE7A1C
-        case .buildingUp: 0xFF1FA396
-        case .steadyEffort, .unknown: 0xFF3894D4
-        case .committed: 0xFFDB4F92
-        case .dedicated: 0xFF4F5ED3
-        case .lastingMark: 0xFFFFB800
-        }
+        return 0xFF00_0000 | key.accentRGB
     }
 }
 

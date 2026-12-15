@@ -86,6 +86,11 @@ enum MotionTokens {
 
     /// A moving illustration (`IllustrationMotion`) starts once its screen has slid in.
     static let illustrationLead: Double = transitionDuration
+    /// Syllie starts reading the plan on onboarding's Ready screen as `stepSlide` (a 0.4 s spring) is settling;
+    /// the loop opens on a slow lean, so the last of the slide doesn't show.
+    static let readyWatchLead: Double = 0.3
+    /// `reviewWatch` loops before the nod.
+    static let readyWatchLoops = 1
 
     // Word tiles of a part's opening screen (visual only — "Start" works from the first frame)
     /// The tiles follow the picture's motion by this much, so the two don't move at once.

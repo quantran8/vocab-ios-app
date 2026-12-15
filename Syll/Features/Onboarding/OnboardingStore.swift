@@ -139,9 +139,27 @@ final class OnboardingStore {
 
     /// Loads the catalog from the public route, which works with or without an account. Nothing is saved yet.
     func loadCatalog() async {
+        if let prefetch {
+            await prefetch.value
+            self.prefetch = nil
+        }
+        guard !isCatalogReady else { return }
+        await fetchCatalog(reportsFailure: true)
+    }
+
+    /// Welcome starts the load, so the collection step usually opens on the list. A failure here stays silent:
+    /// the collection step loads again and shows the error there.
+    func prefetchCatalog() {
+        guard !isCatalogReady, !isLoadingCatalog, prefetch == nil else { return }
+        prefetch = Task { await fetchCatalog(reportsFailure: false) }
+    }
+
+    @ObservationIgnored private var prefetch: Task<Void, Never>?
+
+    private func fetchCatalog(reportsFailure: Bool) async {
         guard !isLoadingCatalog else { return }
         isLoadingCatalog = true
-        catalogFailed = false
+        if reportsFailure { catalogFailed = false }
         defer { isLoadingCatalog = false }
         do {
             let catalog = try await api.publicCatalog(locale: AppLanguage.active.uiLocale)
@@ -154,6 +172,7 @@ final class OnboardingStore {
                 draft.selectCollection(first.id)
             }
         } catch {
+            guard reportsFailure else { return }
             catalogFailed = true
             errorMessage = error.asAPIError.userMessage
         }

@@ -1654,7 +1654,7 @@ function profile(plan = 'free', gallery = '') {
       ${ic('chev', 'w-4 h-4 text-ink-400')}</div>` : profileUpgradeCard()}
     <div class="mt-6 card p-4">
       <div class="flex items-center gap-3">${ILLO.tier(4)}<div class="flex-1"><div class="font-bold">Nỗ lực đều đặn</div><div class="text-[13px] text-ink-500">Tiến độ lên Kiên trì</div></div><span class="text-[14px] font-bold tabular-nums">1.240 / 2.000 LP</span></div>
-      <div class="mt-3">${bar(62, 'bg-sun-500', 'h-2.5')}</div>
+      <div class="mt-3">${bar(62, 'bg-[#3894D4]', 'h-2.5')}</div>
     </div>
     ${gallery ? `<div class="mt-8">${gallery}</div>` : ''}
     <div class="mt-8">${sectionTitle('Trọng tâm của bạn', '<span class="link">Sửa</span>')}
@@ -2866,7 +2866,8 @@ function obReady({ topic = false } = {}) {
   const r = (k, v) => `<div class="row"><span class="flex-1 text-ink-600">${k}</span><span class="font-bold text-right">${v}</span></div>`;
   return `${status()}
   <div class="flex-1 overflow-hidden px-6">
-    <div class="text-center pt-8"><img src="${SYLLIE}" alt="" class="w-28 mx-auto">
+    <div class="pt-2 h-12 flex items-center"><span class="icon-btn">${ic('back', 'w-4 h-4')}</span></div>
+    <div class="text-center pt-2"><img src="${SYLLIE}" alt="" class="w-28 mx-auto">
       <h1 class="mt-6 h-display">Kế hoạch đã sẵn sàng</h1>
       <p class="mt-2 text-[15px] text-ink-600">Bài đầu tiên khoảng 10 phút.</p></div>
     <div class="mt-8 card">
@@ -3974,7 +3975,8 @@ document.getElementById('flows').innerHTML = [
     ]),
     go('Tạo kế hoạch học'),
     frame('0b.7', 'Sẵn sàng', obReady(), [
-      'Syllie thay ô "sparkles". Tóm tắt là các dòng nhãn trái / giá trị đậm phải trong một card (thay các pill rời).',
+      'Nút quay lại tròn về bước Lịch học: chưa có gì được lưu lên server trước bước tài khoản, nên người học sửa lại được (Lịch học, rồi lùi tiếp tới Bộ từ, Trình độ, Chủ đề), lựa chọn giữ nguyên.',
+      'Syllie thay ô "sparkles", đọc qua card kế hoạch bên dưới (một vòng `reviewWatch`) rồi gật đầu một lần ("sẵn sàng", `reviewReady`) rồi đứng yên. Tóm tắt là các dòng nhãn trái / giá trị đậm phải trong một card (thay các pill rời).',
       'Bộ theo trình độ: dòng Bộ từ chỉ ghi tên bộ (chủ đề không phải bước phải chọn), "Trình độ từ vựng: B1 · Trung cấp" (không phải "Trình độ"), và "Từ để học: 3.480 từ" để người học thấy kế hoạch lớn cỡ nào. Bộ theo chủ đề: 0b.7a. Chưa có trong app.',
       'Dòng "Mỗi buổi: Khoảng 10 phút" thay "Mỗi ngày: 10 từ mới" (số từ cũ là mỗi buổi chứ không phải mỗi ngày, và không còn do người học đặt). Dòng phụ "Bài đầu tiên khoảng 10 phút."',
       'Nút Blue "Học bài đầu tiên" mở thẳng buổi học đầu tiên (đổi hành vi: hiện app chỉ về Trang chủ). Một dòng nhỏ cho biết đổi lại ở Hồ sơ.',

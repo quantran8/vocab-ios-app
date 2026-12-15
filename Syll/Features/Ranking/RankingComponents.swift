@@ -31,13 +31,21 @@ struct AvatarView: View {
     }
 }
 
-/// Profile's Tier card: current Tier, LP toward the next one and a Sun progress bar.
+/// Profile's Tier card: current Tier, LP toward the next one and a progress bar in the current Tier's colour (Sun before the first).
 /// Learning days stay on the detail screen.
 struct ProfileTierCard: View {
     let summary: TierSummary
     var next: NextTier?
 
     private var key: TierKey? { summary.level > 0 ? summary.key : nil }
+
+    /// Like the badge, a key this build doesn't know takes its level's colour.
+    private var barColor: Color {
+        guard summary.level > 0 else { return .reward }
+        let known = TierKey.allCases.filter { $0 != .unknown }
+        let tier = key.flatMap { $0 == .unknown ? nil : $0 } ?? known[min(summary.level, known.count) - 1]
+        return Color(hex: tier.accentRGB)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
@@ -73,7 +81,7 @@ struct ProfileTierCard: View {
                 ProgressBar(
                     fraction: next.minLifetimeLP > 0
                         ? CGFloat(min(Double(summary.lifetimeLP) / Double(next.minLifetimeLP), 1)) : 1,
-                    color: .reward,
+                    color: barColor,
                     height: Spacing.s - 2
                 )
             } else if key != nil {
@@ -99,6 +107,21 @@ struct TierBadgeIcon: View {
                 .frame(width: Spacing.l, height: Spacing.l)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text((badge.key ?? .unknown).name))
+        }
+    }
+}
+
+extension TierKey {
+    /// The rim of the Tier's badge (RGB), `TIER` in the illustrations' `gen.py`; DESIGN_SYSTEM 4.7.
+    var accentRGB: UInt32 {
+        switch self {
+        case .firstSteps: 0xC27A52
+        case .inMotion: 0xEE7A1C
+        case .buildingUp: 0x1FA396
+        case .steadyEffort, .unknown: 0x3894D4
+        case .committed: 0xDB4F92
+        case .dedicated: 0x4F5ED3
+        case .lastingMark: 0xFFB800
         }
     }
 }

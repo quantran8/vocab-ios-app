@@ -566,7 +566,7 @@ Quy tắc đầy đủ: `design/DESIGN_SYSTEM.md`; màn hình theo flow: `design
 | `Celebrate` | Kết quả Challenge | `SyllieCelebrationView` |
 | `HomeSyllie` | Home | `HomeSyllieView` / `HomeSyllieScene` |
 
-Mood (`SyllieMood`): `idle`, `happy` và các biến thể, `oops` và các biến thể, `thinking`, `deepThought` → `deepThoughtHold`, `sleepy`; `reviewWatch`, `reviewReady`, `reviewToLearn` còn trong file nhưng app không phát nữa (màn mở đầu các phần không có Syllie). Danh sách đầy đủ, timeline và quy tắc sửa file Rive (artboard mới phải là Component, key tư thế nghỉ ở frame đầu/cuối, giữ nguyên tên; file cloud tên "inky") ở `CLAUDE.md`.
+Mood (`SyllieMood`): `idle`, `happy` và các biến thể, `oops` và các biến thể, `thinking`, `deepThought` → `deepThoughtHold`, `sleepy`; màn Sẵn sàng của onboarding phát `reviewWatch` (đọc card kế hoạch, một vòng) rồi `reviewReady` (gật đầu "sẵn sàng"); `reviewToLearn` còn trong file nhưng app không phát nữa (màn mở đầu các phần không có Syllie). Danh sách đầy đủ, timeline và quy tắc sửa file Rive (artboard mới phải là Component, key tư thế nghỉ ở frame đầu/cuối, giữ nguyên tên; file cloud tên "inky") ở `CLAUDE.md`.
 
 ## 23. Localization
 

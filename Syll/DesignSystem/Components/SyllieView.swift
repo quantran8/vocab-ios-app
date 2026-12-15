@@ -12,6 +12,10 @@ enum SyllieMood: String, CaseIterable, Identifiable {
     case wakeUp
     /// A stronger breathing loop than `idle` (bigger stretch and lift), for where Syllie is shown small.
     case breath
+    /// One-shot "I'm ready" nod: tips back, dips down, settles. It starts from `reviewWatch`'s loop-boundary pose.
+    case reviewReady
+    /// Loop: leans toward a list below and scans it left to right. Each loop starts and ends with the eyes centred.
+    case reviewWatch
     /// 2 s one-shot into "hmm, let me think": a quick inhale (eyes widen), then the left eye squints to a line
     /// while the right eye looks up-right, the head cocks ~4° and the body scrunches ~5%; a small "hmm" nod and
     /// one top-right lobe throb. It ends on the pose `deepThoughtHold` loops on; `SyllieReactionView` moves on to
@@ -27,6 +31,9 @@ enum SyllieMood: String, CaseIterable, Identifiable {
     static let happyReactions: [SyllieMood] = [.happy, .happyPop, .happyWiggle, .happyPuff, .happyFloat]
     /// The wrong-answer reactions, picked at random the same way.
     static let oopsReactions: [SyllieMood] = [.oops, .oopsSquish, .oopsWobble, .oopsFreeze, .oopsSlip]
+
+    /// One `reviewWatch` loop in `syllie.riv`; switch to `reviewReady` on a multiple of it so the nod starts from its pose.
+    static let reviewWatchLoop: Double = 1.6
 
     /// The loops shown while a practice question is unanswered, picked at random per question.
     static let thinkingMoods: [SyllieMood] = [.thinking, .deepThought]

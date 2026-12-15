@@ -13,7 +13,7 @@ enum PaywallReason: Equatable {
 
 /// Premium sheet in two steps (redesign v1, 6.1 and 6.2), laid out after Brilliant's paywall in Syll's own materials and the
 /// Premium identity: the Grape → Coral wash, a fan of word cards as the key visual, "Premium" in the signature gradient.
-/// Step 1 compares Free and Premium (the Premium column a flat Grape block); step 2 lists the server's plans as rows.
+/// Step 1 compares Free and Premium (the Premium column a flat Grape block); step 2, pushed, lists the server's plans as rows.
 /// Out of free words with the limit offer open, the offer (6.2b) replaces step 1. Only the Sun Premium button is pinned.
 /// Prices, the trial and the offer's first-year price come from StoreKit. It closes itself once the server says the learner is Premium.
 struct PaywallView: View {
@@ -21,9 +21,7 @@ struct PaywallView: View {
     @Environment(PurchaseStore.self) private var purchases
     @Environment(LearnerStore.self) private var learner
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.motion) private var motion
-    /// Nil until the learner moves: the sheet then opens on the offer or the comparison.
-    @State private var chosenStep: Step?
+    @State private var showsPlans = false
     @State private var selectedID: String?
     @State private var isRedeeming = false
     @State private var offersLoaded = false
@@ -46,43 +44,25 @@ struct PaywallView: View {
         return !offersLoaded || limitOffer != nil ? .offer : .compare
     }
 
-    private var step: Step { chosenStep ?? firstStep }
-
-    private func go(_ next: Step) {
-        motion.perform(MotionTokens.transition) { chosenStep = next }
-    }
-
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                if step == .plans {
-                    SheetBackButton { go(firstStep) }
-                }
-                Spacer()
-                SheetCloseButton()
-            }
-            .padding(.horizontal, Spacing.screenGutter)
-            .padding(.top, Spacing.xs)
-
-            ZStack {
-                switch step {
+        NavigationStack {
+            Group {
+                switch firstStep {
                 case .offer:
-                    PaywallOfferStep(offer: limitOffer?.offer, expiresAt: limitOffer?.expiresAt, onOtherPlans: { go(.plans) })
-                        .transition(motion.stepTransition(isMovingBack: { step != .plans }))
-                case .compare:
+                    PaywallOfferStep(offer: limitOffer?.offer, expiresAt: limitOffer?.expiresAt, onOtherPlans: { showsPlans = true })
+                default:
                     PaywallCompareStep(reason: reason)
-                        .transition(motion.stepTransition(isMovingBack: { step != .plans }))
-                case .plans:
-                    PaywallPlansStep(selectedID: $selectedID, onRedeem: { isRedeeming = true })
-                        .transition(motion.stepTransition(isMovingBack: { step != .plans }))
                 }
             }
-            .frame(maxHeight: .infinity, alignment: .top)
+            .modifier(PaywallPage(onClose: { dismiss() }))
+            .safeAreaInset(edge: .bottom) { actionBar(firstStep) }
+            .navigationDestination(isPresented: $showsPlans) {
+                PaywallPlansStep(selectedID: $selectedID, onRedeem: { isRedeeming = true })
+                    .modifier(PaywallPage(onClose: { dismiss() }))
+                    .safeAreaInset(edge: .bottom) { actionBar(.plans) }
+                    .iconOnlyBackButton()
+            }
         }
-        .background(alignment: .top) {
-            PremiumWash().ignoresSafeArea()
-        }
-        .safeAreaInset(edge: .bottom) { actionBar }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(Radii.sheet)
@@ -124,11 +104,11 @@ struct PaywallView: View {
     }
 
     /// Only the main action is pinned, like Brilliant: the Sun Premium button. Restore and redeem sit in the plan step's content.
-    private var actionBar: some View {
+    private func actionBar(_ step: Step) -> some View {
         VStack(spacing: Spacing.xs) {
             switch step {
             case .compare:
-                PrimaryButton(title: "See plans", systemImage: "crown.fill", kind: .premium) { go(.plans) }
+                PrimaryButton(title: "See plans", systemImage: "crown.fill", kind: .premium) { showsPlans = true }
             case .offer:
                 if purchases.activity != .idle, purchases.activity != .loadingOffers {
                     ProgressView()
@@ -173,6 +153,35 @@ extension [PremiumOffer] {
         let saving = 1 - NSDecimalNumber(decimal: yearly).doubleValue / (NSDecimalNumber(decimal: monthly).doubleValue * 12)
         let percent = Int((saving * 100).rounded())
         return percent >= 5 ? percent : nil
+    }
+}
+
+/// One page of the paywall's navigation stack: the Premium wash running up under a clear bar, ✕ trailing.
+/// `onClose` dismisses the sheet; the page's own `dismiss` would only pop a pushed page.
+private struct PaywallPage: ViewModifier {
+    let onClose: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(alignment: .top) {
+                ZStack(alignment: .top) {
+                    Color.surface
+                    PremiumWash()
+                }
+                .ignoresSafeArea()
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onClose) {
+                        Image(systemName: "xmark")
+                    }
+                    .tint(Color.ink)
+                    .accessibilityLabel(Text("Close"))
+                }
+            }
     }
 }
 

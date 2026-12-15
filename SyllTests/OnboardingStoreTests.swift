@@ -93,6 +93,16 @@ final class OnboardingStoreTests: XCTestCase {
         XCTAssertEqual(store.draft.collectionID, "c")
     }
 
+    func testWelcomePrefetchesTheCatalogOnce() async {
+        let api = StubVocabAPI()
+        let store = makeStore(api: api)
+        store.prefetchCatalog()
+        store.begin()
+        await store.loadCatalog()
+        XCTAssertTrue(store.isCatalogReady)
+        XCTAssertEqual(api.publicCatalogLocales.count, 1, "The collection step waits for the prefetch instead of asking again")
+    }
+
     func testTheCollectionDecidesWhetherALevelIsAsked() async {
         let api = StubVocabAPI()
         api.catalogCollections = [

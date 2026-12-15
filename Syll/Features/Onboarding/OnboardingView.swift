@@ -436,15 +436,22 @@ private struct ReadyScreen: View {
     @Environment(AuthStore.self) private var auth
     @Environment(PracticeSessionStore.self) private var practice
     @Environment(\.motion) private var motion
+    @State private var syllie = SyllieMood.idle
 
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
+                // Nothing is final until the account step, so the routine (and the steps before it) can still change.
+                BackButton(label: "Back") { store.back() }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, -(Spacing.minTouchTarget - Spacing.iconButton) / 2)
+
                 // At this frame his body is about 112 pt wide.
-                SyllieView(mood: .proud)
+                SyllieReactionView(reaction: syllie)
                     .frame(width: 187, height: 154)
                     .padding(.vertical, -Spacing.m)
                     .accessibilityHidden(true)
+                    .padding(.top, Spacing.s)
 
                 ScreenTitle("Your plan is ready")
                     .multilineTextAlignment(.center)
@@ -472,10 +479,22 @@ private struct ReadyScreen: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, Spacing.screenGutter)
-            .padding(.top, Spacing.xl)
             .padding(.bottom, Spacing.l)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .task {
+            // Reads the plan card below him, then nods; the nod starts from the end of a whole loop.
+            if !motion.reduceMotion {
+                do {
+                    try await Task.sleep(for: .seconds(MotionTokens.readyWatchLead))
+                    syllie = .reviewWatch
+                    try await Task.sleep(for: .seconds(SyllieMood.reviewWatchLoop * Double(MotionTokens.readyWatchLoops)))
+                } catch {
+                    return
+                }
+            }
+            syllie = .reviewReady
+        }
         .safeAreaInset(edge: .bottom) {
             PinnedActionBar {
                 PrimaryButton(title: "Start my first lesson", kind: .practice, action: startFirstLesson)

@@ -34,8 +34,8 @@ def load_instrument(name):
     return notes
 
 
-INSTRUMENTS = {name: load_instrument(name) for name in ("harp", "marimba", "glock")}
-HITS = {name: load(os.path.join(HERE, "samples", f"{name}.wav")) for name in ("drum", "cymbal", "swell")}
+INSTRUMENTS = {name: load_instrument(name) for name in ("harp", "marimba", "glock", "trumpet", "trumpetsus", "horn")}
+HITS = {name: load(os.path.join(HERE, "samples", f"{name}.wav")) for name in ("drum", "cymbal", "timp_hit", "timp_roll")}
 
 
 class Score:
@@ -80,9 +80,11 @@ class Score:
         angle = (np.linspace(*pan, n) * 0.7 + 1) * np.pi / 4
         self.add(first, np.stack([np.cos(angle), np.sin(angle)], 1) * (out * swell)[:, None], 0.05 * level)
 
-    def swell(self, frame, seconds, level):
-        """A cymbal roll that grows until `frame`."""
-        x = HITS["swell"][-int(seconds * RATE) :] * np.linspace(0, 1, int(seconds * RATE))[:, None] ** 1.5
+    def roll(self, frame, seconds, level):
+        """Milestones only: a timpani roll on E that grows until `frame`."""
+        n = int(seconds * RATE)
+        x = HITS["timp_roll"][:n] * (np.linspace(0, 1, n) ** 1.8)[:, None]
+        x[-200:] *= np.linspace(1, 0, 200)[:, None]
         self.add(frame - seconds * 60, x, level)
 
     def thump(self, frame, note, level, pan=0.0):
@@ -90,15 +92,32 @@ class Score:
         self.add(frame, HITS["drum"], 0.5 * level, pan)
         self.play("marimba", frame, note, level, 0.15, pan)
 
-    def burst(self, frame, size=1.0):
-        """The one big moment: the colours burst out, so the home chord, the drum and the cymbal all strike here."""
-        # Clearly the loudest, but close enough to the moves that it doesn't make anyone jump.
-        size *= 0.68
-        self.add(frame, HITS["drum"], 0.9 * size)
-        self.add(frame, HITS["cymbal"], 0.35 * size)
-        chord = ("A4", "E5", "A5", "C#6", "E6", "A6")
-        for i, (note, level) in enumerate(zip(chord, (0.5, 0.65, 0.85, 1.0, 1.0, 0.6))):
-            self.pluck(frame + 0.45 * i, note, size * level, ring=0.9, pan=(-1) ** i * 0.25)
+    def burst(self, frame):
+        """A short session's colour burst: a small bright chord over a soft drum, no cymbal."""
+        self.add(frame, HITS["drum"], 0.3)
+        for i, (note, level) in enumerate(zip(("E5", "A5", "C#6", "E6"), (0.6, 0.85, 1.0, 0.8))):
+            self.pluck(frame + 0.45 * i, note, 0.68 * level, ring=0.6, pan=(-1) ** i * 0.25)
+
+    def fanfare(self, frame):
+        """A milestone's colour burst: timpani on A and cymbal, a brass stab that holds the home chord over a horn, the
+        harp rolled under it so it still sounds like the short ones."""
+        self.add(frame, HITS["timp_hit"], 0.9)
+        self.add(frame, HITS["cymbal"], 0.4)
+        for note, pan in (("E5", -0.3), ("A5", 0.0), ("C#6", 0.3)):
+            self.play("trumpet", frame, note, 0.42, 0.12, pan)
+        for note, pan in (("E5", -0.35), ("A5", 0.05), ("C#6", 0.35)):
+            self.play("trumpetsus", frame + 10, note, 0.36, 0.75, pan)
+        for note in ("A3", "E4", "C#4"):
+            self.play("horn", frame + 10, note, 0.3, 0.9)
+        for i, (note, level) in enumerate(zip(("A4", "E5", "A5", "C#6", "E6", "A6"), (0.4, 0.5, 0.6, 0.7, 0.7, 0.5))):
+            self.pluck(frame + 1.2 * i, note, 0.6 * level, ring=0.9, pan=(-1) ** i * 0.3)
+
+    def sparkle(self, first, seconds, level):
+        """Milestones only: the top of the chord shimmering on in glockenspiel, then fading."""
+        notes = ("A6", "E6", "C#6", "E6")
+        n = int(seconds * 60 / 4)
+        for i in range(n):
+            self.play("glock", first + 4 * i, notes[i % 4], level * (1 - i / n) ** 1.5, 0.5, 0.5 * np.sin(i * 1.3))
 
     def confetti(self, first, last, count, level):
         """Particles drifting down: sparse bells, dense at the burst and dying away with the colours."""
@@ -150,8 +169,9 @@ def count():
         s.add(frame, HITS["drum"], 0.1, side)
         s.play("glock", frame + 1, note, 0.1, 0.3, side)
     # f108–126 the count holds a word short, on the open E; the roll carries it over.
-    s.swell(127, 0.9, 0.45)
-    s.burst(127, 1.1)
+    s.roll(127, 1.0, 0.5)
+    s.fanfare(127)
+    s.sparkle(140, 1.4, 0.16)
     # f142, f150 a small firework on each side of the number.
     s.pluck(142, "E6", 0.3, 0.25, -0.7)
     s.pluck(150, "A6", 0.28, 0.25, 0.7)
@@ -170,7 +190,9 @@ def complete():
     # f84–110 they spin up, faster and faster, into one point over his head.
     s.air(82, 111, 1.0, 400, 1300, peak=0.85, pan=(-0.5, 0.5))
     s.run((84, 90, 95, 99, 102.5, 105.5, 108), ("A4", "C#5", "E5", "F#5", "A5", "C#6", "E6"), 0.25, 0.65, 0.1, (-0.6, 0.4))
-    s.burst(110, 1.05)
+    s.roll(110, 0.9, 0.45)
+    s.fanfare(110)
+    s.sparkle(122, 1.4, 0.16)
     # f139 the trophy lands on his head; he dips, and it rocks until it stands.
     s.thump(139, "A4", 0.9)
     s.run((152, 164, 175), ("E5", "C#5", "A4"), 0.28, 0.16, 0.15, (0.2, -0.2))
@@ -188,8 +210,10 @@ def unlock():
         s.play("glock", frame, note, 0.13 + 0.014 * i, 0.25, 0.8 * (-1) ** i * (1 - i / 14))
         s.play("harp", frame, note, 0.1 + 0.012 * i, 0.15, 0.4 * (-1) ** i)
     s.air(30, 95, 0.6, 300, 900, peak=0.95)
-    # f95–102 hush: the light shrinks to a point and nothing sounds.
-    s.burst(103, 1.1)
+    # f95–102 hush: the light shrinks to a point and nothing sounds, so the roll stops there.
+    s.roll(95, 0.9, 0.45)
+    s.fanfare(103)
+    s.sparkle(115, 1.4, 0.16)
     # f127, f148 he hops twice for joy.
     s.thump(127, "A4", 0.5)
     s.thump(148, "E4", 0.32)
@@ -204,7 +228,7 @@ def rise():
     s.air(0, 21, 0.9, 450, 1300, peak=0.6)
     s.run((1, 6, 10.5, 15), ("A4", "C#5", "E5", "A5"), 0.35, 0.6, 0.1)
     s.burst(20)
-    s.confetti(28, 72, 11, 0.3)
+    s.confetti(28, 60, 7, 0.24)
     # f77–89 he shrinks back into his place.
     s.air(76, 90, 0.5, 450, 900, peak=0.4)
     s.thump(89, "A4", 0.4)
@@ -217,7 +241,7 @@ def closeup():
     s.air(0, 21, 1.0, 350, 1200, peak=0.85)
     s.run((1, 7, 11.5, 15, 17.5), ("E4", "A4", "C#5", "E5", "A5"), 0.22, 0.62, 0.08)
     s.burst(20)
-    s.confetti(28, 72, 11, 0.3)
+    s.confetti(28, 60, 7, 0.24)
     # f77–89 he backs off into his place.
     s.air(76, 90, 0.6, 400, 900, peak=0.35)
     s.thump(89, "A4", 0.4)
@@ -230,7 +254,7 @@ def swoop():
     s.air(0, 24, 1.1, 450, 1300, peak=0.5, pan=(-1, 0.3))
     s.run((1, 6, 10.5, 15), ("E5", "C#5", "F#5", "A5"), 0.4, 0.55, 0.1, (-0.9, 0.2))
     s.burst(20)
-    s.confetti(28, 72, 11, 0.3)
+    s.confetti(28, 60, 7, 0.24)
     s.air(76, 90, 0.5, 450, 900, peak=0.4)
     s.thump(89, "A4", 0.4)
     return s
@@ -243,7 +267,7 @@ def swoopWind():
     s.run((1, 6, 10.5, 15), ("E5", "C#5", "F#5", "A5"), 0.4, 0.55, 0.1, (-0.9, 0.2))
     s.burst(20)
     s.air(24, 76, 0.6, 400, 1000, peak=0.3, pan=(-0.6, 0.9))
-    s.confetti(28, 72, 11, 0.3)
+    s.confetti(28, 60, 7, 0.24)
     s.air(76, 90, 0.5, 450, 900, peak=0.4)
     s.thump(89, "A4", 0.4)
     return s
@@ -256,18 +280,19 @@ def dropSoft():
     s.run((2, 8, 14), ("A5", "E5", "C#5"), 0.3, 0.42, 0.1)
     s.thump(20, "A4", 0.7)
     s.burst(20)
-    s.confetti(28, 72, 11, 0.3)
+    s.confetti(28, 60, 7, 0.24)
     s.air(76, 90, 0.5, 450, 900, peak=0.4)
     s.thump(89, "A4", 0.4)
     return s
 
 
-VARIANTS = (rise, closeup, swoop, dropSoft, swoopWind, count, complete, unlock)
+SHORT = (rise, closeup, swoop, dropSoft, swoopWind)
+MILESTONES = (count, complete, unlock)
 
 
 def main():
-    for build in VARIANTS:
-        x = build().render(-19.5)
+    for build in SHORT + MILESTONES:
+        x = build().render(-21 if build in SHORT else -18)
         path = os.path.join(SOUNDS_DIR, f"celebrate_{build.__name__}.wav")
         with wave.open(path, "wb") as w:
             w.setnchannels(2)

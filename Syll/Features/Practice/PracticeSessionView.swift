@@ -20,7 +20,7 @@ struct PracticeSessionView: View {
             StatusScreen(title: "You’ve learned every new word here", message: plan.current.hasAllTopics
                 ? Text("You can still review and practise the words you learned. Choose another collection to learn new words.")
                 : Text("You can still review and practise the words you learned. Choose another topic or collection to learn new words."),
-                art: .fullJar) {
+                art: .fullJar, playsArt: true) {
                 PrimaryButton(title: plan.current.hasAllTopics ? "Change collection" : "Choose topics") {
                     motion.perform(MotionTokens.transition) { store.close(followUp: .chooseTopics) }
                 }
@@ -30,7 +30,7 @@ struct PracticeSessionView: View {
                 closeButton
             }
         case .empty where store.isDaily && store.newWords?.withheldReason == .freeLimit:
-            // The free plan's new words are used up and nothing is due.
+            // The free plan's new words are used up and nothing is due. Same jar as above, kept still: no joy over a limit.
             StatusScreen(title: "You’ve learned all your free words", message: Text("Upgrade to Premium to keep learning new words. You can still practise the words you learned."),
                          art: .fullJar) {
                 PrimaryButton(title: "Get Premium", systemImage: "crown.fill", kind: .premium) {
@@ -101,6 +101,8 @@ struct StatusScreen<Actions: View>: View {
     var isBusy = false
     var showsFlyingSyllie = false
     /// The Scene of an empty, done or error screen (docs/illustration-inventory.md).
+    /// Plays the Scene's motion once (only "all learned", DESIGN_SYSTEM §4.7); every other status screen stays still.
+    var playsArt = false
     var art: Illustration?
     @ViewBuilder var actions: Actions
 
@@ -110,7 +112,7 @@ struct StatusScreen<Actions: View>: View {
             if isBusy {
                 BusyIndicator(showsFlyingSyllie: showsFlyingSyllie)
             } else if let art {
-                IllustrationScene(art: art, height: 200)
+                IllustrationScene(art: art, height: 200, plays: playsArt)
                     .padding(.bottom, Spacing.xs)
             }
             Text(title)

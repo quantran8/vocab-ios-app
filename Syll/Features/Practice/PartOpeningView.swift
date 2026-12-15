@@ -66,7 +66,7 @@ struct PartOpeningView: View {
                     .foregroundStyle(Color.bodyInk)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, Spacing.xs))
-                arriving(IllustrationImage(art: art)
+                arriving(IllustrationMotion(art: art)
                     .frame(width: Self.artSize, height: Self.artSize)
                     .padding(.top, Spacing.m))
                 ForEach(Array(opening.groups.enumerated()), id: \.offset) { groupIndex, group in
@@ -140,13 +140,13 @@ struct PartOpeningView: View {
         }
     }
 
-    /// Tiles pop in one by one in reading order, across groups, once the screen has slid in.
+    /// Tiles pop in one by one in reading order, across groups, once the picture has started to move.
     private func tileDelay(_ index: Int, inGroup groupIndex: Int) -> Double {
         let counts = opening.groups.map(\.words.count)
         let position = counts.prefix(groupIndex).reduce(0, +) + index
         let gaps = max(counts.reduce(0, +) - 1, 1)
         let stagger = min(MotionTokens.partTileStagger, MotionTokens.partTileStaggerLimit / Double(gaps))
-        return MotionTokens.transitionDuration + Double(position) * stagger
+        return MotionTokens.illustrationLead + MotionTokens.partTilesAfterArt + Double(position) * stagger
     }
 
     /// Keeps its height when nothing came before, so the title never moves between parts.

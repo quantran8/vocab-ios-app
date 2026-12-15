@@ -78,7 +78,7 @@ def postage(x, y, w, h, rot, paper, panel, sprig, cols=4, rows=5):
             f'<path d="M28 41V18" stroke="{sprig}" stroke-width="1.7" stroke-linecap="round"/>{leaves}</g></g>')
 
 # ---------- letter cube: front, lit top, right side ----------
-def cube(x, y, s, tones, ch=None, rot=0, ink=None, outline=None):
+def cube(x, y, s, tones, ch=None, rot=0, ink=None, outline=None, id_=None):
     front, top, side, edge = tones
     d = s * .34
     g = [f'<path d="M{f(x)} {f(y)}L{f(x + d)} {f(y - d)}L{f(x + s + d)} {f(y - d)}L{f(x + s)} {f(y)}Z" fill="{top}"/>',
@@ -93,7 +93,8 @@ def cube(x, y, s, tones, ch=None, rot=0, ink=None, outline=None):
     if ch:
         g.append(glyph(ch, x + s / 2, y + s / 2 + s * .06, s * .78, ink or K['i800'], sw=1.55))
     inner = ''.join(g)
-    return f'<g transform="rotate({rot} {f(x + s / 2)} {f(y + s / 2)})">{inner}</g>' if rot else inner
+    gid = f' id="{id_}"' if id_ else ''
+    return f'<g{gid} transform="rotate({rot} {f(x + s / 2)} {f(y + s / 2)})">{inner}</g>' if rot else (f'<g{gid}>{inner}</g>' if id_ else inner)
 
 SUN = (K['s300'], K['s200'], K['s500'], K['s600'])
 WHITE = (K['w'], K['i100'], K['i200'], K['i300'])
@@ -101,8 +102,8 @@ CORAL = (K['c300'], K['c200'], K['c500'], K['c600'])
 GREEN = (K['g300'], K['g200'], K['g500'], K['g600'])
 BLUE = (K['b300'], K['b200'], K['b500'], K['b600'])
 
-def spark(x, y, s, c=K['s400']):
-    return f'<path transform="translate({f(x)} {f(y)}) scale({f(s)})" d="M0-10C.8-3.5 3.5-.8 10 0C3.5.8.8 3.5 0 10C-.8 3.5-3.5.8-10 0C-3.5-.8-.8-3.5 0-10Z" fill="{c}"/>'
+def spark(x, y, s, c=K['s400'], id_=None):
+    return f'<path{f' id="{id_}"' if id_ else ''} transform="translate({f(x)} {f(y)}) scale({f(s)})" d="M0-10C.8-3.5 3.5-.8 10 0C3.5.8.8 3.5 0 10C-.8 3.5-3.5.8-10 0C-3.5-.8-.8-3.5 0-10Z" fill="{c}"/>'
 
 # =====================================================================
 # 1. JAR OF LETTERS (Sun glass, Blue knurled lid). Done / all learned.
@@ -128,7 +129,7 @@ def jar(spot=False):
                   [(46, 80, SUN, 'n', -5), (72, 82, WHITE, 'i', 3)],
                   [(58, 58, CORAL, 'w', -4)]]
         s = 22
-    cubes = ''.join(cube(x, y, s, t, ch, r) for layer in layers for (x, y, t, ch, r) in layer)
+    cubes = ''.join(cube(x, y, s, t, ch, r, id_=f'cube-{i}') for i, (x, y, t, ch, r) in enumerate(c for layer in layers for c in layer))
     out.append(f'<g clip-path="url(#jarIn)">{cubes}</g>')
     # glass: a light veil, the shadow side as a band that follows the curve, the rim light on the right
     out.append(f'<path d="{body}" fill="#FFFFFF" fill-opacity=".16"/>')
@@ -152,6 +153,7 @@ def jar(spot=False):
     out.append(f'<path d="M{cx - nr} {top - 12}V{top}A{nr} 7.5 0 0 0 {f(cx - nr + 12)} {f(top + 7.5 * math.sqrt(1 - u * u))}V{top - 12}Z" fill="{K["s400"]}" fill-opacity=".5"/>')
     # lid: side with knurls that follow the curve, dark shadow side, rolled bottom edge, lit top
     lt, lh, lr, lry = top - 30, 17, 42, 8.5
+    lid_at = len(out)
     out.append(f'<path d="M{cx - lr} {lt}V{lt + lh}A{lr} {lry} 0 0 0 {cx + lr} {lt + lh}V{lt}Z" fill="{K["b500"]}"/>')
     knurls = []
     n = 9 if spot else 17
@@ -169,10 +171,11 @@ def jar(spot=False):
     out.append(f'<ellipse cx="{cx}" cy="{lt}" rx="{lr}" ry="{lry}" fill="{K["b300"]}"/>')
     out.append(f'<ellipse cx="{cx}" cy="{lt + .8}" rx="{lr - 9}" ry="{lry - 2.6}" fill="{K["b400"]}"/>')
     out.append(f'<path d="M{cx + 14} {lt - lry + 2.4}A{lr - 3} {lry - 1.2} 0 0 1 {cx + lr - 4} {lt - 1}" fill="none" stroke="{K["b200"]}" stroke-width="{3 if spot else 2}" stroke-linecap="round"/>')
+    out[lid_at:] = ['<g id="lid">' + ''.join(out[lid_at:]) + '</g>']
     return '\n'.join(out)
 
 # C1 "all learned": the full jar with two Sun sparks, the shared accent for joy (§4.7)
-svg('jar', '0 0 138 166', jar() + spark(124, 22, .8) + spark(10, 62, .5, K['s300']))
+svg('jar', '0 0 138 166', jar() + spark(124, 22, .8, id_='spark-0') + spark(10, 62, .5, K['s300'], id_='spark-1'))
 svg('jar-spot', '14 4 112 162', jar(spot=True))
 
 # =====================================================================
@@ -207,7 +210,7 @@ def box(card=False, spot=False):
     if card:
         cxx, cyy, cw, ch_ = 46, 6, 40, 52
         out.append(f'<defs><clipPath id="inBox"><path d="M-20 -40H220V{f(A2[1])}H-20Z"/></clipPath></defs>')
-        out.append(f'<g clip-path="url(#inBox)"><g transform="rotate(10 {cxx + cw / 2} {cyy + ch_ / 2})">'
+        out.append(f'<g id="card" clip-path="url(#inBox)"><g transform="rotate(10 {cxx + cw / 2} {cyy + ch_ / 2})">'
                    f'<rect x="{cxx - 2.4}" y="{cyy + 3}" width="{cw}" height="{ch_}" rx="6" fill="{K["i200"]}"/>'
                    f'<rect x="{cxx}" y="{cyy}" width="{cw}" height="{ch_}" rx="6" fill="#FFFFFF" stroke="{K["i200"]}" stroke-width="2"/>'
                    f'<rect x="{cxx + 7}" y="{cyy + 10}" width="22" height="{6 if spot else 5}" rx="{3 if spot else 2.5}" fill="{K["b500"]}"/>'
@@ -254,8 +257,8 @@ def box(card=False, spot=False):
             out.append(f'<path d="M{ax} {ay + 10}V{ay + 1}M{ax - 3} {ay + 4}L{ax} {ay + 1}L{ax + 3} {ay + 4}" fill="none" stroke="{K["b600"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')
         out.append(f'<path d="M{x0 + w - 26} {y0 + h - 9}H{x0 + w - 12}" stroke="{K["b600"]}" stroke-width="1.8" stroke-linecap="round"/>')
     if card:
-        out.append(spark(x0 + w + 28, 14, .85))
-        out.append(spark(x0 + 14, 22, .55, K['s300']))
+        out.append(spark(x0 + w + 28, 14, .85, id_='spark-0'))
+        out.append(spark(x0 + 14, 22, .55, K['s300'], id_='spark-1'))
     return '\n'.join(out)
 
 svg('box', '4 30 156 112', box())
@@ -480,7 +483,7 @@ def ringcards(neat=False, spot=False):
             g += glyph('a', x + W * .58, y + H * .58, 40 if spot else 34, K['g600'], sw=1.6 if spot else 1.45)
             if not spot:
                 g += f'<rect x="{f(x + W * .42)}" y="{f(y + H * .8)}" width="{f(W * .36)}" height="4" rx="2" fill="{K["g200"]}"/>'
-        out.append(f'<g transform="rotate({rots[i]} {hx} {hy})">{g}</g>' if rots[i] else g)
+        out.append(f'<g id="card-{i}" transform="rotate({rots[i]} {hx} {hy})">{g}</g>' if rots[i] else g)
     # front half of the ring: from the hole up over the top, lit, with the one glint (metal)
     def ept(t):
         a_, b_ = ra * math.cos(t), rb * math.sin(t)
@@ -552,8 +555,8 @@ def newmeaning(spot=True):
     W, H, r_ = 104, 70, 9
     sw = 1.6 if spot else 1
     lw = 6 if spot else 4.5
-    def card(x, y, rot, inner):
-        return (f'<g transform="rotate({rot} {x + W / 2} {y + H / 2})">'
+    def card(x, y, rot, inner, id_):
+        return (f'<g id="{id_}" transform="rotate({rot} {x + W / 2} {y + H / 2})">'
                 f'<rect x="{x - 3}" y="{y + 2.5}" width="{W}" height="{H}" rx="{r_}" fill="{K["b400"]}"/>'
                 f'<rect x="{x}" y="{y}" width="{W}" height="{H}" rx="{r_}" fill="{K["w"]}" stroke="{K["i200"]}" stroke-width="{2 * sw}"/>'
                 f'{inner}</g>')
@@ -564,7 +567,7 @@ def newmeaning(spot=True):
     fx, fy = 18, 62                              # the known card
     front = glyph('a', fx + W * .5, fy + H * .44, 36 if spot else 32, K['i800'], sw=1.6 if spot else 1.45)
     front += f'<rect x="{fx + W * .32}" y="{fy + H * .74}" width="{W * .36}" height="{lw}" rx="{lw / 2}" fill="{K["i300"]}"/>'
-    return '\n'.join([card(bx, by, 10, back), card(fx, fy, -5, front), spark(bx + W + 6, by + 2, .75 if spot else .6)])
+    return '\n'.join([card(bx, by, 10, back, 'new-card'), card(fx, fy, -5, front, 'known-card'), spark(bx + W + 6, by + 2, .75 if spot else .6, id_='spark-0')])
 
 svg('newmeaning-spot', '6 8 174 142', newmeaning())
 
@@ -638,8 +641,8 @@ def envelope(open_=True):
     body = ''.join(g)
     if open_:
         return f'<g transform="rotate(-3 {cx} {y + H / 2})">{body}</g>'
-    lines = (f'<g stroke="{K["i300"]}" stroke-width="3" stroke-linecap="round"><path d="M2 {y + 6}H24M10 {y + 24}H30M0 {y + 42}H20"/></g>')
-    return lines + f'<g transform="rotate(-12 {cx} {y + H / 2})">{body}</g>'
+    lines = (f'<g id="trail" stroke="{K["i300"]}" stroke-width="3" stroke-linecap="round"><path d="M2 {y + 6}H24M10 {y + 24}H30M0 {y + 42}H20"/></g>')
+    return lines + f'<g id="envelope" transform="rotate(-12 {cx} {y + H / 2})">{body}</g>'
 
 svg('envelope-open', '12 22 152 136', envelope(True))
 svg('envelope-fly', '-4 34 172 140', envelope(False))
@@ -985,7 +988,7 @@ svg('tumble', '14 60 136 92', tumble())
 #     closed (Spot, the Profile's upgrade card) · peek (the paywall: lid lifted, word cards peeking out of the gap)
 #     · open (code redeemed: lid thrown back showing its inside, word cards standing up out of the chest, Sun sparks).
 # =====================================================================
-def chest(state='closed'):
+def chest(state='closed', phi=None, extras=True):
     # A simple solid projected like the rest of the set: X right, Y up, Z back; depth moves (dx, dy) on screen, so the
     # left end shows, in shade. The lid is a thick rim (as wide as the body) with the dome set `ti` in from its edges;
     # it turns about the body's back top edge.
@@ -1007,7 +1010,7 @@ def chest(state='closed'):
         return poly([P(X, y, z) for z, y in ps], fill)
     straps, sw_ = (20, W - 20), 8
     lip, rise, n = 9, 22, 18
-    phi = {'closed': 0, 'peek': 26, 'open': 112}[state]
+    phi = {'closed': 0, 'peek': 26, 'open': 112}[state] if phi is None else phi
     c, sn = math.cos(math.radians(phi)), math.sin(math.radians(phi))
     turn = lambda z, y: (D + (z - D) * c + (y - Hb) * sn, Hb - (z - D) * sn + (y - Hb) * c)
     # the rim's cross-section corners, and the dome's profile (set in by ti at the front and the back)
@@ -1071,8 +1074,8 @@ def chest(state='closed'):
         g.append(side(0, [r0, r1, r2, r3], K['p600']))
         return ''.join(g)
 
-    def card(x, y, rot, ch, h=60):
-        return (f'<g transform="rotate({rot} {f(x + 17)} {f(y + 22)})">'
+    def card(x, y, rot, ch, h=60, id_=None):
+        return (f'<g{f' id="{id_}"' if id_ else ''} transform="rotate({rot} {f(x + 17)} {f(y + 22)})">'
                 f'<rect x="{f(x - 3)}" y="{f(y + 1.5)}" width="34" height="{h}" rx="5" fill="{K["i200"]}"/>'
                 f'<rect x="{f(x)}" y="{f(y)}" width="34" height="{h}" rx="5" fill="{K["w"]}"/>'
                 + glyph(ch, x + 17, y + 17, 20, K['p600'], sw=1.8) +
@@ -1092,7 +1095,7 @@ def chest(state='closed'):
             cards = [(cx_ - 50, cy_ - 46, -15, 'a'), (cx_ - 17, cy_ - 58, 3, 'w'), (cx_ + 15, cy_ - 44, 17, 'o')]
         else:
             cards = [(cx_ - 40, cy_ - 23, -9, 'a'), (cx_ - 14, cy_ - 27, 1, 'w'), (cx_ + 10, cy_ - 22, 8, 'o')]
-        out += [card(*cc) for cc in cards]
+        out += [card(*cc, id_=f'card-{i}') for i, cc in enumerate(cards)] if extras else []
         out.append(poly([P(0, Hb, 0), P(W, Hb, 0), P(W - t, Hb, t), P(t, Hb, t)], K['p300']))
         out.append(poly([P(0, Hb, 0), P(t, Hb, t), P(t, Hb, D - t), P(0, Hb, D)], K['p400']))
     # ---- body: left end in shade, front, straps, Sun base trim ----
@@ -1104,7 +1107,7 @@ def chest(state='closed'):
     for sx in straps:
         out.append(poly([P(sx - sw_ / 2, 8, 0), P(sx + sw_ / 2, 8, 0), P(sx + sw_ / 2, Hb, 0), P(sx - sw_ / 2, Hb, 0)], K['s400']))
         out.append(poly([P(sx - sw_ / 2, 8, 0), P(sx - sw_ / 2 + 2.4, 8, 0), P(sx - sw_ / 2 + 2.4, Hb, 0), P(sx - sw_ / 2, Hb, 0)], K['s600']))
-    if state != 'open':
+    if phi < 90:
         out.append(lid_outside())
     # lock: one plate straddling the seam, the same in every state; lifted, its top half rides on the lid's rim
     cx, pw, k = x0 + W / 2, 11, 3
@@ -1134,8 +1137,8 @@ def chest(state='closed'):
     ky = seam + 5
     out.append(f'<circle cx="{f(cx)}" cy="{f(ky)}" r="3.3" fill="{K["p800"]}"/>'
                f'<path d="M{f(cx - 1.5)} {f(ky + 1)}H{f(cx + 1.5)}L{f(cx + 2.2)} {f(ky + 8)}H{f(cx - 2.2)}Z" fill="{K["p800"]}"/>')
-    if state == 'open':
-        out.append(spark(x0 + W + 10, yb - Hb - 70, .85) + spark(x0 - 4, yb - Hb - 78, .55, K['s300']))
+    if state == 'open' and extras:
+        out.append(spark(x0 + W + 10, yb - Hb - 70, .85, id_='spark-0') + spark(x0 - 4, yb - Hb - 78, .55, K['s300'], id_='spark-1'))
     if state == 'peek':
         out.append(spark(x0 + W + 8, yb - Hb - 30, .7))
     return '\n'.join(out)
@@ -1163,5 +1166,20 @@ if len(sys.argv) == 1:
         with open(os.path.join(d, 'Contents.json'), 'w') as fh:
             json.dump({'images': [{'filename': fn, 'idiom': 'universal'}], 'info': meta,
                        'properties': {'preserves-vector-representation': True}}, fh, indent=2)
+
+# ---------- motion: Lottie versions of some Spots, built from the SVGs just written (motion.py, motion/ next to them) ----------
+import runpy
+# RENDER: drawings motion.py redraws at in-between states (a 3D lid can't turn as a flat shape), keyed by file name.
+RENDER = {'chest-open': lambda phi: chest('closed') if phi == 0 else chest('open', phi=phi, extras=False)}
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'motion.py'), init_globals={'RENDER': RENDER}, run_name='gen')
+
+# ship the motion too: the app plays Animations/Motion/motion-<name>.json through IllustrationMotion (rebuilt every run)
+if len(sys.argv) == 1:
+    anim = os.path.join(ROOT, 'Syll', 'Resources', 'Animations', 'Motion')
+    shutil.rmtree(anim, ignore_errors=True)
+    os.makedirs(anim)
+    for fn in sorted(os.listdir(os.path.join(OUT, 'motion'))):
+        if fn.endswith('.json'):
+            shutil.copy(os.path.join(OUT, 'motion', fn), os.path.join(anim, 'motion-' + fn))
 
 print('ok')

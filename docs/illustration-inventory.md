@@ -88,6 +88,7 @@ Không thêm illustration: lỗi nhỏ trong trang (thẻ Journey "Couldn't load
 4. **Tổng kết (1.12):** không có Spot. Tổng kết nằm chung màn với Syllie ăn mừng, và illustration không đứng cạnh Syllie (§4.7).
 5. **Sheet "Không phải từ" (3.7)** có Scene nhỏ: các khối chữ đổ, một khối Coral có dấu "?". Ghi ở §4.7.
 6. **Premium (paywall, 6.6, 6.7a):** một vật riêng, rương thẻ từ Grape viền Sun: nắp hé ở paywall (`chest-peek`), đóng ở card Nâng cấp (`chest-spot`), mở hẳn ở màn Đã đổi mã (`chest-open`). Thay quạt thẻ `PremiumKeyVisual`.
+7. **Hình chuyển động (Lottie):** chỉ ở chỗ đánh dấu một việc người học vừa làm và ít gặp. Chạy một lần khi màn vào, khung cuối là hình tĩnh, Reduce Motion giữ hình tĩnh. Có: màn mở đầu phần Ôn, Từ mới, Nghĩa mới (S1–S3 ở 136pt), C1 (hũ: khối chữ rơi vào, nắp đậy), Đã đổi mã 6.7a (rương bật nắp, thẻ bật lên), O1 (phong bì bay vào). Không: Spot ở Trang chủ và Từ của tôi, huy hiệu Tier, màn trống E1–E8, lỗi X1–X2 (gặp lại mỗi lần thử lại), C2 (cùng hũ với C1 nhưng là màn giới hạn), paywall và card Nâng cấp (gặp nhiều lần), 3.7, onboarding, máy bay ở 11.3 (trang đó tự cho bay theo đường của vé). File sinh từ SVG bằng `motion.py` của skill syll-illustration, nằm ở `design/illustrations/motion/`; xem trước ở `design/illustrations/motion.html`.
 
 ## Trong file thiết kế
 

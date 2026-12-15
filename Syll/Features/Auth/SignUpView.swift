@@ -91,7 +91,7 @@ struct SignUpView: View {
     private func checkEmail(_ address: String) -> some View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
-            IllustrationScene(art: .flyingEnvelope, height: 180)
+            IllustrationScene(art: .flyingEnvelope, height: 180, plays: true)
 
             Text("Check your email")
                 .font(Typography.sheetTitle)

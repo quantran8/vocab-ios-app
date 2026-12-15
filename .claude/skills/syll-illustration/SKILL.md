@@ -18,6 +18,7 @@ before it is shown. The user can judge a drawing but cannot fix one.
 | The art (generated SVGs) and the gallery | `design/illustrations/*.svg`, `design/illustrations/index.html` |
 | The generator (single source of the art) | `.claude/skills/syll-illustration/gen.py` |
 | Render helper | `.claude/skills/syll-illustration/render.sh` |
+| Motion (Lottie built from the SVGs), its check and viewer | `.claude/skills/syll-illustration/motion.py`, `motion_check.sh` → `design/illustrations/motion/`, viewed in `design/illustrations/motion.html` |
 | The art on real screens | `design/ui-design-mockup/ui-mockup.html` (frames load `design/illustrations/*.svg` through `svgArt`) |
 | What is still to draw | `design/illustrations/CHECKLIST.md` (tick an item once it is chosen and wired into the frames) |
 
@@ -96,6 +97,35 @@ the frames and leave the others for reference unless the user asks to delete the
 - [ ] Only ramp colours; main ramp matches the screen's meaning.
 - [ ] Scene and Spot are the same object; the Spot is bolder and simpler.
 
+## Motion (Lottie)
+
+A few illustrations also play once as a Lottie animation, only where they mark something the learner just did and rarely
+see (DESIGN_SYSTEM §4.7, decision 7 of `docs/illustration-inventory.md`): the three part openings, C1, Premium redeemed, O1.
+The SVG stays the single source: `motion.py` (run by `gen.py` at the end) reads the generated SVG, turns its shapes into
+Lottie shapes (clip-paths become layer masks) and adds the motion written in `MOTIONS`. Output:
+`design/illustrations/motion/<name>.json` (for the app and Android) and `motion.js` (`window.SPOT_MOTION`, for the
+mockup, which opens from disk).
+
+- **Name the moving parts in `gen.py`** with `id`s (`card`, `spark-0`…), unique in the file; ids don't change the picture.
+- **Give each entry a `use`** (screen and size): `design/illustrations/motion.html` shows it next to the player.
+- **Write the motion as offsets from the still pose** (`dx`, `dy`, `r`, `s`, `o` about a pivot), never as absolute
+  values. Every part ends on `{}`, so the last frame *is* the SVG. `whole=` moves the entire drawing (e.g. a squash),
+  with `exclude=` for parts that don't belong to it. A part inside a clip moves inside it (a card rising out of a box);
+  a part that must stay hidden behind something while it moves gets `clip=` (path data in its parent's space).
+- **A part that turns in 3D** (the chest's lid) can't turn as a flat shape: `gen.py` hands `motion.py` a function in
+  `RENDER` that redraws the picture at any state, and the motion's `flipbook` shows one redrawing every 2 frames
+  (`flip(...)`), then the still picture from `flip_until` on. What every redrawing has alike is drawn once and a
+  redrawing equal to the one before is held, so the frames don't change; what differs (the lid) costs ~20 KB a
+  redrawing, so keep them few.
+- **A group holding a clip becomes null layers**, which pass no opacity on: such a part can move and scale, not fade.
+- **One shot, about 0.9 s at 60 fps, no loop.** Anticipation, one overshoot, then rest; sparks pop last. Nothing leaves
+  the canvas: the comp is the SVG's viewBox and clips there (use `SOFT_BACK` when a big part would overshoot out).
+- **Check, always** (then open `design/illustrations/motion.html` to watch it at speed and at 0.25×): `.claude/skills/syll-illustration/motion_check.sh <scratchpad> <name>…`, then Read each
+  `<name>-frames.png` (draw order, nothing clipped) and look at its printed diff: the last frame against the SVG at 4×
+  must be off only by antialiasing (a few hundred pixels by >8, a handful by >64).
+- `motion.py` supports only what these drawings use and raises on anything else (relative path commands, `<text>`,
+  gradients); add support there rather than working round it in the drawing.
+
 ## Using the art in the app
 
 Running `gen.py` with no argument also copies every SVG into `Syll/Resources/Assets.xcassets/Illustrations/`
@@ -106,3 +136,8 @@ through `Illustration` in `Syll/DesignSystem/Components/Illustration.swift`: `Sp
 CoreSVG renders every feature gen.py uses (clipPath, fill-opacity, arcs, dash patterns): to compare with the browser,
 run `TEST_RUNNER_ILLUSTRATION_DUMP=<folder> xcodebuild … test -only-testing:VocabFlowTests/IllustrationAssetTests`.
 The pictures are decorative: hidden from VoiceOver; the meaning is in the title and line under them.
+
+Motion: `gen.py` also copies `design/illustrations/motion/<name>.json` to `Syll/Resources/Animations/Motion/motion-<name>.json`
+(rebuilt every run). The app plays one through `IllustrationMotion(art:)` (`Syll/DesignSystem/Components/IllustrationMotion.swift`):
+once, `MotionTokens.illustrationLead` after it appears, still with reduced motion. A new moving picture needs its case in
+`Illustration.moving`; `IllustrationAssetTests.testEveryMotionLoads` checks the file is there and fits the SVG.

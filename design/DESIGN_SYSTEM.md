@@ -255,7 +255,8 @@ Style "vẽ tay từng vật" (bảng so sánh các hướng: [illustration-styl
 - **Tranh ghép** của Thử thách ghép tranh (đã duyệt, chưa làm) không theo mục này: đó là tranh để sưu tầm, có chất hội hoạ, cảnh và màu tự do, kể cả tím. Một bộ 12 bức chung một chất liệu, bộ sau đổi chất liệu. Yêu cầu ở [daily-challenge.md](../docs/daily-challenge.md) mục 3. Tranh chỉ xuất hiện trong trò chơi, ở card của nó trên Trang chủ và khối Bộ sưu tập ở Hồ sơ.
 - Chỉ ở vùng sản phẩm. Vùng luyện tập (bài tập, giới thiệu từ, kết quả) chỉ có Syllie. Ngoại lệ:
   - Màn trạng thái toàn màn (`StatusScreen`: không có gì để luyện, đã học hết, lỗi) dùng Scene cả trong buổi học, vì không hỏi người học trả lời gì. Màn chờ (Syllie bay) giữ nguyên.
-  - Màn mở đầu mỗi phần của buổi học (Ôn, Từ mới, Nghĩa mới; 6.1) dùng đúng Spot của phần đó ở Daily card, cỡ 136pt, không nền ô, không có Syllie.
+  - Màn mở đầu mỗi phần của buổi học (Ôn, Từ mới, Nghĩa mới; 6.1) dùng đúng Spot của phần đó ở Daily card, cỡ 136pt, không nền ô, không có Syllie. Ở đây Spot **chạy một lần** khi màn vào (Lottie sinh từ chính SVG bằng `motion.py` của skill syll-illustration, khung cuối là hình tĩnh, không lặp).
+- **Hình chuyển động** chỉ ở chỗ đánh dấu một việc người học vừa làm và ít gặp: ba màn mở đầu phần (Spot, 0,9s), Đã học hết từ mới C1 (hũ, 1,4s), Đã đổi mã Premium 6.7a (rương mở, 1,2s), Kiểm tra email O1 (phong bì, 0,9s). Chạy một lần khi màn vào, khung cuối là hình tĩnh; Reduce Motion: hình tĩnh. Không ở Trang chủ, ô dữ liệu, màn trống, lỗi (gặp lại mỗi lần thử lại), paywall, cạnh Syllie, và không ở C2 (cùng hình hũ nhưng là màn giới hạn).
 - Mỗi màn tối đa một Scene, hoặc một hàng Spot trong cùng một card. Không đặt trong danh sách, chi tiết từ, Cài đặt hay sheet dữ liệu. Ngoại lệ Scene nhỏ (160–200pt): sheet trống hoàn toàn (Từ đã thêm), sheet "Không phải từ" khi thêm từ (3.7, chữ đã nhập ngay dưới hình), và bước Tạo tài khoản của onboarding (0b.8, nhỏ để ba nút đăng ký vẫn ở nửa trên màn).
 - **Huy hiệu Tier** (`tier-0-spot` … `tier-7-spot`, `Illustration.tierBadge(level:key:)`) là một bộ riêng, theo cách các huy hiệu giải đấu làm: cùng một cuốn sách mở khắc chìm ở giữa, bậc đọc ra từ **dáng khung và màu**, nên vẫn nhận ra ở 24pt trên dòng bảng xếp hạng.
   - Khung tăng dần: khiên tròn đáy, khiên nhọn đáy, lục giác, bát giác, bát giác cạnh lõm, sao 8 cánh, hoa 16 cánh có tia Sun. "Chưa có Tier" là khiên trống màu Ink, chưa khắc.
@@ -714,7 +715,9 @@ Mọi chuyển động đi qua `MotionCoordinator`. Khi bật Reduce Motion: chu
 | Từ hoặc chữ bay vào ô          | khoảng 220ms                                   |
 | Panel phản hồi xuất hiện       | khoảng 360ms, từ dưới lên                      |
 | Chuyển bước                    | 360ms                                          |
-| Ô từ ở màn mở đầu phần         | cách nhau 60ms, ô cuối không quá 500ms (6.1)   |
+| Hình ở màn mở đầu phần         | 0,9s một lần, từ lúc màn trượt vào xong; Reduce Motion: hình tĩnh (6.1) |
+| Hình C1, Đã đổi mã, Kiểm tra email | một lần khi màn vào: 1,4s, 1,2s, 0,9s (4.7) |
+| Ô từ ở màn mở đầu phần         | bắt đầu sau hình 400ms, cách nhau 60ms, ô cuối không quá 500ms (6.1) |
 | Đếm phần vừa xong              | mỗi ô bay 300ms, cách nhau 90ms, cả đoạn khoảng 1,5s (6.1) |
 | Thanh tiến độ                  | 400ms                                          |
 | Vệt sáng của khung đang tải    | 1,2s, lặp lại mỗi 1,6s (5.7)                   |

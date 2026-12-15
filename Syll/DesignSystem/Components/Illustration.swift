@@ -94,11 +94,19 @@ struct IllustrationScene: View {
     let art: Illustration
     /// 220pt for a full screen; 160–200pt in a sheet or above a form (§4.7).
     var height: CGFloat = 180
+    /// Plays the picture's motion once (`IllustrationMotion`); only where §4.7 lists it.
+    var plays = false
 
     var body: some View {
-        IllustrationImage(art: art)
-            .frame(height: height)
-            .frame(maxWidth: .infinity)
+        Group {
+            if plays {
+                IllustrationMotion(art: art)
+            } else {
+                IllustrationImage(art: art)
+            }
+        }
+        .frame(height: height)
+        .frame(maxWidth: .infinity)
     }
 }
 

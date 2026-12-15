@@ -1,0 +1,114 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Syll illustrations · chuyển động</title>
+<!-- The Lottie files come from motion/motion.js (window.SPOT_MOTION, SPOT_MOTION_USE), written by
+     .claude/skills/syll-illustration/motion.py when gen.py runs; this page only plays them. -->
+<script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
+<script src="motion/motion.js"></script>
+<style>
+body{margin:0;background:#F7F7F9;color:#131217;font:15px/1.5 -apple-system,system-ui,sans-serif;padding:24px max(4vw,16px) 64px}
+h1{font-size:28px;margin:0 0 4px}p.lead{color:#80808C;margin:0 0 16px;max-width:78ch}
+code{font:13px ui-monospace,Menlo,monospace;background:#EFEFF2;border-radius:6px;padding:1px 5px}
+.bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:#F7F7F9;padding:12px 0 16px;margin-bottom:8px;border-bottom:1.5px solid #EFEFF2}
+.seg{display:inline-flex;background:#EFEFF2;border-radius:10px;padding:2px}
+.seg button{border:0;background:none;font:600 13px -apple-system,system-ui;color:#4C4C57;padding:6px 10px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#131217;box-shadow:0 1px 2px #0002}
+.lbl{font-size:12px;color:#80808C;margin-right:6px}
+.btn{border:0;background:#34343C;color:#fff;font:700 14px -apple-system,system-ui;height:36px;padding:0 16px;border-radius:18px;cursor:pointer}
+.btn.ghost{background:#fff;color:#131217;border:2px solid #E2E2E7}
+label.chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:#4C4C57;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:20px}
+.card{background:#fff;border:2px solid #E2E2E7;border-radius:20px;padding:20px}
+.card h2{font-size:18px;margin:0}.card .use{color:#4C4C57;margin:2px 0 0}.card .meta{color:#A3A3AE;font:12px ui-monospace,Menlo,monospace;margin:4px 0 16px}
+.stage{display:flex;gap:20px;align-items:flex-end;justify-content:center;flex-wrap:wrap}
+.cell{display:flex;flex-direction:column;align-items:center;gap:6px;color:#A3A3AE;font-size:12px}
+.box{position:relative;display:grid;place-items:center;border-radius:16px;cursor:pointer}
+.box .canvas{position:relative}
+.bg-white .box{background:#fff;outline:1.5px solid #EFEFF2}
+.bg-tile .box{background:var(--tile)}
+.bg-grid .box{background:#fff;background-image:linear-gradient(#EFEFF2 1px,transparent 1px),linear-gradient(90deg,#EFEFF2 1px,transparent 1px);background-size:12px 12px}
+.bounds .canvas::after{content:'';position:absolute;inset:0;outline:1.5px dashed #FF7559;pointer-events:none}
+.box img{display:block;width:100%;height:100%}
+.scrub{display:flex;gap:12px;align-items:center;margin-top:16px}
+.scrub input{flex:1;accent-color:#3E68DB}
+.scrub .f{font:12px ui-monospace,Menlo,monospace;color:#80808C;min-width:92px;text-align:right}
+.err{background:#FFF1EE;color:#BA3421;border-radius:12px;padding:12px 16px}
+</style></head><body>
+<h1>Chuyển động của illustration</h1>
+<p class="lead">Mỗi hình là một file Lottie sinh từ chính SVG của nó (<code>motion.py</code> trong skill syll-illustration, chạy cùng <code>gen.py</code>), nên khung cuối luôn là hình tĩnh. File cho app và Android: <code>design/illustrations/motion/&lt;tên&gt;.json</code>. Chạm vào hình để phát lại; kéo thanh để xem từng khung. Bên phải là SVG tĩnh để so với khung cuối. Quy tắc dùng: DESIGN_SYSTEM §4.7.</p>
+<div class="bar">
+  <button class="btn" id="playAll">▶ Phát tất cả</button>
+  <span><span class="lbl">Tốc độ</span><span class="seg" data-group="speed"><button data-v="1" aria-pressed="true">1×</button><button data-v="0.5">0,5×</button><button data-v="0.25">0,25×</button></span></span>
+  <span><span class="lbl">Cỡ</span><span class="seg" data-group="size"><button data-v="1" aria-pressed="true">Cỡ app</button><button data-v="2.2">Lớn</button></span></span>
+  <span><span class="lbl">Nền</span><span class="seg" data-group="bg"><button data-v="white" aria-pressed="true">Trắng</button><button data-v="tile">Màu ramp</button><button data-v="grid">Lưới</button></span></span>
+  <label class="chk"><input type="checkbox" id="bounds">Viền canvas</label>
+  <label class="chk"><input type="checkbox" id="loop">Lặp (chỉ để xem; app chạy một lần)</label>
+</div>
+<div class="grid bg-white" id="grid"></div>
+<script>
+/* The ramp's 50 step behind each picture, as its Spot tile (DESIGN_SYSTEM 4.7). */
+const TILE = { 'ringcards-spot': '#EAFBF1', 'box-card-spot': '#EEF3FD', 'newmeaning-spot': '#EEF3FD', jar: '#FFFBEA', 'chest-open': '#F4F0FF', 'envelope-fly': '#EEF3FD' };
+const state = { speed: 1, size: 1, loop: false };
+const players = [];
+
+/* Size in the app: a Spot fits 136 pt; a Scene shows at about its viewBox in points. The box keeps the canvas's
+   proportions, so "Viền canvas" outlines exactly what Lottie clips to. */
+const appBox = (name, d) => { const k = name.endsWith('-spot') ? 136 / Math.max(d.w, d.h) : 1; return { w: d.w * k, h: d.h * k }; };
+
+function card(name, data) {
+  const use = (window.SPOT_MOTION_USE || {})[name] || '';
+  const kb = (JSON.stringify(data).length / 1024).toFixed(1);
+  const secs = ((data.op - data.ip) / data.fr).toFixed(2).replace('.', ',');
+  const el = document.createElement('section');
+  el.className = 'card';
+  el.style.setProperty('--tile', TILE[name] || '#F7F7F9');
+  el.innerHTML = `<h2>${name}</h2><p class="use">${use}</p>
+    <p class="meta">${data.op - data.ip} khung · ${data.fr} fps · ${secs} s · ${data.layers.length} layer · ${kb} KB · canvas ${data.w}×${data.h}</p>
+    <div class="stage">
+      <div class="cell"><div class="box" title="Chạm để phát lại"><div class="canvas lottie"></div></div>Lottie</div>
+      <div class="cell"><div class="box"><div class="canvas"><img src="${name}.svg" alt=""></div></div>SVG tĩnh</div>
+    </div>
+    <div class="scrub"><button class="btn ghost replay">▶</button><input type="range" min="0" max="${data.op - 1}" value="0" step="1"><span class="f">0 / ${data.op - 1}</span></div>`;
+  document.getElementById('grid').append(el);
+  const holder = el.querySelector('.lottie');
+  const anim = lottie.loadAnimation({ container: holder, renderer: 'svg', loop: false, autoplay: false, animationData: structuredClone(data) });
+  const range = el.querySelector('input'), label = el.querySelector('.f');
+  const show = f => { range.value = Math.round(f); label.textContent = `${Math.round(f)} / ${data.op - 1}`; };
+  anim.addEventListener('enterFrame', e => show(e.currentTime));
+  anim.addEventListener('complete', () => { show(data.op - 1); if (state.loop) setTimeout(() => p.play(), 600); });
+  range.addEventListener('input', () => { anim.goToAndStop(+range.value, true); show(+range.value); });
+  const p = {
+    name, data, el, anim,
+    play() { anim.setSpeed(state.speed); anim.goToAndPlay(0, true); },
+    resize() {
+      const b = appBox(name, data), k = state.size;
+      el.querySelectorAll('.canvas').forEach(c => { c.style.width = b.w * k + 'px'; c.style.height = b.h * k + 'px'; });
+      el.querySelectorAll('.box').forEach(x => { x.style.width = b.w * k + 32 + 'px'; x.style.height = b.h * k + 32 + 'px'; });
+    },
+  };
+  el.querySelector('.box').addEventListener('click', () => p.play());
+  el.querySelector('.replay').addEventListener('click', () => p.play());
+  p.resize();
+  anim.goToAndStop(data.op - 1, true);
+  show(data.op - 1);
+  players.push(p);
+}
+
+if (!window.lottie || !window.SPOT_MOTION) {
+  document.getElementById('grid').innerHTML = `<p class="err">Không tải được ${!window.lottie ? 'lottie-web (cần mạng để lấy từ jsDelivr)' : 'motion/motion.js: chạy <code>python3 -I .claude/skills/syll-illustration/gen.py</code>'}.</p>`;
+} else {
+  Object.entries(SPOT_MOTION).forEach(([n, d]) => card(n, d));
+}
+
+document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const g = seg.dataset.group, v = b.dataset.v;
+  if (g === 'speed') { state.speed = +v; players.forEach(p => p.anim.setSpeed(state.speed)); }
+  if (g === 'size') { state.size = +v; players.forEach(p => p.resize()); }
+  if (g === 'bg') document.getElementById('grid').className = `grid bg-${v}` + (document.getElementById('bounds').checked ? ' bounds' : '');
+}));
+document.getElementById('bounds').addEventListener('change', e => document.getElementById('grid').classList.toggle('bounds', e.target.checked));
+document.getElementById('loop').addEventListener('change', e => { state.loop = e.target.checked; if (state.loop) players.forEach(p => p.play()); });
+document.getElementById('playAll').addEventListener('click', () => players.forEach(p => p.play()));
+</script>
+</body></html>

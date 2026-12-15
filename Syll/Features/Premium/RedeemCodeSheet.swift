@@ -72,8 +72,8 @@ struct RedeemCodeSheet: View {
     private var done: some View {
         VStack(spacing: Spacing.s) {
             Spacer(minLength: 0)
-            // The paywall's chest, thrown open: the learner now has what it promised (6.7a).
-            IllustrationImage(art: .premiumChestOpen)
+            // The paywall's chest, thrown open: the learner now has what it promised (6.7a). It opens once, here only.
+            IllustrationMotion(art: .premiumChestOpen)
                 .frame(height: 170)
             SheetTitle("You’re Premium!")
                 .multilineTextAlignment(.center)

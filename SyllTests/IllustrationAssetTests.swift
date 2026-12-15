@@ -11,6 +11,18 @@ final class IllustrationAssetTests: XCTestCase {
         }
     }
 
+    /// Every moving picture has its Lottie file (gen.py ships them), drawn on a canvas of the SVG's proportions, so the
+    /// still picture it rests on sits exactly where the SVG would.
+    func testEveryMotionLoads() throws {
+        XCTAssertFalse(Illustration.moving.contains(.jarSpot), "Home's jar stays still")
+        for art in Illustration.moving {
+            let size = try XCTUnwrap(art.motionSize, art.rawValue)
+            let image = try XCTUnwrap(UIImage(named: "Illustrations/\(art.rawValue)"), art.rawValue)
+            XCTAssertEqual(size.width / size.height, image.size.width / image.size.height,
+                           accuracy: 0.01, art.rawValue)
+        }
+    }
+
     /// Set TEST_RUNNER_ILLUSTRATION_DUMP to a folder to get each asset as the app renders it (CoreSVG), for checking
     /// clip paths, opacity and arcs against the browser render.
     @MainActor

@@ -84,7 +84,12 @@ enum MotionTokens {
     /// Syllie hovering over the log-in buttons.
     static let logInHover = Animation.easeInOut(duration: 2.4).repeatForever(autoreverses: true)
 
+    /// A moving illustration (`IllustrationMotion`) starts once its screen has slid in.
+    static let illustrationLead: Double = transitionDuration
+
     // Word tiles of a part's opening screen (visual only — "Start" works from the first frame)
+    /// The tiles follow the picture's motion by this much, so the two don't move at once.
+    static let partTilesAfterArt: Double = 0.4
     static let partTile = Animation.spring(response: 0.36, dampingFraction: 0.74)
     static let partTileStagger: Double = 0.06
     /// The last tile starts at most this long after the first, however many words there are.

@@ -10,6 +10,9 @@
 <!-- syllie.riv as base64, for opening this file straight from disk (file:// cannot fetch). Regenerate after exporting:
      printf 'window.SYLLIE_RIV="%s";\n' "$(base64 -i Syll/Resources/Animations/syllie.riv)" > design/ui-design-mockup/syllie-riv.js -->
 <script src="syllie-riv.js"></script>
+<!-- Lottie web player and the Spots' motions (window.SPOT_MOTION), built by .claude/skills/syll-illustration/motion.py. -->
+<script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
+<script src="../illustrations/motion/motion.js"></script>
 <script>
 /* Grid (design/DESIGN_SYSTEM.md 4.3): padding, margin and gaps only know 4 · 8 · 12 · 16 · 24 · 32, so an off-grid class does
    nothing. d3/d4 = 8 clear of a tile's 3 pt or a button's 4 pt depth edge. Arbitrary values are iOS chrome, optical
@@ -521,20 +524,29 @@ const ILLO = (() => {
 
   /* ---------- Scenes (240 × 172, the object alone, centred) ---------- */
   const SCENES = {
-    wordsEmpty: () => svgArt('box', 44, 40, 152, 109),
-    nothingNow: () => svgArt('ringcards-neat', 50, 30, 140, 124),
-    micOff: () => svgArt('mic-off', 55, 3, 129, 160),
-    addedEmpty: () => svgArt('envelope-open', 49, 28, 142, 127),
-    journeyEmpty: () => svgArt('stampbook', 44, 40, 152, 109),
-    rankingJoin: () => svgArt('podium', 38, 50, 164, 102),
-    rankingSoon: () => svgArt('podium-covered', 38, 50, 164, 102),
-    allLearned: () => svgArt('jar', 53, 6, 133, 160),
-    error: () => svgArt('plane', 47, 14, 146, 138),
-    mailSent: () => svgArt('envelope-fly', 45, 28, 150, 122),
-    notAWord: () => svgArt('tumble', 44, 46, 152, 103),
-    planSave: () => svgArt('planner', 58, 6, 124, 155),
+    wordsEmpty: ['box', 44, 40, 152, 109],
+    nothingNow: ['ringcards-neat', 50, 30, 140, 124],
+    micOff: ['mic-off', 55, 3, 129, 160],
+    addedEmpty: ['envelope-open', 49, 28, 142, 127],
+    journeyEmpty: ['stampbook', 44, 40, 152, 109],
+    rankingJoin: ['podium', 38, 50, 164, 102],
+    rankingSoon: ['podium-covered', 38, 50, 164, 102],
+    allLearned: ['jar', 53, 6, 133, 160],
+    freeLimit: ['jar', 53, 6, 133, 160],   /* same jar, always still: no joy over a limit */
+    error: ['plane', 47, 14, 146, 138],
+    mailSent: ['envelope-fly', 45, 28, 150, 122],
+    notAWord: ['tumble', 44, 46, 152, 103],
+    planSave: ['planner', 58, 6, 124, 155],
   };
-  const scene = (name, cls = 'w-[240px]') => `<svg viewBox="0 0 240 172" class="${cls} h-auto block mx-auto">${SCENES[name]()}<\/svg>`;
+  /* Scenes that play once (motion.py): the art sits in an HTML box at the same place, so the Lottie player can take
+     it over; the still SVG stays inside it for Reduce Motion. */
+  const SCENE_MOTION = { allLearned: 'jar', mailSent: 'envelope-fly' };
+  const scene = (name, cls = 'w-[240px]') => {
+    const [file, x, y, w, h] = SCENES[name];
+    if (!SCENE_MOTION[name]) return `<svg viewBox="0 0 240 172" class="${cls} h-auto block mx-auto">${svgArt(file, x, y, w, h)}<\/svg>`;
+    const pc = (v, of) => `${v / of * 100}%`;
+    return `<div class="${cls} relative mx-auto" style="aspect-ratio:240/172"><span class="absolute block" data-motion="${SCENE_MOTION[name]}" style="left:${pc(x, 240)};top:${pc(y, 172)};width:${pc(w, 240)};height:${pc(h, 172)}"><img src="../illustrations/${file}.svg" alt="" class="w-full h-full"></span></div>`;
+  };
   /* Tier badge (DESIGN_SYSTEM 4.7): bare, no tile; 0 = no Tier yet. */
   const tier = (n, size = 40) => `<span class="block shrink-0" style="width:${size}px;height:${size}px"><svg viewBox="-2 0 104 112" width="100%" height="100%">${svgArt(`tier-${n}-spot`, -2, 0, 104, 112)}<\/svg></span>`;
   return { spot, spotSvg, scene, tier, K };
@@ -674,9 +686,10 @@ function profileV2() {
   const head = /<div class="flex items-center gap-2\.5 text-\[18px\][\s\S]*?Nâng cấp Premium<\/div>/;
   return profile('free').replace(card, card.replace(head, `<div class="flex items-center gap-3"><div class="flex-1 text-[18px] font-extrabold tracking-tight leading-tight">Nâng cấp Premium</div>${pwKeyMini()}</div>`));
 }
-/* 6.7a: the paywall's chest, thrown open, replaces Syllie: the learner now has what that picture promised. */
+/* 6.7a: the paywall's chest, thrown open, replaces Syllie: the learner now has what that picture promised. It plays once
+   (motion.py): the lid flies open, the cards spring up. */
 function redeemDoneV2() {
-  return redeemSheet(true).replace(`<img src="${SYLLIE}" alt="" class="w-[150px]">`, `<img src="../illustrations/chest-open.svg" alt="" class="h-[170px]">`);
+  return redeemSheet(true).replace(`<img src="${SYLLIE}" alt="" class="w-[150px]">`, `<span class="block h-[170px] mx-auto" style="aspect-ratio:180/170" data-motion="chest-open"><img src="../illustrations/chest-open.svg" alt="" class="w-full h-full"></span>`);
 }
 /* 3.7 */
 function addInvalidV2() {
@@ -856,24 +869,25 @@ function exitSheet() {
    plain sentence, the part's Spot from the Daily card (no Syllie), its words as tiles (never their meanings: the cards teach those), the same two buttons. The finished line keeps its space when empty. */
 function partIntro(part, { done = '', items } = {}) {
   const P = {
-    review: { art: 'review', title: 'Ôn từ đã học', say: n => `${n} từ bạn đã học, giờ ôn lại để nhớ lâu hơn.`,
+    review: { art: 'review', motion: 'ringcards-spot', title: 'Ôn từ đã học', say: n => `${n} từ bạn đã học, giờ ôn lại để nhớ lâu hơn.`,
       items: [['prevalence', 'Health'], ['endure', 'Feelings'], ['vivid', 'Travel'], ['scarce', 'Shopping'], ['chronic', 'Health'], ['diagnose', 'Health'], ['thrive', 'Work'], ['adapt', 'Travel'], ['remedy', 'Health']] },
-    words: { art: 'newWords', title: 'Học từ mới', say: n => `${n} từ bạn chưa học.`,
+    words: { art: 'newWords', motion: 'box-card-spot', title: 'Học từ mới', say: n => `${n} từ bạn chưa học.`,
       items: [['symptom'], ['recover'], ['immune'], ['fatigue'], ['resilient']] },
-    meanings: { art: 'meanings', title: 'Học nghĩa mới', say: n => n === 1 ? 'Bạn đã biết từ này. Giờ học thêm một nghĩa nữa.' : `Bạn đã biết ${n} từ này. Giờ học thêm cho mỗi từ một nghĩa nữa.`,
+    meanings: { art: 'meanings', motion: 'newmeaning-spot', title: 'Học nghĩa mới', say: n => n === 1 ? 'Bạn đã biết từ này. Giờ học thêm một nghĩa nữa.' : `Bạn đã biết ${n} từ này. Giờ học thêm cho mỗi từ một nghĩa nữa.`,
       items: [['get'], ['run']] },
   }[part];
   const list = items ?? P.items;
-  /* Tiles pop in once the screen has slid in (360 ms), 60 ms apart, the last at most 500 ms after the first. */
+  /* Once the screen has slid in (360 ms) the picture plays (0.9 s, motion.py); the tiles follow 400 ms later, 60 ms
+     apart, the last at most 500 ms after the first. */
   const gap = Math.min(60, 500 / Math.max(list.length - 1, 1));
-  const tile = ([w, t], i) => `<div style="animation-delay:${Math.round(360 + i * gap)}ms" class="tile-in min-h-[56px] px-4 py-2 flex flex-col justify-center rounded-2xl border-2 border-ink-200 bg-white shadow-[0_3px_0_#E2E2E7]"><div class="text-[18px] font-bold leading-tight">${w}</div>${t ? `<div class="text-[11px] font-semibold text-ink-500">${t}</div>` : ''}</div>`;
+  const tile = ([w, t], i) => `<div style="animation-delay:${Math.round(760 + i * gap)}ms" class="tile-in min-h-[56px] px-4 py-2 flex flex-col justify-center rounded-2xl border-2 border-ink-200 bg-white shadow-[0_3px_0_#E2E2E7]"><div class="text-[18px] font-bold leading-tight">${w}</div>${t ? `<div class="text-[11px] font-semibold text-ink-500">${t}</div>` : ''}</div>`;
   return `${status()}${practiceHeader(0)}
   <div class="flex-1 min-h-0 overflow-hidden px-4 pt-4">
     <div class="text-center">
       <div class="h-6 flex items-center justify-center gap-1 text-[15px] font-semibold text-green-800">${done ? `${ic('check', 'w-4 h-4')}${done}` : ''}</div>
       <h1 class="mt-2 text-[30px] font-extrabold tracking-[-1px] leading-tight">${P.title}</h1>
       <p class="mt-2 text-[16px] text-ink-600 leading-[24px] text-balance min-h-[48px]">${P.say(list.length)}</p>
-      <span class="block w-[136px] h-[136px] mx-auto mt-4">${ILLO.spotSvg(P.art)}</span>
+      <span class="block w-[136px] h-[136px] mx-auto mt-4" data-motion="${P.motion}">${ILLO.spotSvg(P.art)}</span>
     </div>
     <div class="mt-6 flex flex-wrap gap-x-2 gap-y-d3 justify-center">${list.map(tile).join('')}</div>
   </div>
@@ -899,6 +913,7 @@ const LONG_MEANING = { w: 'get', pos: 'động từ', ipa: '/ɡet/', m: 'hiểu 
 function replayCel(btn) {
   const f = btn.closest('.shrink-0').querySelector('.frame');
   f.querySelectorAll('.cel-pop, .cel-drop, .tile-in, .letter-in').forEach(n => { n.style.animationName = 'none'; void n.offsetWidth; n.style.animationName = ''; });
+  f.querySelectorAll('[data-motion]').forEach(playSpot);
   playCel(f.querySelector('canvas.cel-rive, canvas.syl-rive'));
 }
 let rivBuffer;
@@ -982,6 +997,24 @@ async function syllieRiv() {
   } catch (e) { /* file:// */ }
   if (!window.SYLLIE_RIV) throw new Error('syllie.riv not found: serve the repo or regenerate design/ui-design-mockup/syllie-riv.js');
   return Uint8Array.from(atob(window.SYLLIE_RIV), ch => ch.charCodeAt(0)).buffer;
+}
+/* A Spot that moves (1.2, 1.8, 1.9): the still SVG stays until the Lottie player is there, and with Reduce Motion.
+   It waits on its first frame and plays once, 360 ms after its frame comes into view (the screen has slid in). */
+function playSpot(el) {
+  const a = el._anim; if (!a) return;
+  clearTimeout(el._wait); a.goToAndStop(0, true);
+  el._wait = setTimeout(() => a.play(), 360);
+}
+function mountSpotMotions() {
+  if (!window.lottie || !window.SPOT_MOTION || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const seen = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { playSpot(e.target); seen.unobserve(e.target); } }), { threshold: .5 });
+  document.querySelectorAll('[data-motion]').forEach(el => {
+    const data = SPOT_MOTION[el.dataset.motion]; if (!data) return;
+    el.innerHTML = '';
+    el._anim = lottie.loadAnimation({ container: el, renderer: 'svg', loop: false, autoplay: false, animationData: structuredClone(data) });
+    el._anim.goToAndStop(0, true);
+    seen.observe(el);
+  });
 }
 async function mountCelebrations() {
   const canvases = [...document.querySelectorAll('canvas.cel-rive, canvas.syl-rive')];
@@ -3866,6 +3899,8 @@ document.getElementById('flows').innerHTML = [
     go('Chạm Đăng ký'),
     frame('0.4', 'Kiểm tra email', checkEmailV2(), [
       'Scene O1: phong bì dán sáp Sun đang bay (Blue). Không dùng icon thư: icon thư là phần tử UI, phong bì là đồ vật.',
+      replay,
+      'Chuyển động (một lần, 0,9 giây, khi màn vào): phong bì bay vào từ phía dưới bên trái theo hướng nghiêng của nó, lớn dần như đang đến gần, vọt nhẹ rồi đứng yên; các vệt bay hiện theo sau. Nói đúng điều dòng chữ nói: thư đã đi. Reduce Motion: hình tĩnh.',
       'Email được in đậm để người dùng kiểm tra lại địa chỉ. Email rất dài (như trong frame): xuống dòng ở bất kỳ ký tự nào, không đè lên hình; hình không co.',
       'Hình là trang trí, ẩn với VoiceOver.',
     ]),
@@ -4020,9 +4055,9 @@ document.getElementById('flows').innerHTML = [
     go('Chạm Bắt đầu'),
     frame('1.2', 'Mở đầu phần Ôn', partIntro('review'), [
       replay,
-      'Chuyển động, giống nhau ở 1.2, 1.8 và 1.9: màn trượt vào xong thì các ô từ nảy nhẹ vào chỗ lần lượt, cách nhau 60ms, ô cuối không quá 500ms sau ô đầu. Ô giữ sẵn chỗ; tiêu đề, câu, hình và nút đứng yên. Reduce Motion: hiện ngay.',
+      'Chuyển động, giống nhau ở 1.2, 1.8 và 1.9: màn trượt vào xong thì <b>hình chạy một lần</b> (0,9 giây, dừng đúng ở hình tĩnh, không lặp), 400ms sau các ô từ nảy nhẹ vào chỗ lần lượt, cách nhau 60ms, ô cuối không quá 500ms sau ô đầu. Ô giữ sẵn chỗ; tiêu đề, câu và nút đứng yên. Reduce Motion: hình tĩnh, ô hiện ngay.',
       'Khung chung của cả ba phần, từ trên xuống: dòng "đã xong" (nếu có), tên phần, một câu nói rõ sắp làm gì, hình của phần, các ô từ của riêng phần này, một nút. Khung giống nhau để dễ đoán; <b>hình và ô từ khác nhau</b> để che tiêu đề vẫn biết đang ở phần nào.',
-      'Hình là đúng Spot của phần này trên card Bài học hôm nay (1.1): chùm thẻ (Green), 136pt, không nền ô, hiện sẵn, ẩn với VoiceOver. Không có Syllie: đám mây đen ở cùng một chỗ làm ba màn giống hệt nhau, và không đặt hình cạnh Syllie (§4.7).',
+      'Hình là đúng Spot của phần này trên card Bài học hôm nay (1.1): chùm thẻ (Green), 136pt, không nền ô, ẩn với VoiceOver. Bản chuyển động là Lottie sinh từ chính SVG đó (<code>.claude/skills/syll-illustration/motion.py</code>), nên khung cuối trùng Spot trên card. Ở đây: thẻ nằm gọn một chồng rồi xoè ra quanh vòng, thẻ này sau thẻ kia, như lật chùm thẻ để ôn. Không có Syllie: đám mây đen ở cùng một chỗ làm ba màn giống hệt nhau, và không đặt hình cạnh Syllie (§4.7).',
       'Đầu màn là ✕ và thanh tiến độ như mọi màn trong buổi học; ✕ là lối thoát duy nhất. Chưa làm gì thì ✕ thoát luôn.',
       'Nút luôn là "Bắt đầu", bấm được ngay, không chờ chuyển động.',
       'Ô từ kèm tên Topic của từ.',
@@ -4057,7 +4092,7 @@ document.getElementById('flows').innerHTML = [
     frame('1.8', 'Mở đầu phần Từ mới', partIntro('words', { done: 'Đã ôn 9 từ' }), [
       replay,
       'Tiêu đề nói việc <b>sắp làm</b>; việc vừa xong là dòng nhỏ Green có ✓ phía trên.',
-      'Hình: thùng mở, thẻ từ bật ra (Blue). Ô chỉ có từ, không có dòng phụ.',
+      'Hình: thùng mở, thẻ từ bật ra (Blue). Chuyển động: thùng nén nhẹ lấy đà, thẻ từ bật lên từ trong lòng thùng, vọt quá một chút rồi đáp xuống, hai tia sáng nảy ra. Ô chỉ có từ, không có dòng phụ.',
       'Chỉ có từ mới. Nghĩa mới có màn riêng (1.9), nên không màn nào trộn hai loại.',
       '<b>Không hiện nghĩa</b>: thẻ từ ngay sau đó mới là chỗ học nghĩa. Vừa đọc nghĩa vài giây trước thì dễ tưởng mình đã biết và bấm "Tôi biết nghĩa này", mà app không kiểm tra lại. Từ kèm nghĩa của cả buổi xem ở Tổng kết.',
       'Không có dòng "Giờ đến từ mới của …": nó lúc có lúc không theo số chủ đề.',
@@ -4074,7 +4109,7 @@ document.getElementById('flows').innerHTML = [
     frame('1.9', 'Mở đầu phần Nghĩa mới', partIntro('meanings', { done: 'Đã học 5 từ mới' }), [
       replay,
       'Câu dưới tiêu đề giải thích trọn "nghĩa mới" là gì, không cần ⓘ. Mỗi buổi một từ chỉ học thêm một nghĩa, nên câu luôn đúng.',
-      'Hình: thẻ quen, thẻ nghĩa mới rút ra từ phía sau (Blue). Ô chỉ có từ, như 1.8: không ghi "+1 nghĩa mới" vì số luôn là 1 và câu dưới tiêu đề đã nói. Cùng Blue với Từ mới: hai màn khác nhau ở hình và chữ, không dựa vào màu.',
+      'Hình: thẻ quen, thẻ nghĩa mới rút ra từ phía sau (Blue). Chuyển động: thẻ nghĩa mới nằm khuất sau thẻ quen rồi được rút lên về phía trên bên phải, thẻ quen hơi nghiêng theo, tia sáng nảy ở góc. Ô chỉ có từ, như 1.8: không ghi "+1 nghĩa mới" vì số luôn là 1 và câu dưới tiêu đề đã nói. Cùng Blue với Từ mới: hai màn khác nhau ở hình và chữ, không dựa vào màu.',
       'Cũng không hiện nghĩa, cùng lý do với 1.8. Câu dưới tiêu đề đã đủ rõ; nghĩa mới là gì thì thẻ trả lời.',
       'Cũng là một nhịp nghỉ ngắn sau phần từ mới.',
       'Người học bấm "Tôi biết nghĩa này" cho mọi từ mới: màn vẫn hiện như thường.',
@@ -4580,6 +4615,8 @@ document.getElementById('flows').innerHTML = [
     go('Đổi mã thành công'),
     frame('6.7a', 'Đã đổi mã', redeemDoneV2(), [
       'Rương của paywall, mở hẳn, thẻ từ dựng lên và tia Sun, thay Syllie: người học vừa nhận đúng thứ hình đó hứa.',
+      replay,
+      'Chuyển động (một lần, 1,2 giây): rương đóng nén nhẹ lấy đà, nắp bật mở (vẽ lại ở từng góc, vì nắp quay trong không gian), ba thẻ từ lần lượt bật lên từ trong rương, tia sáng nảy ra. Chỉ ở màn này; rương hé ở paywall và rương đóng ở card Nâng cấp vẫn tĩnh, vì gặp nhiều lần. Reduce Motion: hình tĩnh.',
       '"Bạn đã là Premium!", ngày hết hạn; nút "Xong".',
     ]),
     go('Sau buổi học thứ 3'),
@@ -4658,9 +4695,12 @@ document.getElementById('flows').innerHTML = [
     ]),
     frame('9.2', 'Đã học hết từ mới', statusScene('allLearned', 'Bạn đã học hết từ mới ở đây', 'Bạn vẫn ôn và luyện các từ đã học. Chọn chủ đề hoặc bộ từ khác để học từ mới.', `<button class="btn btn-blue">Chọn chủ đề</button>${btnClose}`), [
       'Scene C1: hũ chữ đầy, nắp đóng, hai tia Sun (Sun). Không phụ thuộc số lượng; tên chủ đề dài chỉ nằm ở chữ.',
+      replay,
+      'Chuyển động (một lần, 1,4 giây, khi màn vào): nắp hé nghiêng trên miệng hũ, các khối chữ lần lượt rơi vào từ lớp dưới lên, nắp đậy xuống, hai tia Sun nảy ra. Thành tựu thật và hiếm gặp nên được dài hơn Spot. Reduce Motion: hình tĩnh.',
     ]),
-    frame('9.2a', 'Đã dùng hết từ miễn phí', statusScene('allLearned', 'Bạn đã học hết 150 từ miễn phí', 'Nâng cấp Premium để học tiếp từ mới. Bạn vẫn luyện được các từ đã học.', `<button class="btn btn-premium">${ic('crown', 'w-4 h-4')}Dùng Premium</button>${btnClose}`), [
+    frame('9.2a', 'Đã dùng hết từ miễn phí', statusScene('freeLimit', 'Bạn đã học hết 150 từ miễn phí', 'Nâng cấp Premium để học tiếp từ mới. Bạn vẫn luyện được các từ đã học.', `<button class="btn btn-premium">${ic('crown', 'w-4 h-4')}Dùng Premium</button>${btnClose}`), [
       'C2 dùng lại C1 ("đã gom đủ"). Hình không có Grape; Premium chỉ ở nút.',
+      '<b>Hình đứng yên</b>, khác C1: chạy cảnh gom đủ ở màn giới hạn là ăn mừng màn bán hàng.',
     ]),
     frame('9.3', 'Lỗi · không bắt đầu được buổi học', statusScene('error', 'Không bắt đầu được buổi học', 'Không kết nối được máy chủ của Syll. Kiểm tra Wi-Fi hoặc dữ liệu di động của bạn rồi thử lại sau ít phút.', `<button class="btn btn-ink">Thử lại</button>${btnClose}`), [
       'Scene X1: máy bay giấy (Coral, gấp từ trang vở kẻ dòng) cắm đầu vào đám bụi xám, vệt bay đứt. Một hình cho mọi lỗi toàn màn: không tải được tài khoản, không bắt đầu được buổi học, lỗi bài kiểm tra, không lưu được kế hoạch.',
@@ -5051,6 +5091,7 @@ hydrateIcons();
 yrInit();
 yrRingsBake();
 mountCelebrations().catch(e => console.warn(e));
+mountSpotMotions();
 /* Frames out of view hold their CSS animations and their Rive canvases; they resume when scrolled back. */
 (() => {
   const seen = new IntersectionObserver(entries => entries.forEach(e => {

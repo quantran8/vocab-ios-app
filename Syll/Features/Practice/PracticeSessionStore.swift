@@ -22,10 +22,8 @@ final class PracticeSessionStore {
         /// Before the first step of each daily part, shown until the learner starts it.
         case opening(PartOpening)
         case running
-        /// The saving screen: a review that may go on to new words, or a retried save.
+        /// The saving screen: a retried save. A first save is waited for on the last step (`isFinishing`).
         case committing
-        /// The results screen, opened before the commit has answered. `.finished` fills it in.
-        case celebrating
         case finished(CommitSummary)
         case failed(Failure)
     }
@@ -148,10 +146,11 @@ final class PracticeSessionStore {
     private var isSaving = false
     /// The server has this session: leaving it loses nothing any more.
     private(set) var isSaved = false
+    /// "Continue" on the last step before the commit answered: the step stays, frozen, its Continue loading, so the
+    /// results open once with the scene the server's answer calls for.
+    private(set) var isFinishing = false
     /// How the silent save ended, until the learner leaves the last step.
     private var saveOutcome: SaveOutcome?
-    /// The results opened before the commit answered, so their title can't depend on it.
-    private(set) var celebratesEarly = false
     private var pendingAudio: RecordedAudio?
     private var latestReceiptID: String?
     /// Decided on a task's first take: its events can't mix receipts and transcripts.
@@ -366,8 +365,8 @@ final class PracticeSessionStore {
         commitBody = nil
         isSaving = false
         isSaved = false
+        isFinishing = false
         saveOutcome = nil
-        celebratesEarly = false
         isSandbox = false
         // A chain left halfway has no results screen; its review must not show up under the next session.
         pendingReviewSummary = nil
@@ -377,7 +376,7 @@ final class PracticeSessionStore {
     }
 
     func advance() {
-        guard stage == .running, let step = currentStep else { return }
+        guard stage == .running, !isFinishing, let step = currentStep else { return }
         switch step {
         case .learn(let id, _):
             completedLearnIDs.insert(id)
@@ -424,16 +423,17 @@ final class PracticeSessionStore {
 
     private func moveForward() {
         audio.stop()
+        // The last step stays on screen while the save is waited for, so its state is kept.
+        guard let next = nextStepIndex else { return isSandbox ? endSandbox() : leaveLastStep() }
         resetStepState()
-        if let next = nextStepIndex {
-            let finished = currentPart
-            stepIndex = next
-            if let finished, currentPart != finished { openPart(after: finishedPart(finished)) }
-        } else if isSandbox {
-            onSandboxEnd?()
-        } else {
-            leaveLastStep()
-        }
+        let finished = currentPart
+        stepIndex = next
+        if let finished, currentPart != finished { openPart(after: finishedPart(finished)) }
+    }
+
+    private func endSandbox() {
+        resetStepState()
+        onSandboxEnd?()
     }
 
     // MARK: Answers
@@ -475,7 +475,7 @@ final class PracticeSessionStore {
     // MARK: Recording
 
     func startRecording() async {
-        guard recording != .recording, !isStartingRecording, currentAttempt?.canRecordAgain == true else { return }
+        guard !isFinishing, recording != .recording, !isStartingRecording, currentAttempt?.canRecordAgain == true else { return }
         isStartingRecording = true
         defer { isStartingRecording = false }
         let taskID = currentAttempt?.task.id
@@ -545,12 +545,13 @@ final class PracticeSessionStore {
 
     /// Leaves a take's result for the mic. The take stays the one to commit until a new one replaces it.
     func retryRecording() {
-        guard case .assessed = recording, currentAttempt?.canRecordAgain == true else { return }
+        guard !isFinishing, case .assessed = recording, currentAttempt?.canRecordAgain == true else { return }
         recording = .idle
     }
 
     /// Ends the task with the last assessment. An invalid one still counts as this task's attempt.
     func acceptRecording() {
+        guard !isFinishing else { return }
         if let latestReceiptID {
             mutate { $0.finishRecording(receiptID: latestReceiptID) }
         } else if currentAttempt?.hasTranscripts == true {
@@ -767,7 +768,7 @@ final class PracticeSessionStore {
         guard token == sessionToken else { return }
         isSaving = false
         saveOutcome = outcome
-        if stage == .committing || stage == .celebrating { showOutcome() }
+        if stage == .committing || isFinishing { showOutcome() }
     }
 
     private func commit(sessionID: String, token: UUID) async -> SaveOutcome {
@@ -791,24 +792,18 @@ final class PracticeSessionStore {
         return .ended(response.summary)
     }
 
-    /// "Continue" on the last step: the results at once, even if the commit hasn't answered yet.
-    /// Only a review that may go on to new words has to wait, since the celebration would be too early.
+    /// "Continue" on the last step: the results at once if the commit has answered, else once it does.
     private func leaveLastStep() {
         if case .failed(.commit)? = saveOutcome { saveOutcome = nil }
         guard saveOutcome == nil else { return showOutcome() }
-        if mayContinueToNewWords {
-            stage = .committing
-        } else {
-            celebratesEarly = true
-            stage = .celebrating
-            haptics.success()
-        }
+        isFinishing = true
         startSaving()
     }
 
     private func showOutcome() {
         guard let outcome = saveOutcome else { return }
         saveOutcome = nil
+        isFinishing = false
         switch outcome {
         case .ended(let summary):
             finish(summary)
@@ -821,8 +816,6 @@ final class PracticeSessionStore {
             load(plan, id: id)
             openPart(after: review)
         case .failed(let failure):
-            // A retry that works celebrates from the start, with everything known.
-            celebratesEarly = false
             stage = .failed(failure)
         }
     }
@@ -867,7 +860,7 @@ final class PracticeSessionStore {
         var merged = summary
         if let pendingReviewSummary { merged.review = pendingReviewSummary }
         pendingReviewSummary = nil
-        if stage != .celebrating { haptics.success() }
+        haptics.success()
         stage = .finished(merged)
         onSessionFinished?()
     }
@@ -909,7 +902,7 @@ final class PracticeSessionStore {
 
     @discardableResult
     private func mutate<Result>(_ body: (inout TaskAttempt) -> Result) -> Result? {
-        guard stage == .running, let id = currentAttempt?.task.id, attempts[id] != nil else { return nil }
+        guard stage == .running, !isFinishing, let id = currentAttempt?.task.id, attempts[id] != nil else { return nil }
         attempts[id]!.elapsedMs = stepShownAt.map { Self.milliseconds(now() - $0) }
         let result = body(&attempts[id]!)
         if isFullyAnswered { startSaving() }

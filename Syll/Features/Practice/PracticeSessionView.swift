@@ -48,9 +48,8 @@ struct PracticeSessionView: View {
             }
         case .opening, .running:
             PracticeFlowView()
-        // One case, so the celebration keeps playing when the commit answers.
-        case .celebrating, .finished:
-            SessionFinishView()
+        case .finished(let summary):
+            SessionFinishView(summary: summary)
         case .failed(.planning(let message)):
             StatusScreen(title: "Couldn’t start the session", message: Text(verbatim: message), art: .crashedPlane) {
                 retryButton("Try again")
@@ -101,9 +100,9 @@ struct StatusScreen<Actions: View>: View {
     var isBusy = false
     var showsFlyingSyllie = false
     /// The Scene of an empty, done or error screen (docs/illustration-inventory.md).
+    var art: Illustration?
     /// Plays the Scene's motion once (only "all learned", DESIGN_SYSTEM §4.7); every other status screen stays still.
     var playsArt = false
-    var art: Illustration?
     @ViewBuilder var actions: Actions
 
     var body: some View {
@@ -182,6 +181,7 @@ private struct PracticeFlowView: View {
                 .transition(motion.stepTransition)
             } else if let step = store.currentStep {
                 stepView(step)
+                    .allowsHitTesting(!store.isFinishing)
                     .environment(\.stepActionBarHost, store.stepIndex)
                     .environment(\.contentReportAction, reportAction)
                     .id(store.stepIndex)
@@ -200,6 +200,8 @@ private struct PracticeFlowView: View {
                 // The finished part's bar stays full while its words are counted.
                 step: store.isCountingFinishedPart ? progress.total : isOpening ? 0 : progress.current,
                 totalSteps: progress.total,
+                // Waiting for the save: leaving would only drop the results.
+                isCloseEnabled: !store.isFinishing,
                 onClose: {
                     if (isOpening && !store.hasUnsavedProgress) || store.isSaved {
                         motion.perform(MotionTokens.transition) { store.close() }
@@ -336,7 +338,7 @@ private struct LearnCardStep: View {
                         .accessibilityHint(card.isExpansion ? Text("Skips learning this meaning") : Text("Skips learning this word"))
                     }
                 } else {
-                    PrimaryButton(title: "Continue") {
+                    PrimaryButton(title: "Continue", isLoading: store.isFinishing) {
                         motion.perform(MotionTokens.transition) { store.advance() }
                     }
                 }
@@ -399,15 +401,14 @@ private struct OtherMeaningsLink: View {
 
 /// The end of a session: one screen, Syllie's celebration with the results under it (ui-mockup.html 1.12).
 private struct SessionFinishView: View {
+    let summary: CommitSummary
     @Environment(PracticeSessionStore.self) private var store
     @Environment(LearningPlanStore.self) private var plan
     @Environment(\.motion) private var motion
 
     var body: some View {
         PracticeResultsView(
-            result: store.result(for: summary ?? CommitSummary()),
-            isSaving: summary == nil,
-            celebratesEarly: store.celebratesEarly,
+            result: store.result(for: summary),
             effort: store.effort,
             scopeEvents: store.scopeEvents,
             wordMilestone: store.wordMilestone,
@@ -417,11 +418,6 @@ private struct SessionFinishView: View {
             onPracticeAgain: store.canPracticeAgain ? { Task { await store.practiceAgain() } } : nil,
             onDone: { motion.perform(MotionTokens.transition) { store.close() } }
         )
-    }
-
-    /// Nil until the commit answers.
-    private var summary: CommitSummary? {
-        if case .finished(let summary) = store.stage { summary } else { nil }
     }
 
     /// The collection this session finished; a finished topic alone is not called out.

@@ -27,7 +27,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         store.advance()
         store.submitOption(3)
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
     }
 
     private let learnAndChoice: [PlanStep] = [
@@ -252,7 +252,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         await store.start(.daily)
         store.submitOption(3)
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
         XCTAssertEqual(store.stage, .finished(summary))
     }
 
@@ -264,7 +264,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         store.submitOption(3)
         api.plan = .success(SessionPlan(sessionID: "s2", mode: .daily, steps: learnAndChoice))
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
 
         assertOpening(store, [.newWords], after: .review)
         XCTAssertEqual(api.commitBodies.count, 1)
@@ -280,7 +280,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         store.submitOption(3)
         api.plan = .failure(.transport)
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
         XCTAssertEqual(store.stage, .finished(summary))
     }
 
@@ -380,20 +380,21 @@ final class PracticeSessionStoreTests: XCTestCase {
 
         store.advance()
         XCTAssertEqual(store.stage, .finished(summary))
-        XCTAssertFalse(store.celebratesEarly)
         XCTAssertEqual(api.commitBodies.count, 1)
         XCTAssertEqual(finished, 1)
     }
 
-    func testContinueCelebratesBeforeTheSaveAnswers() async {
+    func testContinueWaitsForTheSaveBeforeCelebrating() async {
         let store = makeStore(steps: learnAndChoice)
         api.commitResults = [.success(committed)]
         await answerLastTask(store)
         store.advance()
-        XCTAssertEqual(store.stage, .celebrating)
+        XCTAssertEqual(store.stage, .running, "The last step stays while the save is waited for")
+        XCTAssertTrue(store.isFinishing)
+        store.advance()
         await settle()
         XCTAssertEqual(store.stage, .finished(summary))
-        XCTAssertTrue(store.celebratesEarly)
+        XCTAssertFalse(store.isFinishing)
         XCTAssertEqual(api.commitBodies.count, 1)
     }
 
@@ -586,7 +587,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         store.submitOption(3)
         api.plan = .success(SessionPlan(sessionID: "s2", mode: .daily, steps: learnAndChoice))
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
         assertOpening(store, [.newWords], after: .review)
         XCTAssertEqual(store.pendingReviewSummary, reviewed)
         XCTAssertEqual(commits, 1, "the review is saved even if the learner leaves here")
@@ -595,7 +596,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         store.advance()
         store.submitOption(3)
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
 
         guard case .finished(let summary) = store.stage else { return XCTFail("Expected results, got \(store.stage)") }
         XCTAssertEqual(summary.review, reviewed)
@@ -614,7 +615,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         store.submitOption(3)
         api.plan = .success(SessionPlan(sessionID: "s2", mode: .daily, steps: learnAndChoice))
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
         XCTAssertEqual(store.pendingReviewSummary, reviewed)
 
         store.close()
@@ -627,7 +628,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         store.advance()
         store.submitOption(3)
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
         XCTAssertEqual(store.stage, .finished(next))
     }
 
@@ -638,7 +639,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         await store.startPractice(filter: .topics(["t1"]))
         store.submitOption(3)
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
         guard case .finished(let summary) = store.stage else { return XCTFail("Expected results, got \(store.stage)") }
         XCTAssertTrue(store.canPracticeAgain)
         XCTAssertEqual(store.result(for: summary).kind, .randomPractice)
@@ -660,7 +661,7 @@ final class PracticeSessionStoreTests: XCTestCase {
         XCTAssertTrue(store.isSpeakingPractice)
         store.submitOption(3)
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
         guard case .finished(let summary) = store.stage else { return XCTFail("Expected results, got \(store.stage)") }
         XCTAssertTrue(store.canPracticeAgain)
         XCTAssertEqual(store.result(for: summary).kind, .speakingPractice)

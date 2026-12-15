@@ -14,8 +14,6 @@ struct SessionCelebrationView<Details: View, Actions: View>: View {
     let celebration: SessionCelebration
     /// Settings' Syllie preview plays one variant; a session picks at random.
     var fixedVariant: CelebrationVariant? = nil
-    /// False while the session is still being saved: the actions wait for it.
-    var isReady = true
     /// Gets whether Syllie has landed, so its parts can pop in after the title.
     @ViewBuilder var details: (_ revealed: Bool) -> Details
     @ViewBuilder var actions: Actions
@@ -91,7 +89,7 @@ struct SessionCelebrationView<Details: View, Actions: View>: View {
         }
     }
 
-    private var showsActions: Bool { showsCopy && isReady }
+    private var showsActions: Bool { showsCopy }
 
     private func stage(width: CGFloat, scale: CGFloat) -> some View {
         ZStack(alignment: .top) {
@@ -275,11 +273,6 @@ struct SessionCelebration {
         self.perfect = perfect
         self.title = title
         self.earnedLP = earnedLP
-    }
-
-    /// Starts before the commit answers, so it claims nothing about how the session went.
-    static func early(earnedLP: Int?) -> SessionCelebration {
-        SessionCelebration(perfect: false, title: "Nice work", earnedLP: earnedLP)
     }
 
     /// - Parameter collectionName: for a finished collection's title.

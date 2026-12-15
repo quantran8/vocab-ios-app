@@ -345,6 +345,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Syll;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Syll connects to your development server on the local network.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Syll records you reading a word aloud to score your pronunciation. Audio is not stored.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Syll saves the pictures you finish to your photo library.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Syll turns your reading into text on this device to check what you said.";
 				INFOPLIST_KEY_NSUserTrackingUsageDescription = "Syll uses this to show you more relevant ads on the free plan. Premium has no ads.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -381,6 +382,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Syll;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Syll connects to your development server on the local network.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Syll records you reading a word aloud to score your pronunciation. Audio is not stored.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Syll saves the pictures you finish to your photo library.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Syll turns your reading into text on this device to check what you said.";
 				INFOPLIST_KEY_NSUserTrackingUsageDescription = "Syll uses this to show you more relevant ads on the free plan. Premium has no ads.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

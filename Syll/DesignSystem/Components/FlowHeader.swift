@@ -13,6 +13,7 @@ struct FlowHeader: View {
     let step: Int
     let totalSteps: Int
     var closeLabel: LocalizedStringKey = "Exit flow"
+    var isCloseEnabled = true
     let onClose: () -> Void
     @Environment(\.motion) private var motion
 
@@ -21,11 +22,12 @@ struct FlowHeader: View {
             Button(action: onClose) {
                 Image(systemName: "xmark")
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Color.ink400)
+                    .foregroundStyle(isCloseEnabled ? Color.ink400 : Color.ink200)
                     .frame(width: Spacing.minTouchTarget, height: Spacing.minTouchTarget)
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressScaleButtonStyle())
+            .disabled(!isCloseEnabled)
             .accessibilityLabel(Text(closeLabel))
             // Laid out in a 24 pt slot (the icon's), keeping the 44 pt target overhanging both sides.
             .padding(.horizontal, -(Spacing.minTouchTarget - Self.sideSlot) / 2)

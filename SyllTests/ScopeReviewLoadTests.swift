@@ -154,7 +154,7 @@ final class ScopeReviewLoadTests: XCTestCase {
         await store.start(.daily)
         store.submitOption(3)
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
 
         XCTAssertEqual(store.stage, .finished(summary))
         XCTAssertEqual(api.planRequests.count, 1, "No second daily plan: it would answer the same")
@@ -169,7 +169,7 @@ final class ScopeReviewLoadTests: XCTestCase {
         store.startPart()
         store.submitOption(3)
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
         XCTAssertEqual(store.stage, .finished(summary))
         XCTAssertEqual(api.planRequests.count, 1)
     }
@@ -189,7 +189,7 @@ final class ScopeReviewLoadTests: XCTestCase {
         store.startPart()
         store.submitOption(3)
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
         XCTAssertEqual(store.scopeEvents, events)
     }
 
@@ -229,7 +229,7 @@ final class ScopeReviewLoadTests: XCTestCase {
         store.submitPair(leftID: 1, rightID: 5)
         store.submitPair(leftID: 2, rightID: 6)
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
 
         let body = try commitBody()
         XCTAssertEqual(body["learnStepsCompleted"] as? [String], [])
@@ -251,7 +251,7 @@ final class ScopeReviewLoadTests: XCTestCase {
         store.submitPair(leftID: 1, rightID: 5)
         store.submitPair(leftID: 2, rightID: 6)
         store.advance()
-        await waitForStage(store) { ![.running, .committing, .celebrating].contains($0) }
+        await waitForStage(store) { ![.running, .committing].contains($0) }
 
         let body = try commitBody()
         XCTAssertEqual(body["learnStepsCompleted"] as? [String], ["l1"])

@@ -27,6 +27,8 @@ struct PrimaryButton: View {
     var shimmers = false
     /// Nil is `.app` (Ink). Pass `.practice` (Blue) for an action that starts practice.
     var kind: ActionButtonStyle.Kind?
+    /// The action is under way: a spinner leads the label and taps are ignored; the button keeps its colour.
+    var isLoading = false
     let action: () -> Void
 
     var body: some View {
@@ -39,10 +41,12 @@ struct PrimaryButton: View {
             }
             Button(action: action) {
                 // The Premium button's crown leads its label.
-                ActionButtonLabel(title: title, systemImage: systemImage, iconLeading: kind == .premium)
+                ActionButtonLabel(title: title, systemImage: systemImage, iconLeading: kind == .premium,
+                                  loadingTint: isLoading ? (kind == .premium ? .sun900 : .white) : nil)
             }
             .buttonStyle(ActionButtonStyle(kind: kind ?? .app, shimmers: shimmers))
             .disabled(!isEnabled)
+            .allowsHitTesting(!isLoading)
         }
     }
 }
@@ -52,6 +56,8 @@ struct SecondaryButton: View {
     var systemImage: String?
     /// Nil follows `actionContext`: `.outline3D` in practice, flat `.outline` elsewhere.
     var kind: ActionButtonStyle.Kind?
+    /// See `PrimaryButton.isLoading`.
+    var isLoading = false
     let action: () -> Void
     @Environment(\.actionContext) private var context
 
@@ -59,9 +65,11 @@ struct SecondaryButton: View {
         Button(action: action) {
             // `.plain` has no face to size: a row of text as tall as a touch target.
             ActionButtonLabel(title: title, systemImage: systemImage, iconLeading: true,
-                              minHeight: kind == .plain ? Spacing.minTouchTarget : Spacing.buttonHeight)
+                              minHeight: kind == .plain ? Spacing.minTouchTarget : Spacing.buttonHeight,
+                              loadingTint: isLoading ? .ink : nil)
         }
         .buttonStyle(ActionButtonStyle(kind: kind ?? (context == .practice ? .outline3D : .outline)))
+        .allowsHitTesting(!isLoading)
     }
 }
 
@@ -128,12 +136,18 @@ struct ActionButtonLabel: View {
     var systemImage: String?
     var iconLeading = false
     var minHeight = Spacing.buttonHeight
+    /// Set while the action is under way: a spinner in this colour takes the leading icon's place.
+    var loadingTint: Color?
 
     var body: some View {
         HStack(spacing: Spacing.xs) {
-            if iconLeading, let systemImage { icon(systemImage) }
+            if let loadingTint {
+                ProgressView().tint(loadingTint)
+            } else if iconLeading, let systemImage {
+                icon(systemImage)
+            }
             Text(title)
-            if !iconLeading, let systemImage { icon(systemImage) }
+            if !iconLeading, loadingTint == nil, let systemImage { icon(systemImage) }
         }
         .font(Typography.action)
         .multilineTextAlignment(.center)

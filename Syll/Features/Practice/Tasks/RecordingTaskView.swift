@@ -196,20 +196,24 @@ struct RecordingTaskView: View {
         // Buttons follow the feedback panel: Green after a pass, Coral "Try again" after a scored miss,
         // Ink otherwise (an unclear take shows the Blue info panel).
         case .assessed(let assessment) where assessment.passed == true || !attempt.canRecordAgain:
-            PrimaryButton(title: "Continue", kind: assessment.passed == true ? .success : .app) { store.acceptRecording() }
+            PrimaryButton(title: "Continue", kind: assessment.passed == true ? .success : .app, isLoading: store.isFinishing) {
+                store.acceptRecording()
+            }
         case .assessed(let assessment):
             PrimaryButton(title: "Try again", kind: assessment.isValid ? .retry : .app) { store.retryRecording() }
             // An invalid take is nothing to keep, so leaving it reads as skipping.
-            SecondaryButton(title: assessment.isValid ? "Continue" : "Can’t speak now") { store.acceptRecording() }
+            SecondaryButton(title: assessment.isValid ? "Continue" : "Can’t speak now", isLoading: store.isFinishing) {
+                store.acceptRecording()
+            }
         case .uploadFailed:
             PrimaryButton(title: "Try again") {
                 Task { await store.retryUpload() }
             }
-            SecondaryButton(title: "Skip") { store.acceptRecording() }
+            SecondaryButton(title: "Skip", isLoading: store.isFinishing) { store.acceptRecording() }
         case .blocked:
-            PrimaryButton(title: "Continue") { store.acceptRecording() }
+            PrimaryButton(title: "Continue", isLoading: store.isFinishing) { store.acceptRecording() }
         case .idle:
-            SecondaryButton(title: "Can’t speak now") { store.acceptRecording() }
+            SecondaryButton(title: "Can’t speak now", isLoading: store.isFinishing) { store.acceptRecording() }
         case .recording, .uploading:
             EmptyView()
         }

@@ -15,6 +15,7 @@ Năm bản dài cũ (`puff`, `fireworks`, `flip`, `loop`, `bounce`) không còn 
 ## Luật
 
 - **Trùng mốc:** chỉ phát một cảnh, ưu tiên Hoàn thành → Lên bậc → Tích lũy. Mốc còn lại thành thẻ dưới hàng tile.
+- **Chờ server:** cảnh chọn theo response của commit. Bấm Continue khi commit chưa trả lời thì người học đợi ngay ở câu cuối (nút Continue quay vòng chờ, ✕ khoá), không phát bản ngắn trước rồi phát cảnh mốc sau (bản cũ làm vậy và bị ăn mừng hai lần).
 - **Không vương miện:** "Buổi học hoàn hảo" chỉ có ở bản ngắn.
 - **Không tính là cột mốc:** học xong một topic (quá thường xuyên), số ngày học (Tier đã tính).
 - Chạm để hiện ngay phần kết quả. Reduce Motion: không có hoạt ảnh, hiện thẳng con số hoặc huy hiệu.

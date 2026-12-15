@@ -308,7 +308,7 @@ struct TaskActionBar: View {
     var body: some View {
         VStack(spacing: Spacing.xs) {
             if attempt.isFinished {
-                PrimaryButton(title: "Continue", kind: attempt.status == .solved ? .success : .app) {
+                PrimaryButton(title: "Continue", kind: attempt.status == .solved ? .success : .app, isLoading: store.isFinishing) {
                     motion.perform(MotionTokens.transition) { store.advance() }
                 }
             } else if attempt.status == .wrong {

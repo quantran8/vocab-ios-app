@@ -15,8 +15,6 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Syll saves the pictures you finish to your photo library.</string>
 	<key>PrivacyPolicyURL</key>
 	<string>https://syll.me/privacy.html</string>
 	<key>SKAdNetworkItems</key>

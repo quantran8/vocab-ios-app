@@ -82,8 +82,8 @@ struct ChallengeResultsView: View {
             }
         }
         .overlay {
-            if showsConfetti {
-                ConfettiBurst()
+            if celebrationEarned {
+                ConfettiBurst(fires: showsConfetti)
             }
         }
         .onAppear { hasAppeared = true }

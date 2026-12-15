@@ -58,10 +58,8 @@ struct PuzzlePlacingView: View {
         .overlay {
             // Confetti only: Syllie would fly over the picture just finished (flow 10.13f). It outlasts the
             // celebration and falls out by itself rather than vanishing halfway.
-            if confettiRuns > 0 {
-                ConfettiBurst()
-                    .id(confettiRuns)
-            }
+            ConfettiBurst(fires: confettiRuns > 0)
+                .id(max(confettiRuns, 1))
         }
         .onChange(of: store.celebratesPicture) { _, celebrates in if celebrates { confettiRuns += 1 } }
         .animation(motion.animation(MotionTokens.transition), value: store.celebratesPicture)

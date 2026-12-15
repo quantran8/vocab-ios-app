@@ -69,8 +69,8 @@ struct SylliePreviewView: View {
             }
         }
         .overlay {
-            if mode == .celebrate, showsConfetti {
-                ConfettiBurst()
+            if mode == .celebrate {
+                ConfettiBurst(fires: showsConfetti)
                     .id(replays)
             }
         }

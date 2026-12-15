@@ -23,6 +23,7 @@ SOFT_BACK = (.34, 1.25, .64, 1)  # a smaller overshoot, for a part that would le
 IN_OUT = (.45, 0, .55, 1)
 OUT = (.2, .8, .3, 1)
 IN = (.55, 0, .9, .45)           # falling: speeds up until it lands
+SINE_IN, SINE_OUT = (.12, 0, .39, 0), (.61, 1, .88, 1)  # a quarter turn seen edge-on: |cos| of a steady spin
 
 
 class Part:
@@ -575,11 +576,12 @@ def confetti(launch, w=390, h=844, n=80, seed=7, name='confetti'):
         t2 = t0 + t_out
         r0, spin = rnd.uniform(0, 360), rnd.uniform(-5, 5)    # degrees a frame
         rs = [(t0, r0, lin), (t2, r0 + spin * (t2 - t0), lin)]
-        ss = [(t0, [100, 100], IN_OUT)]
+        ss = [(t0, [100, 100], SINE_IN)]
         if kind != 'dot':                                   # paper flips: it narrows to its edge and back
-            fp, t, k = rnd.uniform(15, 30), t0, 1
+            # Never a negative scale: lottie-ios then bakes every layer's transform at each 0.1 frame on the main thread.
+            fp, t = rnd.uniform(15, 30), t0
             while t + fp < t2:
-                t += fp; ss.append((t, [100 * (-1) ** k, 100], IN_OUT)); k += 1
+                ss.append((t + fp / 2, [0, 100], SINE_OUT)); t += fp; ss.append((t, [100, 100], SINE_IN))
         ss.append((t2, ss[-1][1], IN_OUT))
         if kind == 'card':
             cw, ch = rnd.uniform(7, 10), rnd.uniform(11, 15)

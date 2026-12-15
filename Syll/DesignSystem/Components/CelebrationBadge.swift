@@ -24,6 +24,8 @@ struct CelebrationBadge: View {
 /// Confetti over the whole screen, in the ramps' colours, gone below the bottom edge at the end (design/DESIGN_SYSTEM.md
 /// §8). Built in code by .claude/skills/syll-illustration/motion.py (`motion-confetti-<style>.json`, portrait, filled).
 /// Once by default; `loops` keeps it going. Never plays with reduced motion.
+/// The file is large: it decodes off the main thread, and a screen that knows the moment ahead mounts it early with
+/// `fires: false` (frame 0 has every piece off screen), so the cue only starts playback instead of building it.
 struct ConfettiBurst: View {
     enum Style: String {
         /// Two poppers fired up from the bottom corners: the moment of a win.
@@ -33,18 +35,27 @@ struct ConfettiBurst: View {
     }
 
     var style = Style.burst
+    var fires = true
     var loops = false
     @Environment(\.motion) private var motion
 
     var body: some View {
         if !motion.reduceMotion {
-            LottieView(animation: .named("motion-confetti-\(style.rawValue)"))
-                .playbackMode(.playing(.fromProgress(0, toProgress: 1, loopMode: loops ? .loop : .playOnce)))
+            LottieView { [style] in await Self.load(style) }
+                .playbackMode(fires
+                    ? .playing(.fromProgress(0, toProgress: 1, loopMode: loops ? .loop : .playOnce))
+                    : .paused(at: .progress(0)))
                 .resizable()
                 .configure { $0.contentMode = .scaleAspectFill }
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
+    }
+
+    private static func load(_ style: Style) async -> LottieAnimation? {
+        await Task.detached(priority: .userInitiated) {
+            LottieAnimation.named("motion-confetti-\(style.rawValue)")
+        }.value
     }
 }

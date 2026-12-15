@@ -73,7 +73,9 @@ struct DailyChallengePlayView: View {
         }
         .animation(motion.animation(MotionTokens.snap), value: run.canConfirmWagerWord)
         .overlay {
-            if run.phase == .wagerAnswered(correct: true), !store.isHoldingWager { ConfettiBurst() }
+            if run.isWager {
+                ConfettiBurst(fires: run.phase == .wagerAnswered(correct: true) && !store.isHoldingWager)
+            }
         }
     }
 

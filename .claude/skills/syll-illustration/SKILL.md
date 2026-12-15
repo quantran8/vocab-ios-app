@@ -130,6 +130,9 @@ mockup, which opens from disk).
   (`motion-confetti-burst.json`, `motion-confetti-rain.json`, played by `ConfettiBurst(style:)`); `motion_check.sh`
   draws its frames but has no SVG to compare. Keep key times and easing handles precise (they are ratios): rounding
   them makes the speed jump at the keys.
+- **Never a negative scale, never skew.** lottie-ios then can't hand the layer's transform to Core Animation and bakes
+  it on the main thread every 0.1 frame (the 90 confetti pieces froze the screen when they mounted). A flip is the
+  width narrowing to 0 and back (`SINE_IN`/`SINE_OUT`), not 100 → −100.
 - `motion.py` supports only what these drawings use and raises on anything else (relative path commands, `<text>`,
   gradients); add support there rather than working round it in the drawing.
 

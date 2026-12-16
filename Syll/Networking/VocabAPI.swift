@@ -281,6 +281,8 @@ struct LearnHome: Decodable, Equatable {
     var freeAllowance: FreeAllowance? = nil
     /// The next Daily's estimated length. Nil from an older backend.
     var sessionSize: SessionSize? = nil
+    /// The learner's measured pace (FRONTEND_FLOW §13.8). Nil from an older backend.
+    var pace: LearningPace? = nil
 
     var checkpointProgress: Double {
         guard checkpointSessionsRequired > 0 else { return 0 }
@@ -308,6 +310,32 @@ struct SessionContent: Decodable, Equatable {
     let newWords: Int
     /// New meanings of words the learner already knows.
     let expansions: Int
+}
+
+/// What the learner's own pace sustains, measured from their Dailies (backend `docs/adaptive-pacing.md`).
+struct LearningPace: Decodable, Equatable {
+    enum Reason: String, LenientEnum {
+        case steady
+        case catchingUp = "catching_up"
+        case recallBelowTarget = "recall_below_target"
+        case unknown
+        static let fallback = Reason.unknown
+    }
+
+    /// Nil until the learner has committed a Daily.
+    var reason: Reason? = nil
+    var suggestedNewPerSession: Int? = nil
+    /// Words due in the next 7 days.
+    var upcomingDue: Int? = nil
+    var recallRate: Double? = nil
+    var sessionsPerWeek: Double? = nil
+    /// Below 1 once the learner has reported a heavy session.
+    var loadFactor: Double? = nil
+}
+
+/// The learner's one-tap answer after a Daily: "This session: Light · Right · Heavy".
+enum SessionLoad: String, Codable, Equatable, CaseIterable {
+    case light, right, heavy
 }
 
 /// Decodes an unknown raw value to `fallback`, so a new server value never fails a whole response.
@@ -586,6 +614,8 @@ protocol VocabAPI: Sendable {
     /// `body` is sent as is: a retried commit must repeat the first attempt's bytes.
     func commitSession(sessionID: String, body: Data) async throws -> CommitResponse
     func commitStatus(sessionID: String) async throws -> CommitStatus
+    /// Daily only, after its commit. Only the first answer counts; a later one returns the stored answer.
+    func sendSessionFeedback(sessionID: String, load: SessionLoad) async throws -> SessionLoad
 
     // Challenge (Match Madness). Separate from learning sessions: nothing here changes SRS or Daily.
     func challengeMap() async throws -> ChallengeMap
@@ -640,6 +670,7 @@ protocol VocabAPI: Sendable {
 /// Older test doubles and previews keep compiling: these calls just fail offline.
 extension VocabAPI {
     func acknowledgeReviewLoad(backlog: Int) async throws {}
+    func sendSessionFeedback(sessionID: String, load: SessionLoad) async throws -> SessionLoad { throw APIError.transport }
     func setNewWordOverride(value: Int, mode: NewWordOverrideMode, until: Date?) async throws -> NewWordOverride {
         throw APIError.transport
     }
@@ -915,6 +946,14 @@ struct LiveVocabAPI: VocabAPI {
         try await client.send(get("sessions/\(sessionID)/commit-status"))
     }
 
+    func sendSessionFeedback(sessionID: String, load: SessionLoad) async throws -> SessionLoad {
+        var request = try post("sessions/\(sessionID)/feedback", SessionFeedback(load: load))
+        // The server keeps the first answer, so a retry is safe.
+        request.retries = Self.readRetries
+        let response: SessionFeedback = try await client.send(request)
+        return response.load
+    }
+
     func challengeMap() async throws -> ChallengeMap {
         try await client.send(get("me/challenge-map"))
     }
@@ -1123,6 +1162,10 @@ struct LiveVocabAPI: VocabAPI {
 
     private struct CatalogResponse: Decodable {
         let collections: [CatalogCollection]
+    }
+
+    private struct SessionFeedback: Codable {
+        let load: SessionLoad
     }
 
     private struct ReviewLoadAck: Encodable {

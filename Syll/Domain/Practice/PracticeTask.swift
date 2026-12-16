@@ -509,6 +509,15 @@ struct CommitResponse: Decodable, Equatable {
     var ranking: CommitRanking? = nil
     /// Set only by the commit that took the learner past a word milestone; a retry repeats it. Nil from a backend without it.
     var wordMilestone: WordMilestone? = nil
+    /// Daily only: whether the results ask how heavy it felt (FRONTEND_FLOW §13.8). Nil from a backend without it.
+    var loadFeedback: LoadAsk? = nil
+}
+
+/// The server's call to ask about a Daily's load; it alone decides when (backend `load-ask.ts`).
+struct LoadAsk: Decodable, Equatable {
+    let ask: Bool
+    /// For analytics only; never shown.
+    var reason: String? = nil
 }
 
 /// So many different words learned in all, reached for the first time (docs/celebration-milestones.md). The server decides;

@@ -45,6 +45,7 @@ struct VocabFlowApp: App {
         let auth = AuthStore(api: api, defaults: .standard)
         let learner = LearnerStore(api: api, plan: plan)
         let practice = PracticeSessionStore(api: api, audio: AudioClipPlayer(), recorder: VoiceRecorder(), haptics: haptics, sounds: sounds)
+        practice.loadContextForSession = { [learner] in learner.sessionLoadContext() }
         // Free learners are scored on the device; read per session, since the plan can change in between.
         practice.scoringForSession = { [learner] in learner.recordingScoring() }
         practice.onSpeechQuotaUsedUp = { [learner] in learner.markSpeechQuotaUsedUp($0) }

@@ -204,6 +204,14 @@ final class StubVocabAPI: VocabAPI, @unchecked Sendable {
         return status
     }
 
+    /// Nil answers with the load sent, as a first answer would.
+    var feedbackResult: Result<SessionLoad, APIError>?
+    private(set) var feedbacks: [(sessionID: String, load: SessionLoad)] = []
+    func sendSessionFeedback(sessionID: String, load: SessionLoad) async throws -> SessionLoad {
+        feedbacks.append((sessionID, load))
+        return try (feedbackResult ?? .success(load)).get()
+    }
+
     // Challenge
     var challengeMapResult: Result<ChallengeMap, APIError> = .failure(.transport)
     private(set) var challengeMapCalls = 0

@@ -72,6 +72,33 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(tokens.load()?.refreshToken, "r2", "The old refresh token died with the old password")
     }
 
+    func testSessionFeedbackPostsTheLoadAndReturnsTheStoredAnswer() async throws {
+        StubURLProtocol.responses = [(200, #"{"sessionId":"s1","load":"heavy"}"#)]
+        let stored = try await LiveVocabAPI(client: makeClient()).sendSessionFeedback(sessionID: "s1", load: .light)
+        XCTAssertEqual(stored, .heavy, "Only the first answer counts")
+        let request = try XCTUnwrap(StubURLProtocol.requests.first)
+        XCTAssertEqual(request.url?.absoluteString, "https://api.example.com/v1/sessions/s1/feedback")
+        XCTAssertEqual(request.httpMethod, "POST")
+        let body = try XCTUnwrap(request.httpBody ?? request.httpBodyStream.map { Data(reading: $0) })
+        XCTAssertEqual(try JSONSerialization.jsonObject(with: body) as? [String: String], ["load": "light"])
+    }
+
+    func testDecodesThePaceAndToleratesItsAbsence() throws {
+        let json = #"""
+        {"dueCount":1,"checkpointAvailable":0,"checkpointSessionsDone":0,"checkpointSessionsRequired":7,"learnedTotal":2,
+         "pace":{"reason":"recall_below_target","suggestedNewPerSession":3,"upcomingDue":24,"recallRate":0.72,"sessionsPerWeek":4.5,"loadFactor":0.7}}
+        """#
+        let pace = try XCTUnwrap(APIClient.decoder.decode(LearnHome.self, from: Data(json.utf8)).pace)
+        XCTAssertEqual(pace.reason, .recallBelowTarget)
+        XCTAssertEqual(pace.suggestedNewPerSession, 3)
+        XCTAssertEqual(pace.loadFactor, 0.7)
+
+        let fresh = #"{"reason":null,"suggestedNewPerSession":null,"upcomingDue":0,"recallRate":0,"sessionsPerWeek":0,"loadFactor":1}"#
+        XCTAssertNil(try APIClient.decoder.decode(LearningPace.self, from: Data(fresh.utf8)).reason, "No Daily committed yet")
+        XCTAssertEqual(try APIClient.decoder.decode(LearningPace.self, from: Data(#"{"reason":"new_rule"}"#.utf8)).reason, .unknown)
+        XCTAssertNil(try APIClient.decoder.decode(LearnHome.self, from: Data(Self.home.utf8)).pace, "An older backend sends none")
+    }
+
     func testRejectedRefreshEndsTheSession() async {
         StubURLProtocol.responses = [(401, Self.unauthorized), (401, Self.unauthorized)]
         let client = makeClient()
@@ -151,5 +178,20 @@ final class APIClientTests: XCTestCase {
         XCTAssertTrue(body.contains("name=\"taskId\"\r\n\r\nt1\r\n"))
         XCTAssertTrue(body.contains("name=\"audio\"; filename=\"a.wav\"\r\nContent-Type: audio/wav\r\n\r\nRIFF\r\n"))
         XCTAssertTrue(body.hasSuffix("--\(form.boundary)--\r\n"))
+    }
+}
+
+private extension Data {
+    /// URLProtocol hands a request's body over as a stream.
+    init(reading stream: InputStream) {
+        self.init()
+        stream.open()
+        defer { stream.close() }
+        var buffer = [UInt8](repeating: 0, count: 1024)
+        while stream.hasBytesAvailable {
+            let count = stream.read(&buffer, maxLength: buffer.count)
+            guard count > 0 else { break }
+            append(buffer, count: count)
+        }
     }
 }

@@ -959,7 +959,38 @@ const VARIANTS = {
    kind: 'learn' (daily with new words), 'review' (review only, Random, Weak), 'collection'. perfect: no wrong answer.
    One screen: Syllie celebrates at full size, then the title, LP, the result tiles and the action come in when he lands.
    still: no canvas and no pop-in (the screen under the detail sheet). */
-function celebrate({ kind = 'learn', variant = kind === 'collection' ? 'm2' : 's1', perfect = false, still = false, again = false } = {}) {
+/* Session load feedback after a Daily in auto mode (FRONTEND_FLOW §13.8). load on celebrate():
+   'link'  the learner's own way in, on every such Daily: a plain button under "Xong" that opens loadSheet();
+   'ask'   the app asks (a few times, on a signal): the chips above "Xong", in place of the button;
+   an answer key: the chips' row after a tap, one line saying what changes. All of it lives in the action bar. */
+const LOAD_ANSWER = {
+  heavy: 'Đã ghi nhận. Buổi sau sẽ ngắn hơn.',
+  heavyFloor: 'Đã ghi nhận. Buổi học đã ngắn nhất có thể; muốn ngắn hơn nữa, chọn 5 phút trong Hồ sơ.',
+  right: 'Đã ghi nhận. Buổi sau giữ như vậy.',
+  light: 'Đã ghi nhận. Buổi sau vẫn khoảng 10 phút như bạn chọn.',
+  lightBack: 'Đã ghi nhận. Buổi sau sẽ dài lại một chút.',
+};
+const loadRow = load => load === 'link'
+  ? `<div class="h-11 flex items-center justify-center text-[16px] font-bold text-ink-950">Đánh giá buổi học</div>`
+  : load === 'ask'
+  ? `<div class="h-11 flex items-center gap-2"><span class="text-[15px] font-semibold text-ink-600 shrink-0">Buổi này:</span>
+     ${['Nhẹ', 'Vừa', 'Nặng'].map(t => `<span class="chip flex-1 h-11 justify-center text-[15px] text-ink-950">${t}</span>`).join('')}</div>`
+  : `<div class="min-h-11 flex items-center justify-center gap-2 text-[15px] text-ink-600">${ic('check', 'w-4 h-4 text-green-600 shrink-0')}<span>${LOAD_ANSWER[load]}</span></div>`;
+/* The fitted sheet behind 'link': each row says what it does; one tap sends and closes, a toast confirms. */
+function loadSheet() {
+  const rows = [['Nhẹ', 'Buổi sau vẫn khoảng 10 phút như bạn chọn'], ['Vừa', 'Giữ như bây giờ'], ['Nặng', 'Buổi sau ngắn hơn']];
+  return sheetOver(celebrate({ still: true, load: 'link' }), `
+    <div class="flex items-start gap-3 px-6 pt-3">
+      <div class="flex-1"><h2 class="text-[26px] font-extrabold tracking-[-0.6px] leading-tight">Đánh giá buổi học</h2>
+        <p class="mt-1 text-[15px] text-ink-500">Buổi này nặng hay nhẹ? Câu trả lời chỉnh độ dài các buổi học sau.</p></div>
+      <span class="icon-btn">${ic('x', 'w-4 h-4')}</span></div>
+    <div class="px-6 pt-6 pb-safe">
+      <div class="card overflow-hidden">${rows.map(([t, d]) => `<div class="flex items-center gap-3 px-4 py-3 border-t-[1.5px] border-ink-100 first:border-0">
+        <div class="flex-1"><div class="font-bold text-[16px]">${t}</div><div class="text-[14px] text-ink-500">${d}</div></div></div>`).join('')}</div>
+    </div>`, 478);
+}
+
+function celebrate({ kind = 'learn', variant = kind === 'collection' ? 'm2' : 's1', perfect = false, still = false, again = false, load = null } = {}) {
   const v = VARIANTS[variant], c = v.copy, collection = kind === 'collection';
   const canvas = still ? '' : `<canvas class="cel-rive" width="780" height="1688" ${v.artboard ? `data-artboard="${v.artboard}" data-bind="1"` : `data-variant="${v.rive}" data-short="1" data-perfect="${perfect}"`}></canvas>`;
   /* The app draws what depends on data: the number behind Syllie (it counts up; see celebrate-milestones.html), the Tier's badge in front. */
@@ -967,7 +998,7 @@ function celebrate({ kind = 'learn', variant = kind === 'collection' ? 'm2' : 's
   const front = variant === 'm3' ? '<img src="../illustrations/tier-4-spot.svg" alt="" class="cel-pop absolute left-[143px] top-[54px] w-[104px] h-[112px]" style="animation-delay:1717ms">' : '';
   const at = still ? (ms, html, cls = '') => `<div class="${cls}">${html}</div>` : pop;
   const title = variant === 'm1' ? 'từ đã học' : variant === 'm3' ? 'Bạn vừa mở khóa Nỗ lực đều đặn' : collection ? 'Bạn đã học hết Everyday' : perfect ? 'Buổi học hoàn hảo' : kind === 'review' ? 'Đã ôn xong' : 'Làm tốt lắm';
-  /* Tiles carry no link: every tile opens the same sheet, so one "Xem chi tiết buổi học" row under them says so once.
+  /* Tiles carry no link: every tile opens the same sheet, so the group's header says it once ("Kết quả" · "Chi tiết ›").
      No Spot on the tiles (this screen has Syllie, §4.7): a 16pt icon before each title instead, coloured per part: review Green, new Sun, speaking Blue (§6.6). */
   const tile = (t, num, cap, icon, tint) => `<div class="card p-4 flex-1 min-w-0 text-left">
     <div class="flex items-center gap-1 text-[13px] font-semibold text-ink-500"><span class="${tint} shrink-0">${ic(icon, 'w-4 h-4')}</span><span class="truncate">${t}</span></div>
@@ -975,17 +1006,19 @@ function celebrate({ kind = 'learn', variant = kind === 'collection' ? 'm2' : 's
     <div class="text-[13px] text-ink-500 -mt-[2px]">${cap}</div></div>`;
   const tiles = kind === 'review' ? tile('Luyện tập', '8/9', 'tự làm đúng', 'shuffle', 'text-green-600') + tile('Nói', '2/3', 'nói đúng', 'mic', 'text-blue-600')
     : tile('Ôn tập', '7/9', 'nhớ chắc', 'rotate', 'text-green-600') + tile('Học mới', '2/4', 'nắm ngay', 'sparkles', 'text-sun-600') + tile('Nói', '2/3', 'nói đúng', 'mic', 'text-blue-600');
+  const done = '<button class="btn btn-ink">Xong</button>';
   const actions = collection ? '<button class="btn btn-ink">Chọn bộ từ khác</button><button class="btn btn-line">Để sau</button>'
-    : again ? '<button class="btn btn-ink">Xong</button><button class="btn btn-line">Luyện tiếp</button>' : '<button class="btn btn-ink">Xong</button>';
+    : again ? `${done}<button class="btn btn-line">Luyện tiếp</button>`
+    : !load ? done : load === 'link' ? done + loadRow(load) : loadRow(load) + done;
+  const header = `<div class="h-11 flex items-center justify-between"><span class="eyebrow">Kết quả</span><span class="flex items-center gap-1 text-[15px] font-semibold text-blue-600">Chi tiết${ic('chev', 'w-4 h-4')}</span></div>`;
   // The empty stage keeps the copy under Syllie, who is drawn by the canvas.
   return `${behind}${canvas}${front}${status()}
   <div class="relative flex-1 overflow-hidden px-6 text-center"><div class="mx-auto mt-[56px] w-[240px] ${variant === 'm1' ? 'h-[340px]' : 'h-[220px]'}">${still ? `<img src="${SYLLIE}" alt="" class="mx-auto h-full object-contain">` : ''}</div>
     ${at(v.short ? 210 : v.title, `<h1 class="h-display ${v.short && !still ? 'cel-drop' : ''}">${title}</h1>`, 'mt-6')}
     ${at(c + 150, lpPill(kind === 'review' ? 30 : 45), 'mt-6')}
-    ${at(c + 300, `<div class="flex gap-3">${tiles}</div>`, 'mt-6')}
-    ${at(c + 400, `<div class="h-11 flex items-center justify-center gap-1 text-[15px] font-semibold text-blue-600">Xem chi tiết buổi học${ic('chev', 'w-4 h-4')}</div>`, 'mt-3')}
+    ${at(c + 300, `${header}<div class="flex gap-3">${tiles}</div>`, 'mt-3')}
   </div>
-  ${at(c + 500, actions, `px-6 pt-4 pb-safe ${collection || again ? 'space-y-3' : ''}`)}`;
+  ${at(c + 500, actions, `px-6 pt-4 pb-safe ${collection || again || load ? 'space-y-3' : ''}`)}`;
 }
 
 /* Loads syllie.riv once (next to the app sources when served, else the embedded copy) and starts one Rive instance per
@@ -4147,10 +4180,11 @@ document.getElementById('flows').innerHTML = [
       replay,
       'Kết thúc buổi học là <b>một màn</b>: Syllie ăn mừng toàn cỡ, rồi tiêu đề, LP, các ô kết quả và nút hiện ra bên dưới khi Syllie đáp (sự kiện Rive <code>land</code>). Không có màn Tổng kết riêng và không có nút "Tiếp tục".',
       'Syllie ăn mừng việc <b>hoàn thành buổi học</b>, không phụ thuộc vào từ hay đúng sai: một animation chung cho buổi có từ mới, buổi chỉ ôn, Luyện tập ngẫu nhiên và Từ còn yếu. Mỗi lần chọn ngẫu nhiên một trong năm biến thể <b>ngắn</b> (S1–S5), không lặp lại biến thể của lần trước; đây là S1 Trồi lên. Tiêu đề hiện ở ~0,2s dưới dáng lớn của Syllie rồi trượt lên khi Syllie co về chỗ, LP, các ô và nút từ ~1,6s. Cột mốc (số từ, học hết Collection, Tier mới) có cảnh riêng M1–M3, chữ hiện từ ~2,3s.',
-      'Thứ tự hiện: tiêu đề, LP, hàng ô, "Xem chi tiết buổi học ›", nút "Xong". Chạm vào màn trước lúc Syllie đáp thì tua nhanh tới tư thế cuối.',
+      'Thứ tự hiện: tiêu đề, LP, nhóm kết quả (tiêu đề nhóm + hàng ô), nút "Xong". Chạm vào màn trước lúc Syllie đáp thì tua nhanh tới tư thế cuối.',
       'Không còn dòng phụ đếm số ("Bạn đã học 3 từ mới…") vì các ô đã nói con số; tách từ mới / nghĩa mới nằm ở đầu khối Học mới trong sheet. Không còn card LP (chip chia theo nguồn, tổng LP): chỉ giữ viên "+45 LP"; tổng LP ở đầu Trang chủ.',
       'Ô Ôn tập (nhớ chắc) và <b>Học mới</b> (nắm ngay; đếm cả nghĩa mở rộng, <code>newWords.total</code>); ô trống thì ẩn. Có ghi âm được chấm (Daily bật nói, Ngẫu nhiên, Luyện nói) thì thêm ô Nói: số "nói đúng" trên số từ đã ghi âm. Không có ô Kỹ năng.',
-      'Ô không có Spot: màn đã có Syllie, và illustration không đứng cạnh Syllie (§4.7). Thay vào đó mỗi tiêu đề ô có một icon 16pt, không ô nền, màu bậc 600, mỗi ô một màu: Ôn tập Green (nghĩa ôn tập), Học mới Sun (tia Sun của Spot từ mới), Nói Blue (nút micro của bài đọc to); chữ vẫn Ink 500, dùng lại nghĩa đã có: Ôn tập vòng mũi tên (<code>arrow.clockwise</code>), Học mới <code>sparkles</code>, Nói <code>mic</code>. Ô cũng không có link riêng: mọi ô mở cùng một sheet, cuộn tới khối của ô; hàng "Xem chi tiết buổi học ›" (Blue 600, 15 Semibold, cao 44) mở sheet từ đầu.',
+      'Ô không có Spot: màn đã có Syllie, và illustration không đứng cạnh Syllie (§4.7). Thay vào đó mỗi tiêu đề ô có một icon 16pt, không ô nền, màu bậc 600, mỗi ô một màu: Ôn tập Green (nghĩa ôn tập), Học mới Sun (tia Sun của Spot từ mới), Nói Blue (nút micro của bài đọc to); chữ vẫn Ink 500, dùng lại nghĩa đã có: Ôn tập vòng mũi tên (<code>arrow.clockwise</code>), Học mới <code>sparkles</code>, Nói <code>mic</code>. Ô cũng không có link riêng: mọi ô mở cùng một sheet, cuộn tới khối của ô.',
+      'Hàng ô có <b>tiêu đề nhóm</b> (cao 44): "Kết quả" (<code>SectionTitle</code>/eyebrow, canh trái; không "Kết quả buổi học": cả màn đã là về buổi học) và "Chi tiết ›" (Blue 600, 15 Semibold) ở cuối hàng, mở sheet từ đầu; cùng kiểu tiêu đề nhóm có link "Xem tất cả" ở Trang chủ. Thay dòng "Xem chi tiết buổi học ›" đứng riêng dưới các ô, vốn trông lơ lửng; không gộp ô vào một thẻ có vạch ngăn (trông cứng như bảng).',
       'Màn thấp (iPhone SE, chữ lớn): phần dưới Syllie cuộn cùng sân khấu, nút "Xong" ghim ở đáy.',
       'Giọng văn bình tĩnh ("Làm tốt lắm", không "!"): phần ăn mừng nằm ở chuyển động, âm thanh và rung.',
     ]),
@@ -4159,7 +4193,37 @@ document.getElementById('flows').innerHTML = [
       'Ngẫu nhiên: tiêu đề "Đã ôn xong", ô Luyện tập (<code>shuffle</code>, Green) và ô Nói nếu có ghi âm được chấm. Từ còn yếu: Luyện tập và Còn cần luyện (<code>scope</code>, Coral). Daily chỉ ôn: một ô Ôn tập.',
       'Ngẫu nhiên, Từ còn yếu và Luyện nói có thêm "Luyện tiếp" (viền) dưới "Xong"; Daily chỉ ôn thì chỉ có "Xong".',
     ]),
-    go('Chạm Xem chi tiết buổi học'),
+    frame('1.12c', 'Tổng kết · Tự động · tự phản ánh', celebrate({ still: true, load: 'link' }), [
+      'Sau mọi buổi <b>Daily ở chế độ Tự động</b> (chọn 5/10/15 phút): nút <b>"Đánh giá buổi học"</b> dưới "Xong", kiểu <code>.plain</code> (chữ Ink 950, không nền, không viền, cao 44). Người học tự phản ánh khi muốn, không chờ app hỏi.',
+      'Theo thứ tự nút (5.1): hành động phụ nằm dưới nút chính, trong cụm nút ghim ở đáy, nên không lơ lửng giữa màn. "Đánh giá" là chữ chung; câu hỏi cụ thể "Buổi này nặng hay nhẹ?" nằm ngay dưới tiêu đề sheet.',
+      'Không có ở chế độ Tự chọn (server không đổi gì theo câu trả lời, §3.12), sau Ngẫu nhiên, Từ còn yếu, Luyện nói, Lab (server chỉ nhận Daily). Daily hai lượt (ôn rồi từ mới): gửi cho session của lần commit cuối.',
+      'Đã trả lời buổi này (ở sheet hoặc hàng chip 1.12f) thì dòng biến mất.',
+    ]),
+    go('Chạm Đánh giá buổi học'),
+    frame('1.12d', 'Đánh giá buổi học (sheet)', loadSheet(), [
+      'Sheet vừa nội dung, có ✕ (<code>SheetCloseButton</code>). Tiêu đề "Đánh giá buổi học" khớp với nút; dòng phụ hỏi thẳng "Buổi này nặng hay nhẹ?" và nói câu trả lời dùng để làm gì.',
+      'Ba hàng trong một card (<code>CardDivider</code>), mỗi hàng ghi luôn tác dụng (§3.12). Chữ là <b>Nhẹ · Vừa · Nặng</b>, không "Dễ · Khó": server chỉ đổi độ dài buổi; "Khó" dễ bị hiểu là từ khó và người học sẽ nhận buổi ngắn hơn thay vì ôn kỹ hơn.',
+      'Một chạm là gửi (<code>POST /sessions/{id}/feedback</code>) và đóng sheet, không có nút xác nhận.',
+      'Dòng phụ đổi theo trạng thái (<code>pace.loadFactor</code> từ learn-home trước buổi): Nhẹ khi buổi đang bị rút ngắn: "Buổi sau dài lại một chút"; Nặng khi đã ngắn nhất (0,5): "Đã ngắn nhất; chọn 5 phút trong Hồ sơ".',
+    ]),
+    go('Chạm Nặng'),
+    frame('1.12e', 'Đã phản ánh · toast', `${celebrate({ still: true })}${toast('Đã ghi nhận. Buổi sau sẽ ngắn hơn.')}`, [
+      'Sheet đóng, toast success (5.8) báo hệ quả, cùng chữ với dòng 1.12g. Nút "Đánh giá buổi học" đã biến mất.',
+      'Gửi lỗi (mạng): toast error "Chưa gửi được. Thử lại sau." và nút vẫn còn để thử lại. Server trả câu trả lời đã lưu nếu buổi này đã được trả lời: toast theo câu trả lời đó.',
+    ]),
+    frame('1.12f', 'Tổng kết · app hỏi (có dấu hiệu)', celebrate({ still: true, load: 'ask' }), [
+      '<b>App chỉ hỏi khi server bảo</b> (response commit có <code>loadFeedback.ask</code>, backend FRONTEND_FLOW §13.8), vài lần, khi có dấu hiệu, không ngẫu nhiên, không mỗi buổi: (1) buổi Daily thứ 2 và thứ 5 sau khi chọn chế độ Tự động hoặc đổi thời lượng; (2) buổi vừa xong dài hơn 1,3 × thời lượng đã chọn (tổng <code>elapsedMs</code>); (3) buổi Daily trước bị bỏ giữa chừng; (4) buổi đang bị rút ngắn (<code>loadFactor</code> < 1) và 5 buổi chưa hỏi.',
+      'Chặn: tối đa 1 lần mỗi 7 ngày; bỏ qua 3 lần liên tiếp thì chỉ hỏi lại khi người học đổi thời lượng. Server đo và quyết định (một luật cho iOS và Android); lần hỏi ghi ở <code>load_asked_at</code> của session.',
+      'Thay nút "Đánh giá buổi học": một hàng cao 44 <b>trên "Xong"</b>, trong cụm nút: "Buổi này:" (15 Semibold Ink 600) rồi ba <code>SelectChip</code> chia đều, khoảng cách 8, nền trắng, viền chip thường. Không tô nền, không màu riêng cho Nặng. Hai cách phản ánh ở cùng một chỗ, chỉ khác dạng.',
+      'Không bắt buộc: "Xong" luôn dùng được, bỏ qua thì không gửi gì (và đếm là một lần bỏ qua). Màn thấp (SE, chữ lớn): hàng này cuộn cùng phần dưới Syllie, "Xong" ghim ở đáy.',
+    ]),
+    go('Chạm Nặng'),
+    frame('1.12g', 'App hỏi · đã trả lời', celebrate({ still: true, load: 'heavy' }), [
+      'Hàng chip đổi tại chỗ thành một dòng nói thẳng hệ quả, dấu ✓ Green 600; chiều cao giữ nguyên để "Xong" không nhảy. Không toast: câu trả lời hiện ngay chỗ vừa chạm.',
+      'Vừa: "Đã ghi nhận. Buổi sau giữ như vậy." Nhẹ khi buổi đang bị rút ngắn: "Đã ghi nhận. Buổi sau sẽ dài lại một chút." Nhẹ khi chưa: "Đã ghi nhận. Buổi sau vẫn khoảng 10 phút như bạn chọn." (Nhẹ không bao giờ vượt thời lượng đã chọn.) Nặng khi đã ngắn nhất: "Đã ghi nhận. Buổi học đã ngắn nhất có thể; muốn ngắn hơn nữa, chọn 5 phút trong Hồ sơ."',
+      'Gửi lỗi: dòng quay lại thành hàng chip, kèm toast error.',
+    ]),
+    go('Chạm Chi tiết'),
     frame('1.13', 'Chi tiết buổi học (sheet)', resultDetail(), [
       'Mỗi khối có thanh tỷ lệ 3 mức (Blue 600 / Blue 300 / sọc) và các nhóm có ô màu tương ứng.',
       'Nhóm mạnh (Nhớ chắc, Nắm ngay) thu gọn sẵn; mỗi từ có nguyên nhân (Blue 700) và kỹ năng/ngày học.',

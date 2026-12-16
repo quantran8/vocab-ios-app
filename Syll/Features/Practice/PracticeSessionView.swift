@@ -416,6 +416,8 @@ private struct SessionFinishView: View {
             onChooseTopics: { motion.perform(MotionTokens.transition) { store.close(followUp: .chooseTopics) } },
             firstTryCount: store.firstTryCount,
             onPracticeAgain: store.canPracticeAgain ? { Task { await store.practiceAgain() } } : nil,
+            loadFeedback: store.loadFeedback,
+            onRateSession: { try await store.rateSession($0) },
             onDone: { motion.perform(MotionTokens.transition) { store.close() } }
         )
     }

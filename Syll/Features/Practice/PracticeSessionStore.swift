@@ -112,6 +112,12 @@ final class PracticeSessionStore {
     var onSessionFinished: (@MainActor () -> Void)?
     /// Every saved commit, so a daily chain fires twice, and once if it is left after the review.
     var onCommitted: (@MainActor () -> Void)?
+    /// Set by the app: the Daily's chosen length, read when one ends. Nil (or returning nil) offers no rating.
+    var loadContextForSession: (@MainActor () -> SessionLoadContext?)?
+    /// A finished Daily's rating: whether the server asks, and the answer it kept.
+    private(set) var loadFeedback: SessionLoadFeedback?
+    /// The last commit's `loadFeedback.ask`: a daily chain's second commit decides.
+    private var serverAsksLoad = false
 
     let audio: AudioClipPlaying
     let haptics: FeedbackProviding
@@ -370,9 +376,26 @@ final class PracticeSessionStore {
         isSandbox = false
         // A chain left halfway has no results screen; its review must not show up under the next session.
         pendingReviewSummary = nil
+        loadFeedback = nil
+        serverAsksLoad = false
         resetStepState()
         stage = .idle
         sessionToken = UUID()
+    }
+
+    /// Sends the learner's rating of the finished Daily; returns the answer the server kept (the first one sent).
+    @discardableResult
+    func rateSession(_ load: SessionLoad) async throws -> SessionLoad {
+        guard let feedback = loadFeedback else { return load }
+        let kept = try await api.sendSessionFeedback(sessionID: feedback.sessionID, load: load)
+        if loadFeedback?.sessionID == feedback.sessionID { loadFeedback?.answer = kept }
+        return kept
+    }
+
+    /// Auto mode only: the learner can always rate it; the chips show only when the server asks.
+    private func offerLoadFeedback() {
+        guard isDaily, !isSandbox, let sessionID, let context = loadContextForSession?() else { return }
+        loadFeedback = SessionLoadFeedback(sessionID: sessionID, asks: serverAsksLoad, context: context)
     }
 
     func advance() {
@@ -677,6 +700,7 @@ final class PracticeSessionStore {
 
     private func plan(_ request: Request) async {
         stage = .planning
+        serverAsksLoad = false
         scopeEvents = nil
         effort = nil
         wordMilestone = nil
@@ -847,6 +871,7 @@ final class PracticeSessionStore {
 
     private func record(_ response: CommitResponse) {
         onCommitted?()
+        serverAsksLoad = response.loadFeedback?.ask == true
         scopeEvents = response.scopeEvents
         wordMilestone = response.wordMilestone ?? wordMilestone
         guard let lp = response.lp else { return }
@@ -860,6 +885,7 @@ final class PracticeSessionStore {
         var merged = summary
         if let pendingReviewSummary { merged.review = pendingReviewSummary }
         pendingReviewSummary = nil
+        offerLoadFeedback()
         haptics.success()
         stage = .finished(merged)
         onSessionFinished?()

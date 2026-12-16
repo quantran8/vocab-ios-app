@@ -313,6 +313,16 @@ final class LearnerStore {
     func markSpeechQuotaUsedUp(_ allowance: SpeechAllowance?) {
         profile?.speechAllowance = allowance ?? profile?.speechAllowance?.usedUp()
     }
+    /// The Daily's length in auto mode, for rating a finished one; nil in fixed mode. The server's mode wins over the device's.
+    func sessionLoadContext() -> SessionLoadContext? {
+        let minutes: Int? = if let size = home?.sessionSize {
+            size.mode == .auto ? size.sessionMinutes ?? plan.current.sessionMinutes : nil
+        } else {
+            plan.current.sessionMinutes
+        }
+        return minutes.map { SessionLoadContext(minutes: $0, loadFactor: home?.pace?.loadFactor) }
+    }
+
     /// The `appAccountToken` StoreKit purchases carry, so App Store notifications find this account.
     var accountToken: UUID? { profile.flatMap { UUID(uuidString: $0.id) } }
 

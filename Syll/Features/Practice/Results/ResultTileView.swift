@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// One of the equal-height tiles on the results screen: a title, one number and a caption. Tapping it opens the
-/// detail sheet at its block; the one "See session details ›" link under the row says the sheet exists, since every
+/// detail sheet at its block; the row's header ("Results" · "Details ›") says the sheet exists, since every
 /// tile opens the same sheet. The weaker groups are listed on the sheet, not here.
 struct ResultTileView: View {
     let tile: ResultTile
